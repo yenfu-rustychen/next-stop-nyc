@@ -1,14 +1,14 @@
 /** NYC drawn as three subway lines — N, Y and C linked by transfers, ending at the next stop. */
 export function LogoMark({ className = "", title = "Next Stop NYC" }: { className?: string; title?: string }) {
   return (
-    <svg viewBox="6 6 128 48" className={className} role="img" aria-label={title}>
+    <svg viewBox="1 6 133 48" className={className} role="img" aria-label={title}>
       <g fill="none" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round">
-        <path stroke="#00a65a" d="M14 46V14l28 32V14h4" />
+        <path stroke="#00a65a" d="M8 46V14l28 32V14h10" />
         <path stroke="#ff6319" d="M46 14h4l14 16 14-16M64 30v4a10 10 0 0 0 10 10h28" />
         <path stroke="#3d8bff" d="M126 14h-20a14 14 0 0 0-14 14v4a12 12 0 0 0 12 12h22" />
       </g>
       <g fill="#fff" stroke="#111" strokeWidth="2.2">
-        <circle cx="14" cy="46" r="5.2" />
+        <circle cx="8" cy="46" r="5.2" />
         <circle cx="46" cy="14" r="5.2" />
         <circle cx="64" cy="30" r="5.2" />
         <circle cx="78" cy="14" r="5.2" />
