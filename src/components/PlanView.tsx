@@ -12,6 +12,7 @@ import { NearbyCam } from "@/components/LiveCam";
 import { tripRouteLines } from "@/lib/routeLines";
 import { TripSetup } from "@/components/TripSetup";
 import { CollectionSheet, SeasonCard } from "@/components/Season";
+import { EventsCard, EventsSheet } from "@/components/PlanEvents";
 import type { CollectionId } from "@/data/places";
 import type { Tweak } from "@/app/api/ai/tweak/route";
 
@@ -23,6 +24,7 @@ export function PlanView({ onGoLive }: { onGoLive: () => void }) {
   const [view, setView] = useState<"timeline" | "map">("timeline");
   const [focusUid, setFocusUid] = useState<string | null>(null);
   const [season, setSeason] = useState<CollectionId | null>(null);
+  const [eventsOpen, setEventsOpen] = useState(false);
 
   // seasonal list (Halloween, holidays): add an item to the day, or plan its day around it
   const seasonSheet = season && (
@@ -104,10 +106,12 @@ export function PlanView({ onGoLive }: { onGoLive: () => void }) {
   return (
     <div className="mx-auto flex w-full max-w-xl flex-1 flex-col">
       <PlanHeader onEdit={() => setEditing(true)} view={view} setView={setView} />
-      <div className="px-4 pt-4">
+      <div className="space-y-3 px-4 pt-4 empty:hidden">
         <SeasonCard onOpen={setSeason} />
+        <EventsCard onOpen={() => setEventsOpen(true)} />
       </div>
       {seasonSheet}
+      {eventsOpen && <EventsSheet onClose={() => setEventsOpen(false)} />}
       {view === "timeline" ? (
         <Timeline focusUid={focusUid} />
       ) : (

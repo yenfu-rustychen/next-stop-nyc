@@ -28,6 +28,9 @@ const UA = "NextStopNYC (github.com/yenfu-rustychen/next-stop-nyc)";
 // Parks lists a lot of classes and gym programs — fine for regulars, not "what's happening"
 const SKIP = /fitness|exercise|shape up|recreation center|volunteer|dance classes|yoga|pilates|running|jogging|sports|swim|basketball|tennis|softball|baseball|soccer|clinic|league|lap|aquatic|senior|registration/i;
 
+// calls for entries, applications and the like are listed as events but aren't somewhere to go
+const NOT_AN_OUTING = /open call|call for|application|deadline|submission|registration|sign-?up|volunteer|auditions?/i;
+
 // Ticketmaster also sells passes and add-ons that aren't something happening
 const NOT_AN_EVENT = /admission|package|\bpass\b|flex|parking|voucher|gift card|upgrade|membership|season tickets?|suite|vip lounge|tour package/i;
 
@@ -67,7 +70,7 @@ async function parks(from: string, to: string): Promise<NycEvent[]> {
     const cats = (e.categories ?? "").split("|").map((c) => c.trim()).filter(Boolean);
     if (!lat || !lon || e.startdate > to || e.enddate < from) return [];
     if (cats.length && cats.every((c) => SKIP.test(c))) return [];
-    if (SKIP.test(e.title)) return [];
+    if (SKIP.test(e.title) || NOT_AN_OUTING.test(e.title)) return [];
     const start = minutesOf(e.starttime);
     return [
       {
@@ -100,22 +103,46 @@ type TmRaw = {
   _embedded?: { venues?: { name: string; location?: { latitude: string; longitude: string } }[] };
 };
 
-async function ticketmaster(from: string, to: string): Promise<NycEvent[]> {
-  const key = process.env.TICKETMASTER_KEY;
-  if (!key) return [];
+/** UTC instant of midnight in NYC on `date` (handles EDT/EST). */
+function nycMidnightUtc(date: string) {
+  const off = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", timeZoneName: "shortOffset" })
+    .formatToParts(new Date(`${date}T12:00:00Z`))
+    .find((p) => p.type === "timeZoneName")?.value.match(/GMT([+-]\d+)/)?.[1];
+  return `${date}T${String(-(Number(off ?? -4))).padStart(2, "0")}:00:00Z`;
+}
+
+/** One day of Ticketmaster listings (max 200 per request, so the week is fetched day by day). */
+async function ticketmasterDay(key: string, day: string): Promise<TmRaw[]> {
   const q = new URLSearchParams({
     apikey: key,
     latlong: "40.7306,-73.9866",
-    radius: "18",
+    radius: "14",
     unit: "miles",
-    startDateTime: `${from}T04:00:00Z`,
-    endDateTime: `${addDays(to, 1)}T04:00:00Z`,
+    startDateTime: nycMidnightUtc(day),
+    endDateTime: nycMidnightUtc(addDays(day, 1)),
     size: "200",
     sort: "date,asc",
   });
   const res = await fetch(`${TM}?${q}`, { cache: "no-store", signal: AbortSignal.timeout(10_000) });
   if (!res.ok) throw new Error(`ticketmaster ${res.status}`);
   const json = (await res.json()) as { _embedded?: { events?: TmRaw[] } };
+  return json._embedded?.events ?? [];
+}
+
+async function ticketmaster(from: string, to: string): Promise<NycEvent[]> {
+  const key = process.env.TICKETMASTER_KEY;
+  if (!key) return [];
+  const days: string[] = [];
+  for (let d = from; d <= to; d = addDays(d, 1)) days.push(d);
+  const raw: TmRaw[] = [];
+  for (let i = 0; i < days.length; i += 4) {
+    // 4 at a time keeps us under Ticketmaster's 5 requests/second
+    const got = await Promise.allSettled(days.slice(i, i + 4).map((d) => ticketmasterDay(key, d)));
+    for (const g of got) if (g.status === "fulfilled") raw.push(...g.value);
+    if (i + 4 < days.length) await new Promise((r) => setTimeout(r, 1100));
+  }
+  if (!raw.length) throw new Error("ticketmaster: no results");
+  const json = { _embedded: { events: raw } };
   return (json._embedded?.events ?? []).flatMap((e) => {
     if (NOT_AN_EVENT.test(e.name) || e.dates.start.localDate < from) return [];
     const v = e._embedded?.venues?.[0];
@@ -151,11 +178,20 @@ async function ticketmaster(from: string, to: string): Promise<NycEvent[]> {
 
 let cache: { at: number; data: { events: NycEvent[]; sources: Record<string, number | string> } } | null = null;
 
-export async function GET() {
-  if (cache && Date.now() - cache.at < 30 * 60_000) return Response.json(cache.data);
+/** ?date=YYYY-MM-DD returns just that day (what the app asks for); no date returns the whole week. */
+export async function GET(request: Request) {
+  const date = new URL(request.url).searchParams.get("date");
+  const pick = (d: NonNullable<typeof cache>["data"]) => (date ? { ...d, events: d.events.filter((e) => e.date === date) } : d);
+  if (cache && Date.now() - cache.at < 30 * 60_000) return Response.json(pick(cache.data));
   const from = nycDate(), to = addDays(from, 7);
   const [p, t] = await Promise.allSettled([parks(from, to), ticketmaster(from, to)]);
-  const events = [...(p.status === "fulfilled" ? p.value : []), ...(t.status === "fulfilled" ? t.value : [])].sort(
+  // the same show is often sold under two listings ("Hamilton" / "Hamilton (NY)"): keep one per name, day and time
+  const seen = new Set<string>();
+  const unique = (e: NycEvent) => {
+    const k = `${e.title.toLowerCase().replace(/\(.*?\)|[^a-z0-9]/g, "")}|${e.date}|${e.start}`;
+    return seen.has(k) ? false : (seen.add(k), true);
+  };
+  const events = [...(p.status === "fulfilled" ? p.value : []), ...(t.status === "fulfilled" ? t.value : [])].filter(unique).sort(
     (a, b) => a.date.localeCompare(b.date) || (a.start ?? 0) - (b.start ?? 0),
   );
   const sources = {
@@ -164,5 +200,5 @@ export async function GET() {
   };
   const data = { events, sources };
   if (events.length) cache = { at: Date.now(), data };
-  return Response.json(data);
+  return Response.json(pick(data));
 }

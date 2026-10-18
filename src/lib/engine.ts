@@ -49,6 +49,11 @@ export type Stop = {
 
 export const placeById = new Map(PLACES.map((p) => [p.id, p]));
 
+/** Places that aren't in the curated list but are part of a plan (live events added to the day). */
+export function registerPlace(p: Place) {
+  if (!placeById.has(p.id)) placeById.set(p.id, p);
+}
+
 // NYC date, refreshed at most once a minute (isOpen runs in tight loops)
 let todayCache = { at: 0, date: "" };
 function nycToday() {

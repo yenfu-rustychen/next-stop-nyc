@@ -5,36 +5,41 @@ import type { NycEvent } from "@/app/api/events/route";
 import { meters } from "@/lib/subway";
 import { dowOf } from "@/lib/time";
 
-/** Live events (NYC Parks + Ticketmaster), refreshed every 30 min while the app is open. */
-let cache: { at: number; events: NycEvent[] } | null = null;
-const listeners = new Set<(e: NycEvent[]) => void>();
-let inflight: Promise<void> | null = null;
+/** Live events (NYC Parks + Ticketmaster) for one day, refreshed every 30 min while the app is open. */
+const cache = new Map<string, { at: number; events: NycEvent[] }>();
+const listeners = new Map<string, Set<(e: NycEvent[]) => void>>();
+const inflight = new Set<string>();
 
-function load() {
-  if (inflight || (cache && Date.now() - cache.at < 30 * 60_000)) return;
-  inflight = fetch("/api/events")
+function load(date: string) {
+  const hit = cache.get(date);
+  if (inflight.has(date) || (hit && Date.now() - hit.at < 30 * 60_000)) return;
+  inflight.add(date);
+  fetch(`/api/events?date=${date}`)
     .then((r) => r.json())
     .then((d: { events?: NycEvent[] }) => {
-      if (d.events?.length) {
-        cache = { at: Date.now(), events: d.events };
-        listeners.forEach((l) => l(d.events!));
-      }
+      if (!d.events) return;
+      cache.set(date, { at: Date.now(), events: d.events });
+      listeners.get(date)?.forEach((l) => l(d.events!));
     })
     .catch(() => {})
-    .finally(() => (inflight = null));
+    .finally(() => inflight.delete(date));
 }
 
-export function useEvents() {
-  const [events, setEvents] = useState<NycEvent[]>(() => cache?.events ?? []);
+/** Events on `date` (YYYY-MM-DD, NYC). */
+export function useEvents(date: string) {
+  const [events, setEvents] = useState<NycEvent[]>(() => cache.get(date)?.events ?? []);
   useEffect(() => {
-    listeners.add(setEvents);
-    load();
-    const t = setInterval(load, 5 * 60_000);
+    const set = listeners.get(date) ?? new Set();
+    listeners.set(date, set);
+    set.add(setEvents);
+    setTimeout(() => setEvents(cache.get(date)?.events ?? []), 0);
+    load(date);
+    const t = setInterval(() => load(date), 5 * 60_000);
     return () => {
-      listeners.delete(setEvents);
+      set.delete(setEvents);
       clearInterval(t);
     };
-  }, []);
+  }, [date]);
   return events;
 }
 

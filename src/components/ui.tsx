@@ -4,6 +4,7 @@ import { useAlerts, worstByRoute, type ServiceAlert, type Severity } from "@/lib
 import { routeById, routeLabel, stationById, type Leg } from "@/lib/subway";
 import type { Trip } from "@/lib/subway";
 import type { Screen } from "@/data/places";
+import { placeById } from "@/lib/engine";
 
 export function Bullet({ route, size = 22, flag }: { route: string; size?: number; flag?: Severity }) {
   const r = routeById.get(route);
@@ -173,7 +174,8 @@ export function TripLine({ trip, dark, compact }: { trip: Trip; dark?: boolean; 
 export const stationName = (id: string) => stationById.get(id)?.name ?? id;
 
 /** Poster illustration for a curated place (generated with Higgsfield). */
-export const placeArt = (id: string) => `/art/places/${id}.webp`;
+/** Art for a place: its own poster, or the category art a live event carries. */
+export const placeArt = (id: string) => placeById.get(id)?.art ?? `/art/places/${id}.webp`;
 
 /** Small "NEW" tag for places that opened in the last year. */
 export function NewBadge() {

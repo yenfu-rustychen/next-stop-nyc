@@ -189,7 +189,7 @@ export function LiveView() {
 
   const offline = useOfflineStatus();
   const [season, setSeason] = useState<CollectionId | null>(null);
-  const liveEvents = useEvents();
+  const liveEvents = useEvents(now.date);
   const seasonEvents = useMemo(() => liveEvents.filter((e) => e.halloween).map(eventPlace), [liveEvents]);
   const takeMeTo = (place: Place, label: string) => {
     const t = travel(origin, place);
@@ -1064,9 +1064,9 @@ function CamSheet({ cam, onBack, onPlace }: { cam?: import("@/lib/cams").Cam; on
 /** Film & TV locations, closest first — tap one to get there. */
 /** Festivals, shows, park events: on now or starting soon, within ~30 min on foot. */
 function HappeningNow({ origin, onEvent }: { origin: Where; onEvent: (p: Place) => void }) {
-  const events = useEvents();
-  const [all, setAll] = useState(false);
   const now = nycNow();
+  const events = useEvents(now.date);
+  const [all, setAll] = useState(false);
   const tick = Math.floor(now.min / 5); // re-check every 5 minutes
   const near = useMemo(() => eventsNear(events, origin, now.date, tick * 5), [events, origin, now.date, tick]);
   if (!near.length) return null;

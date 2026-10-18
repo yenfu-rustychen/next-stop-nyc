@@ -34,7 +34,7 @@ export function generatePlan(v: SetupValue) {
   // A plan for today can't start in the past
   if (v.date === now.date && v.start < now.min) v = { ...v, start: Math.ceil(now.min / 15) * 15, end: Math.max(v.end, Math.ceil(now.min / 15) * 15 + 60) };
   const stops = buildPlan({ prefs: v.prefs, origin: v.origin, date: v.date, dow: dowOf(v.date), start: v.start, end: v.end });
-  setTrip({ ...v, stops, done: [], narration: null, changed: null, onboarded: true, mode: "plan" });
+  setTrip({ ...v, stops, done: [], narration: null, changed: null, onboarded: true, mode: "plan", extras: [] });
   narrate();
 }
 
@@ -215,4 +215,12 @@ export function addSeasonal(place: Place, date: string) {
   const kept = sameDay ? s.stops.filter((x) => x.placeId !== place.id) : [];
   setTrip({ date, start, end, stops: [...kept, stop].sort((a, b) => a.start - b.start), ...(sameDay ? {} : { done: [], doneAt: {} }), onboarded: true });
   regenerate(getTrip().prefs, { message: `Added ${place.name}` });
+}
+
+/** Add a live event (Ticketmaster / NYC Parks) to the day: save it with the plan, then lock it at its time. */
+export function addEvent(place: Place, date: string) {
+  const s = getTrip();
+  const inPlan = new Set(s.stops.map((x) => x.placeId));
+  setTrip({ extras: [...s.extras.filter((e) => inPlan.has(e.id) && e.id !== place.id), place] });
+  addSeasonal(place, date);
 }

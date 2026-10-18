@@ -1,6 +1,7 @@
 "use client";
 import { useSyncExternalStore } from "react";
-import { DEFAULT_PREFS, type Prefs, type Stop, type Where } from "@/lib/engine";
+import { DEFAULT_PREFS, registerPlace, type Prefs, type Stop, type Where } from "@/lib/engine";
+import type { Place } from "@/data/places";
 import type { Narration } from "@/app/api/ai/narrate/route";
 import type { Ride } from "@/lib/ride";
 
@@ -32,6 +33,8 @@ export type TripState = {
   recapOpen: boolean;
   /** date LIVE last offered the recap at the end of the day (offered once per day) */
   recapOffered: string;
+  /** live events added to the plan — saved with it, since they aren't in the curated place list */
+  extras: Place[];
 };
 
 const KEY = "nextstop:v1";
@@ -55,6 +58,7 @@ const initial: TripState = {
   prompt: null,
   recapOpen: false,
   recapOffered: "",
+  extras: [],
 };
 
 let state: TripState = initial;
@@ -67,12 +71,14 @@ function load() {
   try {
     const raw = localStorage.getItem(KEY);
     if (raw) state = { ...initial, ...JSON.parse(raw) };
+    state.extras.forEach(registerPlace);
   } catch {}
 }
 
 export function setTrip(patch: Partial<TripState> | ((s: TripState) => Partial<TripState>)) {
   load();
   state = { ...state, ...(typeof patch === "function" ? patch(state) : patch) };
+  state.extras.forEach(registerPlace);
   try {
     localStorage.setItem(KEY, JSON.stringify(state));
   } catch {}
