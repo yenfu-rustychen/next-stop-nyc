@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { MOODS } from "@/data/places";
 import { nearStation, placeById } from "@/lib/engine";
 import { bestExit } from "@/lib/exits";
@@ -68,6 +68,22 @@ export function RideSheet({ ride, trains, nowSec }: { ride: Ride; trains: LiveTr
     };
   }, []);
 
+  // After a stretch with no signal, say so when live data returns — the estimate may have run ahead of a late train
+  const [back, setBack] = useState(false);
+  const wasLost = useRef(false);
+  useEffect(() => {
+    if (!train) wasLost.current = true;
+    else if (wasLost.current) {
+      wasLost.current = false;
+      const show = setTimeout(() => setBack(true), 0);
+      const hide = setTimeout(() => setBack(false), 30_000);
+      return () => {
+        clearTimeout(show);
+        clearTimeout(hide);
+      };
+    }
+  }, [!!train]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const nextLeg = ride.legs[0];
   const transfer = phase.kind === "off" && nextLeg ? nextTrainAt(trains, nextLeg.route, nextLeg.dir, nextLeg.from, nowSec) : null;
   const exit = phase.kind === "off" && finalLeg && place && ride.to ? bestExit(phase.at, place) : null;
@@ -90,7 +106,7 @@ export function RideSheet({ ride, trains, nowSec }: { ride: Ride; trains: LiveTr
         </button>
       </div>
 
-      <StatusCard phase={phase} ride={ride} nowSec={nowSec} lost={!train} />
+      <StatusCard phase={phase} ride={ride} nowSec={nowSec} lost={!train} back={back} />
 
       {phase.kind === "off" && nextLeg && (
         <div className="rise rounded-3xl bg-night-2 p-4 ring-1 ring-night-line">
@@ -195,9 +211,14 @@ export function RideSheet({ ride, trains, nowSec }: { ride: Ride; trains: LiveTr
   );
 }
 
-function StatusCard({ phase, ride, nowSec, lost }: { phase: ReturnType<typeof ridePhase>; ride: Ride; nowSec: number; lost: boolean }) {
+function StatusCard({ phase, ride, nowSec, lost, back }: { phase: ReturnType<typeof ridePhase>; ride: Ride; nowSec: number; lost: boolean; back: boolean }) {
   const target = ride.to ? stationName(ride.to) : null;
-  const note = lost && phase.kind !== "off" ? <div className="mt-1.5 text-[12px] text-white/50">📡 Live signal lost — estimating from the last update.</div> : null;
+  const note =
+    phase.kind === "off" ? null : lost ? (
+      <div className="mt-1.5 text-[12px] text-white/50">📡 Live signal lost — estimating from the last update.</div>
+    ) : back ? (
+      <div className="mt-1.5 text-[12px] text-white/50">📡 Live signal back — updated to where your train really is.</div>
+    ) : null;
   switch (phase.kind) {
     case "board":
       return (

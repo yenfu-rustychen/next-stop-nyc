@@ -71,22 +71,28 @@ export const endRide = () => setTrip({ ride: null });
 
 /** Where the rider is relative to their stop, from the live train (or the last known schedule if it vanished). */
 export function ridePhase(ride: Ride, train: LiveTrain | undefined, nowSec: number): Phase {
-  const upcoming = (train?.upcoming ?? ride.last).filter((u) => u.t >= nowSec - 30);
+  // Live train: trust its own stop list and "stopped at" status. A train running late sits at a station after
+  // its predicted time; dropping that stop by the clock made the screen flip between stations.
+  // No live train (underground): estimate from the last known schedule, dropping stops whose time has passed.
+  const upcoming = train ? train.upcoming : ride.last.filter((u) => u.t >= nowSec - 30);
   const atStation = train && train.status === "at" ? train.next : null;
+  /** Has the train reached this stop? Live: it's stopped there (or a minute overdue). Estimated: due within 20 s. */
+  const reached = (u: { stop: string; t: number }) => atStation === u.stop || (train ? u.t - nowSec <= -60 : u.t - nowSec <= 20);
   if (!upcoming.length) return ride.to && ride.arrived ? { kind: "off", at: ride.to } : { kind: "missed", next: null };
   const next = upcoming[0];
-  // Still waiting on the platform for this train
-  if (complexOf(ride.from).includes(next.stop) && (atStation === next.stop || next.t - nowSec > -20)) {
-    return { kind: "board", at: next.stop, eta: next.t, arrived: atStation === next.stop || next.t - nowSec <= 20 };
+  // Still waiting on the platform: the train hasn't left our station yet (it may still be a few stops away)
+  const boardIdx = upcoming.findIndex((u) => complexOf(ride.from).includes(u.stop));
+  if (boardIdx >= 0) {
+    const b = upcoming[boardIdx];
+    return { kind: "board", at: b.stop, eta: b.t, arrived: boardIdx === 0 && reached(b) };
   }
   if (!ride.to) return { kind: "free", next: next.stop, nextEta: next.t };
   const targets = new Set(complexOf(ride.to));
   const idx = upcoming.findIndex((u) => targets.has(u.stop));
   if (idx === -1) return ride.arrived ? { kind: "off", at: ride.to } : { kind: "missed", next: next.stop };
-  if (idx === 0) {
-    if (atStation === upcoming[0].stop || upcoming[0].t - nowSec <= 20) return { kind: "off", at: upcoming[0].stop };
-    return { kind: "ready", next: next.stop, nextEta: next.t };
-  }
+  if (idx === 0) return reached(next) ? { kind: "off", at: next.stop } : { kind: "ready", next: next.stop, nextEta: next.t };
+  // "Get ready" as soon as the train is at the stop before yours (doors open there), not only once it leaves
+  if (idx === 1 && reached(next)) return { kind: "ready", next: upcoming[1].stop, nextEta: upcoming[1].t };
   return { kind: "stay", next: next.stop, nextEta: next.t, stopsLeft: idx + 1, targetEta: upcoming[idx].t };
 }
 
