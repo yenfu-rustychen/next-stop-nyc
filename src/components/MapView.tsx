@@ -106,6 +106,8 @@ export default function MapView(props: Props) {
       L.current = mod.default ?? mod;
       const Lf = L.current;
       const m = Lf.map(el.current, { zoomControl: false, attributionControl: true, preferCanvas: true, tapTolerance: 20 }).setView([40.735, -73.99], 12);
+      // the "Leaflet" credit link must open in a new tab, never replace the app
+      m.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener noreferrer">Leaflet</a>');
       map.current = m;
       if (latest.current.zoomButtons) Lf.control.zoom({ position: "bottomright" }).addTo(m);
       const theme = latest.current.dark ? TILES.dark : TILES.light;
