@@ -1,16 +1,39 @@
 import { PLACES, type Mood, type Place } from "@/data/places";
 import { planTrip, setNetworkConditions, type NetworkConditions, type Trip } from "@/lib/subway";
-import { nycNow } from "@/lib/time";
+import { dowOf, nycNow } from "@/lib/time";
 
 export type LatLon = { lat: number; lon: number };
 export type Where = LatLon & { label: string };
 export type Walk = "less" | "some" | "lots";
 export type Who = "solo" | "couple" | "friends" | "family";
 
-/** vibe: 0 = tourist classics … 1 = local discoveries */
-export type Prefs = { moods: Mood[]; budget: 0 | 1 | 2 | 3; walk: Walk; who: Who; vibe: number };
+/** Who the app is planning for: a visitor (first-timer hits, the basics explained) or a New Yorker (new and unseen). */
+export type Audience = "visitor" | "local";
 
-export const DEFAULT_PREFS: Prefs = { moods: ["food", "art", "hidden"], budget: 2, walk: "some", who: "solo", vibe: 0.6 };
+/** vibe: 0 = tourist classics … 1 = local discoveries. audience is missing on plans saved before it existed (= visitor). */
+export type Prefs = { moods: Mood[]; budget: 0 | 1 | 2 | 3; walk: Walk; who: Who; vibe: number; audience?: Audience };
+
+export const DEFAULT_PREFS: Prefs = { moods: ["food", "art", "hidden"], budget: 2, walk: "some", who: "solo", vibe: 0.6, audience: "visitor" };
+
+/** Starting point for each audience when they pick it in setup. */
+export const AUDIENCE_PRESETS: Record<Audience, Pick<Prefs, "moods" | "vibe">> = {
+  visitor: { moods: ["iconic", "food", "photo"], vibe: 0.3 },
+  local: { moods: ["food", "hidden", "art"], vibe: 0.8 },
+};
+
+/** One line for the AI write-ups so the tone fits who it's for. */
+export const audienceLine = (prefs: Prefs) =>
+  prefs.audience === "local"
+    ? "They live in NYC: skip the basics, talk like a friend who knows the city."
+    : "They are visiting NYC: friendly, a quick how-to where useful.";
+
+/** Opened within the last year (places carry `since: "YYYY-MM"`). */
+export const isNew = (p: Place) => !!p.since && p.since >= addMonths(nycToday().slice(0, 7), -12);
+function addMonths(ym: string, n: number) {
+  const [y, m] = ym.split("-").map(Number);
+  const d = new Date(Date.UTC(y, m - 1 + n, 1));
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
+}
 
 /** LIVE "Change my mind" reasons */
 export type Mindset = "tired" | "hungry" | "indoors" | "closer" | "weird" | "surprise";
@@ -44,9 +67,17 @@ export function weekOn(p: Place, date = nycToday()) {
   return s?.week ?? p.week;
 }
 
+/** Dated events / seasonal spots: is it on that day at all? (Everything else is always "on".) */
+export function onDate(p: Place, date = nycToday()) {
+  if (!p.on) return true;
+  if (p.on.dates) return p.on.dates.includes(date);
+  return date >= p.on.from && date <= p.on.to && (!p.on.days || p.on.days.includes(dowOf(date)));
+}
+
 /** `date` (YYYY-MM-DD) picks seasonal hours; it defaults to today in NYC. */
 export function isOpen(p: Place, dow: number, fromMin: number, toMin: number, date?: string) {
   if (isTemporarilyClosed(p, date)) return false;
+  if (!onDate(p, date)) return false;
   const week = weekOn(p, date);
   if (week) {
     // late-night spill-over from the previous day (e.g. open until 2 AM)
@@ -117,6 +148,11 @@ function score(p: Place, t: number, travelMin: number, c: Ctx) {
   if (prefs.who === "couple" && p.moods.includes("night") && t >= 18 * 60) s += 2;
   if (c.raining) s += p.indoor ? 3 : -4;
   s += (prefs.vibe - 0.5) * (p.moods.includes("hidden") ? 6 : 0) - (prefs.vibe - 0.5) * (p.moods.includes("iconic") ? 6 : 0);
+  // seasonal things only happen now — and lean toward whoever they suit
+  if (p.collection) s += 4 + (p.audience && p.audience !== "both" && p.audience === (prefs.audience ?? "visitor") ? 2 : 0);
+  // New Yorkers have seen the postcard spots (unless they asked for them) and want what's new; visitors want the classics
+  if (prefs.audience === "local") s += (p.moods.includes("iconic") && !prefs.moods.includes("iconic") ? -4 : 0) + (isNew(p) ? 4 : 0);
+  else s += p.moods.includes("iconic") ? 2 : 0;
   switch (c.mindset) {
     case "tired": s += (p.indoor ? 2 : 0) + (p.moods.includes("coffee") || p.moods.includes("food") ? 3 : 0) - p.mins / 40; break;
     case "hungry": s += p.moods.includes("food") ? 10 : -6; break;

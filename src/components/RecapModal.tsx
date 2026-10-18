@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { buildRecap, type Recap } from "@/lib/recap";
-import { setTrip, useTrip } from "@/lib/store";
+import { getTrip, setTrip, useTrip } from "@/lib/store";
+import { audienceLine } from "@/lib/engine";
 import { fmtDate, fmtMin } from "@/lib/time";
 import { placeArt } from "@/components/ui";
 
@@ -187,7 +188,7 @@ export function RecapModal() {
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
         kind: "recap",
-        context: `${date}. ${recap.rides} subway rides, ${recap.miles} miles, neighborhoods: ${recap.hoods.join(", ")}.${recap.planned ? " (This is the plan, not done yet.)" : ""}`,
+        context: `${date}. ${recap.rides} subway rides, ${recap.miles} miles, neighborhoods: ${recap.hoods.join(", ")}.${recap.planned ? " (This is the plan, not done yet.)" : ""} ${audienceLine(getTrip().prefs)}`,
         stops: recap.places.slice(0, 10).map(({ place, start }) => ({ name: place.name, hood: place.hood, time: fmtMin(start), tip: place.blurb, seen: place.screen?.map((x) => x.title).join(", ") })),
       }),
     })

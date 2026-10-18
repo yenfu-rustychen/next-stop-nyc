@@ -1,5 +1,6 @@
 import verified from "@/data/verified-hours.json";
 import { RESEARCHED } from "@/data/places-researched";
+import { SEASONAL } from "@/data/seasonal";
 
 // Curated NYC places — the personality layer. Hours are approximate local-time
 // windows (24h, close may exceed 24 for after-midnight); always worth a quick check.
@@ -40,6 +41,20 @@ export type Place = {
   closed?: number[];
   /** verified hours per weekday (Sunday..Saturday), each [open, close] or null when closed; overrides hours/closed */
   week?: ([number, number] | null)[];
+  /** dated events and seasonal spots: only on between these dates (YYYY-MM-DD), optionally only on some weekdays or nights */
+  on?: { from: string; to: string; days?: number[]; dates?: string[] };
+  /** seasonal collection it belongs to (Halloween, holidays) */
+  collection?: CollectionId;
+  /** "event" happens at a set time (parade, lighting); "spot" is somewhere to wander while it's on */
+  kind?: "event" | "spot";
+  /** who it's best for, when it leans one way */
+  audience?: "visitor" | "local" | "both";
+  /** where to learn more / get tickets (live events) */
+  url?: string;
+  /** art to show instead of /art/places/{id}.webp (live events use category art) */
+  art?: string;
+  /** opened (or reopened after a big expansion) in this month, "YYYY-MM" — shows a NEW badge for a year */
+  since?: string;
   /** seasonal hours that replace `week` between two dates (MM-DD, inclusive; may wrap the new year) */
   seasons?: Season[];
   /** temporarily closed until this date (YYYY-MM-DD), or "TBD" */
@@ -392,6 +407,8 @@ const RAW: Place[] = [
     blurb: "Greek Revival sailors' home with a Chinese scholar's garden.", tip: "The New York Chinese Scholar's Garden is the hidden gem here." },
 ];
 
+export type CollectionId = "halloween" | "holidays";
+
 export type Season = { from: string; to: string; week: ([number, number] | null)[] };
 
 type Verified = {
@@ -408,8 +425,16 @@ type Verified = {
   gone?: boolean;
 };
 
+/** Recent openings and big reopenings (NEW badge; New Yorkers get them suggested more). */
+const SINCE: Record<string, string> = {
+  "studio-museum": "2025-11",
+  "new-museum": "2026-03",
+  "ny-historical": "2026-06",
+  "shaver-hall": "2026-06",
+};
+
 /** Curated places with verified hours/coordinates applied (see verified-hours.json); permanently closed ones dropped. */
-export const PLACES: Place[] = [...RAW, ...RESEARCHED].flatMap((p) => {
+export const PLACES: Place[] = [...RAW, ...RESEARCHED, ...SEASONAL].map((p) => (SINCE[p.id] ? { ...p, since: SINCE[p.id] } : p)).flatMap((p) => {
   const v = (verified as unknown as Record<string, Verified>)[p.id];
   if (!v) return [p];
   if (v.gone) return [];

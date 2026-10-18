@@ -1,6 +1,7 @@
 "use client";
-import { buildPlan, placeById, reflow, uid, type Prefs, type Stop, type Suggestion } from "@/lib/engine";
+import { audienceLine, buildPlan, placeById, reflow, uid, type Prefs, type Stop, type Suggestion } from "@/lib/engine";
 import { getTrip, setTrip, type TripState } from "@/lib/store";
+import type { Place } from "@/data/places";
 import { dowOf, fmtMin, nycNow } from "@/lib/time";
 import type { SetupValue } from "@/components/TripSetup";
 
@@ -154,7 +155,7 @@ export async function narrate() {
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
         kind: "plan",
-        context: `${new Date(`${s.date}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "long", timeZone: "UTC" })}, starting at ${s.origin.label} ${fmtMin(s.start)}–${fmtMin(s.end)}. Group: ${s.prefs.who}. Into: ${s.prefs.moods.join(", ")}.`,
+        context: `${new Date(`${s.date}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "long", timeZone: "UTC" })}, starting at ${s.origin.label} ${fmtMin(s.start)}–${fmtMin(s.end)}. Group: ${s.prefs.who}. ${audienceLine(s.prefs)} Into: ${s.prefs.moods.join(", ")}.`,
         stops: s.stops.map((x) => {
           const p = placeById.get(x.placeId)!;
           return { name: p.name, hood: p.hood, time: fmtMin(x.start), tip: p.tip, seen: p.screen?.map((s) => `${s.title} (${s.year}): ${s.scene}`).join("; ") };
@@ -194,4 +195,23 @@ export function markPlaceDone(placeId: string) {
   const stop = s.stops.find((x) => x.placeId === placeId && !s.done.includes(x.uid));
   if (stop) markDone(stop.uid);
   else setTrip({ prompt: "onemore" });
+}
+
+/**
+ * Add a seasonal event/spot to the day as a Must-Do at its start time, then rebuild the flexible
+ * stops around it. If it's on another day, switch the plan to that day (keeping prefs and start point).
+ */
+export function addSeasonal(place: Place, date: string) {
+  const s = getTrip();
+  const opens = place.week?.[dowOf(date)]?.[0];
+  const sameDay = s.date === date && s.stops.length > 0;
+  let start = sameDay ? s.start : 11 * 60;
+  let end = sameDay ? s.end : 19 * 60;
+  const at = Math.max(opens != null ? Math.round(opens * 60) : start, date === nycNow().date ? Math.ceil(nycNow().min / 15) * 15 : 0);
+  start = Math.min(start, at);
+  end = Math.max(end, at + place.mins);
+  const stop: Stop = { uid: uid(), placeId: place.id, start: at, mins: place.mins, locked: true };
+  const kept = sameDay ? s.stops.filter((x) => x.placeId !== place.id) : [];
+  setTrip({ date, start, end, stops: [...kept, stop].sort((a, b) => a.start - b.start), ...(sameDay ? {} : { done: [], doneAt: {} }), onboarded: true });
+  regenerate(getTrip().prefs, { message: `Added ${place.name}` });
 }

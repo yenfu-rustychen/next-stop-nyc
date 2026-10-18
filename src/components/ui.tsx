@@ -175,9 +175,27 @@ export const stationName = (id: string) => stationById.get(id)?.name ?? id;
 /** Poster illustration for a curated place (generated with Higgsfield). */
 export const placeArt = (id: string) => `/art/places/${id}.webp`;
 
-export function PlaceArt({ id, name, className = "" }: { id: string; name: string; className?: string }) {
-  // eslint-disable-next-line @next/next/no-img-element
-  return <img src={placeArt(id)} alt={`Illustration of ${name}`} loading="lazy" decoding="async" className={`object-cover ${className}`} />;
+/** Small "NEW" tag for places that opened in the last year. */
+export function NewBadge() {
+  return <span className="ml-1.5 inline-block translate-y-[-2px] rounded bg-warn px-1.5 py-px align-middle text-[10px] font-extrabold tracking-[0.12em] text-white">NEW</span>;
+}
+
+export const FALLBACK_ART = "/art/events/generic.webp";
+
+export function PlaceArt({ id, name, art, className = "" }: { id: string; name: string; art?: string; className?: string }) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={art ?? placeArt(id)}
+      alt={`Illustration of ${name}`}
+      loading="lazy"
+      decoding="async"
+      onError={(e) => {
+        if (!e.currentTarget.src.endsWith(FALLBACK_ART)) e.currentTarget.src = FALLBACK_ART;
+      }}
+      className={`object-cover ${className}`}
+    />
+  );
 }
 
 /** "As seen in" credits for film and TV locations. */

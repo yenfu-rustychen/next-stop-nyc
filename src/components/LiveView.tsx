@@ -4,15 +4,17 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { BottomSheet, type Snap } from "@/components/BottomSheet";
 import { legsRouteLines, stationPt, tripRouteLines } from "@/lib/routeLines";
 import type { MapHandle, RouteLine } from "@/components/MapView";
-import { MOODS, type Mood, type Place } from "@/data/places";
-import { hoursLabel, isTemporarilyClosed, nearStation, oneMoreStop, placeById, stopsRidden, suggest, travel, type Mindset, type Suggestion, type Where } from "@/lib/engine";
+import { MOODS, type CollectionId, type Mood, type Place } from "@/data/places";
+import { CollectionSheet, SeasonCard } from "@/components/Season";
+import { audienceLine, hoursLabel, isNew, isTemporarilyClosed, nearStation, oneMoreStop, placeById, stopsRidden, suggest, travel, type Mindset, type Suggestion, type Where } from "@/lib/engine";
 import { commitLive, currentStop, isToday, markDone, nextCommitment, nextStopAfter, splitByNow, wrapUpReady } from "@/lib/actions";
 import { arrivalsAt, requestLocation, useClock, useLiveTrains, useWeather, type LiveTrain } from "@/lib/hooks";
-import { setTrip, useTrip } from "@/lib/store";
+import { getTrip, setTrip, useTrip } from "@/lib/store";
 import { useOfflineStatus } from "@/lib/offline";
+import { eventArt, eventPlace, eventsNear, useEvents } from "@/lib/events";
 import { LINE_CHIPS, directionLabel, legStations, nearestStations, routeLabel, stationById, type Leg } from "@/lib/subway";
-import { fmtDur, fmtMin, nycNow, sunsetMin } from "@/lib/time";
-import { AlertCard, Bullet, Chip, PlaceArt, ScreenCredits, priceLabel, stationName } from "@/components/ui";
+import { fmtDate, fmtDur, fmtMin, nycNow, sunsetMin } from "@/lib/time";
+import { AlertCard, Bullet, Chip, NewBadge, PlaceArt, ScreenCredits, priceLabel, stationName } from "@/components/ui";
 import { PLACES } from "@/data/places";
 import { RideSheet } from "@/components/RideSheet";
 import { LiveCam, NearbyCam } from "@/components/LiveCam";
@@ -186,6 +188,13 @@ export function LiveView() {
   }, [wrapUp, ride, trip.recapOffered, trip.date]);
 
   const offline = useOfflineStatus();
+  const [season, setSeason] = useState<CollectionId | null>(null);
+  const takeMeTo = (place: Place, label: string) => {
+    const t = travel(origin, place);
+    const arrive = now.min + t.min;
+    setSheet({ kind: "results", list: [{ place, trip: t, arrive, leave: arrive + place.mins }], idx: 0, rebuild: false, label });
+    setSnap("half");
+  };
   const here = currentStop(trip);
 
   return (
@@ -335,6 +344,21 @@ export function LiveView() {
         </div>
       )}
 
+      {season && (
+        <CollectionSheet
+          id={season}
+          dark
+          onClose={() => setSeason(null)}
+          action={{
+            label: (_p, next) => (next === now.date ? "Take me there" : `On ${fmtDate(next)}`),
+            enabled: (_p, next) => next === now.date,
+            run: (p) => {
+              setSeason(null);
+              takeMeTo(p, "In season");
+            },
+          }}
+        />
+      )}
       <BottomSheet snap={snap} onSnap={setSnap} onHeight={setSheetPx} resetKey={ride ? "ride" : `${sheet.kind}:${"idx" in sheet ? sheet.idx : ""}:${"id" in sheet ? sheet.id : ""}`}>
             {ride && <RideSheet ride={ride} trains={trains} nowSec={nowSec} />}
             {!ride && sheet.kind === "alerts" && <AlertsSheet focus={focusRoute} onBack={() => setSheet({ kind: "home" })} />}
@@ -363,11 +387,9 @@ export function LiveView() {
                 here={here}
                 onDone={(uid) => markDone(uid)}
                 origin={origin}
-                onPlace={(place) => {
-                  const t = travel(origin, place);
-                  const arrive = now.min + t.min;
-                  setSheet({ kind: "results", list: [{ place, trip: t, arrive, leave: arrive + place.mins }], idx: 0, rebuild: false, label: "Scene spot" });
-                }}
+                onPlace={(place) => takeMeTo(place, "Scene spot")}
+                onEvent={(place) => takeMeTo(place, "Happening now")}
+                onSeason={setSeason}
                 board={board}
                 station={homeStation?.id}
                 hasPlan={isToday(trip) && trip.stops.length > 0}
@@ -491,6 +513,8 @@ function Home({
   station,
   hasPlan,
   wrapUp,
+  onSeason,
+  onEvent,
   mystery,
   setMystery,
   onAsk,
@@ -504,6 +528,8 @@ function Home({
   station?: string;
   hasPlan: boolean;
   wrapUp: boolean;
+  onSeason: (id: CollectionId) => void;
+  onEvent: (p: Place) => void;
   mystery: boolean;
   setMystery: (b: boolean) => void;
   onAsk: (label: string, o: { moods?: Mood[]; free?: boolean; mindset?: Mindset; rebuild?: boolean }) => void;
@@ -521,6 +547,7 @@ function Home({
           <span className="text-xl">→</span>
         </button>
       )}
+      <SeasonCard dark onOpen={onSeason} />
       {here && herePlace && (
         <div className="flex items-center gap-3 rounded-3xl bg-night-2 p-3 ring-1 ring-night-line">
           <PlaceArt id={herePlace.id} name={herePlace.name} className="h-12 w-14 shrink-0 rounded-xl" />
@@ -559,6 +586,7 @@ function Home({
         </div>
       </div>
 
+      <HappeningNow origin={origin} onEvent={onEvent} />
       <SceneSpots origin={origin} onPlace={onPlace} />
 
       {hasPlan && (
@@ -696,13 +724,21 @@ function Results({
           <h2 className="text-[26px] leading-tight font-bold">Somewhere {sug.trip.min} min away. 🕵️</h2>
         ) : (
           <>
-            <PlaceArt id={p.id} name={p.name} className="mb-3 block aspect-[16/8] w-full rounded-3xl" />
-            <h2 className="text-[26px] leading-tight font-bold">{p.name}</h2>
+            <PlaceArt id={p.id} name={p.name} art={p.art} className="mb-3 block aspect-[16/8] w-full rounded-3xl" />
+            <h2 className="text-[26px] leading-tight font-bold">
+              {p.name}
+              {isNew(p) && <NewBadge />}
+            </h2>
             <div className="text-sm text-white/60">
               {p.hood} · {priceLabel(p.price)} · ~{fmtDur(sug.leave - sug.arrive)} there
               <span className="block text-white/45">🕐 Today {hoursLabel(p, nycNow().dow)}</span>
             </div>
             <p className="mt-2 text-[15px] leading-snug">{pitch ?? p.blurb}</p>
+            {p.url && (
+              <a href={p.url} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-[14px] font-semibold text-[#7fb6ff]">
+                Details &amp; tickets ↗
+              </a>
+            )}
             {p.screen && (
               <div className="mt-3">
                 <ScreenCredits screen={p.screen} dark />
@@ -923,7 +959,7 @@ function useLivePitch(sug: Suggestion | null | undefined, trains: LiveTrain[], n
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
         kind: "live",
-        context: `It's ${fmtMin(nycNow().min)}.`,
+        context: `It's ${fmtMin(nycNow().min)}. ${audienceLine(getTrip().prefs)}`,
         stops: [{ name: sug.place.name, hood: sug.place.hood, tip: sug.place.tip, how, seen: sug.place.screen?.map((x) => `${x.title} (${x.year}): ${x.scene}`).join("; ") }],
       }),
     })
@@ -1023,6 +1059,47 @@ function CamSheet({ cam, onBack, onPlace }: { cam?: import("@/lib/cams").Cam; on
 }
 
 /** Film & TV locations, closest first — tap one to get there. */
+/** Festivals, shows, park events: on now or starting soon, within ~30 min on foot. */
+function HappeningNow({ origin, onEvent }: { origin: Where; onEvent: (p: Place) => void }) {
+  const events = useEvents();
+  const [all, setAll] = useState(false);
+  const now = nycNow();
+  const tick = Math.floor(now.min / 5); // re-check every 5 minutes
+  const near = useMemo(() => eventsNear(events, origin, now.date, tick * 5), [events, origin, now.date, tick]);
+  if (!near.length) return null;
+  const list = all ? near : near.slice(0, 4);
+  return (
+    <div>
+      <div className="mb-2 flex items-baseline justify-between">
+        <div className="text-[11px] font-bold tracking-[0.14em] text-white/50 uppercase">⚡ Happening now · near you</div>
+        <div className="text-[11px] text-white/40">{near.length} on</div>
+      </div>
+      <div className="space-y-2">
+        {list.map(({ e, m, status }) => (
+          <button key={e.id} type="button" onClick={() => onEvent(eventPlace(e))} className="flex w-full items-center gap-3 rounded-2xl bg-night-2 p-2.5 text-left ring-1 ring-night-line">
+            <PlaceArt id={e.id} name={e.title} art={eventArt(e)} className="h-14 w-16 shrink-0 rounded-xl" />
+            <div className="min-w-0 flex-1">
+              <div className={`text-[11px] font-bold tracking-[0.1em] uppercase ${status === "now" ? "text-go" : "text-[#ffb46b]"}`}>
+                {status === "now" ? (e.start == null ? "On today" : `On now${e.end ? ` · until ${fmtMin(e.end)}` : ""}`) : `Starts ${fmtMin(e.start!)}`}
+                {e.halloween ? " · 🎃" : ""}
+              </div>
+              <div className="truncate text-[14px] font-semibold">{e.title}</div>
+              <div className="truncate text-[12px] text-white/50">
+                {e.venue} · {Math.max(1, Math.round((m * 1.3) / 80))} min walk{e.free ? " · Free" : e.priceFrom ? ` · from $${Math.round(e.priceFrom)}` : ""}
+              </div>
+            </div>
+          </button>
+        ))}
+      </div>
+      {near.length > 4 && (
+        <button type="button" onClick={() => setAll(!all)} className="mt-2 w-full rounded-full py-2 text-[13px] font-semibold text-white/70 ring-1 ring-night-line">
+          {all ? "Show less" : `Show all ${near.length}`}
+        </button>
+      )}
+    </div>
+  );
+}
+
 function SceneSpots({ origin, onPlace }: { origin: Where; onPlace: (p: Place) => void }) {
   const spots = useMemo(
     () =>

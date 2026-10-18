@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { MOODS, type Mood } from "@/data/places";
-import type { Prefs, Where } from "@/lib/engine";
+import { AUDIENCE_PRESETS, type Audience, type Prefs, type Where } from "@/lib/engine";
 import { addDays, fmtDate, fmtMin, nycNow } from "@/lib/time";
 import { Chip, Label, Segmented } from "@/components/ui";
 import { LocationPicker } from "@/components/LocationPicker";
@@ -34,6 +34,34 @@ export function TripSetup({
 
   return (
     <div className="space-y-6">
+      <section>
+        <Label>You are</Label>
+        <div className="grid grid-cols-2 gap-2">
+          {(
+            [
+              ["visitor", "🧳", "Visiting NYC", "The classics, made easy"],
+              ["local", "🗽", "A New Yorker", "New spots & hidden corners"],
+            ] as const
+          ).map(([a, emoji, title, sub]) => {
+            const on = (v.prefs.audience ?? "visitor") === a;
+            return (
+              <button
+                key={a}
+                type="button"
+                aria-pressed={on}
+                onClick={() => !on && setPrefs({ audience: a as Audience, ...AUDIENCE_PRESETS[a as Audience] })}
+                className={`rounded-2xl px-3.5 py-3 text-left ring-1 transition-colors ${on ? "bg-ink text-white ring-ink" : "bg-white ring-line"}`}
+              >
+                <span className="block text-[15px] font-bold">
+                  {emoji} {title}
+                </span>
+                <span className={`block text-[12px] ${on ? "text-white/70" : "text-muted"}`}>{sub}</span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
       <section>
         <Label>Starting from</Label>
         <LocationPicker value={v.origin} onChange={(origin) => set({ origin })} />
