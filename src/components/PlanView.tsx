@@ -2,7 +2,7 @@
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useState } from "react";
 import { MOODS } from "@/data/places";
-import { alternatives, placeById, reflow, travel, uid, type Stop } from "@/lib/engine";
+import { alternatives, hoursLabel, placeById, reflow, travel, uid, type Stop } from "@/lib/engine";
 import { currentStop, editStops, extendDay, generatePlan, isToday, markDone, regenerate } from "@/lib/actions";
 import { setTrip, useTrip } from "@/lib/store";
 import { dowOf, fmtDate, fmtDur, fmtMin, nycNow } from "@/lib/time";
@@ -78,7 +78,7 @@ export function PlanView({ onGoLive }: { onGoLive: () => void }) {
           }}
         />
       )}
-      <div className="sticky bottom-0 z-10 bg-gradient-to-t from-paper via-paper to-transparent px-4 pt-4 pb-[max(16px,env(safe-area-inset-bottom))]">
+      <div className="sticky bottom-0 z-10 mt-auto bg-gradient-to-t from-paper via-paper to-transparent px-4 pt-4 pb-[max(12px,calc(env(safe-area-inset-bottom)-8px))]">
         <button type="button" onClick={onGoLive} className="pulse-go w-full rounded-full bg-go py-4 text-[15px] font-bold text-white">
           {isToday(trip) ? "GO LIVE →" : "Preview LIVE →"}
         </button>
@@ -300,6 +300,7 @@ function Timeline({ focusUid }: { focusUid: string | null }) {
                       </div>
                       <div className="mt-0.5 text-[13px] text-muted">
                         {p.hood} · {fmtDur(s.mins)} · {priceLabel(p.price)} · {p.moods.slice(0, 3).map((m) => MOODS.find((x) => x.id === m)?.emoji).join(" ")}
+                        <span className="block">🕐 {hoursLabel(p, dowOf(trip.date))}</span>
                       </div>
                     </div>
                     {s.spontaneous && <span className="shrink-0 rounded-full bg-warn px-2 py-0.5 text-[10px] font-bold text-white uppercase">spontaneous</span>}

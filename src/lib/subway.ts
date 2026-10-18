@@ -4,20 +4,34 @@ export type Route = { id: string; name: string; color: string; text: string };
 export type Station = { id: string; name: string; lat: number; lon: number; routes: string[] };
 export type Dir = "N" | "S";
 
-export const ROUTES = data.routes as Route[];
+// The Staten Island Ferry isn't in the subway GTFS, but it's how you reach Staten Island:
+// model it as a two-stop "line" between South Ferry and St. George (25 min ride).
+const FERRY: Route = { id: "FERRY", name: "Staten Island Ferry", color: "#ff6319", text: "#ffffff" };
+const FERRY_SEC = 25 * 60;
+/** extra average wait for a boat (runs every 15–30 min) on top of the usual boarding wait */
+const FERRY_WAIT = 10 * 60;
+
+export const ROUTES = [...(data.routes as Route[]), FERRY];
 export const STATIONS = data.stations as Station[];
-export const SHAPES = data.shapes as unknown as Record<string, [number, number][]>;
-const PATTERNS = data.patterns as Record<string, string[]>;
-const EDGES = data.edges as unknown as [string, Dir, string, string, number][];
+export const SHAPES: Record<string, [number, number][]> = {
+  ...(data.shapes as unknown as Record<string, [number, number][]>),
+  FERRY: [[40.7013, -74.013], [40.6905, -74.0305], [40.6655, -74.0525], [40.6437, -74.0723]] as [number, number][],
+};
+const PATTERNS: Record<string, string[]> = { ...(data.patterns as Record<string, string[]>), "FERRY|S": ["142", "S31"], "FERRY|N": ["S31", "142"] };
+const EDGES = [
+  ...(data.edges as unknown as [string, Dir, string, string, number][]),
+  ["FERRY", "S", "142", "S31", FERRY_SEC],
+  ["FERRY", "N", "S31", "142", FERRY_SEC],
+] as [string, Dir, string, string, number][];
 const TRANSFERS = data.transfers as unknown as [string, string, number][];
 
 export const routeById = new Map(ROUTES.map((r) => [r.id, r]));
 export const stationById = new Map(STATIONS.map((s) => [s.id, s]));
 
 /** Line chips shown in the UI, one per service (shuttles grouped as S). */
-export const LINE_CHIPS = ROUTES.filter((r) => !["FS", "H", "SI"].includes(r.id));
+export const LINE_CHIPS = ROUTES.filter((r) => !["FS", "H", "SI", "FERRY"].includes(r.id));
 
-export const routeLabel = (id: string) => (["GS", "FS", "H"].includes(id) ? "S" : id === "SI" ? "SIR" : id);
+export const routeLabel = (id: string) => (["GS", "FS", "H"].includes(id) ? "S" : id === "SI" ? "SIR" : id === "FERRY" ? "⛴" : id);
 
 // ── geometry
 export function meters(aLat: number, aLon: number, bLat: number, bLon: number) {
@@ -46,7 +60,7 @@ export function terminalName(route: string, dir: Dir) {
 }
 
 // Lines where N/S doesn't read as uptown/downtown to a rider
-const CROSSTOWN = new Set(["L", "G", "7", "J", "Z", "GS", "FS", "H", "SI"]);
+const CROSSTOWN = new Set(["L", "G", "7", "J", "Z", "GS", "FS", "H", "SI", "FERRY"]);
 
 /** Rider-facing direction, e.g. "Downtown · to Whitehall St" or "to Flushing-Main St". */
 export function directionLabel(route: string, dir: Dir) {
@@ -168,7 +182,7 @@ export function shortestFrom(origins: { station: string; sec: number }[]) {
       } else {
         if (!edgeOpen(e.route, st, e.to)) continue;
         nk = `${e.to}|${e.route}`;
-        nd = d + e.sec + (cur === e.route ? 0 : BOARD_WAIT + (conditions.penalty.get(e.route) ?? 0));
+        nd = d + e.sec + (cur === e.route ? 0 : BOARD_WAIT + (e.route === "FERRY" ? FERRY_WAIT : 0) + (conditions.penalty.get(e.route) ?? 0));
       }
       if (nd < (dist.get(nk) ?? Infinity)) {
         dist.set(nk, nd);

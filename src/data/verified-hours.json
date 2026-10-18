@@ -1,0 +1,4086 @@
+{
+ "katz": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://katzsdelicatessen.com/address",
+  "note": "Mon-Thu 8am-11pm; open 24h from Fri 8am through Sun 11pm",
+  "week": [
+   [
+    0,
+    23
+   ],
+   [
+    8,
+    23
+   ],
+   [
+    8,
+    23
+   ],
+   [
+    8,
+    23
+   ],
+   [
+    8,
+    23
+   ],
+   [
+    8,
+    24
+   ],
+   [
+    0,
+    24
+   ]
+  ]
+ },
+ "russ": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://shop.russanddaughters.com/locations",
+  "note": "Houston St shop open daily 8am-4pm (closes earlier than our guess)",
+  "week": [
+   [
+    8,
+    16
+   ],
+   [
+    8,
+    16
+   ],
+   [
+    8,
+    16
+   ],
+   [
+    8,
+    16
+   ],
+   [
+    8,
+    16
+   ],
+   [
+    8,
+    16
+   ],
+   [
+    8,
+    16
+   ]
+  ]
+ },
+ "tenement": {
+  "checked": "2026-10-18",
+  "confidence": "medium",
+  "source": "https://www.tenement.org/plan-your-visit/",
+  "note": "Visitor center 103 Orchard; Tue-Thu close 5pm; buildings by guided tour only, book ahead",
+  "week": [
+   [
+    10,
+    18
+   ],
+   [
+    10,
+    18
+   ],
+   [
+    10,
+    17
+   ],
+   [
+    10,
+    17
+   ],
+   [
+    10,
+    17
+   ],
+   [
+    10,
+    18
+   ],
+   [
+    10,
+    18
+   ]
+  ]
+ },
+ "economy-candy": {
+  "checked": "2026-10-18",
+  "confidence": "medium",
+  "source": "https://www.yelp.com/biz/economy-candy-new-york",
+  "note": "Daily 11am-6pm per Yelp/Apple Maps; official site lists no hours",
+  "week": [
+   [
+    11,
+    18
+   ],
+   [
+    11,
+    18
+   ],
+   [
+    11,
+    18
+   ],
+   [
+    11,
+    18
+   ],
+   [
+    11,
+    18
+   ],
+   [
+    11,
+    18
+   ],
+   [
+    11,
+    18
+   ]
+  ]
+ },
+ "doyers": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://en.wikipedia.org/wiki/Doyers_Street",
+  "note": "Public street",
+  "always": true
+ },
+ "nomwah": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://nomwah.com/chinatown/",
+  "note": "Open every day 11am-9pm incl. holidays",
+  "week": [
+   [
+    11,
+    21
+   ],
+   [
+    11,
+    21
+   ],
+   [
+    11,
+    21
+   ],
+   [
+    11,
+    21
+   ],
+   [
+    11,
+    21
+   ],
+   [
+    11,
+    21
+   ],
+   [
+    11,
+    21
+   ]
+  ]
+ },
+ "columbus-park": {
+  "checked": "2026-10-18",
+  "confidence": "medium",
+  "source": "https://www.nycgovparks.org/facilities/playgrounds/316",
+  "note": "NYC Parks lists 6am-1am (playground page); Apple/TripAdvisor show 8am-8pm, check posted signs",
+  "week": [
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ]
+  ]
+ },
+ "ciaf": {
+  "checked": "2026-10-18",
+  "confidence": "medium",
+  "source": "https://www.thedailymeal.com/chinatown-ice-cream-factory/",
+  "note": "65 Bayard St; daily 11am-10pm per multiple listings",
+  "week": [
+   [
+    11,
+    22
+   ],
+   [
+    11,
+    22
+   ],
+   [
+    11,
+    22
+   ],
+   [
+    11,
+    22
+   ],
+   [
+    11,
+    22
+   ],
+   [
+    11,
+    22
+   ],
+   [
+    11,
+    22
+   ]
+  ]
+ },
+ "mcsorleys": {
+  "checked": "2026-10-18",
+  "confidence": "medium",
+  "source": "https://punchdrink.com/venues/mcsorleys-old-ale-house/",
+  "note": "Mon-Sat 11am-1am, Sun 1pm-1am; cash only",
+  "week": [
+   [
+    13,
+    25
+   ],
+   [
+    11,
+    25
+   ],
+   [
+    11,
+    25
+   ],
+   [
+    11,
+    25
+   ],
+   [
+    11,
+    25
+   ],
+   [
+    11,
+    25
+   ],
+   [
+    11,
+    25
+   ]
+  ]
+ },
+ "veselka": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://www.veselka.com/pages/locations",
+  "note": "Mon-Thu 9am-midnight; Fri 9am open overnight, Sat 24h, Sun closes 11pm",
+  "week": [
+   [
+    0,
+    23
+   ],
+   [
+    9,
+    24
+   ],
+   [
+    9,
+    24
+   ],
+   [
+    9,
+    24
+   ],
+   [
+    9,
+    24
+   ],
+   [
+    9,
+    24
+   ],
+   [
+    0,
+    24
+   ]
+  ]
+ },
+ "tompkins": {
+  "checked": "2026-10-18",
+  "confidence": "medium",
+  "source": "https://www.mypacer.com/parks/111085/tompkins-square-park-new-york",
+  "note": "Posted 6am-midnight per most sources (some say 1am)",
+  "week": [
+   [
+    6,
+    24
+   ],
+   [
+    6,
+    24
+   ],
+   [
+    6,
+    24
+   ],
+   [
+    6,
+    24
+   ],
+   [
+    6,
+    24
+   ],
+   [
+    6,
+    24
+   ],
+   [
+    6,
+    24
+   ]
+  ]
+ },
+ "washsq": {
+  "checked": "2026-10-18",
+  "confidence": "medium",
+  "source": "https://maps.apple.com/place?place-id=I65F59D82BC27B347",
+  "note": "NYC park hours 6am-1am (not 24h); playground 7am-9pm",
+  "week": [
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ]
+  ]
+ },
+ "joes": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://www.yelp.com/biz/joes-pizza-new-york-4",
+  "note": "Sun-Thu 10am-3am, Fri-Sat 10am-4am (Apple Maps + Yelp agree)",
+  "week": [
+   [
+    10,
+    27
+   ],
+   [
+    10,
+    27
+   ],
+   [
+    10,
+    27
+   ],
+   [
+    10,
+    27
+   ],
+   [
+    10,
+    27
+   ],
+   [
+    10,
+    28
+   ],
+   [
+    10,
+    28
+   ]
+  ]
+ },
+ "reggio": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://www.caffereggio.com/location/",
+  "note": "Sun-Thu 9am-3am, Fri-Sat 9am-4:30am",
+  "week": [
+   [
+    9,
+    27
+   ],
+   [
+    9,
+    27
+   ],
+   [
+    9,
+    27
+   ],
+   [
+    9,
+    27
+   ],
+   [
+    9,
+    27
+   ],
+   [
+    9,
+    28.5
+   ],
+   [
+    9,
+    28.5
+   ]
+  ]
+ },
+ "comedy-cellar": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://www.comedycellar.com/",
+  "note": "Show-based: Mon-Wed 7:30/9:30/11:30pm; Thu 6:45-10:45pm; Fri-Sat 6:45pm-12:30am shows; Sun 7/9/11pm plus 1:30pm matinee. Reservations advised",
+  "week": [
+   [
+    19,
+    24.5
+   ],
+   [
+    19.5,
+    25
+   ],
+   [
+    19.5,
+    25
+   ],
+   [
+    19.5,
+    25
+   ],
+   [
+    18.75,
+    24.25
+   ],
+   [
+    18.75,
+    26
+   ],
+   [
+    18.75,
+    26
+   ]
+  ]
+ },
+ "vanguard": {
+  "checked": "2026-10-18",
+  "confidence": "medium",
+  "source": "https://setlist.fm/venue/village-vanguard-new-york-ny-usa-53d087cd.html",
+  "note": "Sets 8pm & 10pm nightly, doors ~7pm; Mondays Vanguard Jazz Orchestra; tickets advised",
+  "week": [
+   [
+    19,
+    24
+   ],
+   [
+    19,
+    24
+   ],
+   [
+    19,
+    24
+   ],
+   [
+    19,
+    24
+   ],
+   [
+    19,
+    24
+   ],
+   [
+    19,
+    24
+   ],
+   [
+    19,
+    24
+   ]
+  ]
+ },
+ "smalls": {
+  "checked": "2026-10-18",
+  "confidence": "medium",
+  "source": "https://www.smallslive.com/",
+  "note": "Sets from 6pm, late jam ~11:45pm-4am nightly; Sunday afternoon jam 2-5:15pm",
+  "week": [
+   [
+    14,
+    28
+   ],
+   [
+    18,
+    28
+   ],
+   [
+    18,
+    28
+   ],
+   [
+    18,
+    28
+   ],
+   [
+    18,
+    28
+   ],
+   [
+    18,
+    28
+   ],
+   [
+    18,
+    28
+   ]
+  ]
+ },
+ "strand": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://www.strandbooks.com/hours-locations",
+  "note": "Daily 10am-9pm; Rare Book Room shorter hours",
+  "week": [
+   [
+    10,
+    21
+   ],
+   [
+    10,
+    21
+   ],
+   [
+    10,
+    21
+   ],
+   [
+    10,
+    21
+   ],
+   [
+    10,
+    21
+   ],
+   [
+    10,
+    21
+   ],
+   [
+    10,
+    21
+   ]
+  ]
+ },
+ "greenmarket": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://grownyc.org/locations/union-square-greenmarket/",
+  "note": "Mon/Wed/Fri/Sat 8am-6pm year-round",
+  "week": [
+   null,
+   [
+    8,
+    18
+   ],
+   null,
+   [
+    8,
+    18
+   ],
+   null,
+   [
+    8,
+    18
+   ],
+   [
+    8,
+    18
+   ]
+  ]
+ },
+ "housing-works": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://housingworks.org/locations/bookstore-cafe",
+  "note": "Mon-Sat 11am-7pm, Sun 11am-5pm; cafe limited menu",
+  "week": [
+   [
+    11,
+    17
+   ],
+   [
+    11,
+    19
+   ],
+   [
+    11,
+    19
+   ],
+   [
+    11,
+    19
+   ],
+   [
+    11,
+    19
+   ],
+   [
+    11,
+    19
+   ],
+   [
+    11,
+    19
+   ]
+  ]
+ },
+ "mmuseumm": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://www.mmuseumm.com/",
+  "note": "Weekends only, Sat-Sun 11am-6pm (4 Cortlandt Alley); exhibits visible through windows anytime",
+  "week": [
+   [
+    11,
+    18
+   ],
+   null,
+   null,
+   null,
+   null,
+   null,
+   [
+    11,
+    18
+   ]
+  ]
+ },
+ "bk-bridge": {
+  "checked": "2026-10-18",
+  "confidence": "medium",
+  "source": "https://freetoursbyfoot.com/walking-the-brooklyn-bridge/",
+  "note": "Walkway open 24h; Manhattan entrance at Centre St/Park Row",
+  "always": true
+ },
+ "ferry": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://www.amny.com/transit/staten-island-ferry-to-run-every-30-minutes-24-hours-a-day-1-10175588",
+  "note": "Runs 24/7, free; Whitehall Terminal",
+  "always": true
+ },
+ "elevated-acre": {
+  "checked": "2026-10-18",
+  "confidence": "medium",
+  "source": "https://apops.mas.org/pops/m010025/",
+  "note": "POPS: Oct 1-Apr 30 8am-8pm; May 1-Sep 30 7am-10pm",
+  "week": [
+   [
+    8,
+    20
+   ],
+   [
+    8,
+    20
+   ],
+   [
+    8,
+    20
+   ],
+   [
+    8,
+    20
+   ],
+   [
+    8,
+    20
+   ],
+   [
+    8,
+    20
+   ],
+   [
+    8,
+    20
+   ]
+  ]
+ },
+ "911": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://www.911memorial.org/visit",
+  "note": "Memorial plaza open daily 8am-8pm (not 24h); Museum Wed-Mon 9am-7pm, timed tickets",
+  "week": [
+   [
+    8,
+    20
+   ],
+   [
+    8,
+    20
+   ],
+   [
+    8,
+    20
+   ],
+   [
+    8,
+    20
+   ],
+   [
+    8,
+    20
+   ],
+   [
+    8,
+    20
+   ],
+   [
+    8,
+    20
+   ]
+  ]
+ },
+ "highline": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://www.thehighline.org/visit",
+  "note": "Apr 1-Nov 30 7am-10pm; Dec 1-Mar 31 7am-8pm",
+  "week": [
+   [
+    7,
+    22
+   ],
+   [
+    7,
+    22
+   ],
+   [
+    7,
+    22
+   ],
+   [
+    7,
+    22
+   ],
+   [
+    7,
+    22
+   ],
+   [
+    7,
+    22
+   ],
+   [
+    7,
+    22
+   ]
+  ]
+ },
+ "little-island": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://littleisland.org/",
+  "note": "Opens 6am daily; fall closing 11pm (summer midnight, Nov-onward ~9pm)",
+  "week": [
+   [
+    6,
+    23
+   ],
+   [
+    6,
+    23
+   ],
+   [
+    6,
+    23
+   ],
+   [
+    6,
+    23
+   ],
+   [
+    6,
+    23
+   ],
+   [
+    6,
+    23
+   ],
+   [
+    6,
+    23
+   ]
+  ]
+ },
+ "whitney": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://whitney.org/visit",
+  "note": "Closed Tue; Fri until 10pm (pay-what-you-wish evening)",
+  "week": [
+   [
+    10.5,
+    18
+   ],
+   [
+    10.5,
+    18
+   ],
+   null,
+   [
+    10.5,
+    18
+   ],
+   [
+    10.5,
+    18
+   ],
+   [
+    10.5,
+    22
+   ],
+   [
+    10.5,
+    18
+   ]
+  ]
+ },
+ "chelsea-market": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://www.chelseamarket.com/",
+  "note": "Concourse 7am-10pm; vendors set own hours",
+  "week": [
+   [
+    7,
+    22
+   ],
+   [
+    7,
+    22
+   ],
+   [
+    7,
+    22
+   ],
+   [
+    7,
+    22
+   ],
+   [
+    7,
+    22
+   ],
+   [
+    7,
+    22
+   ],
+   [
+    7,
+    22
+   ]
+  ]
+ },
+ "chelsea-galleries": {
+  "checked": "2026-10-18",
+  "confidence": "medium",
+  "source": "https://away.mta.info/articles/exploring-chelsea-manhattan-gallery-district/",
+  "note": "Most galleries Tue-Sat 10am-6pm; many closed Sat in summer; hours vary by gallery",
+  "week": [
+   null,
+   null,
+   [
+    10,
+    18
+   ],
+   [
+    10,
+    18
+   ],
+   [
+    10,
+    18
+   ],
+   [
+    10,
+    18
+   ],
+   [
+    10,
+    18
+   ]
+  ]
+ },
+ "madsq": {
+  "checked": "2026-10-18",
+  "confidence": "medium",
+  "source": "https://www.yelp.com/biz/madison-square-park-new-york",
+  "note": "6am-11pm per Yelp; some sources say midnight",
+  "week": [
+   [
+    6,
+    23
+   ],
+   [
+    6,
+    23
+   ],
+   [
+    6,
+    23
+   ],
+   [
+    6,
+    23
+   ],
+   [
+    6,
+    23
+   ],
+   [
+    6,
+    23
+   ],
+   [
+    6,
+    23
+   ]
+  ]
+ },
+ "ktown": {
+  "checked": "2026-10-18",
+  "confidence": "medium",
+  "source": "https://www.nyctourism.com/restaurants/kun-jip/",
+  "note": "Street; restaurants mostly ~11am-2am, some 24h (Gammeeok, Kunjip)",
+  "always": true
+ },
+ "morgan": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://www.themorgan.org/visit",
+  "note": "Closed Mon; Fri until 8pm",
+  "week": [
+   [
+    10.5,
+    17
+   ],
+   null,
+   [
+    10.5,
+    17
+   ],
+   [
+    10.5,
+    17
+   ],
+   [
+    10.5,
+    17
+   ],
+   [
+    10.5,
+    20
+   ],
+   [
+    10.5,
+    17
+   ]
+  ]
+ },
+ "grand-central": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://www.grandcentralterminal.com/visit",
+  "note": "Terminal open daily 5:15am-2am (not 24h); shops vary",
+  "week": [
+   [
+    5.25,
+    26
+   ],
+   [
+    5.25,
+    26
+   ],
+   [
+    5.25,
+    26
+   ],
+   [
+    5.25,
+    26
+   ],
+   [
+    5.25,
+    26
+   ],
+   [
+    5.25,
+    26
+   ],
+   [
+    5.25,
+    26
+   ]
+  ]
+ },
+ "bryant": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://bryantpark.org/the-park/hours-and-directions",
+  "note": "Park Oct 7am-10pm (May-Sep to 11pm); NYPL Schwarzman Bldg Mon-Sat ~10am-6pm (Tue/Wed to 8pm)",
+  "week": [
+   [
+    7,
+    22
+   ],
+   [
+    7,
+    22
+   ],
+   [
+    7,
+    22
+   ],
+   [
+    7,
+    22
+   ],
+   [
+    7,
+    22
+   ],
+   [
+    7,
+    22
+   ],
+   [
+    7,
+    22
+   ]
+  ]
+ },
+ "times-sq": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://en.wikipedia.org/wiki/Times_Square",
+  "note": "Public plaza, 24h",
+  "always": true
+ },
+ "moma": {
+  "checked": "2026-10-18",
+  "confidence": "medium",
+  "source": "https://www.moma.org/visit",
+  "note": "Open daily 10:30-5:30, Saturdays until 7pm; Monday 10:30-1 members-only mornings; first-Friday free evening 4-8pm",
+  "week": [
+   [
+    10.5,
+    17.5
+   ],
+   [
+    10.5,
+    17.5
+   ],
+   [
+    10.5,
+    17.5
+   ],
+   [
+    10.5,
+    17.5
+   ],
+   [
+    10.5,
+    17.5
+   ],
+   [
+    10.5,
+    17.5
+   ],
+   [
+    10.5,
+    19
+   ]
+  ]
+ },
+ "rooseveltt": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://www.rioc.ny.gov/community/transportation/tram",
+  "note": "Sun-Thu 6am-2am, Fri-Sat 6am-3:30am; every 7.5-15 min",
+  "week": [
+   [
+    6,
+    26
+   ],
+   [
+    6,
+    26
+   ],
+   [
+    6,
+    26
+   ],
+   [
+    6,
+    26
+   ],
+   [
+    6,
+    26
+   ],
+   [
+    6,
+    27.5
+   ],
+   [
+    6,
+    27.5
+   ]
+  ]
+ },
+ "four-freedoms": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://parks.ny.gov/visit/state-parks/franklin-d-roosevelt-four-freedoms-state-park",
+  "note": "Closed Tuesdays. Apr-Oct 9am-7pm; Nov-Mar 9am-5pm",
+  "week": [
+   [
+    9,
+    19
+   ],
+   [
+    9,
+    19
+   ],
+   null,
+   [
+    9,
+    19
+   ],
+   [
+    9,
+    19
+   ],
+   [
+    9,
+    19
+   ],
+   [
+    9,
+    19
+   ]
+  ]
+ },
+ "met": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://www.metmuseum.org/plan-your-visit/met-fifth-avenue",
+  "note": "Closed Wednesdays; Fri-Sat until 9pm",
+  "week": [
+   [
+    10,
+    17
+   ],
+   [
+    10,
+    17
+   ],
+   [
+    10,
+    17
+   ],
+   null,
+   [
+    10,
+    17
+   ],
+   [
+    10,
+    21
+   ],
+   [
+    10,
+    21
+   ]
+  ]
+ },
+ "bethesda": {
+  "checked": "2026-10-18",
+  "confidence": "medium",
+  "source": "https://www.centralparknyc.org/",
+  "note": "Central Park hours 6am-1am daily",
+  "week": [
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ]
+  ]
+ },
+ "amnh": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://www.amnh.org/plan-your-visit/hours",
+  "note": "Open daily; timed tickets recommended; occasional late hours",
+  "week": [
+   [
+    10,
+    17.5
+   ],
+   [
+    10,
+    17.5
+   ],
+   [
+    10,
+    17.5
+   ],
+   [
+    10,
+    17.5
+   ],
+   [
+    10,
+    17.5
+   ],
+   [
+    10,
+    17.5
+   ],
+   [
+    10,
+    17.5
+   ]
+  ]
+ },
+ "bemelmans": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://www.rosewoodhotels.com/en/the-carlyle-new-york/dining/bemelmans-bar.html",
+  "note": "Cover charge from 5:30pm (live piano/jazz trio from 9pm); expect lines",
+  "week": [
+   [
+    12,
+    24
+   ],
+   [
+    12,
+    24
+   ],
+   [
+    12,
+    24.5
+   ],
+   [
+    12,
+    24.5
+   ],
+   [
+    12,
+    24.5
+   ],
+   [
+    12,
+    25
+   ],
+   [
+    12,
+    25
+   ]
+  ]
+ },
+ "hungarian": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://www.hungarianpastryshop.com/",
+  "note": "Cash only; now closes 8:30pm (no longer late-night)",
+  "week": [
+   [
+    8.5,
+    20.5
+   ],
+   [
+    7.5,
+    20.5
+   ],
+   [
+    7.5,
+    20.5
+   ],
+   [
+    7.5,
+    20.5
+   ],
+   [
+    7.5,
+    20.5
+   ],
+   [
+    7.5,
+    20.5
+   ],
+   [
+    8.5,
+    20.5
+   ]
+  ]
+ },
+ "apollo": {
+  "checked": "2026-10-18",
+  "confidence": "low",
+  "source": "https://www.apollotheater.org/posts/the-apollo-theater-marks-a-new-chapter-with-the-relighting-of-its-iconic-marquee",
+  "note": "Historic Theater (253 W 125th) closed for $65M renovation; phased reopening late 2026, public reopening spring 2027. Shows continue at Apollo Stages at the Victoria (233 W 125th). Amateur Night paused. Hours are event-ba",
+  "week": [
+   [
+    19,
+    23
+   ],
+   [
+    19,
+    23
+   ],
+   [
+    19,
+    23
+   ],
+   [
+    19,
+    23
+   ],
+   [
+    19,
+    23
+   ],
+   [
+    19,
+    23
+   ],
+   [
+    19,
+    23
+   ]
+  ],
+  "closedUntil": "2027-04-01"
+ },
+ "sylvias": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://sylviasrestaurant.com/",
+  "note": "Sunday gospel brunch; reservations recommended",
+  "week": [
+   [
+    11,
+    20
+   ],
+   [
+    11,
+    20
+   ],
+   [
+    11,
+    20
+   ],
+   [
+    11,
+    22
+   ],
+   [
+    11,
+    22
+   ],
+   [
+    11,
+    22
+   ],
+   [
+    11,
+    22
+   ]
+  ]
+ },
+ "cloisters": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://www.metmuseum.org/plan-your-visit/met-cloisters",
+  "note": "Closed Wednesdays",
+  "week": [
+   [
+    10,
+    17
+   ],
+   [
+    10,
+    17
+   ],
+   [
+    10,
+    17
+   ],
+   null,
+   [
+    10,
+    17
+   ],
+   [
+    10,
+    17
+   ],
+   [
+    10,
+    17
+   ]
+  ]
+ },
+ "dumbo": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://dumbo.is/",
+  "note": "Public street; Manhattan Bridge view spot at Washington & Water St",
+  "always": true
+ },
+ "pier1": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://brooklynbridgepark.org/",
+  "note": "Park 6am-1am daily; some piers/courts/playgrounds have shorter hours",
+  "week": [
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ]
+  ]
+ },
+ "janes": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://www.janescarousel.com/hours/",
+  "note": "Fall schedule Sep 14-Dec 31 2026: Wed-Sun 11-5:50. Winter (Jan 1-Mar 16) Thu-Sun only; summer 10-6:50 closed Tue",
+  "week": [
+   [
+    11,
+    17.83
+   ],
+   null,
+   null,
+   [
+    11,
+    17.83
+   ],
+   [
+    11,
+    17.83
+   ],
+   [
+    11,
+    17.83
+   ],
+   [
+    11,
+    17.83
+   ]
+  ]
+ },
+ "julianas": {
+  "checked": "2026-10-18",
+  "confidence": "medium",
+  "source": "https://www.opentable.com/r/julianas-brooklyn",
+  "note": "Daily 11:30am-10pm with a 3:15-4pm break to stoke the oven",
+  "week": [
+   [
+    11.5,
+    22
+   ],
+   [
+    11.5,
+    22
+   ],
+   [
+    11.5,
+    22
+   ],
+   [
+    11.5,
+    22
+   ],
+   [
+    11.5,
+    22
+   ],
+   [
+    11.5,
+    22
+   ],
+   [
+    11.5,
+    22
+   ]
+  ]
+ },
+ "domino": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://dominopark.com/visit",
+  "note": "Open daily 6am-11pm",
+  "week": [
+   [
+    6,
+    23
+   ],
+   [
+    6,
+    23
+   ],
+   [
+    6,
+    23
+   ],
+   [
+    6,
+    23
+   ],
+   [
+    6,
+    23
+   ],
+   [
+    6,
+    23
+   ],
+   [
+    6,
+    23
+   ]
+  ]
+ },
+ "devocion": {
+  "checked": "2026-10-18",
+  "confidence": "medium",
+  "source": "https://goop.com/place/new-york/new-york-city/brooklyn/williamsburg-specialty/devocion/",
+  "note": "69 Grand St; Mon-Fri 7am-7pm, Sat-Sun 8am-7pm",
+  "week": [
+   [
+    8,
+    19
+   ],
+   [
+    7,
+    19
+   ],
+   [
+    7,
+    19
+   ],
+   [
+    7,
+    19
+   ],
+   [
+    7,
+    19
+   ],
+   [
+    7,
+    19
+   ],
+   [
+    8,
+    19
+   ]
+  ]
+ },
+ "bk-brewery": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://brooklynbrewery.com/visit-us/",
+  "note": "79 N 11th St tasting room closed Aug 29 2026. Moving to 1 Wythe Ave (Greenpoint); official site lists closed all days, 'very soon' - no opening date yet. Re-check before listing",
+  "lat": 40.7242,
+  "lon": -73.9552,
+  "closedUntil": "TBD",
+  "week": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ]
+ },
+ "luger": {
+  "checked": "2026-10-18",
+  "confidence": "medium",
+  "source": "https://peterluger.com/pages/locations-reservations",
+  "note": "Reservations strongly recommended; Sunday opens 12:45pm",
+  "week": [
+   [
+    12.75,
+    21.75
+   ],
+   [
+    11.75,
+    21.75
+   ],
+   [
+    11.75,
+    21.75
+   ],
+   [
+    11.75,
+    21.75
+   ],
+   [
+    11.75,
+    21.75
+   ],
+   [
+    11.75,
+    22.75
+   ],
+   [
+    11.75,
+    22.75
+   ]
+  ]
+ },
+ "bushwick": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://thebushwickcollective.com/",
+  "note": "Outdoor street murals around Troutman St & St Nicholas Ave",
+  "always": true
+ },
+ "house-of-yes": {
+  "checked": "2026-10-18",
+  "confidence": "low",
+  "source": "https://calendar.houseofyes.org/",
+  "note": "Event-based: shows ~6:30pm (Dirty Circus/burlesque) then parties ~9-10pm to ~4am, mostly Thu-Sat, some Wed; ticketed; occasional private closures",
+  "week": [
+   null,
+   null,
+   null,
+   [
+    21,
+    28
+   ],
+   [
+    18.5,
+    28
+   ],
+   [
+    18.5,
+    28
+   ],
+   [
+    18.5,
+    28
+   ]
+  ]
+ },
+ "brooklyn-museum": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://www.brooklynmuseum.org/visit",
+  "note": "Wed-Sun 11-6; First Saturdays evenings in select months",
+  "week": [
+   [
+    11,
+    18
+   ],
+   null,
+   null,
+   [
+    11,
+    18
+   ],
+   [
+    11,
+    18
+   ],
+   [
+    11,
+    18
+   ],
+   [
+    11,
+    18
+   ]
+  ]
+ },
+ "bbg": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://www.bbg.org/visit/hours",
+  "note": "Oct 2026 Tue-Sun 10-6, closed Mon; Nov 2026 10-3:30; Oct 24 Fall Harvest Festival only (special tickets)",
+  "week": [
+   [
+    10,
+    18
+   ],
+   null,
+   [
+    10,
+    18
+   ],
+   [
+    10,
+    18
+   ],
+   [
+    10,
+    18
+   ],
+   [
+    10,
+    18
+   ],
+   [
+    10,
+    18
+   ]
+  ]
+ },
+ "prospect": {
+  "checked": "2026-10-18",
+  "confidence": "medium",
+  "source": "https://www.prospectpark.org/",
+  "note": "Park 5am-1am daily (some sources say 6am); playgrounds close 9pm",
+  "week": [
+   [
+    5,
+    25
+   ],
+   [
+    5,
+    25
+   ],
+   [
+    5,
+    25
+   ],
+   [
+    5,
+    25
+   ],
+   [
+    5,
+    25
+   ],
+   [
+    5,
+    25
+   ],
+   [
+    5,
+    25
+   ]
+  ]
+ },
+ "greenwood": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://www.green-wood.com/our-hours/",
+  "note": "Main entrance (5th Ave & 25th St) 8am-6pm Oct 2026; Apr-Sep 7am-7pm; winter hours shorter. Gates lock promptly",
+  "lat": 40.659,
+  "lon": -73.9956,
+  "week": [
+   [
+    8,
+    18
+   ],
+   [
+    8,
+    18
+   ],
+   [
+    8,
+    18
+   ],
+   [
+    8,
+    18
+   ],
+   [
+    8,
+    18
+   ],
+   [
+    8,
+    18
+   ],
+   [
+    8,
+    18
+   ]
+  ]
+ },
+ "fort-greene": {
+  "checked": "2026-10-18",
+  "confidence": "medium",
+  "source": "https://www.nycgovparks.org/parks/fort-greene-park",
+  "note": "NYC Parks standard 6am-1am; visitor center 9am-4pm",
+  "week": [
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ]
+  ]
+ },
+ "sunset-park": {
+  "checked": "2026-10-18",
+  "confidence": "low",
+  "source": "https://www.nycgovparks.org/parks/sunset-park",
+  "note": "Assumed NYC Parks standard 6am-1am; one source says 7am-10pm",
+  "week": [
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ]
+  ]
+ },
+ "coney": {
+  "checked": "2026-10-18",
+  "confidence": "medium",
+  "source": "https://www.nycgovparks.org/parks/coney-island-beach-and-boardwalk",
+  "note": "Boardwalk open year-round; rides/shops seasonal and mostly closed after October",
+  "always": true
+ },
+ "ps1": {
+  "checked": "2026-10-18",
+  "confidence": "medium",
+  "source": "https://www.momaps1.org/en/visit",
+  "note": "Closed Tue-Wed; Sat opens 10am; free admission for all 2026-2028",
+  "week": [
+   [
+    12,
+    18
+   ],
+   [
+    12,
+    18
+   ],
+   null,
+   null,
+   [
+    12,
+    18
+   ],
+   [
+    12,
+    18
+   ],
+   [
+    10,
+    18
+   ]
+  ]
+ },
+ "gantry": {
+  "checked": "2026-10-18",
+  "confidence": "medium",
+  "source": "https://parks.ny.gov/visit/state-parks/gantry-plaza-state-park",
+  "note": "State park, open dawn to dusk officially",
+  "always": true
+ },
+ "bohemian": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://www.bohemianhall.com/",
+  "note": "Closed Mondays (private events); outdoor garden weather-dependent",
+  "week": [
+   [
+    12,
+    22
+   ],
+   null,
+   [
+    17,
+    24
+   ],
+   [
+    17,
+    24
+   ],
+   [
+    17,
+    24
+   ],
+   [
+    15,
+    24
+   ],
+   [
+    12,
+    25
+   ]
+  ]
+ },
+ "momi": {
+  "checked": "2026-10-18",
+  "confidence": "medium",
+  "source": "https://movingimage.org/visit/",
+  "note": "Thu-Sun only; Thu 2-6 free; Fri until 8pm; timed-entry tickets",
+  "week": [
+   [
+    11,
+    18
+   ],
+   null,
+   null,
+   null,
+   [
+    14,
+    18
+   ],
+   [
+    14,
+    20
+   ],
+   [
+    11,
+    18
+   ]
+  ]
+ },
+ "jackson-heights": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://www.nycgovparks.org/",
+  "note": "Neighborhood food crawl (Diversity Plaza, 74th St & 37th Rd); individual restaurants vary",
+  "always": true
+ },
+ "flushing": {
+  "checked": "2026-10-18",
+  "confidence": "medium",
+  "source": "https://www.timeout.com/newyork/restaurants/new-world-mall",
+  "note": "New World Mall food court (136-20 Roosevelt Ave basement) ~10:30am-10pm; other food courts close earlier (~9pm)",
+  "lat": 40.7591,
+  "lon": -73.8295,
+  "week": [
+   [
+    10.5,
+    22
+   ],
+   [
+    10.5,
+    22
+   ],
+   [
+    10.5,
+    22
+   ],
+   [
+    10.5,
+    22
+   ],
+   [
+    10.5,
+    22
+   ],
+   [
+    10.5,
+    22
+   ],
+   [
+    10.5,
+    22
+   ]
+  ]
+ },
+ "panorama": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://queensmuseum.org/visit/",
+  "note": "Wed-Fri 12-5, Sat-Sun 11-5; last entry 4:30",
+  "week": [
+   [
+    11,
+    17
+   ],
+   null,
+   null,
+   [
+    12,
+    17
+   ],
+   [
+    12,
+    17
+   ],
+   [
+    12,
+    17
+   ],
+   [
+    11,
+    17
+   ]
+  ]
+ },
+ "arthur": {
+  "checked": "2026-10-18",
+  "confidence": "medium",
+  "source": "https://edc.nyc/arthur-avenue-market",
+  "note": "Retail Market Mon-Sat ~8am-6pm; many shops closed or short hours Sunday; restaurants open later",
+  "week": [
+   null,
+   [
+    8,
+    18
+   ],
+   [
+    8,
+    18
+   ],
+   [
+    8,
+    18
+   ],
+   [
+    8,
+    18
+   ],
+   [
+    8,
+    18
+   ],
+   [
+    8,
+    18
+   ]
+  ]
+ },
+ "yankee": {
+  "checked": "2026-10-18",
+  "confidence": "medium",
+  "source": "https://www.mlb.com/yankees/ballpark/tours",
+  "note": "Exterior viewable anytime; interior only on game days or Classic Tours (~10am-2pm, days vary).",
+  "always": true
+ },
+ "gb-firehouse": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://www.nyctourism.com/attractions/hook-ladder-company-8-tribeca/",
+  "note": "Active FDNY firehouse (Ladder 8); exterior photos only.",
+  "always": true
+ },
+ "friends-building": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://www.atlasobscura.com/",
+  "note": "Private residential building (90 Bedford St); exterior only.",
+  "always": true
+ },
+ "carrie-stoop": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://www.atlasobscura.com/",
+  "note": "Private residence; the stoop is chained off and owners ask visitors not to sit on it.",
+  "always": true
+ },
+ "toms": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://www.tomsrestaurant.net/",
+  "note": "Official site: daily 7am-10:30pm; the old 24-hour weekend schedule no longer runs. Cash only per Time Out.",
+  "week": [
+   [
+    7,
+    22.5
+   ],
+   [
+    7,
+    22.5
+   ],
+   [
+    7,
+    22.5
+   ],
+   [
+    7,
+    22.5
+   ],
+   [
+    7,
+    22.5
+   ],
+   [
+    7,
+    22.5
+   ],
+   [
+    7,
+    22.5
+   ]
+  ]
+ },
+ "joker-stairs": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://www.latlong.net/place/joker-stairs-ny-usa-33800.html",
+  "note": "Public stairway on W 167th St between Shakespeare Ave and Anderson Ave.",
+  "lat": 40.83586,
+  "lon": -73.92381,
+  "always": true
+ },
+ "tiffany": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://www.tiffany.com/stores/en/united-states/new-york-the-landmark-fifth-avenue-1",
+  "note": "The Landmark flagship: Mon-Sat 10am-8pm, Sun 11am-7pm.",
+  "week": [
+   [
+    11,
+    19
+   ],
+   [
+    10,
+    20
+   ],
+   [
+    10,
+    20
+   ],
+   [
+    10,
+    20
+   ],
+   [
+    10,
+    20
+   ],
+   [
+    10,
+    20
+   ],
+   [
+    10,
+    20
+   ]
+  ]
+ },
+ "plaza": {
+  "checked": "2026-10-18",
+  "confidence": "medium",
+  "source": "https://www.fairmont.com/en/hotels/new-york-city/the-plaza/dining/the-palm-court.html",
+  "note": "Hotel itself never closes; visitor hours use the Palm Court (8:30am-midnight, bar-only after 10pm). Afternoon tea 11am-4pm.",
+  "week": [
+   [
+    8.5,
+    24
+   ],
+   [
+    8.5,
+    24
+   ],
+   [
+    8.5,
+    24
+   ],
+   [
+    8.5,
+    24
+   ],
+   [
+    8.5,
+    24
+   ],
+   [
+    8.5,
+    24
+   ],
+   [
+    8.5,
+    24
+   ]
+  ]
+ },
+ "rock-rink": {
+  "checked": "2026-10-18",
+  "confidence": "low",
+  "source": "https://www.rockefellercenter.com/attractions/the-rink-at-rockefeller-center/",
+  "note": "Ice season opened Oct 10, 2026 and runs to about Mar 2027. Official 2026-27 hours not yet posted; uses last season's 9am to ~midnight (last skate 11pm). Timed tickets.",
+  "week": [
+   [
+    9,
+    24
+   ],
+   [
+    9,
+    24
+   ],
+   [
+    9,
+    24
+   ],
+   [
+    9,
+    24
+   ],
+   [
+    9,
+    24
+   ],
+   [
+    9,
+    24
+   ],
+   [
+    9,
+    24
+   ]
+  ]
+ },
+ "dtrt-way": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://www.atlasobscura.com/places/do-the-right-thing-way",
+  "note": "Stuyvesant Ave between Lexington Ave and Quincy St; public street.",
+  "always": true
+ },
+ "spook-central": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://www.atlasobscura.com/",
+  "note": "Private co-op; exterior only.",
+  "always": true
+ },
+ "queensboro-bench": {
+  "checked": "2026-10-18",
+  "confidence": "medium",
+  "source": "https://www.nycgovparks.org/parks/M108R",
+  "note": "Bench at the E 58th St dead end (Riverview Terrace / Sutton Place pocket park); no posted hours found.",
+  "always": true
+ },
+ "dakota": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://www.atlasobscura.com/",
+  "note": "Private co-op; exterior only. Strawberry Fields is across the street.",
+  "always": true
+ },
+ "little-red-lighthouse": {
+  "checked": "2026-10-18",
+  "confidence": "medium",
+  "source": "https://en.wikipedia.org/wiki/Fort_Washington_Park_(Manhattan)",
+  "note": "Inside Fort Washington Park (6am-1am). Interior opens only for occasional Urban Park Ranger events.",
+  "week": [
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ]
+  ]
+ },
+ "morris-jumel": {
+  "checked": "2026-10-18",
+  "confidence": "medium",
+  "source": "https://morrisjumel.org/visit",
+  "note": "Mansion temporarily closed for tours; grounds (Roger Morris Park) open daily 10am-5pm. Sat guided walking tours at 10:30am and 1:30pm ($25, reserve ahead).",
+  "week": [
+   [
+    10,
+    17
+   ],
+   [
+    10,
+    17
+   ],
+   [
+    10,
+    17
+   ],
+   [
+    10,
+    17
+   ],
+   [
+    10,
+    17
+   ],
+   [
+    10,
+    17
+   ],
+   [
+    10,
+    17
+   ]
+  ]
+ },
+ "red-rooster": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://www.redroosterharlem.com/",
+  "note": "Bar hours shown. Dining room closes earlier: Sun-Thu 9:30pm, Fri-Sat 10:30pm. Weekend brunch.",
+  "week": [
+   [
+    10,
+    23
+   ],
+   [
+    12,
+    23
+   ],
+   [
+    12,
+    23
+   ],
+   [
+    12,
+    23
+   ],
+   [
+    12,
+    23
+   ],
+   [
+    12,
+    24
+   ],
+   [
+    11,
+    24
+   ]
+  ]
+ },
+ "frick": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://www.frick.org/visit",
+  "note": "Closed Tue. Wed 1:30-5:30pm pay-what-you-wish. First Fridays free 5:30-9pm (not Jan/Sep). Ages 10+.",
+  "week": [
+   [
+    10.5,
+    17.5
+   ],
+   [
+    10.5,
+    17.5
+   ],
+   null,
+   [
+    10.5,
+    17.5
+   ],
+   [
+    10.5,
+    17.5
+   ],
+   [
+    10.5,
+    17.5
+   ],
+   [
+    10.5,
+    17.5
+   ]
+  ]
+ },
+ "guggenheim": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://www.guggenheim.org/plan-your-visit",
+  "note": "Every day 10:30am-5:30pm (last tickets ~15 min before close). Pay-what-you-wish Tue and Sun 4-5:30pm.",
+  "week": [
+   [
+    10.5,
+    17.5
+   ],
+   [
+    10.5,
+    17.5
+   ],
+   [
+    10.5,
+    17.5
+   ],
+   [
+    10.5,
+    17.5
+   ],
+   [
+    10.5,
+    17.5
+   ],
+   [
+    10.5,
+    17.5
+   ],
+   [
+    10.5,
+    17.5
+   ]
+  ]
+ },
+ "conservatory-garden": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://www.centralparknyc.org/locations/conservatory-garden",
+  "note": "Opens 8am. Closing varies by month: Oct 6pm; Nov-Feb 5pm; Mar 6pm; Apr 7pm; May-mid-Aug 8pm; late Aug 7:30pm; Sep 7pm.",
+  "week": [
+   [
+    8,
+    18
+   ],
+   [
+    8,
+    18
+   ],
+   [
+    8,
+    18
+   ],
+   [
+    8,
+    18
+   ],
+   [
+    8,
+    18
+   ],
+   [
+    8,
+    18
+   ],
+   [
+    8,
+    18
+   ]
+  ]
+ },
+ "neue-galerie": {
+  "checked": "2026-10-18",
+  "confidence": "medium",
+  "source": "https://www.neuegalerie.org/visit",
+  "note": "Closed for construction since May 27, 2026. Reopens Thu Nov 12, 2026, with new hours: Mon and Wed-Sun 10am-6pm (last entry 5:30pm), closed Tue.",
+  "week": [
+   [
+    10,
+    18
+   ],
+   [
+    10,
+    18
+   ],
+   null,
+   [
+    10,
+    18
+   ],
+   [
+    10,
+    18
+   ],
+   [
+    10,
+    18
+   ],
+   [
+    10,
+    18
+   ]
+  ],
+  "closedUntil": "2026-11-12"
+ },
+ "top-of-the-rock": {
+  "checked": "2026-10-18",
+  "confidence": "medium",
+  "source": "https://www.rockefellercenter.com/attractions/top-of-the-rock-observation-deck/",
+  "note": "Since Mar 1, 2026: daily 8am-11pm, last elevator 10:10pm, per ticket resellers. Official site blocked; not confirmed there.",
+  "week": [
+   [
+    8,
+    23
+   ],
+   [
+    8,
+    23
+   ],
+   [
+    8,
+    23
+   ],
+   [
+    8,
+    23
+   ],
+   [
+    8,
+    23
+   ],
+   [
+    8,
+    23
+   ],
+   [
+    8,
+    23
+   ]
+  ]
+ },
+ "summit": {
+  "checked": "2026-10-18",
+  "confidence": "medium",
+  "source": "https://info.summitov.com/faq",
+  "note": "Daily 8am-midnight, last entry 10:30pm. Timed tickets.",
+  "week": [
+   [
+    8,
+    24
+   ],
+   [
+    8,
+    24
+   ],
+   [
+    8,
+    24
+   ],
+   [
+    8,
+    24
+   ],
+   [
+    8,
+    24
+   ],
+   [
+    8,
+    24
+   ],
+   [
+    8,
+    24
+   ]
+  ]
+ },
+ "oculus": {
+  "checked": "2026-10-18",
+  "confidence": "medium",
+  "source": "https://www.panynj.gov/wtc/en/local/plan-your-visit/restrooms-hours---other-services.html",
+  "note": "The transit hall is open except 1-5am, when street-level access is limited. Westfield shops: Mon-Fri 9am-7pm, Sat 10am-8pm, Sun 11am-7pm.",
+  "week": [
+   [
+    5,
+    25
+   ],
+   [
+    5,
+    25
+   ],
+   [
+    5,
+    25
+   ],
+   [
+    5,
+    25
+   ],
+   [
+    5,
+    25
+   ],
+   [
+    5,
+    25
+   ],
+   [
+    5,
+    25
+   ]
+  ]
+ },
+ "stone-street": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://www.afar.com/places/stone-street-new-york",
+  "note": "Pedestrian public street. Each restaurant sets its own hours; outdoor tables roughly Apr-Nov.",
+  "always": true
+ },
+ "kossars": {
+  "checked": "2026-10-18",
+  "confidence": "medium",
+  "source": "https://www.kossars.com/new-york-lower-east-side-kossar-s-bagels-and-bialys-main-location-lower-east-side",
+  "note": "Official site: temporary shortened hours, daily 7am-2pm, during renovations (normally about 6am-5pm). 367 Grand St.",
+  "lat": 40.71645,
+  "lon": -73.98879,
+  "week": [
+   [
+    7,
+    14
+   ],
+   [
+    7,
+    14
+   ],
+   [
+    7,
+    14
+   ],
+   [
+    7,
+    14
+   ],
+   [
+    7,
+    14
+   ],
+   [
+    7,
+    14
+   ],
+   [
+    7,
+    14
+   ]
+  ]
+ },
+ "merchants-house": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://merchantshouse.org/visit",
+  "note": "Wed-Sun only: guided tour at noon, self-guided 1-5pm (last entry 4:30pm). Closed Mon and Tue, not Tue and Wed. Open during restoration; enter via 35 E 4th St.",
+  "week": [
+   [
+    12,
+    17
+   ],
+   null,
+   null,
+   [
+    12,
+    17
+   ],
+   [
+    12,
+    17
+   ],
+   [
+    12,
+    17
+   ],
+   [
+    12,
+    17
+   ]
+  ]
+ },
+ "lincoln-center": {
+  "checked": "2026-10-18",
+  "confidence": "medium",
+  "source": "https://yourevent.lincolncenter.org/venues/josie-robertson-plaza/",
+  "note": "Josie Robertson Plaza and Revson Fountain are a public plaza. Box offices and performances have their own hours.",
+  "always": true
+ },
+ "st-john-divine": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://www.stjohndivine.org/visit/hours-admission",
+  "note": "Mon-Sat 9:30am-5pm, Sun 12-5pm (for sightseeing). Sightseeing admission $15. Grounds closed Mon-Fri for the school.",
+  "week": [
+   [
+    12,
+    17
+   ],
+   [
+    9.5,
+    17
+   ],
+   [
+    9.5,
+    17
+   ],
+   [
+    9.5,
+    17
+   ],
+   [
+    9.5,
+    17
+   ],
+   [
+    9.5,
+    17
+   ],
+   [
+    9.5,
+    17
+   ]
+  ]
+ },
+ "vessel": {
+  "checked": "2026-10-18",
+  "confidence": "medium",
+  "source": "https://www.vesselnyc.com/visit",
+  "note": "Climbing reopened 2025-26 (top level stays closed). Timed tickets; NYC residents free on Thursdays. Homepage hours show some variation; check day-of.",
+  "week": [
+   [
+    9,
+    19
+   ],
+   [
+    11,
+    19
+   ],
+   [
+    11,
+    19
+   ],
+   [
+    11,
+    20
+   ],
+   [
+    11,
+    20
+   ],
+   [
+    9,
+    20
+   ],
+   [
+    9,
+    20
+   ]
+  ]
+ },
+ "bk-promenade": {
+  "checked": "2026-10-18",
+  "confidence": "medium",
+  "source": "https://www.nycgovparks.org/",
+  "note": "Standard NYC Parks hours, 6am-1am. Several guides confirm the 1am close; no official posting found.",
+  "week": [
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ]
+  ]
+ },
+ "di-fara": {
+  "checked": "2026-10-18",
+  "confidence": "medium",
+  "source": "https://www.getsauce.com/order/site/di-fara-pizza-ave-j/",
+  "note": "Per its own ordering site: Mon-Thu 12-9pm, Fri-Sun 12-10pm. No closed day listed (we had Monday closed). Listings conflict, so expect lines and check same-day.",
+  "week": [
+   [
+    12,
+    22
+   ],
+   [
+    12,
+    21
+   ],
+   [
+    12,
+    21
+   ],
+   [
+    12,
+    21
+   ],
+   [
+    12,
+    21
+   ],
+   [
+    12,
+    22
+   ],
+   [
+    12,
+    22
+   ]
+  ]
+ },
+ "spumoni-gardens": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://spumonigardens.com/hours-location/",
+  "note": "Official: Mon-Sun 11am-11:30pm.",
+  "week": [
+   [
+    11,
+    23.5
+   ],
+   [
+    11,
+    23.5
+   ],
+   [
+    11,
+    23.5
+   ],
+   [
+    11,
+    23.5
+   ],
+   [
+    11,
+    23.5
+   ],
+   [
+    11,
+    23.5
+   ],
+   [
+    11,
+    23.5
+   ]
+  ]
+ },
+ "brighton-beach": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://www.nyctourism.com/",
+  "note": "Public commercial street under the elevated B/Q line. Shops roughly 8am-9pm. The boardwalk is 1 block south.",
+  "always": true
+ },
+ "city-reliquary": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://www.cityreliquary.org/visit-the-museum/",
+  "note": "Thu-Sun 12-6pm. Mon-Wed by appointment only.",
+  "week": [
+   [
+    12,
+    18
+   ],
+   null,
+   null,
+   null,
+   [
+    12,
+    18
+   ],
+   [
+    12,
+    18
+   ],
+   [
+    12,
+    18
+   ]
+  ]
+ },
+ "bam": {
+  "checked": "2026-10-18",
+  "confidence": "low",
+  "source": "https://www.bam.org/faq",
+  "note": "Venue hours depend on performances and screenings. Box office Mon-Sat 12-6pm; Rose Cinemas daily from 30 min before the first show. Our guess is kept.",
+  "week": [
+   [
+    12,
+    23
+   ],
+   [
+    12,
+    23
+   ],
+   [
+    12,
+    23
+   ],
+   [
+    12,
+    23
+   ],
+   [
+    12,
+    23
+   ],
+   [
+    12,
+    23
+   ],
+   [
+    12,
+    23
+   ]
+  ]
+ },
+ "industry-city": {
+  "checked": "2026-10-18",
+  "confidence": "medium",
+  "source": "https://industrycity.com/faq",
+  "note": "FAQ gives building hours 8am-10pm (the site footer says 9am-9pm). Shops and food hall vendors set their own hours.",
+  "week": [
+   [
+    8,
+    22
+   ],
+   [
+    8,
+    22
+   ],
+   [
+    8,
+    22
+   ],
+   [
+    8,
+    22
+   ],
+   [
+    8,
+    22
+   ],
+   [
+    8,
+    22
+   ],
+   [
+    8,
+    22
+   ]
+  ]
+ },
+ "grand-army-plaza": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://en.wikipedia.org/wiki/Grand_Army_Plaza",
+  "note": "Public plaza/arch, open 24h; Greenmarket Saturdays near the arch",
+  "always": true
+ },
+ "transmitter-park": {
+  "checked": "2026-10-18",
+  "confidence": "medium",
+  "source": "https://www.nycgovparks.org/parks/transmitter-park",
+  "note": "No park-specific hours found; NYC Parks citywide rule 6am-1am unless otherwise posted",
+  "week": [
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ]
+  ]
+ },
+ "peter-pan": {
+  "checked": "2026-10-18",
+  "confidence": "medium",
+  "source": "https://www.thedonutwhole.com/peter-pan-donut-pastry-shop/",
+  "note": "Cash only; older listings (Time Out) show closing 8pm; 727 Manhattan Ave",
+  "lat": 40.7261,
+  "lon": -73.9522,
+  "week": [
+   [
+    5.5,
+    18
+   ],
+   [
+    4.5,
+    18
+   ],
+   [
+    4.5,
+    18
+   ],
+   [
+    4.5,
+    18
+   ],
+   [
+    4.5,
+    19
+   ],
+   [
+    4.5,
+    19
+   ],
+   [
+    5,
+    19
+   ]
+  ]
+ },
+ "bk-childrens-museum": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://www.brooklynkids.org/",
+  "note": "Open Wed-Sun; closed Mon AND Tue; free Thu 2-5pm",
+  "week": [
+   [
+    10,
+    17
+   ],
+   null,
+   null,
+   [
+    10,
+    17
+   ],
+   [
+    10,
+    17
+   ],
+   [
+    10,
+    17
+   ],
+   [
+    10,
+    17
+   ]
+  ]
+ },
+ "ny-aquarium": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://nyaquarium.com/plan-your-visit",
+  "note": "Fall (Sep 8-Oct 31): last entry 4pm, park closes 5pm; Nov-Mar closes 4:30pm; timed tickets",
+  "week": [
+   [
+    10,
+    17
+   ],
+   [
+    10,
+    17
+   ],
+   [
+    10,
+    17
+   ],
+   [
+    10,
+    17
+   ],
+   [
+    10,
+    17
+   ],
+   [
+    10,
+    17
+   ],
+   [
+    10,
+    17
+   ]
+  ]
+ },
+ "robertas": {
+  "checked": "2026-10-18",
+  "confidence": "medium",
+  "source": "https://www.opentable.com/r/robertas-pizza-brooklyn",
+  "note": "Opens noon weekdays, 11am weekends",
+  "week": [
+   [
+    11,
+    22
+   ],
+   [
+    12,
+    22
+   ],
+   [
+    12,
+    22
+   ],
+   [
+    12,
+    22
+   ],
+   [
+    12,
+    22
+   ],
+   [
+    12,
+    23
+   ],
+   [
+    11,
+    23
+   ]
+  ]
+ },
+ "unisphere": {
+  "checked": "2026-10-18",
+  "confidence": "medium",
+  "source": "https://www.nycgovparks.org/parks/flushing-meadows-corona-park",
+  "note": "Outdoor monument in Flushing Meadows Corona Park; NYC Parks standard hours 6am-1am",
+  "week": [
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ]
+  ]
+ },
+ "kyclades": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://www.tavernakyclades.com/",
+  "note": "36-01 Ditmars Blvd; no reservations, expect waits",
+  "week": [
+   [
+    12,
+    22.5
+   ],
+   [
+    12,
+    23
+   ],
+   [
+    12,
+    23
+   ],
+   [
+    12,
+    23
+   ],
+   [
+    12,
+    23
+   ],
+   [
+    12,
+    23.5
+   ],
+   [
+    12,
+    23.5
+   ]
+  ]
+ },
+ "socrates": {
+  "checked": "2026-10-18",
+  "confidence": "medium",
+  "source": "https://socratessculpturepark.org/visit/",
+  "note": "Official: 9am until sunset, 365 days; close varies seasonally (~6pm in Oct, later in summer)",
+  "week": [
+   [
+    9,
+    18
+   ],
+   [
+    9,
+    18
+   ],
+   [
+    9,
+    18
+   ],
+   [
+    9,
+    18
+   ],
+   [
+    9,
+    18
+   ],
+   [
+    9,
+    18
+   ],
+   [
+    9,
+    18
+   ]
+  ]
+ },
+ "noguchi": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://www.noguchi.org/visit",
+  "note": "Wed-Sun 11am-6pm (was 10am weekdays); last entry 5:30pm; free first Fridays",
+  "week": [
+   [
+    11,
+    18
+   ],
+   null,
+   null,
+   [
+    11,
+    18
+   ],
+   [
+    11,
+    18
+   ],
+   [
+    11,
+    18
+   ],
+   [
+    11,
+    18
+   ]
+  ]
+ },
+ "armstrong-house": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://www.louisarmstronghouse.org/visit/",
+  "note": "Now Thu-Sat 11am-4pm only; closed Sun-Wed; guided tours",
+  "week": [
+   null,
+   null,
+   null,
+   null,
+   [
+    11,
+    16
+   ],
+   [
+    11,
+    16
+   ],
+   [
+    11,
+    16
+   ]
+  ]
+ },
+ "rockaway": {
+  "checked": "2026-10-18",
+  "confidence": "medium",
+  "source": "https://www.publicartfund.org/visit/rockaway-beach/",
+  "note": "Beach/boardwalk 6am-10pm; swimming only when lifeguards on duty (Memorial Day-Labor Day, 10am-6pm)",
+  "week": [
+   [
+    6,
+    22
+   ],
+   [
+    6,
+    22
+   ],
+   [
+    6,
+    22
+   ],
+   [
+    6,
+    22
+   ],
+   [
+    6,
+    22
+   ],
+   [
+    6,
+    22
+   ],
+   [
+    6,
+    22
+   ]
+  ]
+ },
+ "jamaica-bay": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://www.nps.gov/gate/planyourvisit/hours.htm",
+  "note": "Trails & parking 6am-9pm daily; visitor center Sat-Sun 10am-4pm only (restrooms only then)",
+  "week": [
+   [
+    6,
+    21
+   ],
+   [
+    6,
+    21
+   ],
+   [
+    6,
+    21
+   ],
+   [
+    6,
+    21
+   ],
+   [
+    6,
+    21
+   ],
+   [
+    6,
+    21
+   ],
+   [
+    6,
+    21
+   ]
+  ]
+ },
+ "ayada": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://www.ayadanyc.com/elmhurst/",
+  "note": "77-08 Woodside Ave",
+  "lat": 40.7434,
+  "lon": -73.8876,
+  "week": [
+   [
+    11,
+    22
+   ],
+   [
+    11,
+    22
+   ],
+   [
+    11,
+    22
+   ],
+   [
+    11,
+    22
+   ],
+   [
+    11,
+    22
+   ],
+   [
+    11,
+    22.5
+   ],
+   [
+    11,
+    22.5
+   ]
+  ]
+ },
+ "lemon-ice-king": {
+  "checked": "2026-10-18",
+  "confidence": "medium",
+  "source": "https://foodle.pro/restaurants/new-york/the-lemon-ice-king-of-corona",
+  "note": "Seasonal; may close earlier in cold months; cash friendly walk-up window at 52-02 108th St",
+  "lat": 40.7431,
+  "lon": -73.8552,
+  "week": [
+   [
+    11,
+    22
+   ],
+   [
+    11,
+    23
+   ],
+   [
+    11,
+    23
+   ],
+   [
+    11,
+    23
+   ],
+   [
+    11,
+    23
+   ],
+   [
+    11,
+    23
+   ],
+   [
+    11,
+    24
+   ]
+  ]
+ },
+ "qns-botanical": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://tickets.queensbotanical.org/",
+  "note": "Apr-Oct 8am-6pm; Nov-Mar 8am-4:30pm; closed Mon",
+  "week": [
+   [
+    8,
+    18
+   ],
+   null,
+   [
+    8,
+    18
+   ],
+   [
+    8,
+    18
+   ],
+   [
+    8,
+    18
+   ],
+   [
+    8,
+    18
+   ],
+   [
+    8,
+    18
+   ]
+  ]
+ },
+ "sculpturecenter": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://sculpture-center.org/visit/93/admission-and-accessibility",
+  "note": "Thu-Mon 12-6pm; free admission; closed between exhibitions",
+  "week": [
+   [
+    12,
+    18
+   ],
+   [
+    12,
+    18
+   ],
+   null,
+   null,
+   [
+    12,
+    18
+   ],
+   [
+    12,
+    18
+   ],
+   [
+    12,
+    18
+   ]
+  ]
+ },
+ "astoria-park": {
+  "checked": "2026-10-18",
+  "confidence": "medium",
+  "source": "https://www.nycgovparks.org/parks/astoria-park",
+  "note": "NYC Parks standard hours 6am-1am; pool/track have own hours",
+  "week": [
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ]
+  ]
+ },
+ "forest-hills-gardens": {
+  "checked": "2026-10-18",
+  "confidence": "medium",
+  "source": "https://en.wikipedia.org/wiki/Forest_Hills_Gardens",
+  "note": "Private but ungated streets; walking through permitted; pocket parks residents-only",
+  "always": true
+ },
+ "nybg": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://www.nybg.org/visit/",
+  "note": "Tue-Sun 10am-6pm; also open Monday federal holidays",
+  "week": [
+   [
+    10,
+    18
+   ],
+   null,
+   [
+    10,
+    18
+   ],
+   [
+    10,
+    18
+   ],
+   [
+    10,
+    18
+   ],
+   [
+    10,
+    18
+   ],
+   [
+    10,
+    18
+   ]
+  ]
+ },
+ "bronx-zoo": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://bronxzoo.com/plan-your-visit/hours-and-rates",
+  "note": "Through Oct 31; from Nov 1 daily 10am-4:30pm; last entry 45 min before close",
+  "week": [
+   [
+    10,
+    17.5
+   ],
+   [
+    10,
+    17
+   ],
+   [
+    10,
+    17
+   ],
+   [
+    10,
+    17
+   ],
+   [
+    10,
+    17
+   ],
+   [
+    10,
+    17
+   ],
+   [
+    10,
+    17.5
+   ]
+  ]
+ },
+ "poe-cottage": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://bronxhistoricalsociety.org/poe-cottage",
+  "note": "Weekends only: Sat 10-4, Sun 1-5; weekday tours by appointment",
+  "week": [
+   [
+    13,
+    17
+   ],
+   null,
+   null,
+   null,
+   null,
+   null,
+   [
+    10,
+    16
+   ]
+  ]
+ },
+ "bronx-museum": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://www.bronxmuseum.org/visit",
+  "note": "Wed-Sun 11am-6pm; free; South Wing under renovation, North Wing open",
+  "week": [
+   [
+    11,
+    18
+   ],
+   null,
+   null,
+   [
+    11,
+    18
+   ],
+   [
+    11,
+    18
+   ],
+   [
+    11,
+    18
+   ],
+   [
+    11,
+    18
+   ]
+  ]
+ },
+ "bronx-brewery": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://www.bxtimes.com/bronx-brewery-closes-benito-bowl/",
+  "note": "Port Morris taproom (856 E 136th St) closed after Feb 8, 2026; Hudson Yards location remains open",
+  "lat": 40.8019,
+  "lon": -73.9106,
+  "gone": true
+ },
+ "woodlawn": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://woodlawn.org/about/plan-a-visit/",
+  "note": "Grounds 8:30am-4:30pm daily; may close in bad weather/high winds",
+  "week": [
+   [
+    8.5,
+    16.5
+   ],
+   [
+    8.5,
+    16.5
+   ],
+   [
+    8.5,
+    16.5
+   ],
+   [
+    8.5,
+    16.5
+   ],
+   [
+    8.5,
+    16.5
+   ],
+   [
+    8.5,
+    16.5
+   ],
+   [
+    8.5,
+    16.5
+   ]
+  ]
+ },
+ "van-cortlandt": {
+  "checked": "2026-10-18",
+  "confidence": "medium",
+  "source": "https://www.nycgovparks.org/parks/van-cortlandt-park",
+  "note": "NYC Parks standard hours 6am-1am; house museum Wed-Sun 11-4",
+  "week": [
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ]
+  ]
+ },
+ "grand-concourse": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://en.wikipedia.org/wiki/Grand_Concourse",
+  "note": "Public street walk",
+  "always": true
+ },
+ "postcards": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://www.timeout.com/newyork/things-to-do/postcards-on-staten-island",
+  "note": "Outdoor memorial on North Shore esplanade by St. George ferry terminal",
+  "lat": 40.6468,
+  "lon": -74.0765,
+  "always": true
+ },
+ "lighthouse-museum": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://www.lighthousemuseum.org/planyourvisit/",
+  "note": "Thu-Sun 11am-4pm; closed legal holidays",
+  "lat": 40.6407,
+  "lon": -74.0734,
+  "week": [
+   [
+    11,
+    16
+   ],
+   null,
+   null,
+   null,
+   [
+    11,
+    16
+   ],
+   [
+    11,
+    16
+   ],
+   [
+    11,
+    16
+   ]
+  ]
+ },
+ "empire-outlets": {
+  "checked": "2026-10-18",
+  "confidence": "high",
+  "source": "https://www.empireoutlets.nyc/visit/",
+  "note": "Individual stores/restaurants may vary; extended holiday hours",
+  "week": [
+   [
+    11,
+    20
+   ],
+   [
+    10,
+    20
+   ],
+   [
+    10,
+    20
+   ],
+   [
+    10,
+    20
+   ],
+   [
+    10,
+    20
+   ],
+   [
+    10,
+    20
+   ],
+   [
+    10,
+    20
+   ]
+  ]
+ },
+ "new-asha": {
+  "checked": "2026-10-18",
+  "confidence": "low",
+  "source": "https://www.theinfatuation.com/new-york/reviews/new-asha",
+  "note": "Hours not confirmable online, kept guess; actually at 322 Victory Blvd, Tompkinsville (not Stapleton); counter service, cash",
+  "lat": 40.6342,
+  "lon": -74.0854,
+  "week": [
+   [
+    11,
+    21
+   ],
+   null,
+   [
+    11,
+    21
+   ],
+   [
+    11,
+    21
+   ],
+   [
+    11,
+    21
+   ],
+   [
+    11,
+    21
+   ],
+   [
+    11,
+    21
+   ]
+  ]
+ },
+ "conference-house": {
+  "checked": "2026-10-18",
+  "confidence": "medium",
+  "source": "https://www.nycgovparks.org/parks/conference-house-park",
+  "note": "NYC Parks standard 6am-1am (some listings show 9pm); Conference House museum Fri-Sun 1-4pm",
+  "week": [
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ],
+   [
+    6,
+    25
+   ]
+  ]
+ },
+ "snug-harbor": {
+  "checked": "2026-10-18",
+  "confidence": "medium",
+  "source": "https://snug-harbor.org/visit/",
+  "note": "Grounds/gardens dawn-dusk daily (gates close earlier Oct-Mar); galleries & Chinese Scholar's Garden have separate shorter hours",
+  "always": true
+ }
+}

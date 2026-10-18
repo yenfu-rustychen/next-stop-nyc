@@ -1,5 +1,6 @@
 import { PLACES, type Mood, type Place } from "@/data/places";
 import { planTrip, setNetworkConditions, type NetworkConditions, type Trip } from "@/lib/subway";
+import { nycNow } from "@/lib/time";
 
 export type LatLon = { lat: number; lon: number };
 export type Where = LatLon & { label: string };
@@ -27,11 +28,41 @@ export type Stop = {
 export const placeById = new Map(PLACES.map((p) => [p.id, p]));
 
 /** Is the place open for the whole window [fromMin, toMin) on day `dow`? */
+// NYC date, refreshed at most once a minute (isOpen runs in tight loops)
+let todayCache = { at: 0, date: "" };
+function nycToday() {
+  if (Date.now() - todayCache.at > 60_000) todayCache = { at: Date.now(), date: nycNow().date };
+  return todayCache.date;
+}
+
+/** Temporarily closed (renovation, relocation) — skip it everywhere until it reopens. */
+export const isTemporarilyClosed = (p: Place) => !!p.closedUntil && (p.closedUntil === "TBD" || p.closedUntil > nycToday());
+
 export function isOpen(p: Place, dow: number, fromMin: number, toMin: number) {
+  if (isTemporarilyClosed(p)) return false;
+  if (p.week) {
+    // late-night spill-over from the previous day (e.g. open until 2 AM)
+    const prev = p.week[(dow + 6) % 7];
+    if (prev && prev[1] > 24 && toMin <= (prev[1] - 24) * 60) return true;
+    const today = p.week[dow];
+    return !!today && fromMin >= today[0] * 60 && toMin <= today[1] * 60;
+  }
   if (p.closed?.includes(dow)) return false;
   if (!p.hours) return true;
   const [o, c] = p.hours;
   return fromMin >= o * 60 && toMin <= c * 60;
+}
+
+/** Human hours for a day, e.g. "10 AM–6 PM", "Closed today", "Open 24 hours". */
+export function hoursLabel(p: Place, dow: number) {
+  const h = p.week ? p.week[dow] : p.closed?.includes(dow) ? null : p.hours ?? "always";
+  if (h === "always") return "Open any time";
+  if (!h) return "Closed today";
+  const f = (x: number) => {
+    const m = Math.round((x % 24) * 60), hh = Math.floor(m / 60), mm = m % 60;
+    return `${hh % 12 || 12}${mm ? `:${String(mm).padStart(2, "0")}` : ""} ${hh < 12 ? "AM" : "PM"}`;
+  };
+  return `${f(h[0])}–${f(h[1])}`;
 }
 
 const tripCache = new Map<string, Trip>();
@@ -277,7 +308,8 @@ export function alternatives(opts: {
 
 /** Places within `m` meters of a station, best-first by the user's interests. */
 export function nearStation(lat: number, lon: number, prefs?: Prefs, m = 700) {
-  return PLACES.map((p) => ({ p, d: Math.hypot((p.lat - lat) * 111_000, (p.lon - lon) * 84_000) }))
+  return PLACES.filter((p) => !isTemporarilyClosed(p))
+    .map((p) => ({ p, d: Math.hypot((p.lat - lat) * 111_000, (p.lon - lon) * 84_000) }))
     .filter((x) => x.d <= m)
     .sort((a, b) => {
       const ha = prefs ? a.p.moods.filter((x) => prefs.moods.includes(x)).length : 0;

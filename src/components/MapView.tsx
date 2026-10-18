@@ -163,6 +163,7 @@ export default function MapView(props: Props) {
       const focused = focusRoute === r.id;
       Lf.polyline(pts, {
         color: r.color,
+        dashArray: r.id === "FERRY" ? "6 8" : undefined,
         weight: focused ? 6 : dark ? 3 : 2.5,
         opacity: dim ? (focused ? 1 : 0.18) : dark ? 0.85 : 0.55,
         interactive: false,

@@ -5,7 +5,7 @@ import { BottomSheet, type Snap } from "@/components/BottomSheet";
 import { legsRouteLines, stationPt, tripRouteLines } from "@/lib/routeLines";
 import type { MapHandle, RouteLine } from "@/components/MapView";
 import { MOODS, type Mood, type Place } from "@/data/places";
-import { nearStation, oneMoreStop, placeById, stopsRidden, suggest, travel, type Mindset, type Suggestion, type Where } from "@/lib/engine";
+import { hoursLabel, isTemporarilyClosed, nearStation, oneMoreStop, placeById, stopsRidden, suggest, travel, type Mindset, type Suggestion, type Where } from "@/lib/engine";
 import { commitLive, currentStop, isToday, markDone, nextCommitment, nextStopAfter, splitByNow } from "@/lib/actions";
 import { arrivalsAt, requestLocation, useClock, useLiveTrains, useWeather, type LiveTrain } from "@/lib/hooks";
 import { setTrip, useTrip } from "@/lib/store";
@@ -669,6 +669,7 @@ function Results({
             <h2 className="text-[26px] leading-tight font-bold">{p.name}</h2>
             <div className="text-sm text-white/60">
               {p.hood} · {priceLabel(p.price)} · ~{fmtDur(sug.leave - sug.arrive)} there
+              <span className="block text-white/45">🕐 Today {hoursLabel(p, nycNow().dow)}</span>
             </div>
             <p className="mt-2 text-[15px] leading-snug">{pitch ?? p.blurb}</p>
             {p.screen && (
@@ -908,6 +909,13 @@ function BoardButtons({ sug, trains, nowSec }: { sug: Suggestion; trains: LiveTr
   const legs = rideLegs(sug.trip.legs);
   if (!legs.length) return null;
   const first = legs[0];
+  if (first.route === "FERRY") {
+    return (
+      <div className="rounded-3xl bg-night-2 p-3.5 text-sm text-white/75 ring-1 ring-night-line">
+        ⛴ The Staten Island Ferry is free and leaves Whitehall every 15–30 minutes. Enjoy the Statue of Liberty view on the right side.
+      </div>
+    );
+  }
   const ready = nowSec + sug.trip.walkStartMin * 60;
   const a = nextTrainAt(trains, first.route, first.dir, first.from, ready);
   const b = a ? nextTrainAt(trains.filter((t) => t.id !== a.train.id), first.route, first.dir, first.from, a.t + 30) : null;
@@ -987,7 +995,7 @@ function CamSheet({ cam, onBack, onPlace }: { cam?: import("@/lib/cams").Cam; on
 function SceneSpots({ origin, onPlace }: { origin: Where; onPlace: (p: Place) => void }) {
   const spots = useMemo(
     () =>
-      PLACES.filter((p) => p.screen)
+      PLACES.filter((p) => p.screen && !isTemporarilyClosed(p))
         .map((p) => ({ p, min: travel(origin, p).min }))
         .sort((a, b) => a.min - b.min),
     [origin],
