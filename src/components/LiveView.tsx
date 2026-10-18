@@ -8,7 +8,10 @@ import { arrivalsAt, requestLocation, useClock, useLiveTrains, useWeather, type 
 import { useTrip } from "@/lib/store";
 import { LINE_CHIPS, directionLabel, nearestStations, routeLabel, stationById, type Leg } from "@/lib/subway";
 import { fmtDur, fmtMin, nycNow, sunsetMin } from "@/lib/time";
-import { Bullet, Chip, PlaceArt, priceLabel, stationName } from "@/components/ui";
+import { AlertCard, Bullet, Chip, PlaceArt, priceLabel, stationName } from "@/components/ui";
+import { RideSheet } from "@/components/RideSheet";
+import { askNotifyPermission, nextTrainAt, rideLegs, startRide } from "@/lib/ride";
+import { alertsFor, useAlerts, worstByRoute } from "@/lib/alertsClient";
 
 const MapView = dynamic(() => import("@/components/MapView"), { ssr: false });
 
@@ -17,7 +20,8 @@ type Sheet =
   | { kind: "results"; list: Suggestion[]; idx: number; rebuild: boolean; label: string }
   | { kind: "going"; sug: Suggestion }
   | { kind: "train"; id: string }
-  | { kind: "station"; id: string };
+  | { kind: "station"; id: string }
+  | { kind: "alerts" };
 
 const LIVE_MOODS: { id: string; label: string; moods?: Mood[]; free?: boolean }[] = [
   { id: "eat", label: "🍜 Eat", moods: ["food"] },
@@ -42,9 +46,12 @@ const SUNSET_SPOTS = ["gantry", "pier1", "little-island", "sunset-park", "domino
 
 export function LiveView() {
   const trip = useTrip();
-  const { trains, error } = useLiveTrains(true);
+  const riding = !!trip.ride;
+  const { trains, error } = useLiveTrains(true, riding ? 10_000 : 20_000);
   const weather = useWeather();
-  const nowMs = useClock(15_000);
+  const { alerts } = useAlerts();
+  const worst = worstByRoute(alerts);
+  const nowMs = useClock(riding ? 5_000 : 15_000);
   const now = nycNow(new Date(nowMs));
   const nowSec = Math.floor(nowMs / 1000);
 
@@ -108,7 +115,11 @@ export function LiveView() {
       : [];
   const commitPin = commitment ? [{ id: "commit", lat: commitment.place.lat, lon: commitment.place.lon, label: "🔒", tone: "stop" as const, title: `${fmtMin(commitment.stop.start)} · ${commitment.place.name}` }] : [];
 
+  const ride = trip.ride;
+  const rideStop = ride?.to ? stationById.get(ride.to) : null;
+  const ridePins = rideStop ? [{ id: "ride-to", lat: rideStop.lat, lon: rideStop.lon, label: "⬇", tone: "next" as const, title: `Get off: ${rideStop.name}` }] : [];
   const fitPts = useMemo<[number, number][]>(() => [[origin.lat, origin.lon]], [origin.lat, origin.lon]);
+  const seriousAlerts = alerts.filter((a) => a.severity !== "info");
 
   return (
     <div className="relative flex-1 overflow-hidden">
@@ -116,9 +127,10 @@ export function LiveView() {
         <MapView
           dark
           trains={trains}
-          focusRoute={focusRoute}
+          focusRoute={ride ? ride.route : focusRoute}
+          highlightTrain={ride?.trainId}
           me={origin}
-          pins={[...commitPin, ...trainPins, ...resultPin]}
+          pins={ride ? [...commitPin, ...ridePins] : [...commitPin, ...trainPins, ...resultPin]}
           fit={fitPts}
           fitKey={`${origin.lat.toFixed(3)},${origin.lon.toFixed(3)}`}
           onTrain={(t) => {
@@ -154,6 +166,19 @@ export function LiveView() {
               <span className="shrink-0 font-bold text-go">Free {fmtDur(freeMin)}</span>
             </div>
           )}
+          {seriousAlerts.length > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                setSheet({ kind: "alerts" });
+                setExpanded(true);
+              }}
+              className="mt-1.5 flex w-full items-center justify-between gap-2 border-t border-white/10 pt-1.5 text-left text-[13px]"
+            >
+              <span className="text-[#ffb46b]">⚠ {seriousAlerts.length} service change{seriousAlerts.length > 1 ? "s" : ""} · routes avoid them</span>
+              <span className="text-white/50">See →</span>
+            </button>
+          )}
           {geoNote && <div className="mt-1 text-[11px] text-white/50">{geoNote}</div>}
         </div>
         <div className="no-scrollbar pointer-events-auto mx-auto mt-2 flex max-w-xl gap-1.5 overflow-x-auto">
@@ -165,7 +190,7 @@ export function LiveView() {
               className={`shrink-0 rounded-full p-0.5 transition ${focusRoute === r.id ? "ring-2 ring-white" : focusRoute ? "opacity-40" : ""}`}
               aria-pressed={focusRoute === r.id}
             >
-              <Bullet route={r.id} size={26} />
+              <Bullet route={r.id} size={26} flag={worst.get(r.id)} />
             </button>
           ))}
         </div>
@@ -178,7 +203,9 @@ export function LiveView() {
             <span className="h-1.5 w-10 rounded-full bg-white/25" />
           </button>
           <div className={`overflow-y-auto px-4 pb-[max(16px,env(safe-area-inset-bottom))] transition-[max-height] ${expanded ? "max-h-[58vh]" : "max-h-[76px]"}`}>
-            {sheet.kind === "home" && (
+            {ride && <RideSheet ride={ride} trains={trains} nowSec={nowSec} />}
+            {!ride && sheet.kind === "alerts" && <AlertsSheet focus={focusRoute} onBack={() => setSheet({ kind: "home" })} />}
+            {!ride && sheet.kind === "home" && (
               <Home
                 board={board}
                 station={homeStation?.id}
@@ -189,7 +216,7 @@ export function LiveView() {
                 onStation={(id) => setSheet({ kind: "station", id })}
               />
             )}
-            {sheet.kind === "results" && (
+            {!ride && sheet.kind === "results" && (
               <Results
                 sheet={sheet}
                 mystery={mystery}
@@ -204,8 +231,8 @@ export function LiveView() {
                 }}
               />
             )}
-            {sheet.kind === "going" && <Going sug={sheet.sug} mystery={mystery} trains={trains} nowSec={nowSec} onDone={() => setSheet({ kind: "home" })} />}
-            {sheet.kind === "train" && (
+            {!ride && sheet.kind === "going" && <Going sug={sheet.sug} mystery={mystery} trains={trains} nowSec={nowSec} onDone={() => setSheet({ kind: "home" })} />}
+            {!ride && sheet.kind === "train" && (
               <TrainSheet
                 train={trains.find((t) => t.id === sheet.id)}
                 nowSec={nowSec}
@@ -213,7 +240,7 @@ export function LiveView() {
                 onStation={(id) => setSheet({ kind: "station", id })}
               />
             )}
-            {sheet.kind === "station" && (
+            {!ride && sheet.kind === "station" && (
               <StationSheet
                 id={sheet.id}
                 trains={trains}
@@ -359,6 +386,7 @@ function liveBoarding(sug: Suggestion, trains: LiveTrain[], nowSec: number) {
 
 function Steps({ sug, trains, nowSec, mystery }: { sug: Suggestion; trains: LiveTrain[]; nowSec: number; mystery: boolean }) {
   const board = liveBoarding(sug, trains, nowSec);
+  const { alerts } = useAlerts();
   const rides = sug.trip.legs.filter((l): l is Extract<Leg, { kind: "ride" }> => l.kind === "ride");
   if (sug.trip.walkOnly) return <div className="text-[15px]">🚶 It&apos;s a {sug.trip.min}-minute walk. No train needed.</div>;
   return (
@@ -378,6 +406,13 @@ function Steps({ sug, trains, nowSec, mystery }: { sug: Suggestion; trains: Live
               ) : null}
               Ride {l.stops} stop{l.stops > 1 ? "s" : ""} → get off at <b className="text-white">{stationName(l.to)}</b>
             </div>
+            {alertsFor(alerts, [l.route], [l.from, l.to])
+              .slice(0, 1)
+              .map((a) => (
+                <div key={a.id} className="mt-1.5">
+                  <AlertCard alert={a} dark />
+                </div>
+              ))}
           </div>
         </li>
       ))}
@@ -477,6 +512,7 @@ function Going({ sug, mystery, trains, nowSec, onDone }: { sug: Suggestion; myst
       <div className="rounded-3xl bg-night-2 p-3.5 ring-1 ring-night-line">
         <Steps sug={sug} trains={trains} nowSec={nowSec} mystery={!reveal} />
       </div>
+      <BoardButtons sug={sug} trains={trains} nowSec={nowSec} />
       {reveal ? (
         <p className="text-[13px] leading-snug text-white/60">
           <b className="text-white/85">When you get there:</b> {sug.place.tip}
@@ -495,6 +531,7 @@ function Going({ sug, mystery, trains, nowSec, onDone }: { sug: Suggestion; myst
 
 function TrainSheet({ train, nowSec, onBack, onStation }: { train?: LiveTrain; nowSec: number; onBack: () => void; onStation: (id: string) => void }) {
   const trip = useTrip();
+  const { alerts } = useAlerts();
   if (!train) {
     return (
       <div className="space-y-3 pb-3">
@@ -521,6 +558,21 @@ function TrainSheet({ train, nowSec, onBack, onStation }: { train?: LiveTrain; n
           <div className="text-sm text-white/60">What&apos;s worth getting off for?</div>
         </div>
       </div>
+      <button
+        type="button"
+        onClick={() => {
+          askNotifyPermission();
+          startRide(train, { from: train.next, to: null }, [], null);
+        }}
+        className="w-full rounded-full bg-go py-3 text-[15px] font-bold"
+      >
+        🚇 I&apos;m on this train
+      </button>
+      {alertsFor(alerts, [train.route], train.upcoming.map((u) => u.stop))
+        .slice(0, 2)
+        .map((a) => (
+          <AlertCard key={a.id} alert={a} dark />
+        ))}
       <ol className="relative space-y-1 border-l-2 pl-4" style={{ borderColor: "rgba(255,255,255,.15)" }}>
         {scored.map((u, i) => {
           const mins = Math.max(0, Math.round((u.t - nowSec) / 60));
@@ -549,6 +601,7 @@ function TrainSheet({ train, nowSec, onBack, onStation }: { train?: LiveTrain; n
 
 function StationSheet({ id, trains, nowSec, onBack, onGo }: { id: string; trains: LiveTrain[]; nowSec: number; onBack: () => void; onGo: (p: Place) => void }) {
   const trip = useTrip();
+  const { alerts } = useAlerts();
   const s = stationById.get(id);
   if (!s) return null;
   const rows = arrivalsAt(trains, id, nowSec);
@@ -567,6 +620,11 @@ function StationSheet({ id, trains, nowSec, onBack, onGo }: { id: string; trains
       <div className="rounded-3xl bg-night-2 p-3.5 ring-1 ring-night-line">
         <Board rows={rows.slice(0, 6)} />
       </div>
+      {alertsFor(alerts, s.routes, [s.id])
+        .slice(0, 3)
+        .map((a) => (
+          <AlertCard key={a.id} alert={a} dark />
+        ))}
       {near.length > 0 && (
         <div>
           <div className="mb-2 text-[11px] font-bold tracking-[0.14em] text-white/50 uppercase">Worth getting off for</div>
@@ -633,3 +691,53 @@ function useLivePitch(sug: Suggestion | null | undefined, trains: LiveTrain[], n
   return pitch && pitch.id === id ? pitch.text : null;
 }
 
+/** "I'm on it" for the next couple of live trains on the first leg — starts Get Off Here. */
+function BoardButtons({ sug, trains, nowSec }: { sug: Suggestion; trains: LiveTrain[]; nowSec: number }) {
+  const legs = rideLegs(sug.trip.legs);
+  if (!legs.length) return null;
+  const first = legs[0];
+  const ready = nowSec + sug.trip.walkStartMin * 60;
+  const a = nextTrainAt(trains, first.route, first.dir, first.from, ready);
+  const b = a ? nextTrainAt(trains.filter((t) => t.id !== a.train.id), first.route, first.dir, first.from, a.t + 30) : null;
+  const options = [a, b].filter((x): x is NonNullable<typeof a> => !!x);
+  return (
+    <div className="rounded-3xl bg-night-2 p-3.5 ring-1 ring-night-line">
+      <div className="mb-2 text-[11px] font-bold tracking-[0.14em] text-go uppercase">Get off here · we&apos;ll buzz you</div>
+      {options.length ? (
+        <div className="space-y-2">
+          {options.map((o) => (
+            <button
+              key={o.train.id}
+              type="button"
+              onClick={() => {
+                askNotifyPermission();
+                startRide(o.train, { from: o.stop, to: first.to }, legs.slice(1), sug.place.id);
+              }}
+              className="flex w-full items-center gap-2.5 rounded-2xl bg-night px-3 py-2.5 text-left ring-1 ring-night-line"
+            >
+              <Bullet route={first.route} size={24} />
+              <span className="min-w-0 flex-1 text-sm">
+                {Math.max(0, Math.round((o.t - nowSec) / 60))} min at {stationName(o.stop)}
+              </span>
+              <span className="text-sm font-bold text-go">I&apos;m on it →</span>
+            </button>
+          ))}
+        </div>
+      ) : (
+        <p className="text-sm text-white/60">Waiting for the next live {routeLabel(first.route)} train…</p>
+      )}
+    </div>
+  );
+}
+
+function AlertsSheet({ focus, onBack }: { focus: string | null; onBack: () => void }) {
+  const { alerts } = useAlerts();
+  const list = alerts.filter((a) => a.severity !== "info" && (!focus || a.routes.includes(focus)));
+  return (
+    <div className="space-y-3 pb-3">
+      <BackRow onBack={onBack} label={focus ? `Service changes · ${routeLabel(focus)}` : "Service changes"} />
+      <p className="text-[13px] text-white/60">Live from the MTA. Suggestions and plans already route around closed stretches and pad delayed lines.</p>
+      {list.length ? list.map((a) => <AlertCard key={a.id} alert={a} dark />) : <p className="text-sm text-white/70">No major service changes{focus ? " on this line" : ""} right now.</p>}
+    </div>
+  );
+}

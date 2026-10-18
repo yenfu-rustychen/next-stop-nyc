@@ -1,11 +1,26 @@
 "use client";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import { useAlerts, worstByRoute, type ServiceAlert, type Severity } from "@/lib/alertsClient";
 import { routeById, routeLabel, stationById, type Leg } from "@/lib/subway";
 import type { Trip } from "@/lib/subway";
 
-export function Bullet({ route, size = 22 }: { route: string; size?: number }) {
+export function Bullet({ route, size = 22, flag }: { route: string; size?: number; flag?: Severity }) {
   const r = routeById.get(route);
   const label = routeLabel(route);
+  if (flag && flag !== "info") {
+    return (
+      <span className="relative inline-flex shrink-0">
+        <Bullet route={route} size={size} />
+        <span
+          className="absolute -top-1 -right-1 grid place-items-center rounded-full font-bold text-white ring-2 ring-current"
+          style={{ width: size * 0.5, height: size * 0.5, fontSize: size * 0.36, background: SEV[flag].color, color: "inherit" }}
+          aria-label={SEV[flag].label}
+        >
+          !
+        </span>
+      </span>
+    );
+  }
   return (
     <span
       className="inline-grid shrink-0 place-items-center rounded-full font-bold leading-none"
@@ -20,6 +35,59 @@ export function Bullet({ route, size = 22 }: { route: string; size?: number }) {
     >
       {label}
     </span>
+  );
+}
+
+export const SEV: Record<Severity, { color: string; label: string; icon: string }> = {
+  suspended: { color: "#e5382d", label: "No service", icon: "⛔" },
+  partial: { color: "#ff6319", label: "Part suspended", icon: "⚠️" },
+  delays: { color: "#f5a623", label: "Delays", icon: "⏱" },
+  info: { color: "#8a8f98", label: "Service change", icon: "ℹ️" },
+};
+
+/** MTA alert text with [A]-style tokens rendered as line bullets. */
+export function AlertText({ text, size = 16 }: { text: string; size?: number }) {
+  const parts = text.split(/(\[[^\]]+\])/g);
+  return (
+    <>
+      {parts.map((p, i) => {
+        const m = p.match(/^\[([A-Z0-9]+)\]$/);
+        if (m && routeById.has(m[1])) return <Bullet key={i} route={m[1]} size={size} />;
+        if (/^\[.*\]$/.test(p)) return p.includes("shuttle") ? <span key={i}>🚌</span> : p.includes("accessib") ? <span key={i}>♿</span> : null;
+        return <span key={i}>{p}</span>;
+      })}
+    </>
+  );
+}
+
+export function AlertCard({ alert, dark }: { alert: ServiceAlert; dark?: boolean }) {
+  const [open, setOpen] = useState(false);
+  const sev = SEV[alert.severity];
+  const [first, ...rest] = alert.header.split("\n");
+  return (
+    <div
+      className={`rounded-2xl px-3.5 py-2.5 text-[14px] leading-snug ring-1 ${dark ? "bg-night-2 text-white ring-night-line" : "bg-white ring-line"}`}
+      style={{ boxShadow: `inset 3px 0 0 ${sev.color}` }}
+    >
+      <div className="mb-1 flex items-center gap-1.5 text-[11px] font-bold tracking-[0.12em] uppercase" style={{ color: sev.color }}>
+        {sev.icon} {alert.type.replace("Planned - ", "Planned · ")}
+      </div>
+      <div className="flex flex-wrap items-center gap-x-1 gap-y-1 [&>span]:align-middle">
+        <AlertText text={first} />
+      </div>
+      {(rest.length > 0 || alert.description) && (
+        <>
+          {open && (
+            <div className={`mt-1.5 text-[13px] whitespace-pre-line ${dark ? "text-white/70" : "text-muted"}`}>
+              <AlertText text={[...rest, alert.description ?? ""].join("\n").trim()} size={14} />
+            </div>
+          )}
+          <button type="button" onClick={() => setOpen(!open)} className={`mt-1 text-[12px] font-semibold ${dark ? "text-white/60" : "text-muted"}`}>
+            {open ? "Less" : "Details"}
+          </button>
+        </>
+      )}
+    </div>
   );
 }
 
@@ -80,6 +148,8 @@ export function Label({ children }: { children: ReactNode }) {
 
 /** "🚶 6 min" or "6 · 3 stops · 9 min" — the connective tissue between stops. */
 export function TripLine({ trip, dark, compact }: { trip: Trip; dark?: boolean; compact?: boolean }) {
+  const { alerts } = useAlerts();
+  const worst = worstByRoute(alerts);
   const muted = dark ? "text-white/60" : "text-muted";
   if (trip.walkOnly) return <span className={`text-sm ${muted}`}>🚶 Walk {trip.min} min</span>;
   const rides = trip.legs.filter((l): l is Extract<Leg, { kind: "ride" }> => l.kind === "ride");
@@ -89,7 +159,7 @@ export function TripLine({ trip, dark, compact }: { trip: Trip; dark?: boolean; 
       {rides.map((l, i) => (
         <span key={i} className="flex items-center gap-1">
           {i > 0 && <span>→</span>}
-          <Bullet route={l.route} size={18} />
+          <Bullet route={l.route} size={18} flag={worst.get(l.route)} />
           {!compact && <span>{l.stops} stop{l.stops > 1 ? "s" : ""}</span>}
         </span>
       ))}

@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { setTrip, useTrip, type Mode } from "@/lib/store";
 import { PlanView } from "@/components/PlanView";
 import { LiveView } from "@/components/LiveView";
+import { startAlerts } from "@/lib/alertsClient";
 
 export function App() {
   const trip = useTrip();
@@ -13,6 +14,8 @@ export function App() {
     document.body.dataset.mode = mode;
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", mode === "live" ? "#0b0c0f" : "#111111");
   }, [mode]);
+
+  useEffect(() => startAlerts(), []);
 
   useEffect(() => {
     if ("serviceWorker" in navigator && process.env.NODE_ENV === "production") {

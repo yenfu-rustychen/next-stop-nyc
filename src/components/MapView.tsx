@@ -11,6 +11,8 @@ type Props = {
   dark?: boolean;
   trains?: LiveTrain[];
   focusRoute?: string | null;
+  /** the train you're riding — drawn larger and kept in view */
+  highlightTrain?: string | null;
   pins?: Pin[];
   path?: [number, number][];
   me?: { lat: number; lon: number } | null;
@@ -132,14 +134,14 @@ export default function MapView(props: Props) {
     }
   }
 
-  function trainIcon(t: LiveTrain, big: boolean) {
+  function trainIcon(t: LiveTrain, big: boolean, mine = false) {
     const r = routeById.get(t.route);
-    const size = big ? 22 : 15;
+    const size = mine ? 30 : big ? 22 : 15;
     const label = routeLabel(t.route);
     return L.current!.divIcon({
       className: "train-icon",
       iconSize: [size, size],
-      html: `<div class="train-dot" style="width:${size}px;height:${size}px;background:${r?.color};color:${r?.text};font-size:${big ? (label.length > 1 ? 9 : 12) : 8}px">${big || label.length === 1 ? label : ""}</div>`,
+      html: `<div class="train-dot${mine ? " pulse-go" : ""}" style="width:${size}px;height:${size}px;background:${r?.color};color:${r?.text};font-size:${big ? (label.length > 1 ? 9 : 12) : 8}px">${big || label.length === 1 ? label : ""}</div>`,
     });
   }
 
@@ -154,18 +156,20 @@ export default function MapView(props: Props) {
       const pos = trainLatLon(t, now);
       if (!pos) continue;
       seen.add(t.id);
-      const big = !!focusRoute;
-      const key = `${t.route}|${big}`;
+      const mine = latest.current.highlightTrain === t.id;
+      const big = !!focusRoute || mine;
+      const key = `${t.route}|${big}|${mine}`;
       const existing = trainMarkers.current.get(t.id);
       if (existing) {
         existing.t = t;
         existing.m.setLatLng(pos);
         if (existing.key !== key) {
-          existing.m.setIcon(trainIcon(t, big));
+          existing.m.setIcon(trainIcon(t, big, mine));
+          existing.m.setZIndexOffset(mine ? 1500 : 500);
           existing.key = key;
         }
       } else {
-        const m = Lf.marker(pos, { icon: trainIcon(t, big), zIndexOffset: 500 }).addTo(g);
+        const m = Lf.marker(pos, { icon: trainIcon(t, big, mine), zIndexOffset: mine ? 1500 : 500 }).addTo(g);
         const rec = { m, t, key };
         m.on("click", () => latest.current.onTrain?.(rec.t));
         trainMarkers.current.set(t.id, rec);
@@ -228,9 +232,13 @@ export default function MapView(props: Props) {
   }, [props.dark, props.focusRoute]);
 
   useEffect(() => {
-    if (ready.current) drawTrains();
+    if (!ready.current) return;
+    drawTrains();
+    // Follow the train you're riding
+    const mine = props.highlightTrain ? trainMarkers.current.get(props.highlightTrain) : null;
+    if (mine && map.current) map.current.panTo(mine.m.getLatLng(), { animate: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [props.trains, props.focusRoute]);
+  }, [props.trains, props.focusRoute, props.highlightTrain]);
 
   useEffect(() => {
     if (ready.current) drawOverlay();

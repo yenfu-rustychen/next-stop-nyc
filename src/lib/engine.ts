@@ -1,5 +1,5 @@
 import { PLACES, type Mood, type Place } from "@/data/places";
-import { planTrip, type Trip } from "@/lib/subway";
+import { planTrip, setNetworkConditions, type NetworkConditions, type Trip } from "@/lib/subway";
 
 export type LatLon = { lat: number; lon: number };
 export type Where = LatLon & { label: string };
@@ -35,6 +35,11 @@ export function isOpen(p: Place, dow: number, fromMin: number, toMin: number) {
 }
 
 const tripCache = new Map<string, Trip>();
+
+/** Apply live MTA service changes to every trip estimate (clears cached trips when they change). */
+export function applyNetworkConditions(c: NetworkConditions) {
+  if (setNetworkConditions(c)) tripCache.clear();
+}
 export function travel(a: LatLon, b: LatLon): Trip {
   const k = `${a.lat.toFixed(4)},${a.lon.toFixed(4)}>${b.lat.toFixed(4)},${b.lon.toFixed(4)}`;
   let t = tripCache.get(k);

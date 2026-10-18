@@ -1,5 +1,5 @@
 // Next Stop NYC service worker: app shell offline, network-first for pages, never cache live APIs.
-const CACHE = "nextstop-v2";
+const CACHE = "nextstop-v3";
 const SHELL = ["/", "/manifest.webmanifest", "/icons/192", "/icons/512"];
 
 self.addEventListener("install", (e) => {
@@ -47,4 +47,15 @@ self.addEventListener("fetch", (e) => {
         .catch(() => caches.match("/")),
     );
   }
+});
+
+// Tapping a "Get off here" notification brings the app forward
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  e.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+      const open = list.find((c) => "focus" in c);
+      return open ? open.focus() : self.clients.openWindow("/");
+    }),
+  );
 });

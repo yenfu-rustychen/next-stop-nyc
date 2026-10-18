@@ -2,6 +2,7 @@
 import { useSyncExternalStore } from "react";
 import { DEFAULT_PREFS, type Prefs, type Stop, type Where } from "@/lib/engine";
 import type { Narration } from "@/app/api/ai/narrate/route";
+import type { Ride } from "@/lib/ride";
 
 export type Mode = "plan" | "live";
 
@@ -19,6 +20,8 @@ export type TripState = {
   narration: (Narration & { key: string }) | null;
   /** last thing LIVE changed, shown as a banner in PLAN */
   changed: string | null;
+  /** Get Off Here: the train you're riding right now */
+  ride: Ride | null;
 };
 
 const KEY = "nextstop:v1";
@@ -36,6 +39,7 @@ const initial: TripState = {
   done: [],
   narration: null,
   changed: null,
+  ride: null,
 };
 
 let state: TripState = initial;

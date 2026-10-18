@@ -7,6 +7,7 @@ import { editStops, extendDay, generatePlan, isToday, regenerate } from "@/lib/a
 import { setTrip, useTrip } from "@/lib/store";
 import { dowOf, fmtDate, fmtDur, fmtMin, nycNow } from "@/lib/time";
 import { Chip, PlaceArt, TripLine, priceLabel } from "@/components/ui";
+import { routeLabel, stationById } from "@/lib/subway";
 import { TripSetup } from "@/components/TripSetup";
 import type { Tweak } from "@/app/api/ai/tweak/route";
 
@@ -96,6 +97,19 @@ function PlanHeader({ onEdit, view, setView }: { onEdit: () => void; view: strin
         <p className="rise mt-3 text-[15px] leading-snug">{n.intro}</p>
       ) : (
         <p className="mt-3 h-5 w-3/4 animate-pulse rounded bg-line/70" aria-label="Writing your day" />
+      )}
+      {trip.ride && (
+        <button
+          type="button"
+          onClick={() => setTrip({ mode: "live" })}
+          className="mt-3 flex w-full items-center justify-between gap-2 rounded-2xl bg-go px-3.5 py-2.5 text-left text-sm font-semibold text-white"
+        >
+          <span>
+            🚇 Riding the {routeLabel(trip.ride.route)}
+            {trip.ride.to ? ` → ${stationById.get(trip.ride.to)?.name ?? ""}` : ""}
+          </span>
+          <span>Open →</span>
+        </button>
       )}
       {trip.changed && (
         <div className="mt-3 flex items-center justify-between gap-2 rounded-2xl bg-ink px-3.5 py-2.5 text-sm text-white">

@@ -166,8 +166,9 @@ export function shortestFrom(origins: { station: string; sec: number }[]) {
         nk = `${e.to}|`;
         nd = d + e.sec + TRANSFER_EXTRA;
       } else {
+        if (!edgeOpen(e.route, st, e.to)) continue;
         nk = `${e.to}|${e.route}`;
-        nd = d + e.sec + (cur === e.route ? 0 : BOARD_WAIT);
+        nd = d + e.sec + (cur === e.route ? 0 : BOARD_WAIT + (conditions.penalty.get(e.route) ?? 0));
       }
       if (nd < (dist.get(nk) ?? Infinity)) {
         dist.set(nk, nd);
@@ -248,4 +249,68 @@ export function planTrip(from: { lat: number; lon: number }, to: { lat: number; 
     }
   }
   return bestTrip;
+}
+
+// ── service changes (from MTA alerts): applied to every route search
+const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
+
+/** Stations on `route` between two named stations (inclusive), using the route's pattern order. */
+export function stationsBetween(route: string, aName: string, bName: string): string[] | null {
+  for (const dir of ["N", "S"] as const) {
+    const pat = PATTERNS[`${route}|${dir}`];
+    if (!pat) continue;
+    const find = (name: string) => {
+      const n = norm(name);
+      const exact = pat.findIndex((id) => norm(stationById.get(id)?.name ?? "") === n);
+      return exact >= 0 ? exact : pat.findIndex((id) => norm(stationById.get(id)?.name ?? "").startsWith(n) || n.startsWith(norm(stationById.get(id)?.name ?? "") || "#"));
+    };
+    const i = find(aName), j = find(bName);
+    if (i >= 0 && j >= 0) return pat.slice(Math.min(i, j), Math.max(i, j) + 1);
+  }
+  return null;
+}
+
+export type NetworkConditions = {
+  /** route → stations with no service between them */
+  blocked: Record<string, string[]>;
+  /** route → extra seconds when boarding (delays) */
+  penalty: Record<string, number>;
+  /** routes with no service at all */
+  suspended: string[];
+};
+
+let conditions: { blocked: Map<string, Set<string>>; penalty: Map<string, number>; suspended: Set<string>; key: string } = {
+  blocked: new Map(),
+  penalty: new Map(),
+  suspended: new Set(),
+  key: "",
+};
+
+export function setNetworkConditions(c: NetworkConditions) {
+  const key = JSON.stringify(c);
+  if (key === conditions.key) return false;
+  conditions = {
+    blocked: new Map(Object.entries(c.blocked).map(([r, s]) => [r, new Set(s)])),
+    penalty: new Map(Object.entries(c.penalty)),
+    suspended: new Set(c.suspended),
+    key,
+  };
+  return true;
+}
+export const conditionsKey = () => conditions.key;
+
+function edgeOpen(route: string, from: string, to: string) {
+  if (conditions.suspended.has(route)) return false;
+  const b = conditions.blocked.get(route);
+  return !(b && b.has(from) && b.has(to));
+}
+
+/** Stations linked to `id` by in-system transfers (same complex). */
+export function complexOf(id: string) {
+  const out = new Set([id]);
+  for (const [a, b] of TRANSFERS) {
+    if (a === id) out.add(b);
+    if (b === id) out.add(a);
+  }
+  return [...out];
 }

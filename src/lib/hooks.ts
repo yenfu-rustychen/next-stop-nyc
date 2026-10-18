@@ -6,7 +6,7 @@ import { meters } from "@/lib/subway";
 
 export type { LiveTrain };
 
-export function useLiveTrains(enabled = true) {
+export function useLiveTrains(enabled = true, everyMs = 20_000) {
   const [data, setData] = useState<TrainsPayload | null>(null);
   const [error, setError] = useState(false);
   useEffect(() => {
@@ -25,12 +25,12 @@ export function useLiveTrains(enabled = true) {
       }
     };
     tick();
-    const id = setInterval(tick, 20_000);
+    const id = setInterval(tick, everyMs);
     return () => {
       alive = false;
       clearInterval(id);
     };
-  }, [enabled]);
+  }, [enabled, everyMs]);
   return { trains: data?.trains ?? [], ts: data?.ts ?? 0, error };
 }
 
