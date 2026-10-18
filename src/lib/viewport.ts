@@ -32,7 +32,7 @@ export function trackAppHeight() {
 export function screenInfo(root: HTMLElement | null) {
   const probe = document.createElement("div");
   probe.style.cssText =
-    "position:fixed;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)";
+    "position:fixed;visibility:hidden;box-sizing:border-box;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)";
   document.body.appendChild(probe);
   const cs = getComputedStyle(probe);
   const unit = (u: string) => {
