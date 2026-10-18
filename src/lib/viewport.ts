@@ -40,7 +40,7 @@ export function screenInfo(root: HTMLElement | null) {
     return Math.round(probe.getBoundingClientRect().height);
   };
   const info = {
-    version: process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? "dev",
+    version: process.env.NEXT_PUBLIC_BUILD ?? "dev",
     standalone: isStandalone(),
     screen: `${screen.width}×${screen.height}`,
     inner: `${innerWidth}×${innerHeight}`,
