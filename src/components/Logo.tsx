@@ -1,4 +1,4 @@
-/** NYC drawn as three subway lines — N, Y and C linked by transfers, ending at the green next stop. */
+/** NYC drawn as three subway lines — N, Y and C linked by transfers, ending at the next stop. */
 export function LogoMark({ className = "", title = "Next Stop NYC" }: { className?: string; title?: string }) {
   return (
     <svg viewBox="6 6 128 48" className={className} role="img" aria-label={title}>
@@ -15,17 +15,12 @@ export function LogoMark({ className = "", title = "Next Stop NYC" }: { classNam
         <circle cx="102" cy="44" r="5.2" />
         <circle cx="126" cy="14" r="5.2" />
       </g>
-      <circle cx="126" cy="44" r="5.2" fill="#00a65a" stroke="#111" strokeWidth="2.2" />
+      <circle cx="126" cy="44" r="5.2" fill="#fff" stroke="#111" strokeWidth="2.2" />
     </svg>
   );
 }
 
-/** Header lockup: small NEXT STOP over the route-line NYC. */
+/** Header logo: the mark on its own. */
 export function LogoLockup() {
-  return (
-    <div className="flex flex-col items-start gap-0.5 leading-none">
-      <span className="pl-[3px] text-[8px] font-bold tracking-[0.26em] text-white/70">NEXT STOP</span>
-      <LogoMark className="h-[30px] w-auto" />
-    </div>
-  );
+  return <LogoMark className="h-[30px] w-auto" />;
 }

@@ -12,5 +12,5 @@
     <circle cx="102" cy="44" r="5.2"/>
     <circle cx="126" cy="14" r="5.2"/>
   </g>
-  <circle cx="126" cy="44" r="5.2" fill="#00a65a" stroke="#111" stroke-width="2.2"/>
+  <circle cx="126" cy="44" r="5.2" fill="#fff" stroke="#111" stroke-width="2.2"/>
 </svg>
