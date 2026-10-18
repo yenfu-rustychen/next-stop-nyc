@@ -1,6 +1,7 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "nextstop", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev"], "port": 3100 }
+    { "name": "nextstop", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev"], "port": 3100 },
+    { "name": "nextstop-prod", "runtimeExecutable": "npx", "runtimeArgs": ["next", "start", "-p", "3101"], "port": 3101 }
   ]
 }

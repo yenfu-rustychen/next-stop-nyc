@@ -256,7 +256,7 @@ export function planTrip(from: { lat: number; lon: number }, to: { lat: number; 
   const dests = near(to);
   let bestTrip: Trip = { min: walkDirect, walkOnly: true, walkStartMin: walkDirect, walkEndMin: 0, legs: [] };
   if (walkDirect <= 12) return bestTrip;
-  const sp = origins.length && dests.length ? shortestFrom(origins) : null;
+  const sp = origins.length && dests.length ? searchFrom(origins) : null;
   for (const { s, m } of sp ? dests : []) {
     const p = sp!.pathTo(s.id);
     if (!p || !p.legs.some((l) => l.kind === "ride")) continue;
@@ -283,6 +283,21 @@ export function planTrip(from: { lat: number; lon: number }, to: { lat: number; 
     return { ...bestTrip, min: crow, walkStartMin: crow };
   }
   return bestTrip;
+}
+
+/**
+ * Route searches cover the whole network, so reuse one per set of starting stations:
+ * planning a day scores ~180 places from the same spot. Cleared when service changes.
+ */
+const searchCache = new Map<string, ReturnType<typeof shortestFrom>>();
+function searchFrom(origins: { station: string; sec: number }[]) {
+  const k = `${conditions.key}#${origins.map((o) => `${o.station}:${o.sec}`).join(",")}`;
+  let sp = searchCache.get(k);
+  if (!sp) {
+    if (searchCache.size >= 48) searchCache.delete(searchCache.keys().next().value!);
+    searchCache.set(k, (sp = shortestFrom(origins)));
+  }
+  return sp;
 }
 
 // ── service changes (from MTA alerts): applied to every route search

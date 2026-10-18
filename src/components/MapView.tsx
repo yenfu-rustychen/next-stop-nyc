@@ -60,7 +60,8 @@ const TILES = {
   dark: { base: esri("World_Dark_Gray_Base"), ref: esri("World_Dark_Gray_Reference") },
 };
 const ATTR = "Tiles &copy; Esri — Esri, HERE, Garmin, &copy; OpenStreetMap contributors · Data: MTA, NWS";
-const TILE_OPTS = { attribution: ATTR, maxNativeZoom: 16, maxZoom: 19 };
+// crossOrigin so the service worker can keep tiles for underground use
+const TILE_OPTS = { attribution: ATTR, maxNativeZoom: 16, maxZoom: 19, crossOrigin: true };
 
 /** Interpolated position of a live train at `nowSec`. */
 export function trainLatLon(t: LiveTrain, nowSec: number): [number, number] | null {

@@ -9,6 +9,7 @@ import { hoursLabel, isTemporarilyClosed, nearStation, oneMoreStop, placeById, s
 import { commitLive, currentStop, isToday, markDone, nextCommitment, nextStopAfter, splitByNow, wrapUpReady } from "@/lib/actions";
 import { arrivalsAt, requestLocation, useClock, useLiveTrains, useWeather, type LiveTrain } from "@/lib/hooks";
 import { setTrip, useTrip } from "@/lib/store";
+import { useOfflineStatus } from "@/lib/offline";
 import { LINE_CHIPS, directionLabel, legStations, nearestStations, routeLabel, stationById, type Leg } from "@/lib/subway";
 import { fmtDur, fmtMin, nycNow, sunsetMin } from "@/lib/time";
 import { AlertCard, Bullet, Chip, PlaceArt, ScreenCredits, priceLabel, stationName } from "@/components/ui";
@@ -184,6 +185,7 @@ export function LiveView() {
     return () => clearTimeout(t);
   }, [wrapUp, ride, trip.recapOffered, trip.date]);
 
+  const offline = useOfflineStatus();
   const here = currentStop(trip);
 
   return (
@@ -254,6 +256,11 @@ export function LiveView() {
                 <button type="button" onClick={() => open({ kind: "alerts" })} className="block text-left text-[#ffb46b]">
                   ⚠ {seriousAlerts.length} service change{seriousAlerts.length > 1 ? "s" : ""} — routes already avoid them. See all →
                 </button>
+              )}
+              {offline && (
+                <div className="text-[12px] text-white/60">
+                  {offline.state === "saving" ? "📦 Saving today's map for no-signal…" : "📦 Today's map and stops are saved for no signal"}
+                </div>
               )}
               {geoNote && <div className="text-[11px] text-white/50">{geoNote}</div>}
             </div>

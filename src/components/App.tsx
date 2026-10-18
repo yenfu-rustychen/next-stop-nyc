@@ -6,6 +6,8 @@ import { LiveView } from "@/components/LiveView";
 import { startAlerts } from "@/lib/alertsClient";
 import { LogoLockup } from "@/components/Logo";
 import { RecapModal } from "@/components/RecapModal";
+import { isToday } from "@/lib/actions";
+import { prepareOffline } from "@/lib/offline";
 
 export function App() {
   const trip = useTrip();
@@ -24,6 +26,19 @@ export function App() {
       navigator.serviceWorker.register("/sw.js", { scope: "/", updateViaCache: "none" }).catch(() => {});
     }
   }, []);
+
+  // Going LIVE with today's plan: save its map, art and code for underground (no-signal) use
+  const planKey = trip.stops.map((x) => x.placeId).join(",");
+  useEffect(() => {
+    if (mode !== "live" || !isToday(trip) || !planKey) return;
+    const run = () => prepareOffline(trip).catch(() => {});
+    const t = setTimeout(run, 1500); // after the map's first tiles
+    navigator.serviceWorker?.addEventListener("controllerchange", run);
+    return () => {
+      clearTimeout(t);
+      navigator.serviceWorker?.removeEventListener("controllerchange", run);
+    };
+  }, [mode, planKey, trip.date]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <div className={`flex h-dvh flex-col ${mode === "live" ? "bg-night text-white" : "bg-paper text-ink"}`}>
