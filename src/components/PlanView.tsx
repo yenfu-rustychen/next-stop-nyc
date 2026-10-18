@@ -8,6 +8,7 @@ import { setTrip, useTrip } from "@/lib/store";
 import { dowOf, fmtDate, fmtDur, fmtMin, nycNow } from "@/lib/time";
 import { Chip, PlaceArt, TripLine, priceLabel } from "@/components/ui";
 import { routeLabel, stationById } from "@/lib/subway";
+import { NearbyCam } from "@/components/LiveCam";
 import { TripSetup } from "@/components/TripSetup";
 import type { Tweak } from "@/app/api/ai/tweak/route";
 
@@ -297,6 +298,7 @@ function Timeline() {
                     <p className="text-[13px] leading-snug text-muted">
                       <b className="text-ink">Local tip:</b> {p.tip}
                     </p>
+                    <NearbyCam lat={p.lat} lon={p.lon} />
                     <div className="flex flex-wrap gap-2">
                       <Chip onClick={() => update(i, { mins: Math.max(15, s.mins - 15) })}>−15m</Chip>
                       <Chip onClick={() => update(i, { mins: s.mins + 15 })}>+15m</Chip>

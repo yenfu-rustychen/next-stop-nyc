@@ -11,6 +11,9 @@ type Props = {
   dark?: boolean;
   trains?: LiveTrain[];
   focusRoute?: string | null;
+  /** NYC DOT cameras to show as a layer */
+  cams?: { id: string; lat: number; lon: number; name: string }[];
+  onCam?: (id: string) => void;
   /** the train you're riding — drawn larger and kept in view */
   highlightTrain?: string | null;
   pins?: Pin[];
@@ -55,6 +58,7 @@ export default function MapView(props: Props) {
   const trainLayer = useRef<Leaflet.LayerGroup | null>(null);
   const trainMarkers = useRef(new Map<string, { m: Leaflet.Marker; t: LiveTrain; key: string }>());
   const overlay = useRef<Leaflet.LayerGroup | null>(null);
+  const camLayer = useRef<Leaflet.LayerGroup | null>(null);
   const latest = useRef(props);
   latest.current = props;
   const ready = useRef(false);
@@ -76,6 +80,7 @@ export default function MapView(props: Props) {
       lines.current = Lf.layerGroup().addTo(m);
       stations.current = Lf.layerGroup().addTo(m);
       trainLayer.current = Lf.layerGroup().addTo(m);
+      camLayer.current = Lf.layerGroup().addTo(m);
       overlay.current = Lf.layerGroup().addTo(m);
       m.on("zoomend", () => drawStations());
       ready.current = true;
@@ -83,6 +88,7 @@ export default function MapView(props: Props) {
       drawStations();
       drawOverlay();
       drawTrains();
+      drawCams();
       fitView();
     })();
     return () => {
@@ -183,6 +189,17 @@ export default function MapView(props: Props) {
     }
   }
 
+  function drawCams() {
+    const Lf = L.current, g = camLayer.current;
+    if (!Lf || !g) return;
+    g.clearLayers();
+    for (const c of latest.current.cams ?? []) {
+      const mk = Lf.circleMarker([c.lat, c.lon], { radius: 5, color: "#fff", weight: 1.5, fillColor: "#e5382d", fillOpacity: 1 }).addTo(g);
+      mk.bindTooltip(`📹 ${c.name}`, { direction: "top", offset: [0, -4] });
+      mk.on("click", () => latest.current.onCam?.(c.id));
+    }
+  }
+
   function drawOverlay() {
     const Lf = L.current, g = overlay.current;
     if (!Lf || !g) return;
@@ -244,6 +261,11 @@ export default function MapView(props: Props) {
     if (ready.current) drawOverlay();
      
   }, [props.pins, props.path, props.me]);
+
+  useEffect(() => {
+    if (ready.current) drawCams();
+     
+  }, [props.cams]);
 
   useEffect(() => {
     if (ready.current) fitView();

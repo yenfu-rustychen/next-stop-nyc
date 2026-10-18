@@ -10,6 +10,8 @@ import { LINE_CHIPS, directionLabel, nearestStations, routeLabel, stationById, t
 import { fmtDur, fmtMin, nycNow, sunsetMin } from "@/lib/time";
 import { AlertCard, Bullet, Chip, PlaceArt, priceLabel, stationName } from "@/components/ui";
 import { RideSheet } from "@/components/RideSheet";
+import { LiveCam, NearbyCam } from "@/components/LiveCam";
+import { useCams } from "@/lib/cams";
 import { askNotifyPermission, nextTrainAt, rideLegs, startRide } from "@/lib/ride";
 import { alertsFor, useAlerts, worstByRoute } from "@/lib/alertsClient";
 
@@ -21,7 +23,8 @@ type Sheet =
   | { kind: "going"; sug: Suggestion }
   | { kind: "train"; id: string }
   | { kind: "station"; id: string }
-  | { kind: "alerts" };
+  | { kind: "alerts" }
+  | { kind: "cam"; id: string };
 
 const LIVE_MOODS: { id: string; label: string; moods?: Mood[]; free?: boolean }[] = [
   { id: "eat", label: "🍜 Eat", moods: ["food"] },
@@ -61,6 +64,8 @@ export function LiveView() {
   const [sheet, setSheet] = useState<Sheet>({ kind: "home" });
   const [mystery, setMystery] = useState(false);
   const [expanded, setExpanded] = useState(true);
+  const [showCams, setShowCams] = useState(false);
+  const allCams = useCams();
 
   useEffect(() => {
     requestLocation().then((g) => {
@@ -129,6 +134,11 @@ export function LiveView() {
           trains={trains}
           focusRoute={ride ? ride.route : focusRoute}
           highlightTrain={ride?.trainId}
+          cams={showCams ? allCams : undefined}
+          onCam={(id) => {
+            setSheet({ kind: "cam", id });
+            setExpanded(true);
+          }}
           me={origin}
           pins={ride ? [...commitPin, ...ridePins] : [...commitPin, ...trainPins, ...resultPin]}
           fit={fitPts}
@@ -182,6 +192,14 @@ export function LiveView() {
           {geoNote && <div className="mt-1 text-[11px] text-white/50">{geoNote}</div>}
         </div>
         <div className="no-scrollbar pointer-events-auto mx-auto mt-2 flex max-w-xl gap-1.5 overflow-x-auto">
+          <button
+            type="button"
+            onClick={() => setShowCams(!showCams)}
+            className={`flex h-[30px] shrink-0 items-center gap-1 rounded-full px-2.5 text-[12px] font-bold ${showCams ? "bg-[#e5382d] text-white" : "bg-night/90 text-white ring-1 ring-night-line"}`}
+            aria-pressed={showCams}
+          >
+            📹 {showCams ? "Cams on" : "Cams"}
+          </button>
           {LINE_CHIPS.map((r) => (
             <button
               key={r.id}
@@ -205,6 +223,17 @@ export function LiveView() {
           <div className={`overflow-y-auto px-4 pb-[max(16px,env(safe-area-inset-bottom))] transition-[max-height] ${expanded ? "max-h-[58vh]" : "max-h-[76px]"}`}>
             {ride && <RideSheet ride={ride} trains={trains} nowSec={nowSec} />}
             {!ride && sheet.kind === "alerts" && <AlertsSheet focus={focusRoute} onBack={() => setSheet({ kind: "home" })} />}
+            {!ride && sheet.kind === "cam" && (
+              <CamSheet
+                cam={allCams.find((c) => c.id === sheet.id)}
+                onBack={() => setSheet({ kind: "home" })}
+                onPlace={(place) => {
+                  const t = travel(origin, place);
+                  const arrive = now.min + t.min;
+                  setSheet({ kind: "results", list: [{ place, trip: t, arrive, leave: arrive + place.mins }], idx: 0, rebuild: false, label: "Take me there" });
+                }}
+              />
+            )}
             {!ride && sheet.kind === "home" && (
               <Home
                 board={board}
@@ -474,6 +503,7 @@ function Results({
       <div className="rounded-3xl bg-night-2 p-3.5 ring-1 ring-night-line">
         <Steps sug={sug} trains={trains} nowSec={nowSec} mystery={mystery} />
       </div>
+      {!mystery && <NearbyCam lat={p.lat} lon={p.lon} dark />}
       {commitment && sug.backBy != null && (
         <div className="rounded-2xl bg-go/15 px-3.5 py-2.5 text-[14px] leading-snug ring-1 ring-go/40">
           🔒 Leave by <b>{fmtMin(sug.backBy)}</b> and you&apos;ll still make {commitment.place.name} at <b>{fmtMin(commitment.stop.start)}</b> ✓
@@ -517,7 +547,9 @@ function Going({ sug, mystery, trains, nowSec, onDone }: { sug: Suggestion; myst
         <p className="text-[13px] leading-snug text-white/60">
           <b className="text-white/85">When you get there:</b> {sug.place.tip}
         </p>
-      ) : (
+      ) : null}
+      {reveal && <NearbyCam lat={sug.place.lat} lon={sug.place.lon} dark />}
+      {!reveal && (
         <button type="button" onClick={() => setReveal(true)} className="w-full rounded-full bg-night-2 py-3 text-sm font-semibold ring-1 ring-night-line">
           I&apos;m here — reveal it
         </button>
@@ -625,6 +657,7 @@ function StationSheet({ id, trains, nowSec, onBack, onGo }: { id: string; trains
         .map((a) => (
           <AlertCard key={a.id} alert={a} dark />
         ))}
+      <NearbyCam lat={s.lat} lon={s.lon} dark maxM={250} />
       {near.length > 0 && (
         <div>
           <div className="mb-2 text-[11px] font-bold tracking-[0.14em] text-white/50 uppercase">Worth getting off for</div>
@@ -738,6 +771,35 @@ function AlertsSheet({ focus, onBack }: { focus: string | null; onBack: () => vo
       <BackRow onBack={onBack} label={focus ? `Service changes · ${routeLabel(focus)}` : "Service changes"} />
       <p className="text-[13px] text-white/60">Live from the MTA. Suggestions and plans already route around closed stretches and pad delayed lines.</p>
       {list.length ? list.map((a) => <AlertCard key={a.id} alert={a} dark />) : <p className="text-sm text-white/70">No major service changes{focus ? " on this line" : ""} right now.</p>}
+    </div>
+  );
+}
+
+function CamSheet({ cam, onBack, onPlace }: { cam?: import("@/lib/cams").Cam; onBack: () => void; onPlace: (p: Place) => void }) {
+  const trip = useTrip();
+  if (!cam) return null;
+  const near = nearStation(cam.lat, cam.lon, trip.prefs, 400).slice(0, 3);
+  return (
+    <div className="space-y-3 pb-3">
+      <BackRow onBack={onBack} label="Live street cam" />
+      <LiveCam cam={cam} />
+      {near.length > 0 && (
+        <div>
+          <div className="mb-2 text-[11px] font-bold tracking-[0.14em] text-white/50 uppercase">Right around here</div>
+          <div className="space-y-2">
+            {near.map((p) => (
+              <button key={p.id} type="button" onClick={() => onPlace(p)} className="flex w-full items-center gap-3 rounded-2xl bg-night-2 p-3 text-left ring-1 ring-night-line">
+                <PlaceArt id={p.id} name={p.name} className="h-11 w-14 shrink-0 rounded-xl" />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-semibold">{p.name}</span>
+                  <span className="block truncate text-[12px] text-white/60">{p.blurb}</span>
+                </span>
+                <span className="text-sm font-bold text-go">Go</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

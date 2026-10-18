@@ -9,6 +9,7 @@ import { useTrip } from "@/lib/store";
 import { complexOf, directionLabel, routeLabel, stationById } from "@/lib/subway";
 import { alertsFor, useAlerts } from "@/lib/alertsClient";
 import { AlertCard, Bullet, PlaceArt, stationName } from "@/components/ui";
+import { NearbyCam } from "@/components/LiveCam";
 
 const mins = (t: number, now: number) => Math.max(0, Math.round((t - now) / 60));
 const minLabel = (t: number, now: number) => (mins(t, now) === 0 ? "now" : `${mins(t, now)} min`);
@@ -121,6 +122,7 @@ export function RideSheet({ ride, trains, nowSec }: { ride: Ride; trains: LiveTr
               {exit.elevator && exit.kind !== "elevator" && <span className="text-white/60"> · elevator available</span>}
             </div>
           )}
+          {place && <NearbyCam lat={place.lat} lon={place.lon} dark />}
           {place && (
             <div className="flex items-center gap-3">
               <PlaceArt id={place.id} name={place.name} className="h-14 w-20 shrink-0 rounded-xl" />
