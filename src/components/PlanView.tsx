@@ -3,7 +3,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useMemo, useState } from "react";
 import { MOODS } from "@/data/places";
 import { alternatives, hoursLabel, placeById, reflow, travel, uid, type Stop } from "@/lib/engine";
-import { currentStop, editStops, extendDay, generatePlan, isToday, markDone, regenerate } from "@/lib/actions";
+import { currentStop, editStops, extendDay, generatePlan, isToday, markDone, regenerate, wrapUpReady } from "@/lib/actions";
 import { setTrip, useTrip } from "@/lib/store";
 import { dowOf, fmtDate, fmtDur, fmtMin, nycNow } from "@/lib/time";
 import { Chip, PlaceArt, ScreenCredits, TripLine, priceLabel } from "@/components/ui";
@@ -101,6 +101,8 @@ export function PlanView({ onGoLive }: { onGoLive: () => void }) {
 
 function PlanHeader({ onEdit, view, setView }: { onEdit: () => void; view: string; setView: (v: "timeline" | "map") => void }) {
   const trip = useTrip();
+  // "My day" is the end of the journey: all stops done, the last 30 min of the plan, or a past day
+  const dayOver = trip.done.length > 0 && (wrapUpReady(trip, nycNow().min) || trip.date < nycNow().date);
   const n = trip.narration;
   const fresh = n && n.key === trip.stops.map((x) => x.placeId).join(",");
   return (
@@ -117,7 +119,7 @@ function PlanHeader({ onEdit, view, setView }: { onEdit: () => void; view: strin
           <button type="button" onClick={onEdit} className="rounded-full bg-white px-3.5 py-2 text-sm font-semibold ring-1 ring-line">
             Edit trip
           </button>
-          {trip.done.length > 0 && (
+          {dayOver && (
             <button type="button" onClick={() => setTrip({ recapOpen: true })} className="rounded-full bg-ink px-3.5 py-2 text-sm font-semibold text-white">
               📸 My day
             </button>
