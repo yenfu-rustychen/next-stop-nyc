@@ -1,5 +1,5 @@
 "use client";
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import { setTrip, useTrip, type Mode } from "@/lib/store";
 import { PlanView } from "@/components/PlanView";
 import { LiveView } from "@/components/LiveView";
@@ -8,6 +8,7 @@ import { LogoLockup } from "@/components/Logo";
 import { RecapModal } from "@/components/RecapModal";
 import { isToday } from "@/lib/actions";
 import { prepareOffline } from "@/lib/offline";
+import { screenInfo, trackAppHeight } from "@/lib/viewport";
 
 export function App() {
   const trip = useTrip();
@@ -20,6 +21,20 @@ export function App() {
   }, [mode]);
 
   useEffect(() => startAlerts(), []);
+  useEffect(() => trackAppHeight(), []);
+
+  // hidden diagnostics: triple-tap NEXT STOP to see the version and screen measurements
+  const root = useRef<HTMLDivElement>(null);
+  const taps = useRef<number[]>([]);
+  const [info, setInfo] = useState<Record<string, string | boolean> | null>(null);
+  const onLogoTap = () => {
+    const now = Date.now();
+    taps.current = [...taps.current.filter((t) => now - t < 800), now];
+    if (taps.current.length >= 3) {
+      taps.current = [];
+      setInfo(screenInfo(root.current));
+    }
+  };
 
   useEffect(() => {
     if ("serviceWorker" in navigator && process.env.NODE_ENV === "production") {
@@ -41,10 +56,16 @@ export function App() {
   }, [mode, planKey, trip.date]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <div className={`fixed inset-0 flex flex-col ${mode === "live" ? "bg-night text-white" : "bg-paper text-ink"}`}>
+    <div
+      ref={root}
+      style={{ height: "var(--app-h, 100dvh)" }}
+      className={`fixed inset-x-0 top-0 flex flex-col ${mode === "live" ? "bg-night text-white" : "bg-paper text-ink"}`}
+    >
       <header className="sign z-[1100] shrink-0 pt-[env(safe-area-inset-top)]">
         <div className="mx-auto flex h-14 max-w-xl items-center justify-between gap-3 px-4">
-          <LogoLockup />
+          <button type="button" onClick={onLogoTap} aria-label="Next Stop NYC" className="shrink-0">
+            <LogoLockup />
+          </button>
           <ModeSwitch mode={mode} onChange={go} />
         </div>
       </header>
@@ -52,6 +73,20 @@ export function App() {
         {mode === "plan" ? <PlanView onGoLive={() => go("live")} /> : <LiveView />}
       </main>
       {trip.recapOpen && <RecapModal />}
+      {info && (
+        <button
+          type="button"
+          onClick={() => setInfo(null)}
+          className="fixed inset-x-3 top-[calc(env(safe-area-inset-top)+64px)] z-[2000] rounded-2xl bg-black p-3 text-left font-mono text-[11px] leading-relaxed text-white"
+        >
+          {Object.entries(info).map(([k, v]) => (
+            <div key={k}>
+              <span className="text-white/50">{k}</span> {String(v)}
+            </div>
+          ))}
+          <div className="mt-1 text-white/50">tap to close · screenshot this</div>
+        </button>
+      )}
     </div>
   );
 }
