@@ -1,27 +1,52 @@
 "use client";
 import "leaflet/dist/leaflet.css";
-import { useEffect, useRef } from "react";
+import { useEffect, useImperativeHandle, useRef, type Ref } from "react";
 import type * as Leaflet from "leaflet";
 import { ROUTES, SHAPES, STATIONS, routeById, routeLabel, stationById } from "@/lib/subway";
 import type { LiveTrain } from "@/lib/hooks";
 
 export type Pin = { id: string; lat: number; lon: number; label: string; tone?: "stop" | "done" | "next" | "place"; title?: string };
 
+/** A drawn segment of a trip: subway legs in line colors, walks dashed. */
+export type RouteLine = { pts: [number, number][]; color: string; dashed?: boolean };
+
+export type MapHandle = {
+  zoomIn: () => void;
+  zoomOut: () => void;
+  /** frame these points inside the visible area (between top bar and sheet) */
+  frame: (pts: [number, number][], maxZoom?: number) => void;
+};
+
 type Props = {
+  /** imperative controls (zoom, frame) */
+  handle?: Ref<MapHandle>;
   dark?: boolean;
   trains?: LiveTrain[];
   focusRoute?: string | null;
   /** NYC DOT cameras to show as a layer */
   cams?: { id: string; lat: number; lon: number; name: string }[];
   onCam?: (id: string) => void;
-  /** the train you're riding — drawn larger and kept in view */
+  /** the train you're riding — drawn larger */
   highlightTrain?: string | null;
+  /** keep the highlighted train in view */
+  followTrain?: boolean;
   pins?: Pin[];
   path?: [number, number][];
+  routeLines?: RouteLine[];
+  /** declutter: only these lines' trains and these stations (while a trip is shown) */
+  onlyRoutes?: string[];
+  onlyStations?: string[];
   me?: { lat: number; lon: number } | null;
   /** change this to re-fit the view to `fit` */
   fitKey?: string;
   fit?: [number, number][];
+  /** pixels hidden under overlays, so framing keeps things visible */
+  padTop?: number;
+  padBottom?: number;
+  /** the user dragged or tapped the map itself */
+  onInteract?: () => void;
+  /** show +/- buttons (PLAN map) */
+  zoomButtons?: boolean;
   onTrain?: (t: LiveTrain) => void;
   onStation?: (id: string) => void;
   onPin?: (id: string) => void;
@@ -62,6 +87,13 @@ export default function MapView(props: Props) {
   const latest = useRef(props);
   latest.current = props;
   const ready = useRef(false);
+  const lastFit = useRef(0);
+
+  useImperativeHandle(props.handle, () => ({
+    zoomIn: () => map.current?.zoomIn(),
+    zoomOut: () => map.current?.zoomOut(),
+    frame: (pts, maxZoom = 16) => frame(pts, maxZoom),
+  }));
 
   // init once
   useEffect(() => {
@@ -72,8 +104,9 @@ export default function MapView(props: Props) {
       if (cancelled || !el.current || map.current) return;
       L.current = mod.default ?? mod;
       const Lf = L.current;
-      const m = Lf.map(el.current, { zoomControl: false, attributionControl: true, preferCanvas: true }).setView([40.735, -73.99], 12);
+      const m = Lf.map(el.current, { zoomControl: false, attributionControl: true, preferCanvas: true, tapTolerance: 20 }).setView([40.735, -73.99], 12);
       map.current = m;
+      if (latest.current.zoomButtons) Lf.control.zoom({ position: "bottomright" }).addTo(m);
       const theme = latest.current.dark ? TILES.dark : TILES.light;
       tiles.current = Lf.tileLayer(theme.base, TILE_OPTS).addTo(m);
       labels.current = Lf.tileLayer(theme.ref, { ...TILE_OPTS, attribution: "", pane: "overlayPane", opacity: 0.9 }).addTo(m);
@@ -83,6 +116,9 @@ export default function MapView(props: Props) {
       camLayer.current = Lf.layerGroup().addTo(m);
       overlay.current = Lf.layerGroup().addTo(m);
       m.on("zoomend", () => drawStations());
+      // Only user gestures count as "interacting" (programmatic moves don't fire these)
+      m.on("dragstart", () => latest.current.onInteract?.());
+      m.on("click", () => latest.current.onInteract?.());
       ready.current = true;
       drawLines();
       drawStations();
@@ -101,11 +137,26 @@ export default function MapView(props: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  function frame(pts: [number, number][], maxZoom = 16) {
+    const m = map.current, Lf = L.current;
+    if (!m || !Lf || !pts.length) return;
+    const top = (latest.current.padTop ?? 0) + 16, bottom = (latest.current.padBottom ?? 0) + 16;
+    if (pts.length === 1) {
+      // center the point in the visible band between the top bar and the sheet
+      const z = Math.min(maxZoom, 15);
+      const target = m.project(pts[0], z).add([0, (bottom - top) / 2]);
+      m.setView(m.unproject(target, z), z, { animate: true });
+    } else {
+      m.fitBounds(Lf.latLngBounds(pts), { paddingTopLeft: [28, top], paddingBottomRight: [64, bottom], maxZoom, animate: true });
+    }
+  }
+
   function drawLines() {
     const Lf = L.current, g = lines.current;
     if (!Lf || !g) return;
     g.clearLayers();
-    const { dark, focusRoute } = latest.current;
+    const { dark, focusRoute, routeLines } = latest.current;
+    const dim = !!focusRoute || !!routeLines?.length;
     for (const r of ROUTES) {
       const pts = SHAPES[r.id];
       if (!pts) continue;
@@ -113,7 +164,7 @@ export default function MapView(props: Props) {
       Lf.polyline(pts, {
         color: r.color,
         weight: focused ? 6 : dark ? 3 : 2.5,
-        opacity: focusRoute ? (focused ? 1 : 0.15) : dark ? 0.85 : 0.55,
+        opacity: dim ? (focused ? 1 : 0.18) : dark ? 0.85 : 0.55,
         interactive: false,
       }).addTo(g);
     }
@@ -125,24 +176,28 @@ export default function MapView(props: Props) {
     g.clearLayers();
     const z = m.getZoom();
     if (z < 13) return;
-    const { dark, focusRoute } = latest.current;
+    const { dark, focusRoute, onlyStations } = latest.current;
+    const only = onlyStations?.length ? new Set(onlyStations) : null;
     for (const s of STATIONS) {
-      if (focusRoute && !s.routes.includes(focusRoute)) continue;
+      if (only ? !only.has(s.id) : focusRoute && !s.routes.includes(focusRoute)) continue;
       const c = Lf.circleMarker([s.lat, s.lon], {
-        radius: z >= 15 ? 5 : 3.5,
+        radius: z >= 15 ? 6 : 4.5,
         color: dark ? "#fff" : "#111",
         weight: 1.5,
         fillColor: dark ? "#111" : "#fff",
         fillOpacity: 1,
       }).addTo(g);
       c.bindTooltip(`${s.name} · ${s.routes.map(routeLabel).join(" ")}`, { direction: "top", offset: [0, -4] });
-      c.on("click", () => latest.current.onStation?.(s.id));
+      c.on("click", (e) => {
+        Lf.DomEvent.stopPropagation(e);
+        latest.current.onStation?.(s.id);
+      });
     }
   }
 
   function trainIcon(t: LiveTrain, big: boolean, mine = false) {
     const r = routeById.get(t.route);
-    const size = mine ? 30 : big ? 22 : 15;
+    const size = mine ? 30 : big ? 22 : 16;
     const label = routeLabel(t.route);
     return L.current!.divIcon({
       className: "train-icon",
@@ -154,15 +209,16 @@ export default function MapView(props: Props) {
   function drawTrains() {
     const Lf = L.current, g = trainLayer.current;
     if (!Lf || !g) return;
-    const { trains = [], focusRoute } = latest.current;
+    const { trains = [], focusRoute, highlightTrain, onlyRoutes } = latest.current;
     const now = Date.now() / 1000;
     const seen = new Set<string>();
     for (const t of trains) {
-      if (focusRoute && t.route !== focusRoute) continue;
+      const mine = highlightTrain === t.id;
+      if (focusRoute && t.route !== focusRoute && !mine) continue;
+      if (onlyRoutes?.length && !onlyRoutes.includes(t.route) && !mine) continue;
       const pos = trainLatLon(t, now);
       if (!pos) continue;
       seen.add(t.id);
-      const mine = latest.current.highlightTrain === t.id;
       const big = !!focusRoute || mine;
       const key = `${t.route}|${big}|${mine}`;
       const existing = trainMarkers.current.get(t.id);
@@ -177,7 +233,10 @@ export default function MapView(props: Props) {
       } else {
         const m = Lf.marker(pos, { icon: trainIcon(t, big, mine), zIndexOffset: mine ? 1500 : 500 }).addTo(g);
         const rec = { m, t, key };
-        m.on("click", () => latest.current.onTrain?.(rec.t));
+        m.on("click", (e) => {
+          Lf.DomEvent.stopPropagation(e);
+          latest.current.onTrain?.(rec.t);
+        });
         trainMarkers.current.set(t.id, rec);
       }
     }
@@ -194,9 +253,12 @@ export default function MapView(props: Props) {
     if (!Lf || !g) return;
     g.clearLayers();
     for (const c of latest.current.cams ?? []) {
-      const mk = Lf.circleMarker([c.lat, c.lon], { radius: 5, color: "#fff", weight: 1.5, fillColor: "#e5382d", fillOpacity: 1 }).addTo(g);
+      const mk = Lf.circleMarker([c.lat, c.lon], { radius: 6, color: "#fff", weight: 1.5, fillColor: "#e5382d", fillOpacity: 1 }).addTo(g);
       mk.bindTooltip(`📹 ${c.name}`, { direction: "top", offset: [0, -4] });
-      mk.on("click", () => latest.current.onCam?.(c.id));
+      mk.on("click", (e) => {
+        Lf.DomEvent.stopPropagation(e);
+        latest.current.onCam?.(c.id);
+      });
     }
   }
 
@@ -204,7 +266,12 @@ export default function MapView(props: Props) {
     const Lf = L.current, g = overlay.current;
     if (!Lf || !g) return;
     g.clearLayers();
-    const { pins = [], path, me, dark } = latest.current;
+    const { pins = [], path, me, dark, routeLines } = latest.current;
+    for (const seg of routeLines ?? []) {
+      if (seg.pts.length < 2) continue;
+      if (!seg.dashed) Lf.polyline(seg.pts, { color: dark ? "#000" : "#fff", weight: 10, opacity: 0.6, interactive: false }).addTo(g);
+      Lf.polyline(seg.pts, { color: seg.color, weight: seg.dashed ? 4 : 6, dashArray: seg.dashed ? "2 9" : undefined, lineCap: "round", opacity: 1, interactive: false }).addTo(g);
+    }
     if (path && path.length > 1) {
       Lf.polyline(path, { color: dark ? "#fff" : "#111", weight: 3, dashArray: "6 8", opacity: 0.9 }).addTo(g);
     }
@@ -212,13 +279,16 @@ export default function MapView(props: Props) {
       const bg = p.tone === "done" ? "#9b9b9b" : p.tone === "next" ? "#00a65a" : p.tone === "place" ? "#ff6319" : "#111";
       const icon = Lf.divIcon({
         className: "pin-icon",
-        iconSize: [28, 28],
-        iconAnchor: [14, 14],
-        html: `<div style="width:28px;height:28px;border-radius:999px;background:${bg};color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.35)">${p.label}</div>`,
+        iconSize: [32, 32],
+        iconAnchor: [16, 16],
+        html: `<div style="width:32px;height:32px;border-radius:999px;background:${bg};color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.35)">${p.label}</div>`,
       });
       const mk = Lf.marker([p.lat, p.lon], { icon, zIndexOffset: 1000 }).addTo(g);
-      if (p.title) mk.bindTooltip(p.title, { direction: "top", offset: [0, -14] });
-      mk.on("click", () => latest.current.onPin?.(p.id));
+      if (p.title) mk.bindTooltip(p.title, { direction: "top", offset: [0, -16] });
+      mk.on("click", (e) => {
+        Lf.DomEvent.stopPropagation(e);
+        latest.current.onPin?.(p.id);
+      });
     }
     if (me) {
       Lf.marker([me.lat, me.lon], {
@@ -229,11 +299,10 @@ export default function MapView(props: Props) {
   }
 
   function fitView() {
-    const m = map.current, Lf = L.current;
     const fit = latest.current.fit;
-    if (!m || !Lf || !fit?.length) return;
-    if (fit.length === 1) m.setView(fit[0], 15);
-    else m.fitBounds(Lf.latLngBounds(fit), { padding: [40, 40], maxZoom: 15 });
+    if (!fit?.length) return;
+    lastFit.current = Date.now();
+    frame(fit, 16);
   }
 
   // reactive updates
@@ -245,31 +314,37 @@ export default function MapView(props: Props) {
     el.current?.classList.toggle("dark", !!props.dark);
     drawLines();
     drawStations();
-     
-  }, [props.dark, props.focusRoute]);
+    drawTrains();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [props.dark, props.focusRoute, props.routeLines, props.onlyStations?.join(), props.onlyRoutes?.join()]);
 
   useEffect(() => {
     if (!ready.current) return;
     drawTrains();
-    // Follow the train you're riding
-    const mine = props.highlightTrain ? trainMarkers.current.get(props.highlightTrain) : null;
-    if (mine && map.current) map.current.panTo(mine.m.getLatLng(), { animate: true });
+    const mine = props.followTrain && props.highlightTrain ? trainMarkers.current.get(props.highlightTrain) : null;
+    if (mine) frame([[mine.m.getLatLng().lat, mine.m.getLatLng().lng]], 15);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [props.trains, props.focusRoute, props.highlightTrain]);
+  }, [props.trains, props.focusRoute, props.highlightTrain, props.followTrain]);
 
   useEffect(() => {
     if (ready.current) drawOverlay();
      
-  }, [props.pins, props.path, props.me]);
+  }, [props.pins, props.path, props.me, props.routeLines]);
 
   useEffect(() => {
     if (ready.current) drawCams();
      
   }, [props.cams]);
 
+  // The sheet often resizes right after a new framing — re-frame so nothing hides under it
+  useEffect(() => {
+    if (ready.current && Date.now() - lastFit.current < 1500) frame(latest.current.fit ?? [], 16);
+     
+  }, [props.padBottom]);
+
   useEffect(() => {
     if (ready.current) fitView();
-     
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [props.fitKey]);
 
   // animate trains between polls

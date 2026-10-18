@@ -1,12 +1,15 @@
 "use client";
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { BottomSheet, type Snap } from "@/components/BottomSheet";
+import { legsRouteLines, stationPt, tripRouteLines } from "@/lib/routeLines";
+import type { MapHandle, RouteLine } from "@/components/MapView";
 import { MOODS, type Mood, type Place } from "@/data/places";
 import { nearStation, placeById, suggest, travel, type Mindset, type Suggestion, type Where } from "@/lib/engine";
 import { commitLive, isToday, nextCommitment, splitByNow } from "@/lib/actions";
 import { arrivalsAt, requestLocation, useClock, useLiveTrains, useWeather, type LiveTrain } from "@/lib/hooks";
 import { useTrip } from "@/lib/store";
-import { LINE_CHIPS, directionLabel, nearestStations, routeLabel, stationById, type Leg } from "@/lib/subway";
+import { LINE_CHIPS, directionLabel, legStations, nearestStations, routeLabel, stationById, type Leg } from "@/lib/subway";
 import { fmtDur, fmtMin, nycNow, sunsetMin } from "@/lib/time";
 import { AlertCard, Bullet, Chip, PlaceArt, ScreenCredits, priceLabel, stationName } from "@/components/ui";
 import { PLACES } from "@/data/places";
@@ -65,7 +68,9 @@ export function LiveView() {
   const [focusRoute, setFocusRoute] = useState<string | null>(null);
   const [sheet, setSheet] = useState<Sheet>({ kind: "home" });
   const [mystery, setMystery] = useState(false);
-  const [expanded, setExpanded] = useState(true);
+  const [snap, setSnap] = useState<Snap>("half");
+  const [infoOpen, setInfoOpen] = useState(false);
+  const [linesOpen, setLinesOpen] = useState(false);
   const [showCams, setShowCams] = useState(false);
   const allCams = useCams();
 
@@ -112,117 +117,192 @@ export function LiveView() {
       mindset: opts.mindset,
     });
     setSheet({ kind: "results", list, idx: 0, rebuild: !!opts.rebuild, label });
-    setExpanded(true);
+    setSnap("half");
   };
-
-  const trainPins = sheet.kind === "going" ? [{ id: "dest", lat: sheet.sug.place.lat, lon: sheet.sug.place.lon, label: "★", tone: "place" as const, title: sheet.sug.place.name }] : [];
-  const resultPin =
-    sheet.kind === "results" && sheet.list[sheet.idx] && !mystery
-      ? [{ id: "dest", lat: sheet.list[sheet.idx].place.lat, lon: sheet.list[sheet.idx].place.lon, label: "★", tone: "place" as const, title: sheet.list[sheet.idx].place.name }]
-      : [];
-  const commitPin = commitment ? [{ id: "commit", lat: commitment.place.lat, lon: commitment.place.lon, label: "🔒", tone: "stop" as const, title: `${fmtMin(commitment.stop.start)} · ${commitment.place.name}` }] : [];
 
   const ride = trip.ride;
   const rideStop = ride?.to ? stationById.get(ride.to) : null;
-  const ridePins = rideStop ? [{ id: "ride-to", lat: rideStop.lat, lon: rideStop.lon, label: "⬇", tone: "next" as const, title: `Get off: ${rideStop.name}` }] : [];
-  const fitPts = useMemo<[number, number][]>(() => [[origin.lat, origin.lon]], [origin.lat, origin.lon]);
   const seriousAlerts = alerts.filter((a) => a.severity !== "info");
+
+  // The trip on screen right now: a suggestion, the trip you just started, or your ride
+  const activeSug = !ride && sheet.kind === "results" ? sheet.list[sheet.idx] : !ride && sheet.kind === "going" ? sheet.sug : null;
+  const hideDest = mystery && sheet.kind === "results";
+  const routeLines = useMemo<RouteLine[]>(() => {
+    if (ride) return rideLines(ride);
+    if (activeSug && !hideDest) return tripLines(origin, activeSug);
+    return [];
+  }, [ride, activeSug, origin, hideDest]);
+  const routePts = useMemo(() => routeLines.flatMap((l) => l.pts), [routeLines]);
+  // While a trip is on screen, show only its lines and stations
+  const tripFocus = useMemo(() => {
+    const legs = ride
+      ? [{ route: ride.route, dir: ride.dir, from: ride.from, to: ride.to }, ...ride.legs].filter((l): l is { route: string; dir: "N" | "S"; from: string; to: string } => !!l.to)
+      : activeSug && !hideDest
+        ? activeSug.trip.legs.filter((l): l is Extract<Leg, { kind: "ride" }> => l.kind === "ride")
+        : [];
+    if (!legs.length) return null;
+    return { routes: [...new Set(legs.map((l) => l.route))], stations: legs.flatMap((l) => legStations(l.route, l.dir, l.from, l.to)) };
+  }, [ride, activeSug, hideDest]);
+
+  const destPin = activeSug && !hideDest ? [{ id: "dest", lat: activeSug.place.lat, lon: activeSug.place.lon, label: "★", tone: "place" as const, title: activeSug.place.name }] : [];
+  const commitPin = commitment ? [{ id: "commit", lat: commitment.place.lat, lon: commitment.place.lon, label: "🔒", tone: "stop" as const, title: `${fmtMin(commitment.stop.start)} · ${commitment.place.name}` }] : [];
+  const ridePins = rideStop ? [{ id: "ride-to", lat: rideStop.lat, lon: rideStop.lon, label: "⬇", tone: "next" as const, title: `Get off: ${rideStop.name}` }] : [];
+  const pins = useMemo(() => [...commitPin, ...(ride ? ridePins : destPin)], [commitPin.length, ride, rideStop?.id, activeSug?.place.id, hideDest]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const mapRef = useRef<MapHandle>(null);
+  const [sheetPx, setSheetPx] = useState(320);
+  const [follow, setFollow] = useState(true);
+  const fitPts = useMemo<[number, number][]>(() => (routePts.length ? routePts : [[origin.lat, origin.lon]]), [routePts, origin.lat, origin.lon]);
+  const fitKey = ride ? `ride:${ride.trainId}:${ride.to}` : activeSug ? `sug:${activeSug.place.id}:${sheet.kind}:${hideDest}` : `me:${origin.lat.toFixed(3)},${origin.lon.toFixed(3)}`;
+
+  const open = (next: Sheet) => {
+    setSheet(next);
+    setSnap("half");
+  };
 
   return (
     <div className="relative flex-1 overflow-hidden">
       <div className="absolute inset-0">
         <MapView
+          handle={mapRef}
           dark
           trains={trains}
           focusRoute={ride ? ride.route : focusRoute}
           highlightTrain={ride?.trainId}
+          followTrain={!!ride && follow}
           cams={showCams ? allCams : undefined}
-          onCam={(id) => {
-            setSheet({ kind: "cam", id });
-            setExpanded(true);
-          }}
+          onCam={(id) => open({ kind: "cam", id })}
           me={origin}
-          pins={ride ? [...commitPin, ...ridePins] : [...commitPin, ...trainPins, ...resultPin]}
+          pins={pins}
+          routeLines={routeLines}
+          onlyRoutes={tripFocus?.routes}
+          onlyStations={tripFocus?.stations}
           fit={fitPts}
-          fitKey={`${origin.lat.toFixed(3)},${origin.lon.toFixed(3)}`}
-          onTrain={(t) => {
-            setSheet({ kind: "train", id: t.id });
-            setExpanded(true);
+          fitKey={fitKey}
+          padTop={TOP_PX}
+          padBottom={sheetPx}
+          onInteract={() => {
+            setFollow(false);
+            setSnap("peek");
+            setInfoOpen(false);
           }}
-          onStation={(id) => {
-            setSheet({ kind: "station", id });
-            setExpanded(true);
-          }}
+          onTrain={(t) => open({ kind: "train", id: t.id })}
+          onStation={(id) => open({ kind: "station", id })}
         />
       </div>
 
-      {/* Context strip: time · weather · plans */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-[1000] p-3">
-        <div className="pointer-events-auto mx-auto max-w-xl rounded-2xl bg-night/90 px-3.5 py-2.5 text-white ring-1 ring-night-line backdrop-blur">
-          <div className="flex items-center justify-between gap-2 text-[13px]">
-            <span className="font-bold tracking-wide">
-              {["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"][now.dow]} · {fmtMin(now.min)}
-            </span>
-            <span className="text-white/70">
-              {weather?.now ? `${weather.now.temp}° ${weather.now.short.split(" then")[0]}` : "…"}
-              {" · "}
-              {error ? "⚠ trains offline" : `🚇 ${trains.length} trains live`}
-            </span>
-          </div>
-          <ContextLine raining={raining} rainAt={weather?.rainAt ?? null} toSunset={toSunset} origin={origin} nowMs={nowMs} />
-          {commitment && (
-            <div className="mt-1.5 flex items-center justify-between gap-2 border-t border-white/10 pt-1.5 text-[13px]">
-              <span className="truncate">
-                🔒 {commitment.place.name} · {fmtMin(commitment.stop.start)}
-              </span>
-              <span className="shrink-0 font-bold text-go">Free {fmtDur(freeMin)}</span>
-            </div>
-          )}
-          {seriousAlerts.length > 0 && (
-            <button
-              type="button"
-              onClick={() => {
-                setSheet({ kind: "alerts" });
-                setExpanded(true);
-              }}
-              className="mt-1.5 flex w-full items-center justify-between gap-2 border-t border-white/10 pt-1.5 text-left text-[13px]"
-            >
-              <span className="text-[#ffb46b]">⚠ {seriousAlerts.length} service change{seriousAlerts.length > 1 ? "s" : ""} · routes avoid them</span>
-              <span className="text-white/50">See →</span>
-            </button>
-          )}
-          {geoNote && <div className="mt-1 text-[11px] text-white/50">{geoNote}</div>}
-        </div>
-        <div className="no-scrollbar pointer-events-auto mx-auto mt-2 flex max-w-xl gap-1.5 overflow-x-auto">
+      {/* Info pill: time · weather · free time · alerts — tap for details */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-[1000] px-3 pt-2.5">
+        <div className="pointer-events-auto mx-auto max-w-xl">
           <button
             type="button"
-            onClick={() => setShowCams(!showCams)}
-            className={`flex h-[30px] shrink-0 items-center gap-1 rounded-full px-2.5 text-[12px] font-bold ${showCams ? "bg-[#e5382d] text-white" : "bg-night/90 text-white ring-1 ring-night-line"}`}
-            aria-pressed={showCams}
+            onClick={() => setInfoOpen(!infoOpen)}
+            className="flex w-full items-center gap-2.5 rounded-full bg-night/90 px-3.5 py-2 text-[13px] text-white ring-1 ring-night-line backdrop-blur"
+            aria-expanded={infoOpen}
           >
-            📹 {showCams ? "Cams on" : "Cams"}
+            <span className="font-bold tabular-nums">{fmtMin(now.min)}</span>
+            {weather?.now && (
+              <span className="text-white/75">
+                {wxIcon(weather.now.short, weather.now.isDay)} {weather.now.temp}°{raining ? " ☔" : toSunset > 0 && toSunset <= 100 ? " 🌇" : ""}
+              </span>
+            )}
+            {commitment && <span className="truncate font-semibold text-go">🔒 {fmtDur(freeMin)} free</span>}
+            <span className="ml-auto flex shrink-0 items-center gap-2">
+              {seriousAlerts.length > 0 && <span className="rounded-full bg-warn px-1.5 py-px text-[11px] font-bold">⚠ {seriousAlerts.length}</span>}
+              <span className="text-[10px] text-white/50">{infoOpen ? "▲" : "▼"}</span>
+            </span>
           </button>
-          {LINE_CHIPS.map((r) => (
+          {infoOpen && (
+            <div className="rise mt-1.5 space-y-1.5 rounded-2xl bg-night/95 px-3.5 py-2.5 text-[13px] text-white ring-1 ring-night-line backdrop-blur">
+              <div className="flex justify-between gap-2 text-white/75">
+                <span>{["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][now.dow]} · {weather?.now?.short.split(" then")[0] ?? "…"}</span>
+                <span>{error ? "⚠ trains offline" : `🚇 ${trains.length} live`}</span>
+              </div>
+              <ContextLine raining={raining} rainAt={weather?.rainAt ?? null} toSunset={toSunset} origin={origin} nowMs={nowMs} />
+              {commitment && (
+                <div className="truncate">
+                  🔒 Next must-do: {commitment.place.name} at {fmtMin(commitment.stop.start)}
+                </div>
+              )}
+              {seriousAlerts.length > 0 && (
+                <button type="button" onClick={() => open({ kind: "alerts" })} className="block text-left text-[#ffb46b]">
+                  ⚠ {seriousAlerts.length} service change{seriousAlerts.length > 1 ? "s" : ""} — routes already avoid them. See all →
+                </button>
+              )}
+              {geoNote && <div className="text-[11px] text-white/50">{geoNote}</div>}
+            </div>
+          )}
+          <div className="no-scrollbar mt-2 flex gap-1.5 overflow-x-auto">
             <button
-              key={r.id}
               type="button"
-              onClick={() => setFocusRoute(focusRoute === r.id ? null : r.id)}
-              className={`shrink-0 rounded-full p-0.5 transition ${focusRoute === r.id ? "ring-2 ring-white" : focusRoute ? "opacity-40" : ""}`}
-              aria-pressed={focusRoute === r.id}
+              onClick={() => setLinesOpen(!linesOpen)}
+              className={`flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-[12px] font-bold ${linesOpen ? "bg-white text-black" : "bg-night/90 text-white ring-1 ring-night-line"}`}
+              aria-expanded={linesOpen}
             >
-              <Bullet route={r.id} size={26} flag={worst.get(r.id)} />
+              🚇 Lines {focusRoute && !linesOpen ? <Bullet route={focusRoute} size={18} /> : null}
             </button>
-          ))}
+            {focusRoute && !linesOpen && (
+              <button type="button" onClick={() => setFocusRoute(null)} className="h-8 shrink-0 rounded-full bg-night/90 px-3 text-[12px] font-bold text-white ring-1 ring-night-line">
+                ✕ All lines
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setShowCams(!showCams)}
+              className={`flex h-8 shrink-0 items-center gap-1 rounded-full px-3 text-[12px] font-bold ${showCams ? "bg-[#e5382d] text-white" : "bg-night/90 text-white ring-1 ring-night-line"}`}
+              aria-pressed={showCams}
+            >
+              📹 Cams
+            </button>
+          </div>
+          {linesOpen && (
+            <div className="no-scrollbar rise mt-2 flex gap-1.5 overflow-x-auto rounded-2xl bg-night/90 p-2 ring-1 ring-night-line">
+              {LINE_CHIPS.map((r) => (
+                <button
+                  key={r.id}
+                  type="button"
+                  onClick={() => {
+                    setFocusRoute(focusRoute === r.id ? null : r.id);
+                    setLinesOpen(false);
+                  }}
+                  className={`shrink-0 rounded-full p-0.5 ${focusRoute === r.id ? "ring-2 ring-white" : ""}`}
+                  aria-pressed={focusRoute === r.id}
+                >
+                  <Bullet route={r.id} size={28} flag={worst.get(r.id)} />
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 
-      {/* Bottom sheet */}
-      <div className="absolute inset-x-0 bottom-0 z-[1000]">
-        <div className="mx-auto max-w-xl rounded-t-[28px] bg-night text-white shadow-[0_-10px_40px_rgba(0,0,0,0.5)] ring-1 ring-night-line">
-          <button type="button" onClick={() => setExpanded(!expanded)} className="flex w-full justify-center pt-2.5 pb-1" aria-label={expanded ? "Collapse" : "Expand"}>
-            <span className="h-1.5 w-10 rounded-full bg-white/25" />
-          </button>
-          <div className={`overflow-y-auto px-4 pb-[max(16px,env(safe-area-inset-bottom))] transition-[max-height] ${expanded ? "max-h-[58vh]" : "max-h-[76px]"}`}>
+      {/* Map buttons, riding just above the sheet */}
+      {snap !== "full" && (
+        <div className="absolute right-3 z-[1000] flex flex-col gap-2 transition-[bottom] duration-300" style={{ bottom: sheetPx + 12 }}>
+          {routePts.length > 1 && (
+            <MapButton label="Show my route" onClick={() => mapRef.current?.frame(routePts)}>
+              ⤢
+            </MapButton>
+          )}
+          <MapButton
+            label={ride ? "Follow my train" : "Center on me"}
+            onClick={() => {
+              setFollow(true);
+              if (!ride) mapRef.current?.frame([[origin.lat, origin.lon]]);
+            }}
+          >
+            ◎
+          </MapButton>
+          <MapButton label="Zoom in" onClick={() => mapRef.current?.zoomIn()}>
+            ＋
+          </MapButton>
+          <MapButton label="Zoom out" onClick={() => mapRef.current?.zoomOut()}>
+            －
+          </MapButton>
+        </div>
+      )}
+
+      <BottomSheet snap={snap} onSnap={setSnap} onHeight={setSheetPx} resetKey={ride ? "ride" : `${sheet.kind}:${"idx" in sheet ? sheet.idx : ""}:${"id" in sheet ? sheet.id : ""}`}>
             {ride && <RideSheet ride={ride} trains={trains} nowSec={nowSec} />}
             {!ride && sheet.kind === "alerts" && <AlertsSheet focus={focusRoute} onBack={() => setSheet({ kind: "home" })} />}
             {!ride && sheet.kind === "cam" && (
@@ -250,7 +330,7 @@ export function LiveView() {
                 mystery={mystery}
                 setMystery={setMystery}
                 onAsk={ask}
-                onStation={(id) => setSheet({ kind: "station", id })}
+                onStation={(id) => open({ kind: "station", id })}
               />
             )}
             {!ride && sheet.kind === "results" && (
@@ -274,7 +354,7 @@ export function LiveView() {
                 train={trains.find((t) => t.id === sheet.id)}
                 nowSec={nowSec}
                 onBack={() => setSheet({ kind: "home" })}
-                onStation={(id) => setSheet({ kind: "station", id })}
+                onStation={(id) => open({ kind: "station", id })}
               />
             )}
             {!ride && sheet.kind === "station" && (
@@ -290,11 +370,49 @@ export function LiveView() {
                 }}
               />
             )}
-          </div>
-        </div>
-      </div>
+      </BottomSheet>
     </div>
   );
+}
+
+const TOP_PX = 104;
+
+function MapButton({ label, onClick, children }: { label: string; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      title={label}
+      className="grid h-11 w-11 place-items-center rounded-full bg-night/90 text-[18px] font-bold text-white shadow-lg ring-1 ring-night-line backdrop-blur active:scale-95"
+    >
+      {children}
+    </button>
+  );
+}
+
+function wxIcon(short: string, isDay: boolean) {
+  const s = short.toLowerCase();
+  if (/thunder/.test(s)) return "⛈";
+  if (/snow|flurr/.test(s)) return "❄️";
+  if (/rain|shower|drizzle/.test(s)) return "🌧";
+  if (/fog|haze/.test(s)) return "🌫";
+  if (/cloud|overcast/.test(s)) return /partly|mostly sunny/.test(s) ? "⛅" : "☁️";
+  return isDay ? "☀️" : "🌙";
+}
+
+/** Walks dashed, each subway leg in its line color, station by station. */
+function tripLines(origin: Where, sug: Suggestion): RouteLine[] {
+  return tripRouteLines(origin, sug.place, sug.trip);
+}
+
+function rideLines(ride: NonNullable<ReturnType<typeof useTrip>["ride"]>): RouteLine[] {
+  if (!ride.to) return [];
+  const legs = [{ route: ride.route, dir: ride.dir, from: ride.from, to: ride.to }, ...ride.legs];
+  const out = legsRouteLines(legs);
+  const place = ride.placeId ? placeById.get(ride.placeId) : null;
+  if (place) out.push({ pts: [stationPt(legs[legs.length - 1].to), [place.lat, place.lon]], color: "#ffffff", dashed: true });
+  return out;
 }
 
 function ContextLine({ raining, rainAt, toSunset, origin, nowMs }: { raining: boolean; rainAt: string | null; toSunset: number; origin: Where; nowMs: number }) {

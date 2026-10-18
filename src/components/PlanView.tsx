@@ -1,14 +1,15 @@
 "use client";
 import dynamic from "next/dynamic";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { MOODS } from "@/data/places";
 import { alternatives, placeById, reflow, travel, uid, type Stop } from "@/lib/engine";
 import { editStops, extendDay, generatePlan, isToday, regenerate } from "@/lib/actions";
 import { setTrip, useTrip } from "@/lib/store";
 import { dowOf, fmtDate, fmtDur, fmtMin, nycNow } from "@/lib/time";
 import { Chip, PlaceArt, ScreenCredits, TripLine, priceLabel } from "@/components/ui";
-import { routeLabel, stationById } from "@/lib/subway";
+import { legStations, routeLabel, stationById } from "@/lib/subway";
 import { NearbyCam } from "@/components/LiveCam";
+import { tripRouteLines } from "@/lib/routeLines";
 import { TripSetup } from "@/components/TripSetup";
 import type { Tweak } from "@/app/api/ai/tweak/route";
 
@@ -18,6 +19,7 @@ export function PlanView({ onGoLive }: { onGoLive: () => void }) {
   const trip = useTrip();
   const [editing, setEditing] = useState(false);
   const [view, setView] = useState<"timeline" | "map">("timeline");
+  const [focusUid, setFocusUid] = useState<string | null>(null);
 
   if (!trip.stops.length || editing) {
     return (
@@ -66,7 +68,16 @@ export function PlanView({ onGoLive }: { onGoLive: () => void }) {
   return (
     <div className="mx-auto flex w-full max-w-xl flex-1 flex-col">
       <PlanHeader onEdit={() => setEditing(true)} view={view} setView={setView} />
-      {view === "timeline" ? <Timeline /> : <PlanMap />}
+      {view === "timeline" ? (
+        <Timeline focusUid={focusUid} />
+      ) : (
+        <PlanMap
+          onPin={(uid) => {
+            setFocusUid(uid);
+            setView("timeline");
+          }}
+        />
+      )}
       <div className="sticky bottom-0 z-10 bg-gradient-to-t from-paper via-paper to-transparent px-4 pt-4 pb-[max(16px,env(safe-area-inset-bottom))]">
         <button type="button" onClick={onGoLive} className="pulse-go w-full rounded-full bg-go py-4 text-[15px] font-bold text-white">
           {isToday(trip) ? "GO LIVE →" : "Preview LIVE →"}
@@ -217,9 +228,15 @@ function Tweaks() {
   );
 }
 
-function Timeline() {
+function Timeline({ focusUid }: { focusUid: string | null }) {
   const trip = useTrip();
-  const [open, setOpen] = useState<string | null>(null);
+  const [open, setOpen] = useState<string | null>(focusUid);
+  // Arriving from a map pin: jump to that stop
+  useEffect(() => {
+    if (!focusUid) return;
+    const t = setTimeout(() => document.getElementById(`stop-${focusUid}`)?.scrollIntoView({ behavior: "smooth", block: "center" }), 80);
+    return () => clearTimeout(t);
+  }, [focusUid]);
   const [picker, setPicker] = useState<{ mode: "replace" | "add"; index: number } | null>(null);
   const today = isToday(trip);
   const nowMin = nycNow().min;
@@ -249,7 +266,7 @@ function Timeline() {
         const past = today && s.start + s.mins <= nowMin;
         const isOpen = open === s.uid;
         return (
-          <div key={s.uid}>
+          <div key={s.uid} id={`stop-${s.uid}`} className="scroll-mt-24">
             <div className="flex items-center gap-3 py-2">
               <span className="w-16 shrink-0" />
               <div className="flex min-w-0 flex-1 items-center gap-2 border-l-2 border-dashed border-line py-1 pl-4">
@@ -389,7 +406,7 @@ function Picker({ picker, close }: { picker: { mode: "replace" | "add"; index: n
   );
 }
 
-function PlanMap() {
+function PlanMap({ onPin }: { onPin: (uid: string) => void }) {
   const trip = useTrip();
   const today = isToday(trip);
   const nowMin = nycNow().min;
@@ -398,10 +415,33 @@ function PlanMap() {
     const done = today && s.start + s.mins <= nowMin;
     return { id: s.uid, lat: p.lat, lon: p.lon, label: String(i + 1), tone: done ? ("done" as const) : ("stop" as const), title: `${fmtMin(s.start)} · ${p.name}` };
   });
-  const path: [number, number][] = [[trip.origin.lat, trip.origin.lon], ...pins.map((p) => [p.lat, p.lon] as [number, number])];
+  // The day as it'll actually be traveled: walks dashed, subway legs in line colors
+  const { routeLines, stations } = useMemo(() => {
+    const places = trip.stops.map((s) => placeById.get(s.placeId)!);
+    const trips = places.map((p, i) => {
+      const from = i ? places[i - 1] : trip.origin;
+      return { from, p, t: travel(from, p) };
+    });
+    return {
+      routeLines: trips.flatMap(({ from, p, t }) => tripRouteLines(from, p, t, "#111111")),
+      stations: trips.flatMap(({ t }) => t.legs.flatMap((l) => (l.kind === "ride" ? legStations(l.route, l.dir, l.from, l.to) : [l.from, l.to]))),
+    };
+  }, [trip.stops, trip.origin]);
+  const fit: [number, number][] = [[trip.origin.lat, trip.origin.lon], ...pins.map((p) => [p.lat, p.lon] as [number, number])];
   return (
-    <div className="mx-4 mt-4 h-[62vh] overflow-hidden rounded-3xl ring-1 ring-line">
-      <MapView pins={[{ id: "origin", lat: trip.origin.lat, lon: trip.origin.lon, label: "★", tone: "next", title: trip.origin.label }, ...pins]} path={path} fit={path} fitKey={path.join(";")} />
+    <div className="mx-4 mt-4 overflow-hidden rounded-3xl ring-1 ring-line">
+      <div className="h-[68dvh]">
+        <MapView
+          zoomButtons
+          pins={[{ id: "origin", lat: trip.origin.lat, lon: trip.origin.lon, label: "★", tone: "next", title: trip.origin.label }, ...pins]}
+          routeLines={routeLines}
+          onlyStations={stations.length ? stations : ["none"]}
+          fit={fit}
+          fitKey={fit.join(";")}
+          onPin={(id) => id !== "origin" && onPin(id)}
+        />
+      </div>
+      <div className="bg-white px-4 py-2.5 text-[12px] text-muted">Tap a numbered stop to jump to it · pinch or use ＋/－ to zoom</div>
     </div>
   );
 }

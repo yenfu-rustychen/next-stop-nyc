@@ -314,3 +314,16 @@ export function complexOf(id: string) {
   }
   return [...out];
 }
+
+/** Station-by-station path of one ride leg (for drawing it on the map). */
+export function legStations(route: string, dir: Dir, from: string, to: string): string[] {
+  const out = [from];
+  let cur = from;
+  for (let i = 0; i < 80 && cur !== to; i++) {
+    const n = nextMap.get(`${route}|${dir}|${cur}`);
+    if (!n) break;
+    cur = n.to;
+    out.push(cur);
+  }
+  return cur === to ? out : [from, to];
+}
