@@ -22,6 +22,14 @@ export type TripState = {
   changed: string | null;
   /** Get Off Here: the train you're riding right now */
   ride: Ride | null;
+  /** when each stop was marked done (uid → minutes since midnight) */
+  doneAt: Record<string, number>;
+  /** subway legs actually ridden with Get Off Here */
+  rides: { route: string; from: string; to: string; at: number }[];
+  /** something LIVE should open next (e.g. after "Done here") */
+  prompt: "onemore" | null;
+  /** "Your NYC Day" recap is showing */
+  recapOpen: boolean;
 };
 
 const KEY = "nextstop:v1";
@@ -40,6 +48,10 @@ const initial: TripState = {
   narration: null,
   changed: null,
   ride: null,
+  doneAt: {},
+  rides: [],
+  prompt: null,
+  recapOpen: false,
 };
 
 let state: TripState = initial;

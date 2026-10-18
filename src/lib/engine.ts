@@ -286,3 +286,42 @@ export function nearStation(lat: number, lon: number, prefs?: Prefs, m = 700) {
     })
     .map((x) => x.p);
 }
+
+/** Count stations ridden on a trip (0 for walking). */
+export const stopsRidden = (t: Trip) => t.legs.reduce((n, l) => n + (l.kind === "ride" ? l.stops : 0), 0);
+
+/**
+ * One More Stop: a short hop (a stop or two on the train, or a short walk) that
+ * fits before the next plan — you still make `next` on time.
+ */
+export function oneMoreStop(opts: {
+  from: LatLon;
+  now: number;
+  dow: number;
+  /** when you need to be at `next` */
+  until: number;
+  next: LatLon | null;
+  prefs: Prefs;
+  raining: boolean;
+  exclude: string[];
+}): Suggestion[] {
+  const c: Ctx = { prefs: opts.prefs, dow: opts.dow, raining: opts.raining, used: new Set(opts.exclude), jitter: 1.5 };
+  const out: (Suggestion & { s: number })[] = [];
+  for (const p of PLACES) {
+    if (c.used.has(p.id) || p.price > opts.prefs.budget) continue;
+    const trip = travel(opts.from, p);
+    const hop = trip.walkOnly ? trip.min <= 14 : stopsRidden(trip) <= 3 && trip.min <= 22;
+    if (!hop || trip.min < 4) continue;
+    const arrive = opts.now + trip.min;
+    const back = opts.next ? travel(p, opts.next).min : 0;
+    const room = opts.until - back - arrive;
+    if (room < 20) continue;
+    const mins = Math.min(p.mins, room);
+    if (!isOpen(p, opts.dow, arrive, arrive + Math.min(mins, 30))) continue;
+    // the brand move: literally one more stop on the train
+    const s = score(p, arrive, trip.min, c) + (stopsRidden(trip) === 1 ? 3 : 0);
+    out.push({ place: p, trip, arrive, leave: arrive + mins, backBy: opts.next ? opts.until - back : undefined, s });
+  }
+  out.sort((a, b) => b.s - a.s);
+  return out.slice(0, 3).map((r) => ({ place: r.place, trip: r.trip, arrive: r.arrive, leave: r.leave, backBy: r.backBy }));
+}

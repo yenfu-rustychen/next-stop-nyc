@@ -3,7 +3,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useMemo, useState } from "react";
 import { MOODS } from "@/data/places";
 import { alternatives, placeById, reflow, travel, uid, type Stop } from "@/lib/engine";
-import { editStops, extendDay, generatePlan, isToday, regenerate } from "@/lib/actions";
+import { currentStop, editStops, extendDay, generatePlan, isToday, markDone, regenerate } from "@/lib/actions";
 import { setTrip, useTrip } from "@/lib/store";
 import { dowOf, fmtDate, fmtDur, fmtMin, nycNow } from "@/lib/time";
 import { Chip, PlaceArt, ScreenCredits, TripLine, priceLabel } from "@/components/ui";
@@ -101,9 +101,14 @@ function PlanHeader({ onEdit, view, setView }: { onEdit: () => void; view: strin
           <h1 className="mt-1 text-[26px] leading-tight font-bold tracking-tight">{fresh ? n.title : "Your NYC day"}</h1>
           <div className="mt-0.5 truncate text-sm text-muted">from {trip.origin.label}</div>
         </div>
-        <button type="button" onClick={onEdit} className="shrink-0 rounded-full bg-white px-3.5 py-2 text-sm font-semibold ring-1 ring-line">
-          Edit trip
-        </button>
+        <div className="flex shrink-0 flex-col items-end gap-2">
+          <button type="button" onClick={onEdit} className="rounded-full bg-white px-3.5 py-2 text-sm font-semibold ring-1 ring-line">
+            Edit trip
+          </button>
+          <button type="button" onClick={() => setTrip({ recapOpen: true })} className="rounded-full bg-ink px-3.5 py-2 text-sm font-semibold text-white">
+            📸 My day
+          </button>
+        </div>
       </div>
       {fresh ? (
         <p className="rise mt-3 text-[15px] leading-snug">{n.intro}</p>
@@ -240,6 +245,7 @@ function Timeline({ focusUid }: { focusUid: string | null }) {
   const [picker, setPicker] = useState<{ mode: "replace" | "add"; index: number } | null>(null);
   const today = isToday(trip);
   const nowMin = nycNow().min;
+  const here = currentStop(trip);
   const { tight } = useMemo(() => reflow(trip.stops, trip.origin, trip.start, trip.prefs.walk), [trip.stops, trip.origin, trip.start, trip.prefs.walk]);
   const narr = trip.narration && trip.narration.key === trip.stops.map((x) => x.placeId).join(",") ? trip.narration : null;
 
@@ -263,7 +269,9 @@ function Timeline({ focusUid }: { focusUid: string | null }) {
       {trip.stops.map((s, i) => {
         const p = placeById.get(s.placeId)!;
         const leg = legs[i];
-        const past = today && s.start + s.mins <= nowMin;
+        const done = trip.done.includes(s.uid);
+        const past = done || (today && s.start + s.mins <= nowMin);
+        const isHere = !done && here?.uid === s.uid;
         const isOpen = open === s.uid;
         return (
           <div key={s.uid} id={`stop-${s.uid}`} className="scroll-mt-24">
@@ -311,6 +319,18 @@ function Timeline({ focusUid }: { focusUid: string | null }) {
                   >
                     {s.locked ? "🔒 Must do" : "○ Flexible"}
                   </button>
+                  {isHere && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        markDone(s.uid);
+                        setTrip({ mode: "live" });
+                      }}
+                      className="rounded-full bg-go px-3 py-1.5 text-xs font-bold tracking-wide text-white uppercase"
+                    >
+                      ✓ Done here
+                    </button>
+                  )}
                   <button type="button" onClick={() => setOpen(isOpen ? null : s.uid)} className="ml-auto text-sm font-semibold text-ink/60">
                     {isOpen ? "Done" : "Edit"}
                   </button>

@@ -162,3 +162,32 @@ export async function narrate() {
     if (getTrip().stops.map((x) => x.placeId).join(",") === key) setTrip({ narration: { ...n, key } });
   } catch {}
 }
+
+/** The stop you're at right now (today, started, not marked done). */
+export function currentStop(s: TripState) {
+  if (!isToday(s)) return null;
+  const now = nycNow().min;
+  return s.stops.find((x) => !s.done.includes(x.uid) && x.start <= now + 10 && now < x.start + x.mins + 30) ?? null;
+}
+
+/** The next stop after `uid` (or after now). */
+export function nextStopAfter(s: TripState, uidOrNull: string | null) {
+  const i = uidOrNull ? s.stops.findIndex((x) => x.uid === uidOrNull) : -1;
+  const now = nycNow().min;
+  return s.stops.find((x, k) => (i >= 0 ? k > i : x.start > now) && !s.done.includes(x.uid)) ?? null;
+}
+
+/** "Done here" — record it and ask LIVE to offer One More Stop. */
+export function markDone(stopUid: string, offerOneMore = true) {
+  const s = getTrip();
+  if (s.done.includes(stopUid)) return;
+  setTrip({ done: [...s.done, stopUid], doneAt: { ...s.doneAt, [stopUid]: nycNow().min }, prompt: offerOneMore ? "onemore" : s.prompt });
+}
+
+/** Mark the plan stop for a place done (used when a ride arrives). */
+export function markPlaceDone(placeId: string) {
+  const s = getTrip();
+  const stop = s.stops.find((x) => x.placeId === placeId && !s.done.includes(x.uid));
+  if (stop) markDone(stop.uid);
+  else setTrip({ prompt: "onemore" });
+}

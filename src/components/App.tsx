@@ -5,6 +5,7 @@ import { PlanView } from "@/components/PlanView";
 import { LiveView } from "@/components/LiveView";
 import { startAlerts } from "@/lib/alertsClient";
 import { LogoLockup } from "@/components/Logo";
+import { RecapModal } from "@/components/RecapModal";
 
 export function App() {
   const trip = useTrip();
@@ -35,6 +36,7 @@ export function App() {
       <main className={`flex min-h-0 flex-1 flex-col ${mode === "plan" ? "overflow-y-auto" : ""}`}>
         {mode === "plan" ? <PlanView onGoLive={() => go("live")} /> : <LiveView />}
       </main>
+      {trip.recapOpen && <RecapModal />}
     </div>
   );
 }

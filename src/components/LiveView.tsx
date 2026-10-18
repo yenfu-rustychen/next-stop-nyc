@@ -5,10 +5,10 @@ import { BottomSheet, type Snap } from "@/components/BottomSheet";
 import { legsRouteLines, stationPt, tripRouteLines } from "@/lib/routeLines";
 import type { MapHandle, RouteLine } from "@/components/MapView";
 import { MOODS, type Mood, type Place } from "@/data/places";
-import { nearStation, placeById, suggest, travel, type Mindset, type Suggestion, type Where } from "@/lib/engine";
-import { commitLive, isToday, nextCommitment, splitByNow } from "@/lib/actions";
+import { nearStation, oneMoreStop, placeById, stopsRidden, suggest, travel, type Mindset, type Suggestion, type Where } from "@/lib/engine";
+import { commitLive, currentStop, isToday, markDone, nextCommitment, nextStopAfter, splitByNow } from "@/lib/actions";
 import { arrivalsAt, requestLocation, useClock, useLiveTrains, useWeather, type LiveTrain } from "@/lib/hooks";
-import { useTrip } from "@/lib/store";
+import { setTrip, useTrip } from "@/lib/store";
 import { LINE_CHIPS, directionLabel, legStations, nearestStations, routeLabel, stationById, type Leg } from "@/lib/subway";
 import { fmtDur, fmtMin, nycNow, sunsetMin } from "@/lib/time";
 import { AlertCard, Bullet, Chip, PlaceArt, ScreenCredits, priceLabel, stationName } from "@/components/ui";
@@ -28,7 +28,8 @@ type Sheet =
   | { kind: "train"; id: string }
   | { kind: "station"; id: string }
   | { kind: "alerts" }
-  | { kind: "cam"; id: string };
+  | { kind: "cam"; id: string }
+  | { kind: "onemore" };
 
 const LIVE_MOODS: { id: string; label: string; moods?: Mood[]; free?: boolean }[] = [
   { id: "eat", label: "🍜 Eat", moods: ["food"] },
@@ -159,6 +160,19 @@ export function LiveView() {
     setSheet(next);
     setSnap("half");
   };
+
+  // "Done here" (from PLAN, LIVE or a ride) asks LIVE to offer One More Stop
+  useEffect(() => {
+    if (trip.prompt !== "onemore" || ride) return;
+    const t = setTimeout(() => {
+      setTrip({ prompt: null });
+      setSheet({ kind: "onemore" });
+      setSnap("half");
+    }, 0);
+    return () => clearTimeout(t);
+  }, [trip.prompt, ride]);
+
+  const here = currentStop(trip);
 
   return (
     <div className="relative flex-1 overflow-hidden">
@@ -305,6 +319,15 @@ export function LiveView() {
       <BottomSheet snap={snap} onSnap={setSnap} onHeight={setSheetPx} resetKey={ride ? "ride" : `${sheet.kind}:${"idx" in sheet ? sheet.idx : ""}:${"id" in sheet ? sheet.id : ""}`}>
             {ride && <RideSheet ride={ride} trains={trains} nowSec={nowSec} />}
             {!ride && sheet.kind === "alerts" && <AlertsSheet focus={focusRoute} onBack={() => setSheet({ kind: "home" })} />}
+            {!ride && sheet.kind === "onemore" && (
+              <OneMoreSheet
+                nowMin={now.min}
+                dow={now.dow}
+                raining={raining}
+                onBack={() => setSheet({ kind: "home" })}
+                onPick={(list, idx) => setSheet({ kind: "results", list, idx, rebuild: false, label: "One more stop" })}
+              />
+            )}
             {!ride && sheet.kind === "cam" && (
               <CamSheet
                 cam={allCams.find((c) => c.id === sheet.id)}
@@ -318,6 +341,8 @@ export function LiveView() {
             )}
             {!ride && sheet.kind === "home" && (
               <Home
+                here={here}
+                onDone={(uid) => markDone(uid)}
                 origin={origin}
                 onPlace={(place) => {
                   const t = travel(origin, place);
@@ -438,6 +463,8 @@ function ContextLine({ raining, rainAt, toSunset, origin, nowMs }: { raining: bo
 }
 
 function Home({
+  here,
+  onDone,
   origin,
   onPlace,
   board,
@@ -448,6 +475,8 @@ function Home({
   onAsk,
   onStation,
 }: {
+  here: ReturnType<typeof currentStop>;
+  onDone: (uid: string) => void;
   origin: Where;
   onPlace: (p: Place) => void;
   board: ReturnType<typeof arrivalsAt>;
@@ -458,8 +487,21 @@ function Home({
   onAsk: (label: string, o: { moods?: Mood[]; free?: boolean; mindset?: Mindset; rebuild?: boolean }) => void;
   onStation: (id: string) => void;
 }) {
+  const herePlace = here ? placeById.get(here.placeId) : null;
   return (
     <div className="space-y-4 pb-2">
+      {here && herePlace && (
+        <div className="flex items-center gap-3 rounded-3xl bg-night-2 p-3 ring-1 ring-night-line">
+          <PlaceArt id={herePlace.id} name={herePlace.name} className="h-12 w-14 shrink-0 rounded-xl" />
+          <div className="min-w-0 flex-1">
+            <div className="text-[11px] font-bold tracking-[0.14em] text-white/50 uppercase">You&apos;re at</div>
+            <div className="truncate font-semibold">{herePlace.name}</div>
+          </div>
+          <button type="button" onClick={() => onDone(here.uid)} className="shrink-0 rounded-full bg-white px-3.5 py-2 text-sm font-bold text-black">
+            ✓ Done
+          </button>
+        </div>
+      )}
       <button
         type="button"
         onClick={() => onAsk("Take me somewhere", { mindset: "surprise" })}
@@ -968,6 +1010,69 @@ function SceneSpots({ origin, onPlace }: { origin: Where; onPlace: (p: Place) =>
           </button>
         ))}
       </div>
+    </div>
+  );
+}
+
+/** Done already? Offer a short hop that still gets you to your next plan on time. */
+function OneMoreSheet({ nowMin, dow, raining, onBack, onPick }: { nowMin: number; dow: number; raining: boolean; onBack: () => void; onPick: (list: Suggestion[], idx: number) => void }) {
+  const trip = useTrip();
+  const lastDone = [...trip.stops].reverse().find((s) => trip.done.includes(s.uid));
+  const from = lastDone ? placeById.get(lastDone.placeId)! : trip.origin;
+  const next = nextStopAfter(trip, lastDone?.uid ?? null);
+  const nextPlace = next ? placeById.get(next.placeId)! : null;
+  const until = next ? next.start : Math.max(nowMin + 90, isToday(trip) ? trip.end : nowMin + 90);
+  const free = until - nowMin;
+  const list = useMemo(
+    () => oneMoreStop({ from, now: nowMin, dow, until, next: nextPlace, prefs: trip.prefs, raining, exclude: trip.stops.map((s) => s.placeId) }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [from.lat, from.lon, until, nextPlace?.id, trip.stops.length, raining],
+  );
+  return (
+    <div className="space-y-3 pb-3">
+      <BackRow onBack={onBack} label="One more stop" />
+      <div>
+        <div className="text-[11px] font-bold tracking-[0.14em] text-go uppercase">Done already?</div>
+        <h2 className="text-[24px] leading-tight font-bold">
+          {nextPlace ? <>You have {fmtDur(free)} before {nextPlace.name}.</> : <>You&apos;ve got time. Keep going?</>}
+        </h2>
+      </div>
+      {!nextPlace && (
+        <button type="button" onClick={() => setTrip({ recapOpen: true })} className="flex w-full items-center justify-between rounded-3xl bg-white px-4 py-3.5 text-left text-black">
+          <span>
+            <span className="block text-[11px] font-bold tracking-[0.14em] text-black/50 uppercase">Wrap it up</span>
+            <span className="block text-[17px] font-bold">📸 See your NYC Day</span>
+          </span>
+          <span className="text-xl">→</span>
+        </button>
+      )}
+      {list.length ? (
+        list.map((sug, i) => {
+          const ride = sug.trip.legs.find((l): l is Extract<Leg, { kind: "ride" }> => l.kind === "ride");
+          return (
+            <button key={sug.place.id} type="button" onClick={() => onPick(list, i)} className="flex w-full items-center gap-3 rounded-3xl bg-night-2 p-3 text-left ring-1 ring-night-line">
+              <PlaceArt id={sug.place.id} name={sug.place.name} className="h-16 w-20 shrink-0 rounded-2xl" />
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-1.5 text-[12px] font-bold text-go uppercase">
+                  {ride ? (
+                    <>
+                      <Bullet route={ride.route} size={16} /> {stopsRidden(sug.trip) === 1 ? "One more stop" : `${stopsRidden(sug.trip)} stops`}
+                    </>
+                  ) : (
+                    <>🚶 {sug.trip.min} min walk</>
+                  )}
+                </div>
+                <div className="truncate font-semibold">{sug.place.name}</div>
+                <div className="truncate text-[12px] text-white/60">
+                  ~{fmtDur(sug.leave - sug.arrive)} there{sug.backBy != null ? ` · leave by ${fmtMin(sug.backBy)}` : ""}
+                </div>
+              </div>
+            </button>
+          );
+        })
+      ) : (
+        <p className="text-sm text-white/70">Nothing quick fits before your next stop — maybe just head over early.</p>
+      )}
     </div>
   );
 }

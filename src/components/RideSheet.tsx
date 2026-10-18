@@ -5,7 +5,7 @@ import { nearStation, placeById } from "@/lib/engine";
 import { bestExit } from "@/lib/exits";
 import type { LiveTrain } from "@/lib/hooks";
 import { announce, endRide, nextTrainAt, ridePhase, startRide, updateRide, type Ride } from "@/lib/ride";
-import { useTrip } from "@/lib/store";
+import { getTrip, setTrip, useTrip } from "@/lib/store";
 import { complexOf, directionLabel, routeLabel, stationById } from "@/lib/subway";
 import { alertsFor, useAlerts } from "@/lib/alertsClient";
 import { AlertCard, Bullet, PlaceArt, stationName } from "@/components/ui";
@@ -44,6 +44,9 @@ export function RideSheet({ ride, trains, nowSec }: { ride: Ride; trains: LiveTr
     } else if (phase.kind === "off") {
       announce(`GET OFF HERE: ${name}`, finalLeg ? (place ? `Then head to ${place.name}.` : "You've arrived.") : `Transfer to the ${routeLabel(ride.legs[0].route)}.`, true);
       updateRide({ notified: [...ride.notified, key], arrived: true });
+      // remember the leg for "Your NYC Day"
+      const t = getTrip();
+      setTrip({ rides: [...(t.rides ?? []), { route: ride.route, from: ride.from, to: ride.to, at: Math.floor(Date.now() / 1000) }] });
     } else if (phase.kind === "missed") {
       announce(`You passed ${name}`, "Get off at the next stop and ride one back.", true);
       updateRide({ notified: [...ride.notified, key] });
@@ -131,8 +134,12 @@ export function RideSheet({ ride, trains, nowSec }: { ride: Ride; trains: LiveTr
               </p>
             </div>
           )}
-          <button type="button" onClick={endRide} className="w-full rounded-full bg-white py-3 text-[15px] font-bold text-black">
-            I&apos;m out — done
+          <button
+            type="button"
+            onClick={endRide}
+            className="w-full rounded-full bg-white py-3 text-[15px] font-bold text-black"
+          >
+            I&apos;m out
           </button>
         </div>
       )}

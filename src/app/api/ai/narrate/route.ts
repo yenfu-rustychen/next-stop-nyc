@@ -1,7 +1,7 @@
 import { askJSON } from "@/lib/claude";
 
 type Body = {
-  kind: "plan" | "live";
+  kind: "plan" | "live" | "recap";
   context: string;
   stops: { name: string; hood: string; time?: string; tip: string; how?: string; seen?: string }[];
 };
@@ -25,7 +25,9 @@ export async function POST(request: Request) {
     .map((s, i) => `${i + 1}. ${s.time ? `${s.time} — ` : ""}${s.name} (${s.hood})${s.how ? ` · getting there: ${s.how}` : ""}\n   local tip: ${s.tip}${s.seen ? `\n   as seen in: ${s.seen}` : ""}`)
     .join("\n");
   const prompt =
-    body.kind === "live"
+    body.kind === "recap"
+      ? `The user just finished (or planned) this NYC day. Context: ${body.context}\nStops:\n${stops}\nWrite a 3-6 word title for their day, and as the intro ONE punchy, warm sentence (max 22 words) recapping it like a friend would — specific to these places. lines must be an empty array.`
+      : body.kind === "live"
       ? `The user is in NYC right now and tapped "Take me somewhere". Context: ${body.context}\nThe app picked:\n${stops}\nWrite a title, an intro that sells going right now (reference the train if given), and one line for the stop that makes them want to go.`
       : `The user planned a day in NYC. Context: ${body.context}\nItinerary:\n${stops}\nWrite a title for the day, a short intro, and one line per stop (why it's good at that moment / what to do there).`;
   try {
