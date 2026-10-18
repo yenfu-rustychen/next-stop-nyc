@@ -6,7 +6,7 @@ import { alternatives, placeById, reflow, travel, uid, type Stop } from "@/lib/e
 import { editStops, extendDay, generatePlan, isToday, regenerate } from "@/lib/actions";
 import { setTrip, useTrip } from "@/lib/store";
 import { dowOf, fmtDate, fmtDur, fmtMin, nycNow } from "@/lib/time";
-import { Chip, TripLine, priceLabel } from "@/components/ui";
+import { Chip, PlaceArt, TripLine, priceLabel } from "@/components/ui";
 import { TripSetup } from "@/components/TripSetup";
 import type { Tweak } from "@/app/api/ai/tweak/route";
 
@@ -22,6 +22,12 @@ export function PlanView({ onGoLive }: { onGoLive: () => void }) {
       <div className="mx-auto w-full max-w-xl px-4 pt-6">
         {!editing && (
           <div className="mb-7">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/art/hero-platform.webp"
+              alt="Poster illustration of a traveler on a subway platform as a train arrives"
+              className="rise mb-5 aspect-[16/10] w-full rounded-3xl object-cover shadow-[0_10px_30px_rgba(0,0,0,0.15)]"
+            />
             <h1 className="text-[34px] leading-[1.05] font-bold tracking-tight">
               Don&apos;t plan NYC.
               <br />
@@ -241,9 +247,10 @@ function Timeline() {
                 {tight.has(s.uid) && <div className="mt-1 text-[10px] font-bold text-warn uppercase">tight</div>}
               </div>
               <div
-                className={`rise min-w-0 flex-1 rounded-3xl bg-white p-4 ring-1 transition ${s.locked ? "ring-ink ring-2" : "ring-line"} ${past ? "opacity-50" : ""}`}
+                className={`rise min-w-0 flex-1 overflow-hidden rounded-3xl bg-white p-4 ring-1 transition ${s.locked ? "ring-ink ring-2" : "ring-line"} ${past ? "opacity-50" : ""}`}
                 style={{ animationDelay: `${i * 40}ms` }}
               >
+                <PlaceArt id={p.id} name={p.name} className="-mx-4 -mt-4 mb-3 block aspect-[16/7] w-[calc(100%+2rem)] max-w-none" />
                 <button type="button" className="block w-full text-left" onClick={() => setOpen(isOpen ? null : s.uid)}>
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
@@ -345,7 +352,7 @@ function Picker({ picker, close }: { picker: { mode: "replace" | "add"; index: n
       {options.length ? (
         options.map((p) => (
           <button key={p.id} type="button" onClick={() => choose(p.id)} className="flex w-full items-center gap-3 rounded-2xl px-2 py-2 text-left hover:bg-white/10">
-            <span className="text-lg">{MOODS.find((m) => m.id === p.moods[0])?.emoji}</span>
+            <PlaceArt id={p.id} name={p.name} className="h-11 w-14 shrink-0 rounded-xl" />
             <span className="min-w-0 flex-1">
               <span className="block truncate font-semibold">{p.name}</span>
               <span className="block truncate text-xs text-white/60">

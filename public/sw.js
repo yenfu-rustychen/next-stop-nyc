@@ -1,5 +1,5 @@
 // Next Stop NYC service worker: app shell offline, network-first for pages, never cache live APIs.
-const CACHE = "nextstop-v1";
+const CACHE = "nextstop-v2";
 const SHELL = ["/", "/manifest.webmanifest", "/icons/192", "/icons/512"];
 
 self.addEventListener("install", (e) => {
@@ -20,7 +20,7 @@ self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET" || url.origin !== location.origin || url.pathname.startsWith("/api/")) return;
 
   // Hashed build assets: cache-first
-  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/")) {
+  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/") || url.pathname.startsWith("/art/")) {
     e.respondWith(
       caches.match(e.request).then(
         (hit) =>

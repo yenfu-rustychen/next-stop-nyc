@@ -107,6 +107,7 @@ export function commitLive(sug: Suggestion, origin: { lat: number; lon: number; 
       narration: null,
       changed: message,
     });
+    narrate();
     return;
   }
   const past = s.stops.filter((x) => x.start <= today.min);
@@ -133,6 +134,7 @@ export function commitLive(sug: Suggestion, origin: { lat: number; lon: number; 
   const { stops } = reflow([...past, newStop, ...rest], s.origin, s.start, s.prefs.walk);
   const trimmed = stops.filter((x) => x.locked || x.spontaneous || x.start + x.mins <= s.end + 15 || x.start <= today.min);
   setTrip({ stops: trimmed, narration: null, changed: message });
+  narrate();
 }
 
 let narrateSeq = 0;

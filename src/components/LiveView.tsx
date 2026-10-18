@@ -8,7 +8,7 @@ import { arrivalsAt, requestLocation, useClock, useLiveTrains, useWeather, type 
 import { useTrip } from "@/lib/store";
 import { LINE_CHIPS, directionLabel, nearestStations, routeLabel, stationById, type Leg } from "@/lib/subway";
 import { fmtDur, fmtMin, nycNow, sunsetMin } from "@/lib/time";
-import { Bullet, Chip, priceLabel, stationName } from "@/components/ui";
+import { Bullet, Chip, PlaceArt, priceLabel, stationName } from "@/components/ui";
 
 const MapView = dynamic(() => import("@/components/MapView"), { ssr: false });
 
@@ -427,6 +427,7 @@ function Results({
           <h2 className="text-[26px] leading-tight font-bold">Somewhere {sug.trip.min} min away. 🕵️</h2>
         ) : (
           <>
+            <PlaceArt id={p.id} name={p.name} className="mb-3 block aspect-[16/8] w-full rounded-3xl" />
             <h2 className="text-[26px] leading-tight font-bold">{p.name}</h2>
             <div className="text-sm text-white/60">
               {p.hood} · {priceLabel(p.price)} · ~{fmtDur(sug.leave - sug.arrive)} there
@@ -469,6 +470,7 @@ function Going({ sug, mystery, trains, nowSec, onDone }: { sug: Suggestion; myst
     <div className="rise space-y-4 pb-3">
       <div>
         <div className="text-[11px] font-bold tracking-[0.14em] text-go uppercase">You&apos;re going · added to your plan</div>
+        {reveal && <PlaceArt id={sug.place.id} name={sug.place.name} className="rise my-3 block aspect-[16/8] w-full rounded-3xl" />}
         <h2 className="text-[26px] leading-tight font-bold">{reveal ? sug.place.name : "Destination: classified 🕵️"}</h2>
         <div className="text-sm text-white/60">Arrive around {fmtMin(sug.arrive)}</div>
       </div>
@@ -571,6 +573,7 @@ function StationSheet({ id, trains, nowSec, onBack, onGo }: { id: string; trains
           <div className="space-y-2">
             {near.map((p) => (
               <div key={p.id} className="flex items-center gap-3 rounded-2xl bg-night-2 p-3 ring-1 ring-night-line">
+                <PlaceArt id={p.id} name={p.name} className="h-12 w-16 shrink-0 rounded-xl" />
                 <div className="min-w-0 flex-1">
                   <div className="truncate font-semibold">{p.name}</div>
                   <div className="truncate text-[13px] text-white/60">{p.blurb}</div>
