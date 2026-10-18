@@ -32,3 +32,10 @@ Refresh subway data:
 curl -L -o data/raw/gtfs.zip https://rrgtfsfeeds.s3.amazonaws.com/gtfs_subway.zip
 unzip -o data/raw/gtfs.zip -d data/raw/gtfs && npx tsx scripts/build-subway.ts
 ```
+
+## Deploy
+
+Pushes to `main` on `yenfu-rustychen/next-stop-nyc` auto-deploy to https://next-stop-nyc.vercel.app.
+Vercel (Hobby) only builds commits whose author is linked to the Vercel account, so this repo's
+local git author is set to the `yenfu-rustychen` GitHub identity. `ANTHROPIC_API_KEY` lives in the
+Vercel project's environment variables.
