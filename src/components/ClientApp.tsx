@@ -5,8 +5,9 @@ import dynamic from "next/dynamic";
 export const ClientApp = dynamic(() => import("@/components/App").then((m) => m.App), {
   ssr: false,
   loading: () => (
-    <div className="flex h-dvh flex-col bg-paper">
-      <div className="sign h-14" />
+    <div className="flex h-dvh flex-col items-center justify-center gap-4 bg-[#111]">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/logo/tile.svg" alt="Next Stop NYC" className="h-24 w-24" />
     </div>
   ),
 });

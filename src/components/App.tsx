@@ -4,6 +4,7 @@ import { setTrip, useTrip, type Mode } from "@/lib/store";
 import { PlanView } from "@/components/PlanView";
 import { LiveView } from "@/components/LiveView";
 import { startAlerts } from "@/lib/alertsClient";
+import { LogoLockup } from "@/components/Logo";
 
 export function App() {
   const trip = useTrip();
@@ -27,10 +28,7 @@ export function App() {
     <div className={`flex h-dvh flex-col ${mode === "live" ? "bg-night text-white" : "bg-paper text-ink"}`}>
       <header className="sign z-[1100] shrink-0 pt-[env(safe-area-inset-top)]">
         <div className="mx-auto flex h-14 max-w-xl items-center justify-between gap-3 px-4">
-          <div className="leading-none">
-            <div className="text-[10px] font-bold tracking-[0.2em] text-white/60">NEXT STOP</div>
-            <div className="text-[19px] font-bold tracking-tight">NYC</div>
-          </div>
+          <LogoLockup />
           <ModeSwitch mode={mode} onChange={go} />
         </div>
       </header>

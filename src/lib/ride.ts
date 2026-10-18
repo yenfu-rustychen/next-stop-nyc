@@ -98,8 +98,8 @@ export async function announce(title: string, body: string, strong = false) {
   if (typeof Notification === "undefined" || Notification.permission !== "granted") return;
   try {
     const reg = await navigator.serviceWorker?.getRegistration();
-    if (reg) await reg.showNotification(title, { body, tag: "ride", icon: "/icons/192", badge: "/icons/192" });
-    else new Notification(title, { body, tag: "ride", icon: "/icons/192" });
+    if (reg) await reg.showNotification(title, { body, tag: "ride", icon: "/icons/icon-192.png", badge: "/icons/icon-192.png" });
+    else new Notification(title, { body, tag: "ride", icon: "/icons/icon-192.png" });
   } catch {}
 }
 

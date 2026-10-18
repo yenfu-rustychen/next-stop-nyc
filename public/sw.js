@@ -1,6 +1,6 @@
 // Next Stop NYC service worker: app shell offline, network-first for pages, never cache live APIs.
-const CACHE = "nextstop-v3";
-const SHELL = ["/", "/manifest.webmanifest", "/icons/192", "/icons/512"];
+const CACHE = "nextstop-v4";
+const SHELL = ["/", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

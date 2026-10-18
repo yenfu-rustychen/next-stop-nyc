@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   description: "Plan your NYC day, then go live. Real-time subway, weather and local tips decide what to do next.",
   applicationName: "Next Stop NYC",
   appleWebApp: { capable: true, title: "Next Stop", statusBarStyle: "black-translucent" },
-  icons: { apple: "/icons/180" },
+  icons: { apple: "/icons/apple-180.png" },
   openGraph: {
     title: "Next Stop NYC",
     description: "What should we do next? Plan your NYC day, then go live with the subway.",
