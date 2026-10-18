@@ -6,7 +6,7 @@ import { legsRouteLines, stationPt, tripRouteLines } from "@/lib/routeLines";
 import type { MapHandle, RouteLine } from "@/components/MapView";
 import { MOODS, type CollectionId, type Mood, type Place } from "@/data/places";
 import { CollectionSheet, SeasonCard } from "@/components/Season";
-import { audienceLine, hoursLabel, isNew, isTemporarilyClosed, nearStation, oneMoreStop, placeById, stopsRidden, suggest, travel, type Mindset, type Suggestion, type Where } from "@/lib/engine";
+import { styleLine, hoursLabel, isNew, isTemporarilyClosed, nearStation, oneMoreStop, placeById, stopsRidden, suggest, travel, type Mindset, type Suggestion, type Where } from "@/lib/engine";
 import { commitLive, currentStop, isToday, markDone, nextCommitment, nextStopAfter, splitByNow, wrapUpReady } from "@/lib/actions";
 import { arrivalsAt, requestLocation, useClock, useLiveTrains, useWeather, type LiveTrain } from "@/lib/hooks";
 import { getTrip, setTrip, useTrip } from "@/lib/store";
@@ -962,7 +962,7 @@ function useLivePitch(sug: Suggestion | null | undefined, trains: LiveTrain[], n
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
         kind: "live",
-        context: `It's ${fmtMin(nycNow().min)}. ${audienceLine(getTrip().prefs)}`,
+        context: `It's ${fmtMin(nycNow().min)}. ${styleLine(getTrip().prefs)}`,
         stops: [{ name: sug.place.name, hood: sug.place.hood, tip: sug.place.tip, how, seen: sug.place.screen?.map((x) => `${x.title} (${x.year}): ${x.scene}`).join("; ") }],
       }),
     })

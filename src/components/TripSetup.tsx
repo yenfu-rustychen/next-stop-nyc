@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { MOODS, type Mood } from "@/data/places";
-import { AUDIENCE_PRESETS, type Audience, type Prefs, type Where } from "@/lib/engine";
+import { STYLE_VIBE, dayStyle, type DayStyle, type Prefs, type Where } from "@/lib/engine";
 import { addDays, fmtDate, fmtMin, nycNow } from "@/lib/time";
 import { Chip, Label, Segmented } from "@/components/ui";
 import { LocationPicker } from "@/components/LocationPicker";
@@ -34,34 +34,6 @@ export function TripSetup({
 
   return (
     <div className="space-y-6">
-      <section>
-        <Label>You are</Label>
-        <div className="grid grid-cols-2 gap-2">
-          {(
-            [
-              ["visitor", "🧳", "Visiting NYC", "The classics, made easy"],
-              ["local", "🗽", "A New Yorker", "New spots & hidden corners"],
-            ] as const
-          ).map(([a, emoji, title, sub]) => {
-            const on = (v.prefs.audience ?? "visitor") === a;
-            return (
-              <button
-                key={a}
-                type="button"
-                aria-pressed={on}
-                onClick={() => !on && setPrefs({ audience: a as Audience, ...AUDIENCE_PRESETS[a as Audience] })}
-                className={`rounded-2xl px-3.5 py-3 text-left ring-1 transition-colors ${on ? "bg-ink text-white ring-ink" : "bg-white ring-line"}`}
-              >
-                <span className="block text-[15px] font-bold">
-                  {emoji} {title}
-                </span>
-                <span className={`block text-[12px] ${on ? "text-white/70" : "text-muted"}`}>{sub}</span>
-              </button>
-            );
-          })}
-        </div>
-      </section>
-
       <section>
         <Label>Starting from</Label>
         <LocationPicker value={v.origin} onChange={(origin) => set({ origin })} />
@@ -106,6 +78,19 @@ export function TripSetup({
             ))}
           </select>
         </div>
+      </section>
+
+      <section>
+        <Label>What kind of day?</Label>
+        <Segmented
+          value={dayStyle(v.prefs.vibe)}
+          onChange={(style: DayStyle) => setPrefs({ vibe: STYLE_VIBE[style] })}
+          options={[
+            { value: "classics", label: "🗽 Classics" },
+            { value: "mix", label: "🔀 A mix" },
+            { value: "local", label: "🗝 Local finds" },
+          ]}
+        />
       </section>
 
       <section>
@@ -162,24 +147,6 @@ export function TripSetup({
             { value: "family", label: "Family" },
           ]}
         />
-      </section>
-
-      <section>
-        <Label>Vibe</Label>
-        <input
-          type="range"
-          min={0}
-          max={1}
-          step={0.1}
-          value={v.prefs.vibe}
-          onChange={(e) => setPrefs({ vibe: +e.target.value })}
-          className="w-full accent-black"
-          aria-label="Tourist classics to local discoveries"
-        />
-        <div className="mt-1 flex justify-between text-xs font-medium text-muted">
-          <span>Tourist classics</span>
-          <span>Local discoveries</span>
-        </div>
       </section>
 
       <div className="sticky bottom-0 -mx-4 flex gap-2 bg-gradient-to-t from-paper via-paper to-transparent px-4 pt-6 pb-[max(12px,calc(env(safe-area-inset-bottom)-8px))]">

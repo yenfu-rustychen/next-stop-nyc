@@ -1,5 +1,5 @@
 "use client";
-import { audienceLine, buildPlan, placeById, reflow, uid, type Prefs, type Stop, type Suggestion } from "@/lib/engine";
+import { styleLine, buildPlan, placeById, reflow, uid, type Prefs, type Stop, type Suggestion } from "@/lib/engine";
 import { getTrip, setTrip, type TripState } from "@/lib/store";
 import type { Place } from "@/data/places";
 import { dowOf, fmtMin, nycNow } from "@/lib/time";
@@ -155,7 +155,7 @@ export async function narrate() {
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
         kind: "plan",
-        context: `${new Date(`${s.date}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "long", timeZone: "UTC" })}, starting at ${s.origin.label} ${fmtMin(s.start)}–${fmtMin(s.end)}. Group: ${s.prefs.who}. ${audienceLine(s.prefs)} Into: ${s.prefs.moods.join(", ")}.`,
+        context: `${new Date(`${s.date}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "long", timeZone: "UTC" })}, starting at ${s.origin.label} ${fmtMin(s.start)}–${fmtMin(s.end)}. Group: ${s.prefs.who}. ${styleLine(s.prefs)} Into: ${s.prefs.moods.join(", ")}.`,
         stops: s.stops.map((x) => {
           const p = placeById.get(x.placeId)!;
           return { name: p.name, hood: p.hood, time: fmtMin(x.start), tip: p.tip, seen: p.screen?.map((s) => `${s.title} (${s.year}): ${s.scene}`).join("; ") };

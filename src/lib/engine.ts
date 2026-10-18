@@ -8,25 +8,23 @@ export type Where = LatLon & { label: string };
 export type Walk = "less" | "some" | "lots";
 export type Who = "solo" | "couple" | "friends" | "family";
 
-/** Who the app is planning for: a visitor (first-timer hits, the basics explained) or a New Yorker (new and unseen). */
-export type Audience = "visitor" | "local";
+/** vibe: 0 = tourist classics … 1 = local discoveries (setup shows it as "What kind of day?") */
+export type Prefs = { moods: Mood[]; budget: 0 | 1 | 2 | 3; walk: Walk; who: Who; vibe: number };
 
-/** vibe: 0 = tourist classics … 1 = local discoveries. audience is missing on plans saved before it existed (= visitor). */
-export type Prefs = { moods: Mood[]; budget: 0 | 1 | 2 | 3; walk: Walk; who: Who; vibe: number; audience?: Audience };
+export const DEFAULT_PREFS: Prefs = { moods: ["food", "art", "hidden"], budget: 2, walk: "some", who: "solo", vibe: 0.5 };
 
-export const DEFAULT_PREFS: Prefs = { moods: ["food", "art", "hidden"], budget: 2, walk: "some", who: "solo", vibe: 0.6, audience: "visitor" };
+/** The kind of day, from vibe: the classics, a mix, or local finds. Asks about the day, not who you are. */
+export type DayStyle = "classics" | "mix" | "local";
+export const dayStyle = (vibe: number): DayStyle => (vibe <= 0.33 ? "classics" : vibe >= 0.67 ? "local" : "mix");
+export const STYLE_VIBE: Record<DayStyle, number> = { classics: 0.2, mix: 0.5, local: 0.85 };
 
-/** Starting point for each audience when they pick it in setup. */
-export const AUDIENCE_PRESETS: Record<Audience, Pick<Prefs, "moods" | "vibe">> = {
-  visitor: { moods: ["iconic", "food", "photo"], vibe: 0.3 },
-  local: { moods: ["food", "hidden", "art"], vibe: 0.8 },
-};
-
-/** One line for the AI write-ups so the tone fits who it's for. */
-export const audienceLine = (prefs: Prefs) =>
-  prefs.audience === "local"
-    ? "They live in NYC: skip the basics, talk like a friend who knows the city."
-    : "They are visiting NYC: friendly, a quick how-to where useful.";
+/** One line for the AI write-ups so the tone fits the kind of day. */
+export const styleLine = (prefs: Prefs) =>
+  ({
+    classics: "They want the NYC classics: friendly, a quick how-to where useful.",
+    mix: "A mix of classics and local finds.",
+    local: "They want local finds, not the postcard spots: skip the basics, talk like a friend who knows the city.",
+  })[dayStyle(prefs.vibe)];
 
 /** Opened within the last year (places carry `since: "YYYY-MM"`). */
 export const isNew = (p: Place) => !!p.since && p.since >= addMonths(nycToday().slice(0, 7), -12);
@@ -157,11 +155,14 @@ function score(p: Place, t: number, travelMin: number, c: Ctx) {
   if (prefs.who === "couple" && p.moods.includes("night") && t >= 18 * 60) s += 2;
   if (c.raining) s += p.indoor ? 3 : -4;
   s += (prefs.vibe - 0.5) * (p.moods.includes("hidden") ? 6 : 0) - (prefs.vibe - 0.5) * (p.moods.includes("iconic") ? 6 : 0);
-  // seasonal things only happen now — and lean toward whoever they suit
-  if (p.collection && inSeason(p.collection, c.date)) s += 4 + (p.audience && p.audience !== "both" && p.audience === (prefs.audience ?? "visitor") ? 2 : 0);
-  // New Yorkers have seen the postcard spots (unless they asked for them) and want what's new; visitors want the classics
-  if (prefs.audience === "local") s += (p.moods.includes("iconic") && !prefs.moods.includes("iconic") ? -4 : 0) + (isNew(p) ? 4 : 0);
-  else s += p.moods.includes("iconic") ? 2 : 0;
+  // seasonal things only happen now — and lean toward the kind of day they suit
+  const style = dayStyle(prefs.vibe);
+  const suits = { classics: "visitor", local: "local", mix: null }[style];
+  if (p.collection && inSeason(p.collection, c.date)) s += 4 + (p.audience && p.audience === suits ? 2 : 0);
+  // local finds: skip the postcard spots (unless asked for) and favor what's new; classics: favor the famous ones
+  if (style === "local") s += (p.moods.includes("iconic") && !prefs.moods.includes("iconic") ? -4 : 0) + (isNew(p) ? 4 : 0);
+  else if (style === "classics") s += p.moods.includes("iconic") ? 2 : 0;
+  else s += isNew(p) ? 2 : 0;
   switch (c.mindset) {
     case "tired": s += (p.indoor ? 2 : 0) + (p.moods.includes("coffee") || p.moods.includes("food") ? 3 : 0) - p.mins / 40; break;
     case "hungry": s += p.moods.includes("food") ? 10 : -6; break;
