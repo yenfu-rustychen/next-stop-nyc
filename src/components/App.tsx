@@ -41,7 +41,7 @@ export function App() {
   }, [mode, planKey, trip.date]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <div className={`flex h-dvh flex-col ${mode === "live" ? "bg-night text-white" : "bg-paper text-ink"}`}>
+    <div className={`fixed inset-0 flex flex-col ${mode === "live" ? "bg-night text-white" : "bg-paper text-ink"}`}>
       <header className="sign z-[1100] shrink-0 pt-[env(safe-area-inset-top)]">
         <div className="mx-auto flex h-14 max-w-xl items-center justify-between gap-3 px-4">
           <LogoLockup />

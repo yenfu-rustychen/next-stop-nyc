@@ -154,7 +154,7 @@ export function TripSetup({
         </div>
       </section>
 
-      <div className="sticky bottom-0 -mx-4 flex gap-2 bg-gradient-to-t from-paper via-paper to-transparent px-4 pt-6 pb-[max(16px,env(safe-area-inset-bottom))]">
+      <div className="sticky bottom-0 -mx-4 flex gap-2 bg-gradient-to-t from-paper via-paper to-transparent px-4 pt-6 pb-[max(12px,calc(env(safe-area-inset-bottom)-8px))]">
         {secondary && (
           <button
             type="button"
