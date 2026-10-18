@@ -3,7 +3,7 @@ import { askJSON } from "@/lib/claude";
 type Body = {
   kind: "plan" | "live";
   context: string;
-  stops: { name: string; hood: string; time?: string; tip: string; how?: string }[];
+  stops: { name: string; hood: string; time?: string; tip: string; how?: string; seen?: string }[];
 };
 export type Narration = { title: string; intro: string; lines: string[] };
 
@@ -22,7 +22,7 @@ export async function POST(request: Request) {
   const body = (await request.json()) as Body;
   if (!body?.stops?.length || body.stops.length > 10) return Response.json({ error: "bad request" }, { status: 400 });
   const stops = body.stops
-    .map((s, i) => `${i + 1}. ${s.time ? `${s.time} — ` : ""}${s.name} (${s.hood})${s.how ? ` · getting there: ${s.how}` : ""}\n   local tip: ${s.tip}`)
+    .map((s, i) => `${i + 1}. ${s.time ? `${s.time} — ` : ""}${s.name} (${s.hood})${s.how ? ` · getting there: ${s.how}` : ""}\n   local tip: ${s.tip}${s.seen ? `\n   as seen in: ${s.seen}` : ""}`)
     .join("\n");
   const prompt =
     body.kind === "live"

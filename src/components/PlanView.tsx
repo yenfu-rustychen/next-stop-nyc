@@ -6,7 +6,7 @@ import { alternatives, placeById, reflow, travel, uid, type Stop } from "@/lib/e
 import { editStops, extendDay, generatePlan, isToday, regenerate } from "@/lib/actions";
 import { setTrip, useTrip } from "@/lib/store";
 import { dowOf, fmtDate, fmtDur, fmtMin, nycNow } from "@/lib/time";
-import { Chip, PlaceArt, TripLine, priceLabel } from "@/components/ui";
+import { Chip, PlaceArt, ScreenCredits, TripLine, priceLabel } from "@/components/ui";
 import { routeLabel, stationById } from "@/lib/subway";
 import { NearbyCam } from "@/components/LiveCam";
 import { TripSetup } from "@/components/TripSetup";
@@ -281,6 +281,11 @@ function Timeline() {
                   </div>
                   <p className="mt-2 text-[14px] leading-snug">{narr?.lines[i] ?? p.blurb}</p>
                 </button>
+                {p.screen && (
+                  <div className="mt-2">
+                    <ScreenCredits screen={p.screen} compact={!isOpen} />
+                  </div>
+                )}
                 <div className="mt-3 flex items-center gap-2">
                   <button
                     type="button"

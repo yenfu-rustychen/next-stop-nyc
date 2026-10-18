@@ -8,7 +8,7 @@ import { LocationPicker } from "@/components/LocationPicker";
 
 export type SetupValue = { prefs: Prefs; origin: Where; date: string; start: number; end: number };
 
-const INTERESTS: Mood[] = ["food", "art", "shopping", "outdoors", "architecture", "hidden", "kids", "night", "coffee", "photo", "iconic", "weird"];
+const INTERESTS: Mood[] = ["food", "art", "shopping", "outdoors", "architecture", "hidden", "film", "kids", "night", "coffee", "photo", "iconic", "weird"];
 const HOURS = Array.from({ length: 36 }, (_, i) => 7 * 60 + i * 30); // 7:00 → 0:30
 
 /** Trip context: asked once, editable any time. */

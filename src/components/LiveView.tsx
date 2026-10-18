@@ -8,7 +8,8 @@ import { arrivalsAt, requestLocation, useClock, useLiveTrains, useWeather, type 
 import { useTrip } from "@/lib/store";
 import { LINE_CHIPS, directionLabel, nearestStations, routeLabel, stationById, type Leg } from "@/lib/subway";
 import { fmtDur, fmtMin, nycNow, sunsetMin } from "@/lib/time";
-import { AlertCard, Bullet, Chip, PlaceArt, priceLabel, stationName } from "@/components/ui";
+import { AlertCard, Bullet, Chip, PlaceArt, ScreenCredits, priceLabel, stationName } from "@/components/ui";
+import { PLACES } from "@/data/places";
 import { RideSheet } from "@/components/RideSheet";
 import { LiveCam, NearbyCam } from "@/components/LiveCam";
 import { useCams } from "@/lib/cams";
@@ -33,6 +34,7 @@ const LIVE_MOODS: { id: string; label: string; moods?: Mood[]; free?: boolean }[
   { id: "outside", label: "🌳 Outside", moods: ["outdoors", "photo"] },
   { id: "shop", label: "🛍 Shop", moods: ["shopping"] },
   { id: "explore", label: "🗝 Explore", moods: ["hidden", "weird", "architecture"] },
+  { id: "film", label: "🎬 Film & TV", moods: ["film"] },
   { id: "free", label: "🆓 Free", free: true },
 ];
 
@@ -236,6 +238,12 @@ export function LiveView() {
             )}
             {!ride && sheet.kind === "home" && (
               <Home
+                origin={origin}
+                onPlace={(place) => {
+                  const t = travel(origin, place);
+                  const arrive = now.min + t.min;
+                  setSheet({ kind: "results", list: [{ place, trip: t, arrive, leave: arrive + place.mins }], idx: 0, rebuild: false, label: "Scene spot" });
+                }}
                 board={board}
                 station={homeStation?.id}
                 hasPlan={isToday(trip) && trip.stops.length > 0}
@@ -312,6 +320,8 @@ function ContextLine({ raining, rainAt, toSunset, origin, nowMs }: { raining: bo
 }
 
 function Home({
+  origin,
+  onPlace,
   board,
   station,
   hasPlan,
@@ -320,6 +330,8 @@ function Home({
   onAsk,
   onStation,
 }: {
+  origin: Where;
+  onPlace: (p: Place) => void;
   board: ReturnType<typeof arrivalsAt>;
   station?: string;
   hasPlan: boolean;
@@ -355,6 +367,8 @@ function Home({
           ))}
         </div>
       </div>
+
+      <SceneSpots origin={origin} onPlace={onPlace} />
 
       {hasPlan && (
         <div className="rounded-3xl bg-night-2 p-3.5 ring-1 ring-night-line">
@@ -497,6 +511,11 @@ function Results({
               {p.hood} · {priceLabel(p.price)} · ~{fmtDur(sug.leave - sug.arrive)} there
             </div>
             <p className="mt-2 text-[15px] leading-snug">{pitch ?? p.blurb}</p>
+            {p.screen && (
+              <div className="mt-3">
+                <ScreenCredits screen={p.screen} dark />
+              </div>
+            )}
           </>
         )}
       </div>
@@ -713,7 +732,7 @@ function useLivePitch(sug: Suggestion | null | undefined, trains: LiveTrain[], n
       body: JSON.stringify({
         kind: "live",
         context: `It's ${fmtMin(nycNow().min)}.`,
-        stops: [{ name: sug.place.name, hood: sug.place.hood, tip: sug.place.tip, how }],
+        stops: [{ name: sug.place.name, hood: sug.place.hood, tip: sug.place.tip, how, seen: sug.place.screen?.map((x) => `${x.title} (${x.year}): ${x.scene}`).join("; ") }],
       }),
     })
       .then((r) => (r.ok ? r.json() : null))
@@ -800,6 +819,37 @@ function CamSheet({ cam, onBack, onPlace }: { cam?: import("@/lib/cams").Cam; on
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+/** Film & TV locations, closest first — tap one to get there. */
+function SceneSpots({ origin, onPlace }: { origin: Where; onPlace: (p: Place) => void }) {
+  const spots = useMemo(
+    () =>
+      PLACES.filter((p) => p.screen)
+        .map((p) => ({ p, min: travel(origin, p).min }))
+        .sort((a, b) => a.min - b.min),
+    [origin],
+  );
+  return (
+    <div>
+      <div className="mb-2 flex items-baseline justify-between">
+        <div className="text-[11px] font-bold tracking-[0.14em] text-white/50 uppercase">🎬 Scene spots · as seen in</div>
+        <div className="text-[11px] text-white/40">closest first</div>
+      </div>
+      <div className="no-scrollbar -mx-4 flex gap-2.5 overflow-x-auto px-4 pb-1">
+        {spots.map(({ p, min }) => (
+          <button key={p.id} type="button" onClick={() => onPlace(p)} className="w-40 shrink-0 overflow-hidden rounded-2xl bg-night-2 text-left ring-1 ring-night-line">
+            <PlaceArt id={p.id} name={p.name} className="block h-24 w-full" />
+            <div className="p-2.5">
+              <div className="truncate text-[13px] font-bold text-[#ffd9a8]">{p.screen![0].title}</div>
+              <div className="truncate text-[12px] text-white/80">{p.name}</div>
+              <div className="mt-0.5 text-[11px] text-white/45">{min} min away</div>
+            </div>
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

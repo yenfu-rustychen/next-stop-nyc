@@ -153,7 +153,7 @@ export async function narrate() {
         context: `${new Date(`${s.date}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "long", timeZone: "UTC" })}, starting at ${s.origin.label} ${fmtMin(s.start)}–${fmtMin(s.end)}. Group: ${s.prefs.who}. Into: ${s.prefs.moods.join(", ")}.`,
         stops: s.stops.map((x) => {
           const p = placeById.get(x.placeId)!;
-          return { name: p.name, hood: p.hood, time: fmtMin(x.start), tip: p.tip };
+          return { name: p.name, hood: p.hood, time: fmtMin(x.start), tip: p.tip, seen: p.screen?.map((s) => `${s.title} (${s.year}): ${s.scene}`).join("; ") };
         }),
       }),
     });

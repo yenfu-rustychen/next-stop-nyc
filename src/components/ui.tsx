@@ -3,6 +3,7 @@ import { useState, type ReactNode } from "react";
 import { useAlerts, worstByRoute, type ServiceAlert, type Severity } from "@/lib/alertsClient";
 import { routeById, routeLabel, stationById, type Leg } from "@/lib/subway";
 import type { Trip } from "@/lib/subway";
+import type { Screen } from "@/data/places";
 
 export function Bullet({ route, size = 22, flag }: { route: string; size?: number; flag?: Severity }) {
   const r = routeById.get(route);
@@ -177,6 +178,27 @@ export const placeArt = (id: string) => `/art/places/${id}.webp`;
 export function PlaceArt({ id, name, className = "" }: { id: string; name: string; className?: string }) {
   // eslint-disable-next-line @next/next/no-img-element
   return <img src={placeArt(id)} alt={`Illustration of ${name}`} loading="lazy" decoding="async" className={`object-cover ${className}`} />;
+}
+
+/** "As seen in" credits for film and TV locations. */
+export function ScreenCredits({ screen, dark, compact }: { screen?: Screen[]; dark?: boolean; compact?: boolean }) {
+  if (!screen?.length) return null;
+  const list = compact ? screen.slice(0, 1) : screen;
+  return (
+    <div className="space-y-1.5">
+      {list.map((s) => (
+        <div
+          key={s.title}
+          className={`rounded-2xl px-3 py-2 text-[13px] leading-snug ${dark ? "bg-[#2a1f0e] text-[#ffd9a8] ring-1 ring-[#5a3d14]" : "bg-[#fff4e6] text-[#7a4a12] ring-1 ring-[#f3d9b5]"}`}
+        >
+          <span className="font-bold">
+            🎬 {s.title} <span className="font-normal opacity-75">({s.year} · {s.kind === "tv" ? "TV" : "film"})</span>
+          </span>
+          {!compact && <span className="block opacity-90">{s.scene}</span>}
+        </div>
+      ))}
+    </div>
+  );
 }
 
 export function priceLabel(p: number) {
