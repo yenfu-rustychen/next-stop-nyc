@@ -20,7 +20,16 @@ export function LogoMark({ className = "", title = "Next Stop NYC" }: { classNam
   );
 }
 
-/** Header logo: the mark on its own. */
+/** Header logo: the mark, a thin divider, then NEXT / STOP stacked like a station sign. */
 export function LogoLockup() {
-  return <LogoMark className="h-[30px] w-auto" />;
+  return (
+    <div className="flex shrink-0 items-center gap-2.5">
+      <LogoMark className="h-[30px] w-auto" />
+      <div aria-hidden className="border-l-[1.5px] border-[#555] pl-[9px] text-[11px] leading-[1.05] font-extrabold tracking-[0.16em] text-white">
+        NEXT
+        <br />
+        STOP
+      </div>
+    </div>
+  );
 }
