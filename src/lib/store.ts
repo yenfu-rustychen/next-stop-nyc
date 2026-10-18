@@ -30,6 +30,8 @@ export type TripState = {
   prompt: "onemore" | null;
   /** "Your NYC Day" recap is showing */
   recapOpen: boolean;
+  /** date LIVE last offered the recap at the end of the day (offered once per day) */
+  recapOffered: string;
 };
 
 const KEY = "nextstop:v1";
@@ -52,6 +54,7 @@ const initial: TripState = {
   rides: [],
   prompt: null,
   recapOpen: false,
+  recapOffered: "",
 };
 
 let state: TripState = initial;

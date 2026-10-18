@@ -6,7 +6,7 @@ import { legsRouteLines, stationPt, tripRouteLines } from "@/lib/routeLines";
 import type { MapHandle, RouteLine } from "@/components/MapView";
 import { MOODS, type Mood, type Place } from "@/data/places";
 import { hoursLabel, isTemporarilyClosed, nearStation, oneMoreStop, placeById, stopsRidden, suggest, travel, type Mindset, type Suggestion, type Where } from "@/lib/engine";
-import { commitLive, currentStop, isToday, markDone, nextCommitment, nextStopAfter, splitByNow } from "@/lib/actions";
+import { commitLive, currentStop, isToday, markDone, nextCommitment, nextStopAfter, splitByNow, wrapUpReady } from "@/lib/actions";
 import { arrivalsAt, requestLocation, useClock, useLiveTrains, useWeather, type LiveTrain } from "@/lib/hooks";
 import { setTrip, useTrip } from "@/lib/store";
 import { LINE_CHIPS, directionLabel, legStations, nearestStations, routeLabel, stationById, type Leg } from "@/lib/subway";
@@ -171,6 +171,18 @@ export function LiveView() {
     }, 0);
     return () => clearTimeout(t);
   }, [trip.prompt, ride]);
+
+  // End of the day: offer "Your NYC Day" once — pop the sheet up to show the wrap-up card
+  const wrapUp = wrapUpReady(trip, now.min);
+  useEffect(() => {
+    if (!wrapUp || ride || trip.recapOffered === trip.date) return;
+    const t = setTimeout(() => {
+      setTrip({ recapOffered: trip.date });
+      setSheet({ kind: "home" });
+      setSnap("half");
+    }, 0);
+    return () => clearTimeout(t);
+  }, [wrapUp, ride, trip.recapOffered, trip.date]);
 
   const here = currentStop(trip);
 
@@ -352,6 +364,7 @@ export function LiveView() {
                 board={board}
                 station={homeStation?.id}
                 hasPlan={isToday(trip) && trip.stops.length > 0}
+                wrapUp={wrapUp}
                 mystery={mystery}
                 setMystery={setMystery}
                 onAsk={ask}
@@ -470,6 +483,7 @@ function Home({
   board,
   station,
   hasPlan,
+  wrapUp,
   mystery,
   setMystery,
   onAsk,
@@ -482,6 +496,7 @@ function Home({
   board: ReturnType<typeof arrivalsAt>;
   station?: string;
   hasPlan: boolean;
+  wrapUp: boolean;
   mystery: boolean;
   setMystery: (b: boolean) => void;
   onAsk: (label: string, o: { moods?: Mood[]; free?: boolean; mindset?: Mindset; rebuild?: boolean }) => void;
@@ -490,6 +505,15 @@ function Home({
   const herePlace = here ? placeById.get(here.placeId) : null;
   return (
     <div className="space-y-4 pb-2">
+      {wrapUp && (
+        <button type="button" onClick={() => setTrip({ recapOpen: true })} className="rise flex w-full items-center justify-between rounded-3xl bg-white px-4 py-3.5 text-left text-black">
+          <span>
+            <span className="block text-[11px] font-bold tracking-[0.14em] text-black/50 uppercase">That&apos;s a wrap</span>
+            <span className="block text-[17px] font-bold">📸 Want your NYC Day?</span>
+          </span>
+          <span className="text-xl">→</span>
+        </button>
+      )}
       {here && herePlace && (
         <div className="flex items-center gap-3 rounded-3xl bg-night-2 p-3 ring-1 ring-night-line">
           <PlaceArt id={herePlace.id} name={herePlace.name} className="h-12 w-14 shrink-0 rounded-xl" />

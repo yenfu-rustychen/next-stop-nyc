@@ -7,6 +7,10 @@ import type { SetupValue } from "@/components/TripSetup";
 /** True when the trip is happening today in NYC. */
 export const isToday = (s: TripState) => s.date === nycNow().date;
 
+/** Time to offer "Your NYC Day": something's done today and the plan is finished or nearly over. */
+export const wrapUpReady = (s: TripState, nowMin: number) =>
+  isToday(s) && s.done.length > 0 && (s.stops.every((x) => s.done.includes(x.uid)) || nowMin >= s.end - 30);
+
 /** Stops already finished (or underway) at NYC-now, for today's trip. */
 export function splitByNow(s: TripState) {
   const now = nycNow().min;

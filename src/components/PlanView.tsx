@@ -117,9 +117,11 @@ function PlanHeader({ onEdit, view, setView }: { onEdit: () => void; view: strin
           <button type="button" onClick={onEdit} className="rounded-full bg-white px-3.5 py-2 text-sm font-semibold ring-1 ring-line">
             Edit trip
           </button>
-          <button type="button" onClick={() => setTrip({ recapOpen: true })} className="rounded-full bg-ink px-3.5 py-2 text-sm font-semibold text-white">
-            📸 My day
-          </button>
+          {trip.done.length > 0 && (
+            <button type="button" onClick={() => setTrip({ recapOpen: true })} className="rounded-full bg-ink px-3.5 py-2 text-sm font-semibold text-white">
+              📸 My day
+            </button>
+          )}
         </div>
       </div>
       {fresh ? (
