@@ -1,4 +1,5 @@
 import data from "@/data/subway.json";
+import { landOf, sameLand, walkMeters } from "@/lib/land";
 
 export type Route = { id: string; name: string; color: string; text: string };
 export type Station = { id: string; name: string; lat: number; lon: number; routes: string[] };
@@ -46,12 +47,20 @@ export function meters(aLat: number, aLon: number, bLat: number, bLon: number) {
 /** Walking minutes, with a 1.3 Manhattan-grid detour factor at ~80 m/min. */
 export const walkMin = (m: number) => Math.max(1, Math.round((m * 1.3) / 80));
 
+/** Nearest stations you can walk to — never across water (unless the point's land has none in range). */
 export function nearestStations(lat: number, lon: number, n = 3, maxM = 1600) {
-  return STATIONS.map((s) => ({ s, m: meters(lat, lon, s.lat, s.lon) }))
-    .filter((x) => x.m <= maxM)
-    .sort((a, b) => a.m - b.m)
-    .slice(0, n);
+  const all = STATIONS.map((s) => ({ s, m: meters(lat, lon, s.lat, s.lon) })).filter((x) => x.m <= maxM);
+  const here = landOf(lat, lon);
+  const dry = all.filter((x) => sameLand(here, stationLand(x.s)));
+  return (dry.length ? dry : all).sort((a, b) => a.m - b.m).slice(0, n);
 }
+
+const stationLandCache = new Map<string, number>();
+const stationLand = (s: Station) => {
+  let l = stationLandCache.get(s.id);
+  if (l === undefined) stationLandCache.set(s.id, (l = landOf(s.lat, s.lon)));
+  return l;
+};
 
 // ── headsigns & previous stops (for live train position interpolation)
 export function terminalName(route: string, dir: Dir) {
@@ -235,15 +244,21 @@ export type Trip = {
 
 /** Door-to-door estimate between two coordinates using walking + subway. */
 export function planTrip(from: { lat: number; lon: number }, to: { lat: number; lon: number }): Trip {
-  const direct = meters(from.lat, from.lon, to.lat, to.lon);
-  const walkDirect = walkMin(direct);
-  const origins = nearestStations(from.lat, from.lon, 4).map(({ s, m }) => ({ station: s.id, sec: walkMin(m) * 60 }));
-  const dests = nearestStations(to.lat, to.lon, 4);
+  // walking between land masses goes over a bridge with a sidewalk (or isn't possible)
+  const direct = walkMeters(from, to, meters(from.lat, from.lon, to.lat, to.lon));
+  const walkDirect = Number.isFinite(direct) ? walkMin(direct) : 9999;
+  // stations within ~20 min on foot; out-of-the-way places (e.g. Snug Harbor) reach further
+  const near = (p: { lat: number; lon: number }) => {
+    const list = nearestStations(p.lat, p.lon, 4);
+    return list.length ? list : nearestStations(p.lat, p.lon, 2, 3500);
+  };
+  const origins = near(from).map(({ s, m }) => ({ station: s.id, sec: walkMin(m) * 60 }));
+  const dests = near(to);
   let bestTrip: Trip = { min: walkDirect, walkOnly: true, walkStartMin: walkDirect, walkEndMin: 0, legs: [] };
-  if (walkDirect <= 12 || !origins.length || !dests.length) return bestTrip;
-  const sp = shortestFrom(origins);
-  for (const { s, m } of dests) {
-    const p = sp.pathTo(s.id);
+  if (walkDirect <= 12) return bestTrip;
+  const sp = origins.length && dests.length ? shortestFrom(origins) : null;
+  for (const { s, m } of sp ? dests : []) {
+    const p = sp!.pathTo(s.id);
     if (!p || !p.legs.some((l) => l.kind === "ride")) continue;
     const endWalk = walkMin(m);
     const total = Math.round(p.sec / 60) + endWalk;
@@ -261,6 +276,11 @@ export function planTrip(from: { lat: number; lon: number }, to: { lat: number; 
         legs: p.legs,
       };
     }
+  }
+  // no train and no bridge (shouldn't happen inside the city): fall back to the straight-line walk
+  if (bestTrip.min >= 9999) {
+    const crow = walkMin(meters(from.lat, from.lon, to.lat, to.lon));
+    return { ...bestTrip, min: crow, walkStartMin: crow };
   }
   return bestTrip;
 }

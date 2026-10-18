@@ -27,7 +27,6 @@ export type Stop = {
 
 export const placeById = new Map(PLACES.map((p) => [p.id, p]));
 
-/** Is the place open for the whole window [fromMin, toMin) on day `dow`? */
 // NYC date, refreshed at most once a minute (isOpen runs in tight loops)
 let todayCache = { at: 0, date: "" };
 function nycToday() {
@@ -36,15 +35,24 @@ function nycToday() {
 }
 
 /** Temporarily closed (renovation, relocation) — skip it everywhere until it reopens. */
-export const isTemporarilyClosed = (p: Place) => !!p.closedUntil && (p.closedUntil === "TBD" || p.closedUntil > nycToday());
+export const isTemporarilyClosed = (p: Place, date = nycToday()) => !!p.closedUntil && (p.closedUntil === "TBD" || p.closedUntil > date);
 
-export function isOpen(p: Place, dow: number, fromMin: number, toMin: number) {
-  if (isTemporarilyClosed(p)) return false;
-  if (p.week) {
+/** The weekly hours that apply on `date` (YYYY-MM-DD): a matching season, else the regular week. */
+export function weekOn(p: Place, date = nycToday()) {
+  const md = date.slice(5);
+  const s = p.seasons?.find((x) => (x.from <= x.to ? md >= x.from && md <= x.to : md >= x.from || md <= x.to));
+  return s?.week ?? p.week;
+}
+
+/** `date` (YYYY-MM-DD) picks seasonal hours; it defaults to today in NYC. */
+export function isOpen(p: Place, dow: number, fromMin: number, toMin: number, date?: string) {
+  if (isTemporarilyClosed(p, date)) return false;
+  const week = weekOn(p, date);
+  if (week) {
     // late-night spill-over from the previous day (e.g. open until 2 AM)
-    const prev = p.week[(dow + 6) % 7];
+    const prev = week[(dow + 6) % 7];
     if (prev && prev[1] > 24 && toMin <= (prev[1] - 24) * 60) return true;
-    const today = p.week[dow];
+    const today = week[dow];
     return !!today && fromMin >= today[0] * 60 && toMin <= today[1] * 60;
   }
   if (p.closed?.includes(dow)) return false;
@@ -54,8 +62,9 @@ export function isOpen(p: Place, dow: number, fromMin: number, toMin: number) {
 }
 
 /** Human hours for a day, e.g. "10 AM–6 PM", "Closed today", "Open 24 hours". */
-export function hoursLabel(p: Place, dow: number) {
-  const h = p.week ? p.week[dow] : p.closed?.includes(dow) ? null : p.hours ?? "always";
+export function hoursLabel(p: Place, dow: number, date?: string) {
+  const week = weekOn(p, date);
+  const h = week ? week[dow] : p.closed?.includes(dow) ? null : p.hours ?? "always";
   if (h === "always") return "Open any time";
   if (!h) return "Closed today";
   const f = (x: number) => {
@@ -90,6 +99,8 @@ const MEAL_WINDOWS = [
 type Ctx = {
   prefs: Prefs;
   dow: number;
+  /** YYYY-MM-DD, for seasonal hours (defaults to today) */
+  date?: string;
   raining?: boolean;
   used: Set<string>;
   lastMoods?: Mood[];
@@ -147,7 +158,7 @@ function fillGap(
       const leave = arrive + p.mins;
       const back = then ? travel(p, then).min : 0;
       if (leave + back > until) continue;
-      if (!isOpen(p, c.dow, arrive, leave)) continue;
+      if (!isOpen(p, c.dow, arrive, leave, c.date)) continue;
       const s = score(p, arrive, go, c);
       if (!best || s > best.s) best = { p, s, arrive };
     }
@@ -181,6 +192,7 @@ export function buildPlan(opts: {
   const c: Ctx = {
     prefs: opts.prefs,
     dow: opts.dow,
+    date: opts.date,
     used: new Set([...(opts.exclude ?? []), ...keep.map((k) => k.placeId)]),
     jitter: 1.2,
     lastMoods: opts.after?.moods,
@@ -217,6 +229,8 @@ export function suggest(opts: {
   origin: LatLon;
   now: number;
   dow: number;
+  /** YYYY-MM-DD, for seasonal hours (defaults to today) */
+  date?: string;
   available: number;
   prefs: Prefs;
   raining: boolean;
@@ -231,6 +245,7 @@ export function suggest(opts: {
   const c: Ctx = {
     prefs: { ...opts.prefs, moods: surprise ? [] : opts.moods ?? opts.prefs.moods, budget: opts.freeOnly ? 0 : opts.prefs.budget },
     dow: opts.dow,
+    date: opts.date,
     raining: opts.raining || opts.mindset === "indoors",
     used: new Set(opts.exclude ?? []),
     jitter: surprise ? 8 : 2,
@@ -250,7 +265,7 @@ export function suggest(opts: {
     const leave = arrive + mins;
     const back = opts.anchor ? travel(p, opts.anchor.place).min : 0;
     if (leave + back > until) continue;
-    if (!isOpen(p, opts.dow, arrive, Math.min(leave, arrive + 20))) continue;
+    if (!isOpen(p, opts.dow, arrive, Math.min(leave, arrive + 20), opts.date)) continue;
     // Spontaneous mode favors the subway ride: a short hop beats a long schlep, but zero-ride is boring
     let s = score(p, arrive, trip.min, c);
     if (!trip.walkOnly) s += 1;
@@ -289,16 +304,18 @@ export function alternatives(opts: {
   from: LatLon;
   at: number;
   dow: number;
+  /** YYYY-MM-DD, for seasonal hours (defaults to today) */
+  date?: string;
   prefs: Prefs;
   exclude: string[];
   n?: number;
 }): Place[] {
-  const c: Ctx = { prefs: opts.prefs, dow: opts.dow, used: new Set(opts.exclude), jitter: 0.5 };
+  const c: Ctx = { prefs: opts.prefs, dow: opts.dow, date: opts.date, used: new Set(opts.exclude), jitter: 0.5 };
   return PLACES.filter((p) => !c.used.has(p.id) && p.price <= opts.prefs.budget)
     .map((p) => {
       const go = travel(opts.from, p).min;
       const arrive = opts.at + go;
-      return { p, ok: isOpen(p, opts.dow, arrive, arrive + p.mins), s: score(p, arrive, go, c) };
+      return { p, ok: isOpen(p, opts.dow, arrive, arrive + p.mins, opts.date), s: score(p, arrive, go, c) };
     })
     .filter((x) => x.ok)
     .sort((a, b) => b.s - a.s)
@@ -330,6 +347,8 @@ export function oneMoreStop(opts: {
   from: LatLon;
   now: number;
   dow: number;
+  /** YYYY-MM-DD, for seasonal hours (defaults to today) */
+  date?: string;
   /** when you need to be at `next` */
   until: number;
   next: LatLon | null;
@@ -337,7 +356,7 @@ export function oneMoreStop(opts: {
   raining: boolean;
   exclude: string[];
 }): Suggestion[] {
-  const c: Ctx = { prefs: opts.prefs, dow: opts.dow, raining: opts.raining, used: new Set(opts.exclude), jitter: 1.5 };
+  const c: Ctx = { prefs: opts.prefs, dow: opts.dow, date: opts.date, raining: opts.raining, used: new Set(opts.exclude), jitter: 1.5 };
   const out: (Suggestion & { s: number })[] = [];
   for (const p of PLACES) {
     if (c.used.has(p.id) || p.price > opts.prefs.budget) continue;
@@ -349,7 +368,7 @@ export function oneMoreStop(opts: {
     const room = opts.until - back - arrive;
     if (room < 20) continue;
     const mins = Math.min(p.mins, room);
-    if (!isOpen(p, opts.dow, arrive, arrive + Math.min(mins, 30))) continue;
+    if (!isOpen(p, opts.dow, arrive, arrive + Math.min(mins, 30), opts.date)) continue;
     // the brand move: literally one more stop on the train
     const s = score(p, arrive, trip.min, c) + (stopsRidden(trip) === 1 ? 3 : 0);
     out.push({ place: p, trip, arrive, leave: arrive + mins, backBy: opts.next ? opts.until - back : undefined, s });

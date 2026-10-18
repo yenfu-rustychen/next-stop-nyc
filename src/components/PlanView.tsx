@@ -314,7 +314,7 @@ function Timeline({ focusUid }: { focusUid: string | null }) {
                       </div>
                       <div className="mt-0.5 text-[13px] text-muted">
                         {p.hood} · {fmtDur(s.mins)} · {priceLabel(p.price)} · {p.moods.slice(0, 3).map((m) => MOODS.find((x) => x.id === m)?.emoji).join(" ")}
-                        <span className="block">🕐 {hoursLabel(p, dowOf(trip.date))}</span>
+                        <span className="block">🕐 {hoursLabel(p, dowOf(trip.date), trip.date)}</span>
                       </div>
                     </div>
                     {s.spontaneous && <span className="shrink-0 rounded-full bg-warn px-2 py-0.5 text-[10px] font-bold text-white uppercase">spontaneous</span>}
@@ -402,6 +402,7 @@ function Picker({ picker, close }: { picker: { mode: "replace" | "add"; index: n
     from,
     at,
     dow: dowOf(trip.date),
+    date: trip.date,
     prefs: trip.prefs,
     exclude: trip.stops.map((s) => s.placeId),
     n: 5,

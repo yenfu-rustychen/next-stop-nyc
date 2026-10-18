@@ -40,6 +40,8 @@ export type Place = {
   closed?: number[];
   /** verified hours per weekday (Sunday..Saturday), each [open, close] or null when closed; overrides hours/closed */
   week?: ([number, number] | null)[];
+  /** seasonal hours that replace `week` between two dates (MM-DD, inclusive; may wrap the new year) */
+  seasons?: Season[];
   /** temporarily closed until this date (YYYY-MM-DD), or "TBD" */
   closedUntil?: string;
   /** hours check: when, how sure, where from */
@@ -390,6 +392,8 @@ const RAW: Place[] = [
     blurb: "Greek Revival sailors' home with a Chinese scholar's garden.", tip: "The New York Chinese Scholar's Garden is the hidden gem here." },
 ];
 
+export type Season = { from: string; to: string; week: ([number, number] | null)[] };
+
 type Verified = {
   checked: string;
   confidence: "high" | "medium" | "low";
@@ -399,6 +403,7 @@ type Verified = {
   lon?: number;
   always?: boolean;
   week?: ([number, number] | null)[];
+  seasons?: Season[];
   closedUntil?: string;
   gone?: boolean;
 };
@@ -419,6 +424,9 @@ export const PLACES: Place[] = [...RAW, ...RESEARCHED].flatMap((p) => {
     delete merged.hours;
     delete merged.closed;
     delete merged.week;
-  } else if (v.week) merged.week = v.week;
+  } else {
+    if (v.week) merged.week = v.week;
+    if (v.seasons) merged.seasons = v.seasons;
+  }
   return [merged];
 });
