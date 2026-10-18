@@ -1,1 +1,701 @@
-[]
+[
+ {
+  "id": "village-halloween-parade",
+  "name": "Village Halloween Parade",
+  "collection": "halloween",
+  "kind": "event",
+  "hood": "Greenwich Village / SoHo",
+  "lat": 40.7225,
+  "lon": -74.0055,
+  "from": "2026-10-31",
+  "to": "2026-10-31",
+  "hours": [
+   19,
+   22.5
+  ],
+  "days": null,
+  "dates": [
+   "2026-10-31"
+  ],
+  "moods": [
+   "iconic",
+   "night",
+   "weird",
+   "photo",
+   "art"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 150,
+  "audience": "both",
+  "blurb": "The 53rd edition of the city's huge costumed night parade runs up Sixth Avenue from Canal St to 15th St, with giant puppets, 50+ bands and the 2026 theme \"Body & Soul.\"",
+  "tip": "To march, show up in costume at the Canal St & Sixth Ave lineup (enter from the east or south via Sullivan, East Broome or Canal) between 6:30 and 9pm; to watch, stand north of Houston where crowds thin, and take the A/C/E/1 to Canal St or the C/E to Spring St.",
+  "source": "https://halloween-nyc.com/participate/",
+  "confidence": "high",
+  "note": "Steps off 7pm Saturday Oct 31, rain or shine; marchers enter in waves of 1,000-2,000. Lat/lon is the lineup at Canal St & Sixth Ave (Duarte Square). Some listings put the route at Spring St-16th St, but the organizer says Canal St-15th St. Zero alcohol, and only people in costume may march."
+ },
+ {
+  "id": "park-slope-halloween-parade",
+  "name": "Park Slope Children's Halloween Parade",
+  "collection": "halloween",
+  "kind": "event",
+  "hood": "Park Slope",
+  "lat": 40.6637,
+  "lon": -73.9844,
+  "from": "2026-10-31",
+  "to": "2026-10-31",
+  "hours": [
+   18.5,
+   20
+  ],
+  "days": null,
+  "dates": [
+   "2026-10-31"
+  ],
+  "moods": [
+   "kids",
+   "night",
+   "photo"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 90,
+  "audience": "local",
+  "blurb": "One of the city's biggest kids' Halloween marches (since 1986) heads up Seventh Avenue from 14th St to the Old Stone House.",
+  "tip": "Line up around 6pm at Seventh Ave & 14th St (F/G to 7 Av or 15 St-Prospect Park); afterward trick-or-treat on the decorated brownstone side streets between Prospect Park West and Seventh Ave.",
+  "source": "https://www.6sqft.com/free-ways-to-celebrate-halloween-in-nyc/",
+  "confidence": "medium",
+  "note": "2026 date and time (Oct 31, 6:30-8pm) come from 6sqft, NYC Tourism and Brooklyn Bridge Parents. I found no official Park Slope Civic Council announcement. Lat/lon is the start at Seventh Ave & 14th St."
+ },
+ {
+  "id": "jackson-heights-halloween-parade",
+  "name": "Jackson Heights Halloween Parade",
+  "collection": "halloween",
+  "kind": "event",
+  "hood": "Jackson Heights",
+  "lat": 40.7506,
+  "lon": -73.8774,
+  "from": "2026-10-31",
+  "to": "2026-10-31",
+  "hours": [
+   16.5,
+   18
+  ],
+  "days": null,
+  "dates": [
+   "2026-10-31"
+  ],
+  "moods": [
+   "kids",
+   "photo"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 90,
+  "audience": "local",
+  "blurb": "A huge neighborhood kids' parade marches down 37th Avenue past the merchants who pay for it, ending with goodie bags.",
+  "tip": "Gather at 37th Ave & 89th St around 4:30pm (7 train to 90 St-Elmhurst Av or 82 St-Jackson Hts) and march west toward 76th St.",
+  "source": "https://www.jhbg.org/?p=4383",
+  "confidence": "medium",
+  "note": "Mommy Poppins lists Oct 31, 2026. The start time is based on past years (4:30pm gathering, about 5pm step-off) and isn't confirmed for 2026. Sources disagree on whether it ends at 76th St or PS 69."
+ },
+ {
+  "id": "west-69th-street-halloween",
+  "name": "West 69th Street Halloween Block",
+  "collection": "halloween",
+  "kind": "spot",
+  "hood": "Upper West Side",
+  "lat": 40.7745,
+  "lon": -73.9784,
+  "from": "2026-10-31",
+  "to": "2026-10-31",
+  "hours": [
+   18,
+   20
+  ],
+  "days": null,
+  "dates": [
+   "2026-10-31"
+  ],
+  "moods": [
+   "kids",
+   "iconic",
+   "photo",
+   "night",
+   "architecture"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 60,
+  "audience": "both",
+  "blurb": "Since 1971, the brownstones between Central Park West and Broadway have gone all-out with fog, graveyards and giant inflatables for thousands of trick-or-treaters.",
+  "tip": "The block usually closes to cars 6-8pm on Halloween and gets packed by 6:30, so come at dusk or walk it a day or two early to see the decorations without crowds (1/2/3 to 72 St or B/C to 72 St).",
+  "source": "https://www.westsiderag.com/2025/10/07/here-are-the-uws-street-closures-for-halloween-this-year-trick-or-streets",
+  "confidence": "medium",
+  "note": "This is an annual tradition. The 6-8pm car-free hours are from 2025, and I found no 2026-specific announcement. Decorations typically go up in the last week of October."
+ },
+ {
+  "id": "garden-place-brooklyn-heights",
+  "name": "Garden Place & Grace Court Alley",
+  "collection": "halloween",
+  "kind": "spot",
+  "hood": "Brooklyn Heights",
+  "lat": 40.6925,
+  "lon": -73.9963,
+  "from": "2026-10-31",
+  "to": "2026-10-31",
+  "hours": [
+   16,
+   19
+  ],
+  "days": null,
+  "dates": [
+   "2026-10-31"
+  ],
+  "moods": [
+   "kids",
+   "photo",
+   "architecture",
+   "hidden"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 60,
+  "audience": "local",
+  "blurb": "A short brownstone block known for fog machines, coffins and mummies, next to Grace Court Alley's pumpkin-lined mews and the Engine 224 firehouse display on Hicks St.",
+  "tip": "Candy usually starts around 4pm and lasts until dusk or until it runs out, and the crowd is in the thousands, so go early. Take the 2/3 to Clark St or the R to Court St, then walk over to quieter Remsen and Joralemon Streets.",
+  "source": "https://brooklynbridgeparents.com/best-trick-or-treating-streets-in-brooklyn/",
+  "confidence": "medium",
+  "note": "This is an annual tradition, and I couldn't confirm 2026 block-party details. Some guides say Joralemon St (Furman-Hicks) goes car-free 4-8pm under Trick-or-Streets, but that isn't verified for 2026."
+ },
+ {
+  "id": "dumboween",
+  "name": "Dumboween",
+  "collection": "halloween",
+  "kind": "event",
+  "hood": "Dumbo",
+  "lat": 40.7035,
+  "lon": -73.9887,
+  "from": "2026-10-31",
+  "to": "2026-10-31",
+  "hours": [
+   16,
+   19
+  ],
+  "days": null,
+  "dates": [
+   "2026-10-31"
+  ],
+  "moods": [
+   "kids",
+   "photo",
+   "food"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 90,
+  "audience": "both",
+  "blurb": "More than 50 Dumbo shops hand out candy, and a brass band and puppets lead a costumed march to the Manhattan Bridge Archway party.",
+  "tip": "The march starts on Washington St between Front and Water Streets. Take the F to York St and line up a little before 4pm for the Washington St photo spot.",
+  "source": "https://www.6sqft.com/free-ways-to-celebrate-halloween-in-nyc/",
+  "confidence": "medium",
+  "note": "6sqft confirms Oct 31, 2026 but gives no times. The hours shown (parade 4pm, archway party 4:30-7pm, trick-or-treating 4-7pm) are from 2025. Lat/lon is the Archway."
+ },
+ {
+  "id": "bay-ridge-halloween-festival",
+  "name": "Bay Ridge Halloween Festival",
+  "collection": "halloween",
+  "kind": "event",
+  "hood": "Bay Ridge",
+  "lat": 40.6263,
+  "lon": -74.0237,
+  "from": "2026-10-24",
+  "to": "2026-10-24",
+  "hours": [
+   16,
+   19
+  ],
+  "days": null,
+  "dates": [
+   "2026-10-24"
+  ],
+  "moods": [
+   "kids",
+   "food",
+   "outdoors"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 90,
+  "audience": "local",
+  "blurb": "Fifth Avenue goes car-free from 72nd to 85th St for a family block party with a puppet show, bounce house, pumpkin decorating and food.",
+  "tip": "Take the R to 77 St or 86 St and walk one block east to Fifth Ave, then stay for dinner on Third Ave.",
+  "source": "https://www.6sqft.com/free-ways-to-celebrate-halloween-in-nyc/",
+  "confidence": "high",
+  "note": "Saturday Oct 24, 4-7pm. Lat/lon is the middle of the stretch at Fifth Ave & 79th St."
+ },
+ {
+  "id": "socrates-halloween-harvest-festival",
+  "name": "Halloween Harvest Festival at Socrates Sculpture Park",
+  "collection": "halloween",
+  "kind": "event",
+  "hood": "Long Island City / Astoria",
+  "lat": 40.7675,
+  "lon": -73.9363,
+  "from": "2026-10-31",
+  "to": "2026-10-31",
+  "hours": [
+   12,
+   17
+  ],
+  "days": null,
+  "dates": [
+   "2026-10-31"
+  ],
+  "moods": [
+   "kids",
+   "art",
+   "outdoors",
+   "food"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 120,
+  "audience": "local",
+  "blurb": "A free waterfront season finale with pumpkin carving, workshops, a vegan food market and a dog costume contest among the outdoor sculptures.",
+  "tip": "Take the N/W to Broadway (Queens) and walk about 15 minutes west, or take the NYC Ferry to Astoria, and RSVP on the park's site.",
+  "source": "https://www.6sqft.com/free-ways-to-celebrate-halloween-in-nyc/",
+  "confidence": "high",
+  "note": "6sqft says noon-5pm and Secret NYC says 12-6pm. The schedule wasn't final as of mid-October."
+ },
+ {
+  "id": "pumpkin-point-governors-island",
+  "name": "Pumpkin Point on Governors Island",
+  "collection": "halloween",
+  "kind": "event",
+  "hood": "Governors Island",
+  "lat": 40.6933,
+  "lon": -74.0153,
+  "from": "2026-10-24",
+  "to": "2026-10-25",
+  "hours": [
+   10,
+   17
+  ],
+  "days": null,
+  "dates": [
+   "2026-10-24",
+   "2026-10-25"
+  ],
+  "moods": [
+   "kids",
+   "outdoors",
+   "photo"
+  ],
+  "price": 1,
+  "indoor": false,
+  "mins": 180,
+  "audience": "both",
+  "blurb": "A free pumpkin patch in Nolan Park's historic yellow-house lawns, with trick-or-treating, ghost tours, crafts and fall food, a short ferry ride from Lower Manhattan.",
+  "tip": "Reserve the Governors Island ferry from the Battery Maritime Building (1 to South Ferry or R/W to Whitehall) and go Saturday morning before the best pumpkins are picked over.",
+  "source": "https://www.6sqft.com/free-ways-to-celebrate-halloween-in-nyc/",
+  "confidence": "medium",
+  "note": "6sqft and nycforfree list Oct 24-25, 10am-5pm. One aggregator lists Oct 22, and I couldn't load the official govisland.org page. Entry is free with a suggested donation, and the cost is the ferry fare."
+ },
+ {
+  "id": "bronx-zoo-boo-at-the-zoo",
+  "name": "Boo at the Zoo (Bronx Zoo)",
+  "collection": "halloween",
+  "kind": "event",
+  "hood": "Bronx Park",
+  "lat": 40.8535,
+  "lon": -73.8729,
+  "from": "2026-09-26",
+  "to": "2026-11-01",
+  "hours": [
+   11,
+   16
+  ],
+  "days": [
+   0,
+   6
+  ],
+  "dates": null,
+  "moods": [
+   "kids",
+   "outdoors"
+  ],
+  "price": 2,
+  "indoor": false,
+  "mins": 240,
+  "audience": "both",
+  "blurb": "Weekend Halloween fun at the Bronx Zoo with a pumpkin garden, an \"Extinct Animal Graveyard,\" costume parades, face painting and animal talks.",
+  "tip": "Book timed zoo tickets ahead and go on a weekend morning. Take the 2/5 to West Farms Sq-E Tremont Av and walk to the Asia Gate, or take the Bx9/Bx19 to the Southern Blvd gate. The Pumpkin Garden stays open until 5pm.",
+  "source": "https://bronxzoo.com/boo-at-the-zoo",
+  "confidence": "high",
+  "note": "Runs Saturdays and Sundays Sept 26-Nov 1, 2026 (plus Oct 12). Activities run 11am-4pm. It's included with zoo admission, and the ticket price isn't shown on the event page. Lat/lon is the Southern Blvd entrance (2300 Southern Blvd)."
+ },
+ {
+  "id": "nybg-dia-de-los-muertos",
+  "name": "Día de los Muertos at NYBG",
+  "collection": "halloween",
+  "kind": "event",
+  "hood": "Bronx Park",
+  "lat": 40.8622,
+  "lon": -73.8772,
+  "from": "2026-10-03",
+  "to": "2026-11-02",
+  "hours": [
+   10,
+   18
+  ],
+  "days": [
+   0,
+   2,
+   3,
+   4,
+   5,
+   6
+  ],
+  "dates": null,
+  "moods": [
+   "art",
+   "outdoors",
+   "photo",
+   "kids"
+  ],
+  "price": 2,
+  "indoor": false,
+  "mins": 150,
+  "audience": "both",
+  "blurb": "NYBG's first Day of the Dead exhibition has marigold floral installations, a towering Catrina and a community ofrenda, with a costumed parade on Nov 1.",
+  "tip": "Take Metro-North to Botanical Garden or the B/D/4 to Bedford Park Blvd and walk 20 minutes. The Sunday Nov 1 parade at 2pm is the highlight.",
+  "source": "https://www.nybg.org/event/haunted-pumpkin-garden/",
+  "confidence": "high",
+  "note": "This replaces NYBG's old Haunted Pumpkin Garden, which isn't running in 2026. NYBG says Oct 3-Nov 2, while Mommy Poppins says it ends Nov 1. It's included with garden admission and NYBG is closed Mondays, so Nov 2 may be a special opening. I gave the source as the URL I fetched, which redirected to the Día de los Muertos page."
+ },
+ {
+  "id": "bbg-fall-harvest-festival",
+  "name": "Fall Harvest Festival at Brooklyn Botanic Garden",
+  "collection": "halloween",
+  "kind": "event",
+  "hood": "Prospect Heights",
+  "lat": 40.6694,
+  "lon": -73.9629,
+  "from": "2026-10-24",
+  "to": "2026-10-24",
+  "hours": [
+   11,
+   17
+  ],
+  "days": null,
+  "dates": [
+   "2026-10-24"
+  ],
+  "moods": [
+   "kids",
+   "outdoors",
+   "food"
+  ],
+  "price": 2,
+  "indoor": false,
+  "mins": 150,
+  "audience": "local",
+  "blurb": "BBG's fall festival has live music, pumpkin decorating, a cider and beer garden, and an afternoon costume parade through the garden.",
+  "tip": "Enter at 990 Washington Ave (2/3 to Eastern Pkwy-Brooklyn Museum, or B/Q/S to Prospect Park), bring kids in costume for the parade, and buy tickets online.",
+  "source": "https://www.nyctourism.com/events/brooklyn-botanic-garden-fall-harvest-festival/",
+  "confidence": "medium",
+  "note": "NYC Tourism and Archtober confirm Oct 24, 2026, 11am-5pm. I didn't find the 2026 ticket price, so the price level is a guess. This seems to have replaced the old Ghouls & Gourds event."
+ },
+ {
+  "id": "blood-manor",
+  "name": "Blood Manor",
+  "collection": "halloween",
+  "kind": "event",
+  "hood": "Tribeca",
+  "lat": 40.7174,
+  "lon": -74.0041,
+  "from": "2026-10-02",
+  "to": "2026-11-07",
+  "hours": null,
+  "days": null,
+  "dates": null,
+  "moods": [
+   "night",
+   "weird"
+  ],
+  "price": 3,
+  "indoor": true,
+  "mins": 45,
+  "audience": "both",
+  "blurb": "NYC's long-running walk-through haunted house: about 10,000 sq ft of rooms with live scare actors at 359 Broadway.",
+  "tip": "Buy timed tickets online, since Saturdays near Halloween sell out. It's not recommended under 14. Take the 1 to Franklin St or the A/C/E/N/Q/R/W/6 to Canal St.",
+  "source": "https://hauntedattractionnetwork.com/blood-manor-nyc/",
+  "confidence": "medium",
+  "note": "Haunted Attraction Network says 22 select nights Oct 2-Nov 7, 2026, with Nov 1, 6 and 7 as \"Lights Out\" nights. General admission is about $50 plus fees. Nightly hours and which nights it opens weren't readable on bloodmanor.com."
+ },
+ {
+  "id": "merchants-house-ghost-tours",
+  "name": "Candlelight Ghost Tours at the Merchant's House",
+  "collection": "halloween",
+  "kind": "event",
+  "hood": "NoHo",
+  "lat": 40.7277,
+  "lon": -73.9923,
+  "from": "2026-10-16",
+  "to": "2026-10-30",
+  "hours": [
+   18.5,
+   23
+  ],
+  "days": null,
+  "dates": null,
+  "moods": [
+   "hidden",
+   "night",
+   "architecture",
+   "weird"
+  ],
+  "price": 3,
+  "indoor": true,
+  "mins": 50,
+  "audience": "both",
+  "blurb": "Candlelit tours of \"Manhattan's most haunted house,\" an 1832 rowhouse where the Tredwell family lived and, some say, still lingers.",
+  "tip": "Tickets are $45 and sell out, so book early. The later \"Super Spooky\" tours with a paranormal investigator are the ones to get. Take the 6 to Bleecker St or the B/D/F/M to Broadway-Lafayette.",
+  "source": "https://www.merchantshouse.org/",
+  "confidence": "medium",
+  "note": "The museum confirms Candlelight and Super Spooky tours on select nights Oct 16-30, 2026. Times and the $45/$35-member price come from 2025 (tours every half hour 6:30-9pm, Super Spooky 9:30-11pm). There's also a Houdini talk on Oct 28 at 6pm."
+ },
+ {
+  "id": "st-john-divine-halloween-extravaganza",
+  "name": "Halloween Extravaganza at St. John the Divine",
+  "collection": "halloween",
+  "kind": "event",
+  "hood": "Morningside Heights",
+  "lat": 40.8038,
+  "lon": -73.9618,
+  "from": "2026-10-23",
+  "to": "2026-10-24",
+  "hours": null,
+  "days": null,
+  "dates": [
+   "2026-10-23",
+   "2026-10-24"
+  ],
+  "moods": [
+   "film",
+   "weird",
+   "architecture",
+   "night",
+   "iconic"
+  ],
+  "price": 3,
+  "indoor": true,
+  "mins": 150,
+  "audience": "both",
+  "blurb": "A silent horror film with live accompaniment on the cathedral's Great Organ, followed by a procession of giant ghoulish puppets down the nave.",
+  "tip": "Book ahead and arrive early for a seat near the center aisle, where the procession passes. Take the 1 to Cathedral Pkwy (110 St).",
+  "source": "https://secretnyc.co/nyc-best-halloween-events-2026/",
+  "confidence": "medium",
+  "note": "Secret NYC lists Oct 23-24, 2026 at $50/$75, for ages 8+. I couldn't confirm the showtimes or which film (usually Nosferatu) on the cathedral's site."
+ },
+ {
+  "id": "green-wood-after-dark-tours",
+  "name": "Green-Wood After Hours & Hereafter Hours",
+  "collection": "halloween",
+  "kind": "event",
+  "hood": "Greenwood Heights",
+  "lat": 40.6581,
+  "lon": -73.9948,
+  "from": "2026-10-25",
+  "to": "2026-10-30",
+  "hours": [
+   17,
+   21
+  ],
+  "days": null,
+  "dates": [
+   "2026-10-25",
+   "2026-10-30"
+  ],
+  "moods": [
+   "hidden",
+   "night",
+   "outdoors",
+   "architecture",
+   "weird"
+  ],
+  "price": 2,
+  "indoor": false,
+  "mins": 120,
+  "audience": "both",
+  "blurb": "Dusk walks through the 1838 cemetery's monuments and legends that end with rare access to the normally closed Catacombs.",
+  "tip": "Start at the Gothic arch main gate (5th Ave & 25th St, R to 25 St) and book early, as they sell out. Costumes, masks and face paint aren't allowed.",
+  "source": "https://www.green-wood.com/events/",
+  "confidence": "high",
+  "note": "After Hours is Sun Oct 25 (5, 5:30, 6 and 6:30pm starts) and Hereafter Hours is Fri Oct 30 (6, 6:30 and 7pm starts), each 2 hours. The price isn't shown; 2025 tickets were $30."
+ },
+ {
+  "id": "chelsea-market-halloween",
+  "name": "Chelsea Market Halloween",
+  "collection": "halloween",
+  "kind": "event",
+  "hood": "Chelsea",
+  "lat": 40.7421,
+  "lon": -74.0049,
+  "from": "2026-10-31",
+  "to": "2026-10-31",
+  "hours": [
+   11,
+   21
+  ],
+  "days": null,
+  "dates": [
+   "2026-10-31"
+  ],
+  "moods": [
+   "kids",
+   "food",
+   "shopping"
+  ],
+  "price": 0,
+  "indoor": true,
+  "mins": 60,
+  "audience": "both",
+  "blurb": "An indoor Halloween day with trick-or-treating at the market's food vendors, face painting and a Halloween movie marathon.",
+  "tip": "It's a good rain plan. Face painting runs 2-8pm, and you can pair it with Pier 57's Market 57 trick-or-treating (11am-8pm) two blocks west. Take the A/C/E/L to 14 St-8 Av.",
+  "source": "https://www.6sqft.com/free-ways-to-celebrate-halloween-in-nyc/",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "id": "queens-botanical-garden-halloween",
+  "name": "Brews, Boo-tanicals & Halloween Magic",
+  "collection": "halloween",
+  "kind": "event",
+  "hood": "Flushing",
+  "lat": 40.7511,
+  "lon": -73.8277,
+  "from": "2026-10-31",
+  "to": "2026-10-31",
+  "hours": [
+   12,
+   17
+  ],
+  "days": null,
+  "dates": [
+   "2026-10-31"
+  ],
+  "moods": [
+   "kids",
+   "outdoors",
+   "food"
+  ],
+  "price": 1,
+  "indoor": false,
+  "mins": 120,
+  "audience": "local",
+  "blurb": "Queens Botanical Garden's Halloween afternoon with a trick-or-treat trail, magic shows and a beer bar for the adults.",
+  "tip": "Take the 7 to its last stop, Flushing-Main St, walk 10 minutes south on Main St, and eat dumplings in downtown Flushing afterward.",
+  "source": "https://secretnyc.co/nyc-best-halloween-events-2026/",
+  "confidence": "medium",
+  "note": "Secret NYC lists Oct 31, 12-5pm. The price isn't listed, so the price level is a guess."
+ },
+ {
+  "id": "hudson-yards-halloween-spooktacular",
+  "name": "Halloween Spooktacular at Hudson Yards",
+  "collection": "halloween",
+  "kind": "event",
+  "hood": "Hudson Yards",
+  "lat": 40.7538,
+  "lon": -74.002,
+  "from": "2026-10-31",
+  "to": "2026-10-31",
+  "hours": [
+   11,
+   14
+  ],
+  "days": null,
+  "dates": [
+   "2026-10-31"
+  ],
+  "moods": [
+   "kids",
+   "iconic"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 90,
+  "audience": "visitor",
+  "blurb": "A free family concert and costume dance party on the Public Square and Gardens around the Vessel.",
+  "tip": "RSVP online. Take the 7 to 34 St-Hudson Yards, then walk the High Line south to the Village parade later in the day.",
+  "source": "https://secretnyc.co/nyc-best-halloween-events-2026/",
+  "confidence": "medium",
+  "note": "Free with RSVP. Vessel add-ons cost extra."
+ },
+ {
+  "id": "essex-market-halloween",
+  "name": "Essex Market Halloween (Trick-or-Streets)",
+  "collection": "halloween",
+  "kind": "event",
+  "hood": "Lower East Side",
+  "lat": 40.7179,
+  "lon": -73.9881,
+  "from": "2026-10-31",
+  "to": "2026-10-31",
+  "hours": [
+   12,
+   16
+  ],
+  "days": null,
+  "dates": [
+   "2026-10-31"
+  ],
+  "moods": [
+   "kids",
+   "food"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 60,
+  "audience": "local",
+  "blurb": "Broome Street outside Essex Market goes car-free for trick-or-treating, face painting, a bounce house and a costume contest.",
+  "tip": "Take the F/J/M/Z to Delancey-Essex. Kids can get candy from the vendors inside, then grab lunch upstairs at the market.",
+  "source": "https://www.6sqft.com/free-ways-to-celebrate-halloween-in-nyc/",
+  "confidence": "high",
+  "note": "This is one of 160 citywide Trick-or-Streets in 2026; see nyc.gov/trickorstreets for the full map."
+ },
+ {
+  "id": "boogie-down-bronx-halloween-bash",
+  "name": "BOOgie Down Bronx Halloween Bash",
+  "collection": "halloween",
+  "kind": "event",
+  "hood": "Morrisania",
+  "lat": 40.8248,
+  "lon": -73.9115,
+  "from": "2026-10-31",
+  "to": "2026-10-31",
+  "hours": [
+   15,
+   21
+  ],
+  "days": null,
+  "dates": [
+   "2026-10-31"
+  ],
+  "moods": [
+   "kids",
+   "night",
+   "art"
+  ],
+  "price": 0,
+  "indoor": true,
+  "mins": 120,
+  "audience": "local",
+  "blurb": "A free afternoon at Bronx Music Hall with indoor trick-or-treating and a costume pageant, followed in the evening by a Day of the Dead ceremony and a Poe-inspired Latin jazz show.",
+  "tip": "Kids' events start at 3pm and the evening program runs 6-9pm. Take the 2/5 to Prospect Av or the 2/5 to 3 Av-149 St and walk about 10 minutes.",
+  "source": "https://www.6sqft.com/free-ways-to-celebrate-halloween-in-nyc/",
+  "confidence": "high",
+  "note": "The address is 438 E 163rd St. RSVP may be required."
+ }
+]

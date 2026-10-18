@@ -1,5 +1,6 @@
 // Events for "Happening now": NYC Parks (free feed, with coordinates) + Ticketmaster (shows, concerts,
 // comedy, games — needs TICKETMASTER_KEY). Today and the next 7 days, NYC time; cached for 30 minutes.
+import { landOf } from "@/lib/land";
 
 export type NycEvent = {
   id: string;
@@ -26,6 +27,9 @@ const UA = "NextStopNYC (github.com/yenfu-rustychen/next-stop-nyc)";
 
 // Parks lists a lot of classes and gym programs — fine for regulars, not "what's happening"
 const SKIP = /fitness|exercise|shape up|recreation center|volunteer|dance classes|yoga|pilates|running|jogging|sports|swim|basketball|tennis|softball|baseball|soccer|clinic|league|lap|aquatic|senior|registration/i;
+
+// Ticketmaster also sells passes and add-ons that aren't something happening
+const NOT_AN_EVENT = /admission|package|\bpass\b|flex|parking|voucher|gift card|upgrade|membership|season tickets?|suite|vip lounge|tour package/i;
 
 const nycDate = (d = new Date()) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(d);
 const addDays = (date: string, n: number) => new Date(Date.parse(`${date}T12:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
@@ -90,7 +94,7 @@ async function parks(from: string, to: string): Promise<NycEvent[]> {
 
 type TmRaw = {
   id: string; name: string; url: string; info?: string; pleaseNote?: string;
-  dates: { start: { localDate: string; localTime?: string } };
+  dates: { start: { localDate: string; localTime?: string; noSpecificTime?: boolean; timeTBA?: boolean } };
   classifications?: { segment?: { name: string }; genre?: { name: string } }[];
   priceRanges?: { min: number }[];
   _embedded?: { venues?: { name: string; location?: { latitude: string; longitude: string } }[] };
@@ -113,10 +117,12 @@ async function ticketmaster(from: string, to: string): Promise<NycEvent[]> {
   if (!res.ok) throw new Error(`ticketmaster ${res.status}`);
   const json = (await res.json()) as { _embedded?: { events?: TmRaw[] } };
   return (json._embedded?.events ?? []).flatMap((e) => {
+    if (NOT_AN_EVENT.test(e.name) || e.dates.start.localDate < from) return [];
     const v = e._embedded?.venues?.[0];
     const lat = parseFloat(v?.location?.latitude ?? ""), lon = parseFloat(v?.location?.longitude ?? "");
-    if (!lat || !lon) return [];
-    const [h, m] = (e.dates.start.localTime ?? "").split(":").map(Number);
+    if (!lat || !lon || landOf(lat, lon) < 0) return []; // NYC only (the radius reaches New Jersey)
+    const untimed = e.dates.start.noSpecificTime || e.dates.start.timeTBA || !e.dates.start.localTime;
+    const [h, m] = untimed ? [NaN, NaN] : e.dates.start.localTime!.split(":").map(Number);
     const seg = e.classifications?.[0];
     const category = seg?.genre?.name && seg.genre.name !== "Undefined" ? seg.genre.name : seg?.segment?.name ?? "Event";
     const price = e.priceRanges?.[0]?.min ?? null;
@@ -127,7 +133,7 @@ async function ticketmaster(from: string, to: string): Promise<NycEvent[]> {
         source: "ticketmaster" as const,
         date: e.dates.start.localDate,
         start: Number.isFinite(h) ? h * 60 + (m || 0) : null,
-        end: null,
+        end: untimed ? 18 * 60 : null, // untimed listings (venue tours) run in the daytime
         lat,
         lon,
         venue: v?.name ?? "",

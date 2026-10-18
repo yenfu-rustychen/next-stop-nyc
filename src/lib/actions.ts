@@ -203,7 +203,8 @@ export function markPlaceDone(placeId: string) {
  */
 export function addSeasonal(place: Place, date: string) {
   const s = getTrip();
-  const opens = place.week?.[dowOf(date)]?.[0];
+  // no published hours: evening things go at 7 PM, the rest at the start of the day
+  const opens = place.week?.[dowOf(date)]?.[0] ?? (place.moods.includes("night") ? 19 : undefined);
   const sameDay = s.date === date && s.stops.length > 0;
   let start = sameDay ? s.start : 11 * 60;
   let end = sameDay ? s.end : 19 * 60;

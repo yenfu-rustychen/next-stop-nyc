@@ -189,6 +189,8 @@ export function LiveView() {
 
   const offline = useOfflineStatus();
   const [season, setSeason] = useState<CollectionId | null>(null);
+  const liveEvents = useEvents();
+  const seasonEvents = useMemo(() => liveEvents.filter((e) => e.halloween).map(eventPlace), [liveEvents]);
   const takeMeTo = (place: Place, label: string) => {
     const t = travel(origin, place);
     const arrive = now.min + t.min;
@@ -348,6 +350,7 @@ export function LiveView() {
         <CollectionSheet
           id={season}
           dark
+          extra={season === "halloween" ? seasonEvents : []}
           onClose={() => setSeason(null)}
           action={{
             label: (_p, next) => (next === now.date ? "Take me there" : `On ${fmtDate(next)}`),

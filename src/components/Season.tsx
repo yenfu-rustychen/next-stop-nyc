@@ -72,10 +72,13 @@ export function CollectionSheet({
   dark,
   onClose,
   action,
+  extra = [],
 }: {
   id: CollectionId;
   dark?: boolean;
   onClose: () => void;
+  /** live events for this collection (e.g. NYC Parks Halloween events) — LIVE only, they aren't plan places */
+  extra?: Place[];
   action: { label: (p: Place, next: string) => string; run: (p: Place, next: string) => void; enabled?: (p: Place, next: string) => boolean };
 }) {
   const c = COLLECTIONS.find((x) => x.id === id)!;
@@ -83,12 +86,12 @@ export function CollectionSheet({
   const [filter, setFilter] = useState<"all" | "today" | "kids" | "free">("all");
   const items = useMemo(
     () =>
-      itemsOf(id)
+      [...itemsOf(id), ...extra]
         .map((p) => ({ p, next: nextDate(p, today) }))
         .filter((x): x is { p: Place; next: string } => !!x.next)
         .filter(({ p, next }) => (filter === "today" ? next === today : filter === "kids" ? p.moods.includes("kids") : filter === "free" ? p.price === 0 : true))
         .sort((a, b) => a.next.localeCompare(b.next) || a.p.name.localeCompare(b.p.name)),
-    [id, today, filter],
+    [id, today, filter, extra],
   );
   const groups = [
     { label: "Today", list: items.filter((x) => x.next === today) },
@@ -144,7 +147,7 @@ export function CollectionSheet({
                   const ok = action.enabled ? action.enabled(p, next) : true;
                   return (
                     <div key={p.id} className={`overflow-hidden rounded-3xl ${dark ? "bg-night-2 ring-1 ring-night-line" : "bg-white ring-1 ring-line"}`}>
-                      <PlaceArt id={p.id} name={p.name} className="block aspect-[16/7] w-full" />
+                      <PlaceArt id={p.id} name={p.name} art={p.art} className="block aspect-[16/7] w-full" />
                       <div className="p-4">
                         <div className="text-[11px] font-bold tracking-[0.12em] text-[#e8762b] uppercase">{whenLabel(p, today)}</div>
                         <div className="mt-0.5 text-[18px] leading-tight font-bold">{p.name}</div>

@@ -1,4 +1,5 @@
-import { PLACES, type Mood, type Place } from "@/data/places";
+import { PLACES, type CollectionId, type Mood, type Place } from "@/data/places";
+import { COLLECTIONS } from "@/data/seasonal";
 import { planTrip, setNetworkConditions, type NetworkConditions, type Trip } from "@/lib/subway";
 import { dowOf, nycNow } from "@/lib/time";
 
@@ -67,6 +68,13 @@ export function weekOn(p: Place, date = nycToday()) {
   return s?.week ?? p.week;
 }
 
+/** Is a seasonal collection being featured on `date` (its show window, MM-DD)? */
+export function inSeason(id: CollectionId, date = nycToday()) {
+  const w = COLLECTIONS.find((c) => c.id === id)?.show;
+  const md = date.slice(5);
+  return !!w && (w.from <= w.to ? md >= w.from && md <= w.to : md >= w.from || md <= w.to);
+}
+
 /** Dated events / seasonal spots: is it on that day at all? (Everything else is always "on".) */
 export function onDate(p: Place, date = nycToday()) {
   if (!p.on) return true;
@@ -78,6 +86,7 @@ export function onDate(p: Place, date = nycToday()) {
 export function isOpen(p: Place, dow: number, fromMin: number, toMin: number, date?: string) {
   if (isTemporarilyClosed(p, date)) return false;
   if (!onDate(p, date)) return false;
+  if (p.kind === "event" && !p.week) return false; // a one-off with no published time: list it, don't auto-schedule it
   const week = weekOn(p, date);
   if (week) {
     // late-night spill-over from the previous day (e.g. open until 2 AM)
@@ -149,7 +158,7 @@ function score(p: Place, t: number, travelMin: number, c: Ctx) {
   if (c.raining) s += p.indoor ? 3 : -4;
   s += (prefs.vibe - 0.5) * (p.moods.includes("hidden") ? 6 : 0) - (prefs.vibe - 0.5) * (p.moods.includes("iconic") ? 6 : 0);
   // seasonal things only happen now — and lean toward whoever they suit
-  if (p.collection) s += 4 + (p.audience && p.audience !== "both" && p.audience === (prefs.audience ?? "visitor") ? 2 : 0);
+  if (p.collection && inSeason(p.collection, c.date)) s += 4 + (p.audience && p.audience !== "both" && p.audience === (prefs.audience ?? "visitor") ? 2 : 0);
   // New Yorkers have seen the postcard spots (unless they asked for them) and want what's new; visitors want the classics
   if (prefs.audience === "local") s += (p.moods.includes("iconic") && !prefs.moods.includes("iconic") ? -4 : 0) + (isNew(p) ? 4 : 0);
   else s += p.moods.includes("iconic") ? 2 : 0;
