@@ -24,6 +24,18 @@ export function PlanView({ onGoLive }: { onGoLive: () => void }) {
   if (!trip.stops.length || editing) {
     return (
       <div className="mx-auto w-full max-w-xl px-4 pt-6">
+        {editing && (
+          <div className="mb-5 flex items-center justify-between gap-3">
+            <button
+              type="button"
+              onClick={() => setEditing(false)}
+              className="rounded-full bg-white px-3.5 py-2 text-sm font-semibold ring-1 ring-line"
+            >
+              ← Back to my plan
+            </button>
+            <span className="text-[11px] font-bold tracking-[0.14em] text-muted uppercase">Edit trip</span>
+          </div>
+        )}
         {!editing && (
           <div className="mb-7">
             {/* eslint-disable-next-line @next/next/no-img-element */}

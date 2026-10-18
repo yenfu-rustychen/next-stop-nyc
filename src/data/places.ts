@@ -1,4 +1,5 @@
 import verified from "@/data/verified-hours.json";
+import { RESEARCHED } from "@/data/places-researched";
 
 // Curated NYC places — the personality layer. Hours are approximate local-time
 // windows (24h, close may exceed 24 for after-midnight); always worth a quick check.
@@ -403,7 +404,7 @@ type Verified = {
 };
 
 /** Curated places with verified hours/coordinates applied (see verified-hours.json); permanently closed ones dropped. */
-export const PLACES: Place[] = RAW.flatMap((p) => {
+export const PLACES: Place[] = [...RAW, ...RESEARCHED].flatMap((p) => {
   const v = (verified as unknown as Record<string, Verified>)[p.id];
   if (!v) return [p];
   if (v.gone) return [];
