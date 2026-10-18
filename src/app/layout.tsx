@@ -17,7 +17,9 @@ export const metadata: Metadata = {
   title: "Next Stop NYC",
   description: "Plan your NYC day, then go live. Real-time subway, weather and local tips decide what to do next.",
   applicationName: "Next Stop NYC",
-  appleWebApp: { capable: true, title: "Next Stop", statusBarStyle: "black-translucent" },
+  // plain black status bar (our header is black anyway): with "black-translucent", iOS home-screen apps
+  // get a window ~59pt short of the screen bottom, leaving a gap under the buttons
+  appleWebApp: { capable: true, title: "Next Stop", statusBarStyle: "black" },
   icons: { apple: "/icons/apple-180.png" },
   openGraph: {
     title: "Next Stop NYC",

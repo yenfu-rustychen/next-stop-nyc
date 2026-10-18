@@ -1,20 +1,10 @@
 "use client";
 
-const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 export const isStandalone = () =>
   (navigator as Navigator & { standalone?: boolean }).standalone === true || matchMedia("(display-mode: standalone)").matches;
 
-/**
- * The app's height in px. iOS home-screen apps with a translucent status bar can report a viewport
- * (100vh, 100dvh, fixed inset-0, even innerHeight) shorter than the screen by the status bar's height,
- * leaving a gap under the bottom buttons — there, the physical screen height is the truth.
- */
-export function appHeight() {
-  if (!(isIOS() && isStandalone())) return innerHeight;
-  const portrait = innerHeight >= innerWidth;
-  const screenH = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
-  return Math.max(innerHeight, screenH);
-}
+/** The app's height in px: the window iOS/Android actually gives us. */
+export const appHeight = () => innerHeight;
 
 /** Keep `--app-h` on <html> in sync with the real app height. Returns a cleanup function. */
 export function trackAppHeight() {
