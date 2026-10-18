@@ -1,36 +1,34 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Next Stop NYC
 
-## Getting Started
+**What should we do next?** A mobile-first PWA for exploring New York, built around the subway.
 
-First, run the development server:
+- **PLAN**: build a day from your trip context (start, time, interests, budget, walking, who, classics ↔ local). Add, delete, reorder, replace and resize stops. Mark stops **Must Do** or **Flexible**. Tweak the plan with quick chips or plain English (Claude). Switch between Timeline and Map.
+- **LIVE**: a live subway map (MTA GTFS-Realtime, every train interpolated between stations), arrival boards, weather and sunset context. Includes **Take Me Somewhere**, Mystery mode, mood picks, **Change My Mind** (rebuilds only the rest of the day) and **Protect My Plans** (every suggestion still gets you to your next Must Do).
+- PLAN ⇄ LIVE share one trip. Detours from LIVE land in the PLAN timeline as *spontaneous* stops.
+
+## Run
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3100  (phone on same Wi-Fi: http://<mac-ip>:3100)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`.env.local` needs `ANTHROPIC_API_KEY` for the AI copy and tweaks. Everything else works without it.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Data
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Source | Use |
+| --- | --- |
+| MTA GTFS static → `scripts/build-subway.ts` → `src/data/subway.json` | stations, lines, routing graph |
+| MTA GTFS-Realtime (no key) via `/api/trains` | live trains & arrivals |
+| National Weather Service via `/api/weather` | rain-aware picks |
+| `src/data/places.ts` | curated places + local tips (the personality layer) |
+| Claude (`/api/ai/*`) | itinerary copy, live pitches, natural-language plan edits |
+| Esri canvas basemaps + Leaflet | map |
 
-## Learn More
+Refresh subway data:
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+curl -L -o data/raw/gtfs.zip https://rrgtfsfeeds.s3.amazonaws.com/gtfs_subway.zip
+unzip -o data/raw/gtfs.zip -d data/raw/gtfs && npx tsx scripts/build-subway.ts
+```

@@ -1,0 +1,162 @@
+"use client";
+import { buildPlan, placeById, reflow, uid, type Prefs, type Stop, type Suggestion } from "@/lib/engine";
+import { getTrip, setTrip, type TripState } from "@/lib/store";
+import { dowOf, fmtMin, nycNow } from "@/lib/time";
+import type { SetupValue } from "@/components/TripSetup";
+
+/** True when the trip is happening today in NYC. */
+export const isToday = (s: TripState) => s.date === nycNow().date;
+
+/** Stops already finished (or underway) at NYC-now, for today's trip. */
+export function splitByNow(s: TripState) {
+  const now = nycNow().min;
+  if (!isToday(s)) return { past: [] as Stop[], future: s.stops, now };
+  const past = s.stops.filter((x) => x.start <= now);
+  const future = s.stops.filter((x) => x.start > now);
+  return { past, future, now };
+}
+
+/** Next Must-Do commitment after now (Protect My Plans). */
+export function nextCommitment(s: TripState) {
+  if (!isToday(s)) return null;
+  const now = nycNow().min;
+  const stop = s.stops.filter((x) => x.locked && x.start > now).sort((a, b) => a.start - b.start)[0];
+  return stop ? { stop, place: placeById.get(stop.placeId)! } : null;
+}
+
+export function generatePlan(v: SetupValue) {
+  const now = nycNow();
+  // A plan for today can't start in the past
+  if (v.date === now.date && v.start < now.min) v = { ...v, start: Math.ceil(now.min / 15) * 15, end: Math.max(v.end, Math.ceil(now.min / 15) * 15 + 60) };
+  const stops = buildPlan({ prefs: v.prefs, origin: v.origin, date: v.date, dow: dowOf(v.date), start: v.start, end: v.end });
+  setTrip({ ...v, stops, done: [], narration: null, changed: null, onboarded: true, mode: "plan" });
+  narrate();
+}
+
+/** Replace the flexible part of the plan after prefs change; Must-Dos and past stops stay put. */
+export function regenerate(prefs: Prefs, opts: { exclude?: string[]; message?: string } = {}) {
+  const s = getTrip();
+  const { past, future, now } = splitByNow(s);
+  const keep = future.filter((x) => x.locked);
+  const startFrom = past.length ? Math.max(now, past[past.length - 1].start + past[past.length - 1].mins) : Math.max(s.start, isToday(s) ? now : 0);
+  const origin = past.length ? placeById.get(past[past.length - 1].placeId)! : s.origin;
+  const rest = buildPlan({
+    prefs,
+    origin,
+    date: s.date,
+    dow: dowOf(s.date),
+    start: startFrom,
+    end: s.end,
+    keep,
+    exclude: [...past.map((p) => p.placeId), ...(opts.exclude ?? [])],
+    after: past.length ? placeById.get(past[past.length - 1].placeId) : undefined,
+  });
+  setTrip({ prefs, stops: [...past, ...rest], narration: null, changed: opts.message ?? null });
+  narrate();
+}
+
+/** Apply a manual edit (reorder / delete / add / duration) and re-time the flexible stops. */
+export function editStops(stops: Stop[]) {
+  const s = getTrip();
+  const { stops: out } = reflow(stops, s.origin, s.start, s.prefs.walk);
+  setTrip({ stops: out });
+  // Locking or re-timing keeps the copy; a new set/order of places gets fresh copy
+  if (s.narration?.key !== out.map((x) => x.placeId).join(",")) narrate();
+}
+
+export function extendDay(deltaMin: number) {
+  const s = getTrip();
+  const end = Math.min(26 * 60, Math.max(s.start + 60, s.end + deltaMin));
+  if (deltaMin < 0) {
+    const stops = s.stops.filter((x) => x.locked || x.start + x.mins <= end);
+    setTrip({ end, stops });
+    return;
+  }
+  const lockedIds = new Set(s.stops.filter((x) => x.locked).map((x) => x.uid));
+  const filled = buildPlan({
+    prefs: s.prefs,
+    origin: s.origin,
+    date: s.date,
+    dow: dowOf(s.date),
+    start: s.start,
+    end,
+    keep: s.stops.map((x) => ({ ...x, locked: true })),
+  }).map((x) => (s.stops.some((o) => o.uid === x.uid) ? { ...x, locked: lockedIds.has(x.uid) } : x));
+  setTrip({ end, stops: filled, narration: null });
+  narrate();
+}
+
+/**
+ * LIVE → PLAN: commit to a suggestion. With `rebuild` (Change My Mind) only the
+ * rest of the day is regenerated; otherwise flexible stops are re-timed after it.
+ */
+export function commitLive(sug: Suggestion, origin: { lat: number; lon: number; label: string }, rebuild: boolean) {
+  const s = getTrip();
+  const today = nycNow();
+  const newStop: Stop = { uid: uid(), placeId: sug.place.id, start: sug.arrive, mins: sug.leave - sug.arrive, locked: false, spontaneous: true };
+  const message = `Detour: ${sug.place.name} at ${fmtMin(sug.arrive)}`;
+
+  if (!isToday(s) || !s.stops.length) {
+    setTrip({
+      onboarded: true,
+      date: today.date,
+      origin: { ...origin },
+      start: today.min,
+      end: Math.max(s.end, sug.leave + 60),
+      stops: [newStop],
+      narration: null,
+      changed: message,
+    });
+    return;
+  }
+  const past = s.stops.filter((x) => x.start <= today.min);
+  const future = s.stops.filter((x) => x.start > today.min);
+  const locked = future.filter((x) => x.locked && x.start >= sug.leave);
+  let rest: Stop[];
+  if (rebuild) {
+    rest = buildPlan({
+      prefs: s.prefs,
+      origin: sug.place,
+      date: s.date,
+      dow: dowOf(s.date),
+      start: sug.leave,
+      end: s.end,
+      keep: locked,
+      exclude: [...past, newStop].map((x) => x.placeId),
+      after: sug.place,
+    });
+  } else {
+    // keep flexible stops that still fit before the end of the day
+    const flexible = future.filter((x) => !x.locked && x.placeId !== sug.place.id);
+    rest = [...flexible, ...locked].sort((a, b) => a.start - b.start);
+  }
+  const { stops } = reflow([...past, newStop, ...rest], s.origin, s.start, s.prefs.walk);
+  const trimmed = stops.filter((x) => x.locked || x.spontaneous || x.start + x.mins <= s.end + 15 || x.start <= today.min);
+  setTrip({ stops: trimmed, narration: null, changed: message });
+}
+
+let narrateSeq = 0;
+/** Ask Claude for a title, intro and one line per stop. Silent no-op on failure. */
+export async function narrate() {
+  const s = getTrip();
+  if (!s.stops.length) return;
+  const key = s.stops.map((x) => x.placeId).join(",");
+  const seq = ++narrateSeq;
+  try {
+    const res = await fetch("/api/ai/narrate", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        kind: "plan",
+        context: `${new Date(`${s.date}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "long", timeZone: "UTC" })}, starting at ${s.origin.label} ${fmtMin(s.start)}–${fmtMin(s.end)}. Group: ${s.prefs.who}. Into: ${s.prefs.moods.join(", ")}.`,
+        stops: s.stops.map((x) => {
+          const p = placeById.get(x.placeId)!;
+          return { name: p.name, hood: p.hood, time: fmtMin(x.start), tip: p.tip };
+        }),
+      }),
+    });
+    if (!res.ok || seq !== narrateSeq) return;
+    const n = await res.json();
+    if (getTrip().stops.map((x) => x.placeId).join(",") === key) setTrip({ narration: { ...n, key } });
+  } catch {}
+}

@@ -1,0 +1,283 @@
+import { PLACES, type Mood, type Place } from "@/data/places";
+import { planTrip, type Trip } from "@/lib/subway";
+
+export type LatLon = { lat: number; lon: number };
+export type Where = LatLon & { label: string };
+export type Walk = "less" | "some" | "lots";
+export type Who = "solo" | "couple" | "friends" | "family";
+
+/** vibe: 0 = tourist classics … 1 = local discoveries */
+export type Prefs = { moods: Mood[]; budget: 0 | 1 | 2 | 3; walk: Walk; who: Who; vibe: number };
+
+export const DEFAULT_PREFS: Prefs = { moods: ["food", "art", "hidden"], budget: 2, walk: "some", who: "solo", vibe: 0.6 };
+
+/** LIVE "Change my mind" reasons */
+export type Mindset = "tired" | "hungry" | "indoors" | "closer" | "weird" | "surprise";
+
+export type Stop = {
+  uid: string;
+  placeId: string;
+  /** minutes since midnight of the trip date */
+  start: number;
+  mins: number;
+  locked: boolean;
+  spontaneous?: boolean;
+};
+
+export const placeById = new Map(PLACES.map((p) => [p.id, p]));
+
+/** Is the place open for the whole window [fromMin, toMin) on day `dow`? */
+export function isOpen(p: Place, dow: number, fromMin: number, toMin: number) {
+  if (p.closed?.includes(dow)) return false;
+  if (!p.hours) return true;
+  const [o, c] = p.hours;
+  return fromMin >= o * 60 && toMin <= c * 60;
+}
+
+const tripCache = new Map<string, Trip>();
+export function travel(a: LatLon, b: LatLon): Trip {
+  const k = `${a.lat.toFixed(4)},${a.lon.toFixed(4)}>${b.lat.toFixed(4)},${b.lon.toFixed(4)}`;
+  let t = tripCache.get(k);
+  if (!t) {
+    t = planTrip(a, b);
+    if (tripCache.size > 2000) tripCache.clear();
+    tripCache.set(k, t);
+  }
+  return t;
+}
+
+const MEAL_WINDOWS = [
+  [11.5 * 60, 14 * 60],
+  [18 * 60, 21 * 60],
+];
+
+type Ctx = {
+  prefs: Prefs;
+  dow: number;
+  raining?: boolean;
+  used: Set<string>;
+  lastMoods?: Mood[];
+  hadFoodRecently?: boolean;
+  jitter: number;
+  mindset?: Mindset;
+};
+
+function score(p: Place, t: number, travelMin: number, c: Ctx) {
+  const { prefs } = c;
+  const hits = p.moods.filter((m) => prefs.moods.includes(m)).length;
+  let s = prefs.moods.length ? hits * 4 - (hits === 0 ? 3 : 0) : 2;
+  if (prefs.who === "family") s += p.moods.includes("kids") ? 3 : p.moods.includes("night") ? -6 : 0;
+  if (prefs.who === "couple" && p.moods.includes("night") && t >= 18 * 60) s += 2;
+  if (c.raining) s += p.indoor ? 3 : -4;
+  s += (prefs.vibe - 0.5) * (p.moods.includes("hidden") ? 6 : 0) - (prefs.vibe - 0.5) * (p.moods.includes("iconic") ? 6 : 0);
+  switch (c.mindset) {
+    case "tired": s += (p.indoor ? 2 : 0) + (p.moods.includes("coffee") || p.moods.includes("food") ? 3 : 0) - p.mins / 40; break;
+    case "hungry": s += p.moods.includes("food") ? 10 : -6; break;
+    case "weird": s += p.moods.includes("weird") ? 8 : p.moods.includes("hidden") ? 4 : -2; break;
+  }
+  const meal = MEAL_WINDOWS.some(([a, b]) => t >= a && t <= b);
+  if (p.moods.includes("food") && c.mindset !== "hungry") s += meal && !c.hadFoodRecently ? 5 : c.hadFoodRecently ? -4 : 0;
+  if (p.moods.includes("night")) s += t >= 19 * 60 ? 3 : -5;
+  if (p.moods.includes("coffee") && t >= 17 * 60) s -= 3;
+  if (c.lastMoods?.some((m) => p.moods[0] === m)) s -= 1.5;
+  const walkCost = { less: 0.35, some: 0.2, lots: 0.12 }[prefs.walk] * (c.mindset === "tired" ? 2 : 1);
+  s -= travelMin * walkCost + Math.max(0, travelMin - 22) * 0.3; // long schleps break the day's flow
+  s += Math.random() * c.jitter;
+  return s;
+}
+
+const GAP: Record<Walk, number> = { less: 20, some: 10, lots: 5 };
+
+/**
+ * Fill [from, until) starting at `origin`. If `then` is set, every pick must still
+ * leave time to reach it by `until` (that's how locked commitments are respected).
+ */
+function fillGap(
+  origin: LatLon,
+  from: number,
+  until: number,
+  then: LatLon | null,
+  c: Ctx,
+  maxStops: number,
+): Stop[] {
+  const out: Stop[] = [];
+  let here = origin, t = from;
+  while (out.length < maxStops) {
+    let best: { p: Place; s: number; arrive: number } | null = null;
+    for (const p of PLACES) {
+      if (c.used.has(p.id) || p.price > c.prefs.budget) continue;
+      const go = travel(here, p).min;
+      const arrive = t + go;
+      const leave = arrive + p.mins;
+      const back = then ? travel(p, then).min : 0;
+      if (leave + back > until) continue;
+      if (!isOpen(p, c.dow, arrive, leave)) continue;
+      const s = score(p, arrive, go, c);
+      if (!best || s > best.s) best = { p, s, arrive };
+    }
+    if (!best) break;
+    out.push({ uid: uid(), placeId: best.p.id, start: Math.round(best.arrive / 5) * 5, mins: best.p.mins, locked: false });
+    c.used.add(best.p.id);
+    c.lastMoods = best.p.moods;
+    c.hadFoodRecently = best.p.moods.includes("food");
+    here = best.p;
+    t = best.arrive + best.p.mins + GAP[c.prefs.walk];
+  }
+  return out;
+}
+
+export const uid = () => Math.random().toString(36).slice(2, 9);
+
+/** Build (or rebuild around locked stops) a day plan. */
+export function buildPlan(opts: {
+  prefs: Prefs;
+  origin: LatLon;
+  date: string;
+  dow: number;
+  start: number;
+  end: number;
+  keep?: Stop[];
+  exclude?: string[];
+  /** the place just visited, so we don't schedule lunch right after lunch */
+  after?: Place;
+}): Stop[] {
+  const keep = [...(opts.keep ?? [])].sort((a, b) => a.start - b.start);
+  const c: Ctx = {
+    prefs: opts.prefs,
+    dow: opts.dow,
+    used: new Set([...(opts.exclude ?? []), ...keep.map((k) => k.placeId)]),
+    jitter: 1.2,
+    lastMoods: opts.after?.moods,
+    hadFoodRecently: opts.after?.moods.includes("food"),
+  };
+  const perHour = { less: 1 / 1.7, some: 1 / 1.3, lots: 1 / 1.0 }[opts.prefs.walk];
+  const out: Stop[] = [];
+  let here: LatLon = opts.origin, t = opts.start;
+  for (const anchor of [...keep, null]) {
+    const anchorPlace = anchor ? placeById.get(anchor.placeId)! : null;
+    const until = anchor ? anchor.start : opts.end;
+    const budgetStops = Math.max(0, Math.ceil(((until - t) / 60) * perHour));
+    out.push(...fillGap(here, t, until, anchorPlace, c, budgetStops));
+    if (anchor && anchorPlace) {
+      out.push(anchor);
+      here = anchorPlace;
+      t = anchor.start + anchor.mins;
+    }
+  }
+  return out;
+}
+
+export type Suggestion = {
+  place: Place;
+  trip: Trip;
+  arrive: number;
+  leave: number;
+  /** time to head back to the next commitment, if any */
+  backBy?: number;
+};
+
+/** LIVE: what can I do right now with `available` minutes? */
+export function suggest(opts: {
+  origin: LatLon;
+  now: number;
+  dow: number;
+  available: number;
+  prefs: Prefs;
+  raining: boolean;
+  anchor?: { place: Place; start: number } | null;
+  exclude?: string[];
+  mindset?: Mindset;
+  /** override the user's interests for this one ask (LIVE mood chips) */
+  moods?: Mood[];
+  freeOnly?: boolean;
+}): Suggestion[] {
+  const surprise = opts.mindset === "surprise";
+  const c: Ctx = {
+    prefs: { ...opts.prefs, moods: surprise ? [] : opts.moods ?? opts.prefs.moods, budget: opts.freeOnly ? 0 : opts.prefs.budget },
+    dow: opts.dow,
+    raining: opts.raining || opts.mindset === "indoors",
+    used: new Set(opts.exclude ?? []),
+    jitter: surprise ? 8 : 2,
+    mindset: opts.mindset,
+  };
+  const until = opts.now + opts.available;
+  const ranked: (Suggestion & { s: number })[] = [];
+  for (const p of PLACES) {
+    if (c.used.has(p.id) || p.price > c.prefs.budget) continue;
+    if (opts.mindset === "indoors" && !p.indoor) continue;
+    const trip = travel(opts.origin, p);
+    if (trip.min < 4) continue; // already here
+    if (opts.mindset === "closer" && trip.min > 15) continue;
+    if (opts.mindset === "tired" && trip.min > 25) continue;
+    const arrive = opts.now + trip.min;
+    const mins = Math.min(p.mins, Math.max(20, until - arrive));
+    const leave = arrive + mins;
+    const back = opts.anchor ? travel(p, opts.anchor.place).min : 0;
+    if (leave + back > until) continue;
+    if (!isOpen(p, opts.dow, arrive, Math.min(leave, arrive + 20))) continue;
+    // Spontaneous mode favors the subway ride: a short hop beats a long schlep, but zero-ride is boring
+    let s = score(p, arrive, trip.min, c);
+    if (!trip.walkOnly) s += 1;
+    ranked.push({ place: p, trip, arrive, leave, backBy: opts.anchor ? opts.anchor.start - back : undefined, s });
+  }
+  ranked.sort((a, b) => b.s - a.s);
+  return ranked.slice(0, 3).map((r) => ({ place: r.place, trip: r.trip, arrive: r.arrive, leave: r.leave, backBy: r.backBy }));
+}
+
+/**
+ * Re-time a list after edits: flexible stops flow one after another (travel included);
+ * Must-Do stops keep their time. Returns stops plus which ones are now too tight.
+ */
+export function reflow(stops: Stop[], origin: LatLon, start: number, walk: Walk = "some") {
+  let here: LatLon = origin, t = start;
+  const tight = new Set<string>();
+  const out = stops.map((s) => {
+    const p = placeById.get(s.placeId)!;
+    const arrive = t + travel(here, p).min;
+    let next: Stop;
+    if (s.locked) {
+      if (arrive > s.start + 5) tight.add(s.uid);
+      next = s;
+    } else {
+      next = { ...s, start: Math.round(arrive / 5) * 5 };
+    }
+    here = p;
+    t = next.start + next.mins + (s.locked ? 0 : GAP[walk]);
+    return next;
+  });
+  return { stops: out, tight };
+}
+
+/** Alternatives that fit a stop's slot (for Replace / Add). */
+export function alternatives(opts: {
+  from: LatLon;
+  at: number;
+  dow: number;
+  prefs: Prefs;
+  exclude: string[];
+  n?: number;
+}): Place[] {
+  const c: Ctx = { prefs: opts.prefs, dow: opts.dow, used: new Set(opts.exclude), jitter: 0.5 };
+  return PLACES.filter((p) => !c.used.has(p.id) && p.price <= opts.prefs.budget)
+    .map((p) => {
+      const go = travel(opts.from, p).min;
+      const arrive = opts.at + go;
+      return { p, ok: isOpen(p, opts.dow, arrive, arrive + p.mins), s: score(p, arrive, go, c) };
+    })
+    .filter((x) => x.ok)
+    .sort((a, b) => b.s - a.s)
+    .slice(0, opts.n ?? 5)
+    .map((x) => x.p);
+}
+
+/** Places within `m` meters of a station, best-first by the user's interests. */
+export function nearStation(lat: number, lon: number, prefs?: Prefs, m = 700) {
+  return PLACES.map((p) => ({ p, d: Math.hypot((p.lat - lat) * 111_000, (p.lon - lon) * 84_000) }))
+    .filter((x) => x.d <= m)
+    .sort((a, b) => {
+      const ha = prefs ? a.p.moods.filter((x) => prefs.moods.includes(x)).length : 0;
+      const hb = prefs ? b.p.moods.filter((x) => prefs.moods.includes(x)).length : 0;
+      return hb - ha || a.d - b.d;
+    })
+    .map((x) => x.p);
+}

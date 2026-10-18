@@ -1,0 +1,72 @@
+"use client";
+import { useSyncExternalStore } from "react";
+import { DEFAULT_PREFS, type Prefs, type Stop, type Where } from "@/lib/engine";
+import type { Narration } from "@/app/api/ai/narrate/route";
+
+export type Mode = "plan" | "live";
+
+export type TripState = {
+  onboarded: boolean;
+  mode: Mode;
+  prefs: Prefs;
+  origin: Where;
+  date: string;
+  /** minutes since midnight */
+  start: number;
+  end: number;
+  stops: Stop[];
+  done: string[];
+  narration: (Narration & { key: string }) | null;
+  /** last thing LIVE changed, shown as a banner in PLAN */
+  changed: string | null;
+};
+
+const KEY = "nextstop:v1";
+export const TIMES_SQ: Where = { lat: 40.75529, lon: -73.98749, label: "Times Sq-42 St" };
+
+const initial: TripState = {
+  onboarded: false,
+  mode: "plan",
+  prefs: DEFAULT_PREFS,
+  origin: TIMES_SQ,
+  date: "",
+  start: 11 * 60,
+  end: 19 * 60,
+  stops: [],
+  done: [],
+  narration: null,
+  changed: null,
+};
+
+let state: TripState = initial;
+let loaded = false;
+const listeners = new Set<() => void>();
+
+function load() {
+  if (loaded || typeof window === "undefined") return;
+  loaded = true;
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) state = { ...initial, ...JSON.parse(raw) };
+  } catch {}
+}
+
+export function setTrip(patch: Partial<TripState> | ((s: TripState) => Partial<TripState>)) {
+  load();
+  state = { ...state, ...(typeof patch === "function" ? patch(state) : patch) };
+  try {
+    localStorage.setItem(KEY, JSON.stringify(state));
+  } catch {}
+  listeners.forEach((l) => l());
+}
+
+export const getTrip = () => (load(), state);
+
+function subscribe(l: () => void) {
+  listeners.add(l);
+  return () => listeners.delete(l);
+}
+
+export function useTrip() {
+  return useSyncExternalStore(subscribe, getTrip, () => initial);
+}

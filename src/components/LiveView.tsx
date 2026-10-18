@@ -1,0 +1,632 @@
+"use client";
+import dynamic from "next/dynamic";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { MOODS, type Mood, type Place } from "@/data/places";
+import { nearStation, placeById, suggest, travel, type Mindset, type Suggestion, type Where } from "@/lib/engine";
+import { commitLive, isToday, nextCommitment, splitByNow } from "@/lib/actions";
+import { arrivalsAt, requestLocation, useClock, useLiveTrains, useWeather, type LiveTrain } from "@/lib/hooks";
+import { useTrip } from "@/lib/store";
+import { LINE_CHIPS, directionLabel, nearestStations, routeLabel, stationById, type Leg } from "@/lib/subway";
+import { fmtDur, fmtMin, nycNow, sunsetMin } from "@/lib/time";
+import { Bullet, Chip, priceLabel, stationName } from "@/components/ui";
+
+const MapView = dynamic(() => import("@/components/MapView"), { ssr: false });
+
+type Sheet =
+  | { kind: "home" }
+  | { kind: "results"; list: Suggestion[]; idx: number; rebuild: boolean; label: string }
+  | { kind: "going"; sug: Suggestion }
+  | { kind: "train"; id: string }
+  | { kind: "station"; id: string };
+
+const LIVE_MOODS: { id: string; label: string; moods?: Mood[]; free?: boolean }[] = [
+  { id: "eat", label: "🍜 Eat", moods: ["food"] },
+  { id: "coffee", label: "☕ Coffee", moods: ["coffee"] },
+  { id: "art", label: "🎨 Art", moods: ["art"] },
+  { id: "outside", label: "🌳 Outside", moods: ["outdoors", "photo"] },
+  { id: "shop", label: "🛍 Shop", moods: ["shopping"] },
+  { id: "explore", label: "🗝 Explore", moods: ["hidden", "weird", "architecture"] },
+  { id: "free", label: "🆓 Free", free: true },
+];
+
+const MIND: { id: Mindset; label: string }[] = [
+  { id: "tired", label: "😮‍💨 I'm tired" },
+  { id: "hungry", label: "🍜 I'm hungry" },
+  { id: "indoors", label: "🏠 Something indoors" },
+  { id: "closer", label: "📍 Something closer" },
+  { id: "weird", label: "🌀 Something weird" },
+  { id: "surprise", label: "🎲 Surprise me" },
+];
+
+const SUNSET_SPOTS = ["gantry", "pier1", "little-island", "sunset-park", "domino", "ferry"];
+
+export function LiveView() {
+  const trip = useTrip();
+  const { trains, error } = useLiveTrains(true);
+  const weather = useWeather();
+  const nowMs = useClock(15_000);
+  const now = nycNow(new Date(nowMs));
+  const nowSec = Math.floor(nowMs / 1000);
+
+  const [geo, setGeo] = useState<Where | null>(null);
+  const [geoNote, setGeoNote] = useState<string | null>(null);
+  const [focusRoute, setFocusRoute] = useState<string | null>(null);
+  const [sheet, setSheet] = useState<Sheet>({ kind: "home" });
+  const [mystery, setMystery] = useState(false);
+  const [expanded, setExpanded] = useState(true);
+
+  useEffect(() => {
+    requestLocation().then((g) => {
+      if (g?.inNYC) setGeo({ lat: g.lat, lon: g.lon, label: "You" });
+      else setGeoNote(g ? "You're outside NYC — previewing from your plan's location." : null);
+    });
+  }, []);
+
+  // Where am I? Real location, else the last place in today's plan, else the trip's start.
+  const origin: Where = useMemo(() => {
+    if (geo) return geo;
+    const { past } = splitByNow(trip);
+    const last = past[past.length - 1];
+    if (last) {
+      const p = placeById.get(last.placeId)!;
+      return { lat: p.lat, lon: p.lon, label: p.name };
+    }
+    return trip.origin;
+  }, [geo, trip]);
+
+  const commitment = nextCommitment(trip);
+  const freeMin = commitment ? commitment.stop.start - now.min : Math.max(90, (isToday(trip) ? trip.end : 24 * 60) - now.min);
+  const raining = !!weather?.rainAt && new Date(weather.rainAt).getTime() - nowMs < 2 * 3600_000;
+  const sunset = sunsetMin(now.date);
+  const toSunset = sunset - now.min;
+
+  const homeStation = nearestStations(origin.lat, origin.lon, 1)[0]?.s;
+  const board = homeStation ? arrivalsAt(trains, homeStation.id, nowSec) : [];
+
+  const ask = (label: string, opts: { moods?: Mood[]; free?: boolean; mindset?: Mindset; rebuild?: boolean }) => {
+    const list = suggest({
+      origin,
+      now: now.min,
+      dow: now.dow,
+      available: Math.max(45, freeMin),
+      prefs: trip.prefs,
+      raining,
+      anchor: commitment ? { place: commitment.place, start: commitment.stop.start } : null,
+      exclude: trip.stops.map((s) => s.placeId),
+      moods: opts.moods,
+      freeOnly: opts.free,
+      mindset: opts.mindset,
+    });
+    setSheet({ kind: "results", list, idx: 0, rebuild: !!opts.rebuild, label });
+    setExpanded(true);
+  };
+
+  const trainPins = sheet.kind === "going" ? [{ id: "dest", lat: sheet.sug.place.lat, lon: sheet.sug.place.lon, label: "★", tone: "place" as const, title: sheet.sug.place.name }] : [];
+  const resultPin =
+    sheet.kind === "results" && sheet.list[sheet.idx] && !mystery
+      ? [{ id: "dest", lat: sheet.list[sheet.idx].place.lat, lon: sheet.list[sheet.idx].place.lon, label: "★", tone: "place" as const, title: sheet.list[sheet.idx].place.name }]
+      : [];
+  const commitPin = commitment ? [{ id: "commit", lat: commitment.place.lat, lon: commitment.place.lon, label: "🔒", tone: "stop" as const, title: `${fmtMin(commitment.stop.start)} · ${commitment.place.name}` }] : [];
+
+  const fitPts = useMemo<[number, number][]>(() => [[origin.lat, origin.lon]], [origin.lat, origin.lon]);
+
+  return (
+    <div className="relative flex-1 overflow-hidden">
+      <div className="absolute inset-0">
+        <MapView
+          dark
+          trains={trains}
+          focusRoute={focusRoute}
+          me={origin}
+          pins={[...commitPin, ...trainPins, ...resultPin]}
+          fit={fitPts}
+          fitKey={`${origin.lat.toFixed(3)},${origin.lon.toFixed(3)}`}
+          onTrain={(t) => {
+            setSheet({ kind: "train", id: t.id });
+            setExpanded(true);
+          }}
+          onStation={(id) => {
+            setSheet({ kind: "station", id });
+            setExpanded(true);
+          }}
+        />
+      </div>
+
+      {/* Context strip: time · weather · plans */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-[1000] p-3">
+        <div className="pointer-events-auto mx-auto max-w-xl rounded-2xl bg-night/90 px-3.5 py-2.5 text-white ring-1 ring-night-line backdrop-blur">
+          <div className="flex items-center justify-between gap-2 text-[13px]">
+            <span className="font-bold tracking-wide">
+              {["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"][now.dow]} · {fmtMin(now.min)}
+            </span>
+            <span className="text-white/70">
+              {weather?.now ? `${weather.now.temp}° ${weather.now.short.split(" then")[0]}` : "…"}
+              {" · "}
+              {error ? "⚠ trains offline" : `🚇 ${trains.length} trains live`}
+            </span>
+          </div>
+          <ContextLine raining={raining} rainAt={weather?.rainAt ?? null} toSunset={toSunset} origin={origin} nowMs={nowMs} />
+          {commitment && (
+            <div className="mt-1.5 flex items-center justify-between gap-2 border-t border-white/10 pt-1.5 text-[13px]">
+              <span className="truncate">
+                🔒 {commitment.place.name} · {fmtMin(commitment.stop.start)}
+              </span>
+              <span className="shrink-0 font-bold text-go">Free {fmtDur(freeMin)}</span>
+            </div>
+          )}
+          {geoNote && <div className="mt-1 text-[11px] text-white/50">{geoNote}</div>}
+        </div>
+        <div className="no-scrollbar pointer-events-auto mx-auto mt-2 flex max-w-xl gap-1.5 overflow-x-auto">
+          {LINE_CHIPS.map((r) => (
+            <button
+              key={r.id}
+              type="button"
+              onClick={() => setFocusRoute(focusRoute === r.id ? null : r.id)}
+              className={`shrink-0 rounded-full p-0.5 transition ${focusRoute === r.id ? "ring-2 ring-white" : focusRoute ? "opacity-40" : ""}`}
+              aria-pressed={focusRoute === r.id}
+            >
+              <Bullet route={r.id} size={26} />
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Bottom sheet */}
+      <div className="absolute inset-x-0 bottom-0 z-[1000]">
+        <div className="mx-auto max-w-xl rounded-t-[28px] bg-night text-white shadow-[0_-10px_40px_rgba(0,0,0,0.5)] ring-1 ring-night-line">
+          <button type="button" onClick={() => setExpanded(!expanded)} className="flex w-full justify-center pt-2.5 pb-1" aria-label={expanded ? "Collapse" : "Expand"}>
+            <span className="h-1.5 w-10 rounded-full bg-white/25" />
+          </button>
+          <div className={`overflow-y-auto px-4 pb-[max(16px,env(safe-area-inset-bottom))] transition-[max-height] ${expanded ? "max-h-[58vh]" : "max-h-[76px]"}`}>
+            {sheet.kind === "home" && (
+              <Home
+                board={board}
+                station={homeStation?.id}
+                hasPlan={isToday(trip) && trip.stops.length > 0}
+                mystery={mystery}
+                setMystery={setMystery}
+                onAsk={ask}
+                onStation={(id) => setSheet({ kind: "station", id })}
+              />
+            )}
+            {sheet.kind === "results" && (
+              <Results
+                sheet={sheet}
+                mystery={mystery}
+                trains={trains}
+                nowSec={nowSec}
+                commitment={commitment}
+                onBack={() => setSheet({ kind: "home" })}
+                onNext={() => setSheet({ ...sheet, idx: (sheet.idx + 1) % Math.max(1, sheet.list.length) })}
+                onGo={(sug) => {
+                  commitLive(sug, origin, sheet.rebuild);
+                  setSheet({ kind: "going", sug });
+                }}
+              />
+            )}
+            {sheet.kind === "going" && <Going sug={sheet.sug} mystery={mystery} trains={trains} nowSec={nowSec} onDone={() => setSheet({ kind: "home" })} />}
+            {sheet.kind === "train" && (
+              <TrainSheet
+                train={trains.find((t) => t.id === sheet.id)}
+                nowSec={nowSec}
+                onBack={() => setSheet({ kind: "home" })}
+                onStation={(id) => setSheet({ kind: "station", id })}
+              />
+            )}
+            {sheet.kind === "station" && (
+              <StationSheet
+                id={sheet.id}
+                trains={trains}
+                nowSec={nowSec}
+                onBack={() => setSheet({ kind: "home" })}
+                onGo={(place) => {
+                  const t = travel(origin, place);
+                  const arrive = now.min + t.min;
+                  setSheet({ kind: "results", list: [{ place, trip: t, arrive, leave: arrive + place.mins }], idx: 0, rebuild: false, label: "Take me there" });
+                }}
+              />
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ContextLine({ raining, rainAt, toSunset, origin, nowMs }: { raining: boolean; rainAt: string | null; toSunset: number; origin: Where; nowMs: number }) {
+  if (raining && rainAt) {
+    const mins = Math.round((new Date(rainAt).getTime() - nowMs) / 60_000);
+    return (
+      <div className="mt-1 text-[13px] font-semibold text-[#7cc4ff]">
+        ☔ {mins <= 5 ? "Rain now" : `Rain likely in ~${mins} min`} — picks lean indoors.
+      </div>
+    );
+  }
+  if (toSunset > 0 && toSunset <= 100) {
+    const spot = SUNSET_SPOTS.map((id) => placeById.get(id)!)
+      .map((p) => ({ p, m: travel(origin, p).min }))
+      .sort((a, b) => a.m - b.m)[0];
+    return (
+      <div className="mt-1 text-[13px] font-semibold text-[#ffb46b]">
+        🌇 Sunset in {toSunset} min{spot && spot.m < toSunset ? ` — ${spot.p.name} is ${spot.m} min away.` : "."}
+      </div>
+    );
+  }
+  return null;
+}
+
+function Home({
+  board,
+  station,
+  hasPlan,
+  mystery,
+  setMystery,
+  onAsk,
+  onStation,
+}: {
+  board: ReturnType<typeof arrivalsAt>;
+  station?: string;
+  hasPlan: boolean;
+  mystery: boolean;
+  setMystery: (b: boolean) => void;
+  onAsk: (label: string, o: { moods?: Mood[]; free?: boolean; mindset?: Mindset; rebuild?: boolean }) => void;
+  onStation: (id: string) => void;
+}) {
+  return (
+    <div className="space-y-4 pb-2">
+      <button
+        type="button"
+        onClick={() => onAsk("Take me somewhere", { mindset: "surprise" })}
+        className="pulse-go w-full rounded-3xl bg-go px-5 py-4 text-left"
+      >
+        <div className="text-[11px] font-bold tracking-[0.14em] text-white/80 uppercase">Surprise me</div>
+        <div className="text-[22px] leading-tight font-bold">TAKE ME SOMEWHERE →</div>
+      </button>
+      <label className="flex items-center justify-between rounded-2xl bg-night-2 px-3.5 py-2.5 text-sm ring-1 ring-night-line">
+        <span>
+          🕵️ <b>Mystery mode</b> <span className="text-white/60">— don&apos;t reveal where</span>
+        </span>
+        <input type="checkbox" checked={mystery} onChange={(e) => setMystery(e.target.checked)} className="h-5 w-5 accent-[#00a65a]" />
+      </label>
+
+      <div>
+        <div className="mb-2 text-[11px] font-bold tracking-[0.14em] text-white/50 uppercase">What do you feel like?</div>
+        <div className="flex flex-wrap gap-2">
+          {LIVE_MOODS.map((m) => (
+            <Chip key={m.id} dark onClick={() => onAsk(m.label, { moods: m.moods, free: m.free })}>
+              {m.label}
+            </Chip>
+          ))}
+        </div>
+      </div>
+
+      {hasPlan && (
+        <div className="rounded-3xl bg-night-2 p-3.5 ring-1 ring-night-line">
+          <div className="text-[11px] font-bold tracking-[0.14em] text-warn uppercase">Change my mind</div>
+          <p className="mt-0.5 mb-2.5 text-[13px] text-white/60">Rebuilds only the rest of your day. Must-dos stay protected.</p>
+          <div className="flex flex-wrap gap-2">
+            {MIND.map((m) => (
+              <Chip key={m.id} dark onClick={() => onAsk(m.label, { mindset: m.id, rebuild: true })}>
+                {m.label}
+              </Chip>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {station && (
+        <button type="button" onClick={() => onStation(station)} className="block w-full rounded-3xl bg-night-2 p-3.5 text-left ring-1 ring-night-line">
+          <div className="mb-2 flex items-center justify-between">
+            <div className="text-[15px] font-bold">{stationName(station)}</div>
+            <div className="text-[11px] font-bold tracking-[0.14em] text-white/50 uppercase">Nearest · live</div>
+          </div>
+          <Board rows={board.slice(0, 5)} />
+        </button>
+      )}
+    </div>
+  );
+}
+
+function Board({ rows }: { rows: ReturnType<typeof arrivalsAt> }) {
+  if (!rows.length) return <div className="text-sm text-white/50">No live arrivals right now.</div>;
+  return (
+    <div className="space-y-1.5">
+      {rows.map((r) => (
+        <div key={r.route + r.dir} className="flex items-center gap-2.5">
+          <Bullet route={r.route} size={22} />
+          <span className="min-w-0 flex-1 truncate text-sm text-white/75">{directionLabel(r.route, r.dir)}</span>
+          <span className="text-sm font-bold tabular-nums">{r.mins.map((m) => (m === 0 ? "now" : `${m}`)).join(", ")}</span>
+          <span className="text-xs text-white/50">min</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** The live next train for the first ride of a trip. */
+function liveBoarding(sug: Suggestion, trains: LiveTrain[], nowSec: number) {
+  const ride = sug.trip.legs.find((l): l is Extract<Leg, { kind: "ride" }> => l.kind === "ride");
+  if (!ride) return null;
+  const ready = nowSec + sug.trip.walkStartMin * 60;
+  let best: number | null = null;
+  for (const t of trains) {
+    if (t.route !== ride.route || t.dir !== ride.dir) continue;
+    const u = t.upcoming.find((u) => u.stop === ride.from);
+    if (u && u.t >= ready - 30 && (best === null || u.t < best)) best = u.t;
+  }
+  return { ride, mins: best === null ? null : Math.max(0, Math.round((best - nowSec) / 60)) };
+}
+
+function Steps({ sug, trains, nowSec, mystery }: { sug: Suggestion; trains: LiveTrain[]; nowSec: number; mystery: boolean }) {
+  const board = liveBoarding(sug, trains, nowSec);
+  const rides = sug.trip.legs.filter((l): l is Extract<Leg, { kind: "ride" }> => l.kind === "ride");
+  if (sug.trip.walkOnly) return <div className="text-[15px]">🚶 It&apos;s a {sug.trip.min}-minute walk. No train needed.</div>;
+  return (
+    <ol className="space-y-2.5 text-[15px]">
+      {sug.trip.walkStartMin > 1 && <li className="text-white/70">🚶 Walk {sug.trip.walkStartMin} min to {stationName(rides[0].from)}</li>}
+      {rides.map((l, i) => (
+        <li key={i} className="flex items-start gap-2.5">
+          <Bullet route={l.route} size={26} />
+          <div className="min-w-0">
+            <div className="font-semibold">
+              {i === 0 ? "Take" : "Switch to"} the {routeLabel(l.route)}
+              <span className="font-normal text-white/60"> · {directionLabel(l.route, l.dir)}</span>
+            </div>
+            <div className="text-sm text-white/65">
+              {i === 0 && board?.mins != null ? (
+                <span className="font-bold text-go">Arriving in {board.mins === 0 ? "<1" : board.mins} min · </span>
+              ) : null}
+              Ride {l.stops} stop{l.stops > 1 ? "s" : ""} → get off at <b className="text-white">{stationName(l.to)}</b>
+            </div>
+          </div>
+        </li>
+      ))}
+      {sug.trip.walkEndMin > 0 && (
+        <li className="text-white/70">🚶 Walk {sug.trip.walkEndMin} min {mystery ? "— we'll tell you when you get there." : `to ${sug.place.name}`}</li>
+      )}
+    </ol>
+  );
+}
+
+function Results({
+  sheet,
+  mystery,
+  trains,
+  nowSec,
+  commitment,
+  onBack,
+  onNext,
+  onGo,
+}: {
+  sheet: Extract<Sheet, { kind: "results" }>;
+  mystery: boolean;
+  trains: LiveTrain[];
+  nowSec: number;
+  commitment: ReturnType<typeof nextCommitment>;
+  onBack: () => void;
+  onNext: () => void;
+  onGo: (s: Suggestion) => void;
+}) {
+  const sug = sheet.list[sheet.idx];
+  const pitch = useLivePitch(mystery ? null : sug, trains, nowSec);
+  if (!sug) {
+    return (
+      <div className="space-y-3 pb-3">
+        <BackRow onBack={onBack} label={sheet.label} />
+        <p className="text-[15px] text-white/75">Nothing fits right now — everything good is closed or too far to make it back in time. Try another mood.</p>
+      </div>
+    );
+  }
+  const p = sug.place;
+  return (
+    <div className="rise space-y-4 pb-3" key={p.id}>
+      <BackRow onBack={onBack} label={sheet.label} extra={sheet.list.length > 1 ? `${sheet.idx + 1}/${sheet.list.length}` : undefined} />
+      <div>
+        <div className="text-[11px] font-bold tracking-[0.14em] text-go uppercase">Let&apos;s go</div>
+        {mystery ? (
+          <h2 className="text-[26px] leading-tight font-bold">Somewhere {sug.trip.min} min away. 🕵️</h2>
+        ) : (
+          <>
+            <h2 className="text-[26px] leading-tight font-bold">{p.name}</h2>
+            <div className="text-sm text-white/60">
+              {p.hood} · {priceLabel(p.price)} · ~{fmtDur(sug.leave - sug.arrive)} there
+            </div>
+            <p className="mt-2 text-[15px] leading-snug">{pitch ?? p.blurb}</p>
+          </>
+        )}
+      </div>
+      <div className="rounded-3xl bg-night-2 p-3.5 ring-1 ring-night-line">
+        <Steps sug={sug} trains={trains} nowSec={nowSec} mystery={mystery} />
+      </div>
+      {commitment && sug.backBy != null && (
+        <div className="rounded-2xl bg-go/15 px-3.5 py-2.5 text-[14px] leading-snug ring-1 ring-go/40">
+          🔒 Leave by <b>{fmtMin(sug.backBy)}</b> and you&apos;ll still make {commitment.place.name} at <b>{fmtMin(commitment.stop.start)}</b> ✓
+          <span className="text-white/60"> ({travel(p, commitment.place).min} min trip)</span>
+        </div>
+      )}
+      {!mystery && (
+        <p className="text-[13px] leading-snug text-white/60">
+          <b className="text-white/85">Local tip:</b> {p.tip}
+        </p>
+      )}
+      <div className="flex gap-2">
+        {sheet.list.length > 1 && (
+          <button type="button" onClick={onNext} className="flex-1 rounded-full bg-night-2 py-3.5 text-[15px] font-bold ring-1 ring-night-line">
+            Another
+          </button>
+        )}
+        <button type="button" onClick={() => onGo(sug)} className="flex-[2] rounded-full bg-go py-3.5 text-[15px] font-bold">
+          GO →
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function Going({ sug, mystery, trains, nowSec, onDone }: { sug: Suggestion; mystery: boolean; trains: LiveTrain[]; nowSec: number; onDone: () => void }) {
+  const [reveal, setReveal] = useState(!mystery);
+  return (
+    <div className="rise space-y-4 pb-3">
+      <div>
+        <div className="text-[11px] font-bold tracking-[0.14em] text-go uppercase">You&apos;re going · added to your plan</div>
+        <h2 className="text-[26px] leading-tight font-bold">{reveal ? sug.place.name : "Destination: classified 🕵️"}</h2>
+        <div className="text-sm text-white/60">Arrive around {fmtMin(sug.arrive)}</div>
+      </div>
+      <div className="rounded-3xl bg-night-2 p-3.5 ring-1 ring-night-line">
+        <Steps sug={sug} trains={trains} nowSec={nowSec} mystery={!reveal} />
+      </div>
+      {reveal ? (
+        <p className="text-[13px] leading-snug text-white/60">
+          <b className="text-white/85">When you get there:</b> {sug.place.tip}
+        </p>
+      ) : (
+        <button type="button" onClick={() => setReveal(true)} className="w-full rounded-full bg-night-2 py-3 text-sm font-semibold ring-1 ring-night-line">
+          I&apos;m here — reveal it
+        </button>
+      )}
+      <button type="button" onClick={onDone} className="w-full rounded-full bg-white py-3.5 text-[15px] font-bold text-black">
+        Done
+      </button>
+    </div>
+  );
+}
+
+function TrainSheet({ train, nowSec, onBack, onStation }: { train?: LiveTrain; nowSec: number; onBack: () => void; onStation: (id: string) => void }) {
+  const trip = useTrip();
+  if (!train) {
+    return (
+      <div className="space-y-3 pb-3">
+        <BackRow onBack={onBack} label="Train" />
+        <p className="text-white/70">This train just left the feed.</p>
+      </div>
+    );
+  }
+  const stops = train.upcoming.filter((u) => u.t >= nowSec - 20).slice(0, 10);
+  const scored = stops.map((u) => {
+    const s = stationById.get(u.stop);
+    const near = s ? nearStation(s.lat, s.lon, trip.prefs).slice(0, 3) : [];
+    const score = near.reduce((n, p) => n + p.moods.filter((m) => trip.prefs.moods.includes(m)).length, 0);
+    return { ...u, near, score };
+  });
+  const bestIdx = scored.reduce((b, x, i) => (x.score > (scored[b]?.score ?? -1) ? i : b), 0);
+  return (
+    <div className="space-y-3 pb-3">
+      <BackRow onBack={onBack} label="Live train" />
+      <div className="flex items-center gap-3">
+        <Bullet route={train.route} size={40} />
+        <div>
+          <div className="text-[20px] leading-tight font-bold">{directionLabel(train.route, train.dir)}</div>
+          <div className="text-sm text-white/60">What&apos;s worth getting off for?</div>
+        </div>
+      </div>
+      <ol className="relative space-y-1 border-l-2 pl-4" style={{ borderColor: "rgba(255,255,255,.15)" }}>
+        {scored.map((u, i) => {
+          const mins = Math.max(0, Math.round((u.t - nowSec) / 60));
+          const best = i === bestIdx && u.score > 0;
+          return (
+            <li key={u.stop + u.t}>
+              <button type="button" onClick={() => onStation(u.stop)} className={`w-full rounded-2xl px-3 py-2 text-left ${best ? "bg-go/15 ring-1 ring-go/50" : "hover:bg-white/5"}`}>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="truncate font-semibold">{stationName(u.stop)}</span>
+                  <span className="shrink-0 text-sm font-bold tabular-nums">{mins === 0 ? "now" : `${mins} min`}</span>
+                </div>
+                {u.near.length > 0 && (
+                  <div className="mt-0.5 truncate text-[13px] text-white/60">
+                    {u.near.map((p) => `${MOODS.find((m) => m.id === p.moods[0])?.emoji} ${p.name}`).join(" · ")}
+                  </div>
+                )}
+                {best && <div className="mt-1 text-[11px] font-bold tracking-[0.14em] text-go uppercase">Get off here →</div>}
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  );
+}
+
+function StationSheet({ id, trains, nowSec, onBack, onGo }: { id: string; trains: LiveTrain[]; nowSec: number; onBack: () => void; onGo: (p: Place) => void }) {
+  const trip = useTrip();
+  const s = stationById.get(id);
+  if (!s) return null;
+  const rows = arrivalsAt(trains, id, nowSec);
+  const near = nearStation(s.lat, s.lon, trip.prefs, 900).slice(0, 5);
+  return (
+    <div className="space-y-4 pb-3">
+      <BackRow onBack={onBack} label="Station" />
+      <div>
+        <h2 className="text-[24px] leading-tight font-bold">{s.name}</h2>
+        <div className="mt-1 flex gap-1">
+          {s.routes.map((r) => (
+            <Bullet key={r} route={r} size={20} />
+          ))}
+        </div>
+      </div>
+      <div className="rounded-3xl bg-night-2 p-3.5 ring-1 ring-night-line">
+        <Board rows={rows.slice(0, 6)} />
+      </div>
+      {near.length > 0 && (
+        <div>
+          <div className="mb-2 text-[11px] font-bold tracking-[0.14em] text-white/50 uppercase">Worth getting off for</div>
+          <div className="space-y-2">
+            {near.map((p) => (
+              <div key={p.id} className="flex items-center gap-3 rounded-2xl bg-night-2 p-3 ring-1 ring-night-line">
+                <div className="min-w-0 flex-1">
+                  <div className="truncate font-semibold">{p.name}</div>
+                  <div className="truncate text-[13px] text-white/60">{p.blurb}</div>
+                </div>
+                <button type="button" onClick={() => onGo(p)} className="shrink-0 rounded-full bg-go px-3 py-1.5 text-sm font-bold">
+                  Go
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function BackRow({ onBack, label, extra }: { onBack: () => void; label: string; extra?: string }) {
+  return (
+    <div className="flex items-center justify-between text-sm">
+      <button type="button" onClick={onBack} className="font-semibold text-white/70">
+        ← Back
+      </button>
+      <span className="text-[11px] font-bold tracking-[0.14em] text-white/50 uppercase">
+        {label}
+        {extra ? ` · ${extra}` : ""}
+      </span>
+    </div>
+  );
+}
+
+/** One-line Claude pitch for the current suggestion (falls back silently). */
+function useLivePitch(sug: Suggestion | null | undefined, trains: LiveTrain[], nowSec: number) {
+  const [pitch, setPitch] = useState<{ id: string; text: string } | null>(null);
+  const reqFor = useRef<string | null>(null);
+  const id = sug?.place.id ?? null;
+  useEffect(() => {
+    if (!sug || reqFor.current === sug.place.id) return;
+    reqFor.current = sug.place.id;
+    const board = liveBoarding(sug, trains, nowSec);
+    const how = sug.trip.walkOnly
+      ? `${sug.trip.min} min walk`
+      : `${board?.ride.route} train${board?.mins != null ? ` arriving in ${board.mins} min` : ""}, ${sug.trip.min} min door to door`;
+    fetch("/api/ai/narrate", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        kind: "live",
+        context: `It's ${fmtMin(nycNow().min)}.`,
+        stops: [{ name: sug.place.name, hood: sug.place.hood, tip: sug.place.tip, how }],
+      }),
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((n) => n && setPitch({ id: sug.place.id, text: n.lines?.[0] ?? n.intro }))
+      .catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id]);
+  return pitch && pitch.id === id ? pitch.text : null;
+}
+

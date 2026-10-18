@@ -1,26 +1,121 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --paper: #f6f4ef;
+  --ink: #111111;
+  --muted: #6b6b6b;
+  --line: #e2ded5;
+  --night: #0b0c0f;
+  --night-2: #16181d;
+  --night-line: #2a2d34;
+  --go: #00a65a;
+  --warn: #ff6319;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-night: var(--night);
+  --color-night-2: var(--night-2);
+  --color-night-line: var(--night-line);
+  --color-go: var(--go);
+  --color-warn: var(--warn);
+  --font-sans: "Helvetica Neue", Helvetica, Arial, var(--font-geist-sans), sans-serif;
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html,
+body {
+  background: var(--paper);
+  color: var(--ink);
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+body[data-mode="live"] {
+  background: var(--night);
+  color: #fff;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+/* Subway-sign header: black band with the thin white rule */
+.sign {
+  background: #111;
+  color: #fff;
+  box-shadow: inset 0 3px 0 0 #111, inset 0 4px 0 0 rgba(255, 255, 255, 0.85);
+}
+
+/* Leaflet */
+.leaflet-container {
+  font-family: inherit;
+  background: #e9e6df;
+}
+.leaflet-container.dark {
+  background: #0d0f13;
+}
+.train-icon,
+.pin-icon,
+.me-icon {
+  background: transparent;
+  border: 0;
+}
+.train-dot {
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  font-weight: 700;
+  line-height: 1;
+  border: 1.5px solid rgba(0, 0, 0, 0.55);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.08), 0 0 10px rgba(0, 0, 0, 0.4);
+  transition: transform 0.2s;
+}
+.train-dot:hover {
+  transform: scale(1.25);
+}
+.me-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: #2f80ff;
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 6px rgba(47, 128, 255, 0.25);
+}
+.leaflet-control-attribution {
+  font-size: 9px !important;
+  opacity: 0.7;
+}
+
+@keyframes pulse-go {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(0, 166, 90, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 0 10px rgba(0, 166, 90, 0);
+  }
+}
+.pulse-go {
+  animation: pulse-go 2s infinite;
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(12px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+.rise {
+  animation: rise 0.35s ease-out both;
 }

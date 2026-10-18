@@ -1,0 +1,251 @@
+import data from "@/data/subway.json";
+
+export type Route = { id: string; name: string; color: string; text: string };
+export type Station = { id: string; name: string; lat: number; lon: number; routes: string[] };
+export type Dir = "N" | "S";
+
+export const ROUTES = data.routes as Route[];
+export const STATIONS = data.stations as Station[];
+export const SHAPES = data.shapes as unknown as Record<string, [number, number][]>;
+const PATTERNS = data.patterns as Record<string, string[]>;
+const EDGES = data.edges as unknown as [string, Dir, string, string, number][];
+const TRANSFERS = data.transfers as unknown as [string, string, number][];
+
+export const routeById = new Map(ROUTES.map((r) => [r.id, r]));
+export const stationById = new Map(STATIONS.map((s) => [s.id, s]));
+
+/** Line chips shown in the UI, one per service (shuttles grouped as S). */
+export const LINE_CHIPS = ROUTES.filter((r) => !["FS", "H", "SI"].includes(r.id));
+
+export const routeLabel = (id: string) => (["GS", "FS", "H"].includes(id) ? "S" : id === "SI" ? "SIR" : id);
+
+// ── geometry
+export function meters(aLat: number, aLon: number, bLat: number, bLon: number) {
+  const R = 6371000;
+  const dLat = ((bLat - aLat) * Math.PI) / 180;
+  const dLon = ((bLon - aLon) * Math.PI) / 180;
+  const x =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos((aLat * Math.PI) / 180) * Math.cos((bLat * Math.PI) / 180) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(x));
+}
+/** Walking minutes, with a 1.3 Manhattan-grid detour factor at ~80 m/min. */
+export const walkMin = (m: number) => Math.max(1, Math.round((m * 1.3) / 80));
+
+export function nearestStations(lat: number, lon: number, n = 3, maxM = 1600) {
+  return STATIONS.map((s) => ({ s, m: meters(lat, lon, s.lat, s.lon) }))
+    .filter((x) => x.m <= maxM)
+    .sort((a, b) => a.m - b.m)
+    .slice(0, n);
+}
+
+// ── headsigns & previous stops (for live train position interpolation)
+export function terminalName(route: string, dir: Dir) {
+  const p = PATTERNS[`${route}|${dir}`];
+  return p ? stationById.get(p[p.length - 1])?.name ?? "" : "";
+}
+
+// Lines where N/S doesn't read as uptown/downtown to a rider
+const CROSSTOWN = new Set(["L", "G", "7", "J", "Z", "GS", "FS", "H", "SI"]);
+
+/** Rider-facing direction, e.g. "Downtown · to Whitehall St" or "to Flushing-Main St". */
+export function directionLabel(route: string, dir: Dir) {
+  const t = terminalName(route, dir);
+  if (CROSSTOWN.has(route)) return t ? `to ${t}` : dir === "N" ? "Northbound" : "Southbound";
+  return `${dir === "N" ? "Uptown" : "Downtown"}${t ? ` · to ${t}` : ""}`;
+}
+
+const prevMap = new Map<string, { from: string; sec: number }>();
+const nextMap = new Map<string, { to: string; sec: number }>();
+for (const [route, dir, from, to, sec] of EDGES) {
+  const pk = `${route}|${dir}|${to}`;
+  if (!prevMap.has(pk) || prevMap.get(pk)!.sec > sec) prevMap.set(pk, { from, sec });
+  const nk = `${route}|${dir}|${from}`;
+  if (!nextMap.has(nk) || nextMap.get(nk)!.sec > sec) nextMap.set(nk, { to, sec });
+}
+export const prevStop = (route: string, dir: Dir, station: string) => prevMap.get(`${route}|${dir}|${station}`);
+
+/** Stations along a route pattern starting after `from`, in travel order. */
+export function stopsAfter(route: string, dir: Dir, from: string, count = 10) {
+  const out: { id: string; sec: number }[] = [];
+  let cur = from, t = 0;
+  for (let i = 0; i < count; i++) {
+    const n = nextMap.get(`${route}|${dir}|${cur}`);
+    if (!n) break;
+    t += n.sec;
+    out.push({ id: n.to, sec: t });
+    cur = n.to;
+  }
+  return out;
+}
+
+// ── routing graph: nodes are station|route, plus station|walk for transfers
+type Adj = { to: string; route: string | null; dir: Dir | null; sec: number }[];
+const graph = new Map<string, Adj>();
+const add = (from: string, e: Adj[number]) => {
+  let l = graph.get(from);
+  if (!l) graph.set(from, (l = []));
+  l.push(e);
+};
+for (const [route, dir, from, to, sec] of EDGES) add(from, { to, route, dir, sec });
+for (const [a, b, sec] of TRANSFERS) add(a, { to: b, route: null, dir: null, sec });
+
+export type Leg =
+  | { kind: "ride"; route: string; dir: Dir; from: string; to: string; stops: number; sec: number }
+  | { kind: "transfer"; from: string; to: string; sec: number };
+
+export type Path = { sec: number; legs: Leg[] };
+
+const BOARD_WAIT = 240; // avg wait when boarding / switching lines
+const TRANSFER_EXTRA = 60;
+
+class Heap {
+  a: [number, string][] = [];
+  push(x: [number, string]) {
+    const a = this.a;
+    a.push(x);
+    let i = a.length - 1;
+    while (i > 0) {
+      const p = (i - 1) >> 1;
+      if (a[p][0] <= a[i][0]) break;
+      [a[p], a[i]] = [a[i], a[p]];
+      i = p;
+    }
+  }
+  pop() {
+    const a = this.a;
+    const top = a[0];
+    const last = a.pop()!;
+    if (a.length) {
+      a[0] = last;
+      let i = 0;
+      for (;;) {
+        const l = 2 * i + 1, r = l + 1;
+        let m = i;
+        if (l < a.length && a[l][0] < a[m][0]) m = l;
+        if (r < a.length && a[r][0] < a[m][0]) m = r;
+        if (m === i) break;
+        [a[m], a[i]] = [a[i], a[m]];
+        i = m;
+      }
+    }
+    return top;
+  }
+  get size() {
+    return this.a.length;
+  }
+}
+
+type Prev = { node: string; route: string | null; dir: Dir | null; sec: number };
+
+/**
+ * Multi-source Dijkstra over (station, current line). Origins carry an initial
+ * cost (walking time). Returns best seconds to every station plus a path builder.
+ */
+export function shortestFrom(origins: { station: string; sec: number }[]) {
+  const dist = new Map<string, number>();
+  const prev = new Map<string, Prev | null>();
+  const h = new Heap();
+  for (const o of origins) {
+    const k = `${o.station}|`;
+    if ((dist.get(k) ?? Infinity) > o.sec) {
+      dist.set(k, o.sec);
+      prev.set(k, null);
+      h.push([o.sec, k]);
+    }
+  }
+  const best = new Map<string, { sec: number; node: string }>();
+  while (h.size) {
+    const [d, k] = h.pop();
+    if (d > (dist.get(k) ?? Infinity)) continue;
+    const [st, cur] = k.split("|");
+    if (!best.has(st) || best.get(st)!.sec > d) best.set(st, { sec: d, node: k });
+    for (const e of graph.get(st) ?? []) {
+      let nk: string, nd: number;
+      if (e.route === null) {
+        nk = `${e.to}|`;
+        nd = d + e.sec + TRANSFER_EXTRA;
+      } else {
+        nk = `${e.to}|${e.route}`;
+        nd = d + e.sec + (cur === e.route ? 0 : BOARD_WAIT);
+      }
+      if (nd < (dist.get(nk) ?? Infinity)) {
+        dist.set(nk, nd);
+        prev.set(nk, { node: k, route: e.route, dir: e.dir, sec: e.sec });
+        h.push([nd, nk]);
+      }
+    }
+  }
+
+  function pathTo(station: string): Path | null {
+    const b = best.get(station);
+    if (!b) return null;
+    const steps: { from: string; to: string; route: string | null; dir: Dir | null; sec: number }[] = [];
+    let k = b.node;
+    while (prev.get(k)) {
+      const p = prev.get(k)!;
+      steps.push({ from: p.node.split("|")[0], to: k.split("|")[0], route: p.route, dir: p.dir, sec: p.sec });
+      k = p.node;
+    }
+    steps.reverse();
+    const legs: Leg[] = [];
+    for (const s of steps) {
+      const last = legs[legs.length - 1];
+      if (s.route === null) {
+        legs.push({ kind: "transfer", from: s.from, to: s.to, sec: s.sec });
+      } else if (last && last.kind === "ride" && last.route === s.route && last.dir === s.dir) {
+        last.to = s.to;
+        last.stops += 1;
+        last.sec += s.sec;
+      } else {
+        legs.push({ kind: "ride", route: s.route, dir: s.dir!, from: s.from, to: s.to, stops: 1, sec: s.sec });
+      }
+    }
+    return { sec: b.sec, legs };
+  }
+
+  return { best, pathTo };
+}
+
+export type Trip = {
+  /** total door-to-door minutes */
+  min: number;
+  walkOnly: boolean;
+  walkStartMin: number;
+  walkEndMin: number;
+  board?: Station;
+  alight?: Station;
+  legs: Leg[];
+};
+
+/** Door-to-door estimate between two coordinates using walking + subway. */
+export function planTrip(from: { lat: number; lon: number }, to: { lat: number; lon: number }): Trip {
+  const direct = meters(from.lat, from.lon, to.lat, to.lon);
+  const walkDirect = walkMin(direct);
+  const origins = nearestStations(from.lat, from.lon, 4).map(({ s, m }) => ({ station: s.id, sec: walkMin(m) * 60 }));
+  const dests = nearestStations(to.lat, to.lon, 4);
+  let bestTrip: Trip = { min: walkDirect, walkOnly: true, walkStartMin: walkDirect, walkEndMin: 0, legs: [] };
+  if (walkDirect <= 12 || !origins.length || !dests.length) return bestTrip;
+  const sp = shortestFrom(origins);
+  for (const { s, m } of dests) {
+    const p = sp.pathTo(s.id);
+    if (!p || !p.legs.some((l) => l.kind === "ride")) continue;
+    const endWalk = walkMin(m);
+    const total = Math.round(p.sec / 60) + endWalk;
+    if (total < bestTrip.min) {
+      const firstRide = p.legs.find((l) => l.kind === "ride")!;
+      const lastRide = [...p.legs].reverse().find((l) => l.kind === "ride")!;
+      const startStation = stationById.get(firstRide.from)!;
+      bestTrip = {
+        min: total,
+        walkOnly: false,
+        walkStartMin: walkMin(meters(from.lat, from.lon, startStation.lat, startStation.lon)),
+        walkEndMin: endWalk,
+        board: startStation,
+        alight: stationById.get(lastRide.to),
+        legs: p.legs,
+      };
+    }
+  }
+  return bestTrip;
+}

@@ -1,0 +1,37 @@
+import { askJSON } from "@/lib/claude";
+
+type Body = {
+  kind: "plan" | "live";
+  context: string;
+  stops: { name: string; hood: string; time?: string; tip: string; how?: string }[];
+};
+export type Narration = { title: string; intro: string; lines: string[] };
+
+const schema = {
+  type: "object",
+  properties: {
+    title: { type: "string", description: "3-6 word title for this outing" },
+    intro: { type: "string", description: "One or two sentences setting it up, mention timing/weather if relevant" },
+    lines: { type: "array", items: { type: "string" }, description: "One short line per stop, same order, max 18 words each" },
+  },
+  required: ["title", "intro", "lines"],
+  additionalProperties: false,
+};
+
+export async function POST(request: Request) {
+  const body = (await request.json()) as Body;
+  if (!body?.stops?.length || body.stops.length > 10) return Response.json({ error: "bad request" }, { status: 400 });
+  const stops = body.stops
+    .map((s, i) => `${i + 1}. ${s.time ? `${s.time} — ` : ""}${s.name} (${s.hood})${s.how ? ` · getting there: ${s.how}` : ""}\n   local tip: ${s.tip}`)
+    .join("\n");
+  const prompt =
+    body.kind === "live"
+      ? `The user is in NYC right now and tapped "Take me somewhere". Context: ${body.context}\nThe app picked:\n${stops}\nWrite a title, an intro that sells going right now (reference the train if given), and one line for the stop that makes them want to go.`
+      : `The user planned a day in NYC. Context: ${body.context}\nItinerary:\n${stops}\nWrite a title for the day, a short intro, and one line per stop (why it's good at that moment / what to do there).`;
+  try {
+    const out = await askJSON<Narration>(prompt.slice(0, 6000), schema, 1500);
+    return Response.json(out);
+  } catch {
+    return Response.json({ error: "ai unavailable" }, { status: 503 });
+  }
+}
