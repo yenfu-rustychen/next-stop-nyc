@@ -1,0 +1,1038 @@
+[
+ {
+  "id": "tkts-times-square",
+  "name": "TKTS Times Square",
+  "hood": "Theater District",
+  "lat": 40.7591,
+  "lon": -73.9849,
+  "moods": [
+   "shows",
+   "iconic",
+   "photo"
+  ],
+  "tags": [
+   "broadway"
+  ],
+  "price": 2,
+  "indoor": false,
+  "mins": 45,
+  "week": [
+   [
+    11,
+    20
+   ],
+   [
+    15,
+    20
+   ],
+   [
+    15,
+    20
+   ],
+   [
+    11,
+    20
+   ],
+   [
+    11,
+    20
+   ],
+   [
+    15,
+    20
+   ],
+   [
+    11,
+    20
+   ]
+  ],
+  "blurb": "TDF's discount booth under the red glass steps sells same-day Broadway seats, often 20 to 50 percent off.",
+  "tip": "Check the TKTS app before you queue to see what's on the board; buy here once and the 7-Day Fast Pass lets you skip the line on a return trip. For the biggest hits, enter the show's own lottery or TodayTix rush instead. Times Sq-42 St or 49 St (N/R/W).",
+  "source": "https://www.tdf.org/nyc/8/Locations--Hours--TKTS-Discount-Broadway-Ticket-Booths.",
+  "audience": "visitor",
+  "theater": "TKTS Times Square (Father Duffy Square)"
+ },
+ {
+  "id": "hamilton",
+  "name": "Hamilton",
+  "hood": "Theater District",
+  "lat": 40.759,
+  "lon": -73.9867,
+  "moods": [
+   "shows",
+   "iconic",
+   "night"
+  ],
+  "tags": [
+   "broadway"
+  ],
+  "price": 3,
+  "indoor": true,
+  "mins": 165,
+  "week": [
+   [
+    19,
+    19.25
+   ],
+   null,
+   [
+    19,
+    19.25
+   ],
+   [
+    19,
+    19.25
+   ],
+   [
+    19,
+    19.25
+   ],
+   [
+    19,
+    19.25
+   ],
+   [
+    19,
+    19.25
+   ]
+  ],
+  "blurb": "Lin-Manuel Miranda's hip-hop telling of Alexander Hamilton's life, still in the theater where it opened in 2015.",
+  "tip": "Enter the weekly $10 lottery in the Hamilton app. Matinees Wed, Sat & Sun 1pm. 49 St (N/R/W) or 50 St (C/E).",
+  "source": "https://www.broadway.com/shows/hamilton-broadway/schedule/",
+  "audience": "both",
+  "theater": "Richard Rodgers Theatre"
+ },
+ {
+  "id": "wicked",
+  "name": "Wicked",
+  "hood": "Theater District",
+  "lat": 40.7624,
+  "lon": -73.9852,
+  "moods": [
+   "shows",
+   "iconic",
+   "kids",
+   "night"
+  ],
+  "tags": [
+   "broadway"
+  ],
+  "price": 3,
+  "indoor": true,
+  "mins": 165,
+  "week": [
+   [
+    19,
+    19.25
+   ],
+   null,
+   [
+    19,
+    19.25
+   ],
+   [
+    19,
+    19.25
+   ],
+   [
+    19,
+    19.25
+   ],
+   [
+    19,
+    19.25
+   ],
+   [
+    20,
+    20.25
+   ]
+  ],
+  "blurb": "The untold backstory of Oz's two witches, at the Gershwin since 2003, with the dragon perched over the stage.",
+  "tip": "Broadway Direct runs a digital lottery. Matinees Sat & Sun 2pm. 50 St (1) or 50 St (C/E).",
+  "source": "https://www.broadway.com/shows/wicked/schedule/",
+  "audience": "visitor",
+  "theater": "Gershwin Theatre"
+ },
+ {
+  "id": "the-lion-king",
+  "name": "The Lion King",
+  "hood": "Theater District",
+  "lat": 40.7581,
+  "lon": -73.9862,
+  "moods": [
+   "shows",
+   "iconic",
+   "kids"
+  ],
+  "tags": [
+   "broadway"
+  ],
+  "price": 3,
+  "indoor": true,
+  "mins": 150,
+  "week": [
+   [
+    18.5,
+    18.75
+   ],
+   null,
+   [
+    19,
+    19.25
+   ],
+   [
+    19,
+    19.25
+   ],
+   [
+    19,
+    19.25
+   ],
+   [
+    19,
+    19.25
+   ],
+   [
+    19.5,
+    19.75
+   ]
+  ],
+  "blurb": "Julie Taymor's masks and puppets turn the cartoon into something a screen can't do; the opening number lands even on cynics.",
+  "tip": "Broadway Direct runs a digital lottery. Matinees Sat 2pm and Sun 1pm. Times Sq-42 St, then enter on 45th St.",
+  "source": "https://www.broadway.com/shows/the-lion-king/schedule/",
+  "audience": "visitor",
+  "theater": "Minskoff Theatre"
+ },
+ {
+  "id": "chicago-musical",
+  "name": "Chicago",
+  "hood": "Theater District",
+  "lat": 40.7612,
+  "lon": -73.985,
+  "moods": [
+   "shows",
+   "iconic",
+   "night"
+  ],
+  "tags": [
+   "broadway"
+  ],
+  "price": 3,
+  "indoor": true,
+  "mins": 150,
+  "week": [
+   [
+    19,
+    19.25
+   ],
+   [
+    19,
+    19.25
+   ],
+   [
+    19,
+    19.25
+   ],
+   null,
+   [
+    19,
+    19.25
+   ],
+   [
+    20,
+    20.25
+   ],
+   [
+    20,
+    20.25
+   ]
+  ],
+  "blurb": "Kander and Ebb's bone-dry vaudeville about murder and celebrity, the longest-running American musical on Broadway.",
+  "tip": "One of the few shows that plays Monday nights and is often on the TKTS board. Matinees Sat 2:30pm, Sun 2pm; no Wednesday shows. 50 St (1) or 49 St (N/R/W).",
+  "source": "https://www.broadway.com/shows/chicago/schedule/",
+  "audience": "both",
+  "theater": "Ambassador Theatre"
+ },
+ {
+  "id": "book-of-mormon",
+  "name": "The Book of Mormon",
+  "hood": "Theater District",
+  "lat": 40.7611,
+  "lon": -73.9857,
+  "moods": [
+   "shows",
+   "night",
+   "weird"
+  ],
+  "tags": [
+   "broadway",
+   "comedy"
+  ],
+  "price": 3,
+  "indoor": true,
+  "mins": 150,
+  "week": [
+   [
+    19,
+    19.25
+   ],
+   null,
+   [
+    19,
+    19.25
+   ],
+   [
+    19,
+    19.25
+   ],
+   [
+    19,
+    19.25
+   ],
+   [
+    19,
+    19.25
+   ],
+   [
+    19,
+    19.25
+   ]
+  ],
+  "blurb": "Trey Parker and Matt Stone send two Mormon missionaries to Uganda; filthy, and sweeter than you'd expect.",
+  "tip": "Lucky Seat lottery, TodayTix rush, and a $15 monthly lottery on the show's site. Matinees Sat & Sun 2pm. 50 St (1) or 50 St (C/E).",
+  "source": "https://www.broadway.com/shows/book-mormon/schedule/",
+  "audience": "both",
+  "theater": "Eugene O'Neill Theatre"
+ },
+ {
+  "id": "aladdin",
+  "name": "Aladdin",
+  "hood": "Theater District",
+  "lat": 40.756,
+  "lon": -73.9881,
+  "moods": [
+   "shows",
+   "kids"
+  ],
+  "tags": [
+   "broadway"
+  ],
+  "price": 3,
+  "indoor": true,
+  "mins": 150,
+  "week": [
+   [
+    18.5,
+    18.75
+   ],
+   null,
+   [
+    19,
+    19.25
+   ],
+   [
+    19,
+    19.25
+   ],
+   [
+    19,
+    19.25
+   ],
+   [
+    19,
+    19.25
+   ],
+   [
+    19.5,
+    19.75
+   ]
+  ],
+  "blurb": "Disney's flying-carpet musical inside the restored 1903 New Amsterdam, one of the prettiest houses on 42nd St.",
+  "tip": "Broadway Direct runs a digital lottery. Matinees Sat 2pm and Sun 1pm. Times Sq-42 St.",
+  "source": "https://www.broadway.com/shows/aladdin-broadway/schedule/",
+  "audience": "visitor",
+  "theater": "New Amsterdam Theatre"
+ },
+ {
+  "id": "hadestown",
+  "name": "Hadestown",
+  "hood": "Theater District",
+  "lat": 40.7607,
+  "lon": -73.9856,
+  "moods": [
+   "shows",
+   "night"
+  ],
+  "tags": [
+   "broadway"
+  ],
+  "price": 3,
+  "indoor": true,
+  "mins": 150,
+  "week": [
+   [
+    19.5,
+    19.75
+   ],
+   null,
+   [
+    19,
+    19.25
+   ],
+   [
+    19.5,
+    19.75
+   ],
+   [
+    19,
+    19.25
+   ],
+   [
+    19,
+    19.25
+   ],
+   [
+    19.5,
+    19.75
+   ]
+  ],
+  "blurb": "Anaïs Mitchell's folk-and-jazz take on Orpheus and Eurydice, with the band right on stage.",
+  "tip": "Lucky Seat runs the lottery. Matinees Wed, Sat & Sun 2pm (a few Sundays are a single 3pm show). 49 St (N/R/W) or 50 St (1).",
+  "source": "https://www.broadway.com/shows/hadestown/schedule/",
+  "audience": "both",
+  "theater": "Walter Kerr Theatre"
+ },
+ {
+  "id": "mj-the-musical",
+  "name": "MJ",
+  "hood": "Theater District",
+  "lat": 40.763,
+  "lon": -73.9845,
+  "moods": [
+   "shows",
+   "night"
+  ],
+  "tags": [
+   "broadway"
+  ],
+  "price": 3,
+  "indoor": true,
+  "mins": 150,
+  "week": [
+   null,
+   null,
+   [
+    19,
+    19.25
+   ],
+   [
+    19,
+    19.25
+   ],
+   [
+    19,
+    19.25
+   ],
+   [
+    19,
+    19.25
+   ],
+   [
+    20,
+    20.25
+   ]
+  ],
+  "blurb": "A Michael Jackson musical set in rehearsals for his 1992 tour; come for the dancing.",
+  "tip": "Broadway Direct runs a digital lottery. Matinees Wed 1pm, Sat 2pm, Sun 3pm (no Sunday night show). 50 St (C/E) or 50 St (1).",
+  "source": "https://www.broadway.com/shows/mj/schedule/",
+  "audience": "visitor",
+  "theater": "Neil Simon Theatre"
+ },
+ {
+  "id": "harry-potter-cursed-child",
+  "name": "Harry Potter and the Cursed Child",
+  "hood": "Theater District",
+  "lat": 40.7571,
+  "lon": -73.9872,
+  "moods": [
+   "shows",
+   "kids"
+  ],
+  "tags": [
+   "broadway"
+  ],
+  "price": 3,
+  "indoor": true,
+  "mins": 175,
+  "week": [
+   [
+    19,
+    19.25
+   ],
+   null,
+   [
+    19,
+    19.25
+   ],
+   [
+    19,
+    19.25
+   ],
+   [
+    19,
+    19.25
+   ],
+   [
+    19,
+    19.25
+   ],
+   [
+    20,
+    20.25
+   ]
+  ],
+  "blurb": "The eighth Harry Potter story, picking up 19 years later; the stage illusions are the real reason to go.",
+  "tip": "Friday Forty on TodayTix drops cheap seats every Friday. Matinees Sat 2pm and Sun 1pm. Times Sq-42 St or 42 St-Port Authority (A/C/E).",
+  "source": "https://www.broadway.com/shows/harry-potter-and-cursed-child-broadway/schedule/",
+  "audience": "visitor",
+  "theater": "Lyric Theatre"
+ },
+ {
+  "id": "oh-mary",
+  "name": "Oh, Mary!",
+  "hood": "Theater District",
+  "lat": 40.7579,
+  "lon": -73.9845,
+  "moods": [
+   "shows",
+   "night",
+   "weird"
+  ],
+  "tags": [
+   "broadway",
+   "comedy"
+  ],
+  "price": 3,
+  "indoor": true,
+  "mins": 80,
+  "week": [
+   [
+    18.5,
+    18.75
+   ],
+   null,
+   [
+    19.5,
+    19.75
+   ],
+   [
+    19.5,
+    19.75
+   ],
+   [
+    19.5,
+    19.75
+   ],
+   [
+    19.5,
+    19.75
+   ],
+   [
+    20.5,
+    20.75
+   ]
+  ],
+  "blurb": "Cole Escola's deranged 80-minute comedy about Mary Todd Lincoln, a would-be cabaret star stuck in the White House.",
+  "tip": "Telecharge lottery (enter midnight to 3pm the day before). Matinees Sat 5pm and Sun 3pm; Bowen Yang plays Mary through Jan 17. 47-50 Sts-Rockefeller Ctr (B/D/F/M).",
+  "source": "https://www.broadway.com/shows/oh-mary/schedule/",
+  "audience": "both",
+  "theater": "Lyceum Theatre"
+ },
+ {
+  "id": "maybe-happy-ending",
+  "name": "Maybe Happy Ending",
+  "hood": "Theater District",
+  "lat": 40.7566,
+  "lon": -73.9838,
+  "moods": [
+   "shows",
+   "night"
+  ],
+  "tags": [
+   "broadway"
+  ],
+  "price": 3,
+  "indoor": true,
+  "mins": 100,
+  "week": [
+   null,
+   null,
+   [
+    19,
+    19.25
+   ],
+   [
+    19,
+    19.25
+   ],
+   [
+    19,
+    19.25
+   ],
+   [
+    19,
+    19.25
+   ],
+   [
+    19,
+    19.25
+   ]
+  ],
+  "blurb": "A small, funny, sad musical about two retired helper robots in near-future Seoul; it won the 2025 Tony for Best Musical.",
+  "tip": "Telecharge lottery and rush. Matinees Wed, Sat & Sun 2pm (Sunday is matinee only). 42 St-Bryant Park (B/D/F/M) or Times Sq-42 St.",
+  "source": "https://www.broadway.com/shows/maybe-happy-ending/schedule/",
+  "audience": "both",
+  "theater": "Belasco Theatre"
+ },
+ {
+  "id": "the-great-gatsby",
+  "name": "The Great Gatsby",
+  "hood": "Theater District",
+  "lat": 40.7634,
+  "lon": -73.9834,
+  "moods": [
+   "shows",
+   "night"
+  ],
+  "tags": [
+   "broadway"
+  ],
+  "price": 3,
+  "indoor": true,
+  "mins": 150,
+  "week": [
+   null,
+   [
+    19,
+    19.25
+   ],
+   null,
+   [
+    19,
+    19.25
+   ],
+   [
+    20,
+    20.25
+   ],
+   [
+    19,
+    19.25
+   ],
+   [
+    20,
+    20.25
+   ]
+  ],
+  "blurb": "Fitzgerald's Long Island parties as a big pop-jazz musical, heavy on the sequins.",
+  "tip": "Telecharge lottery and rush. Plays Monday nights but not Tuesdays; matinees Thu & Sat 2pm, Sun 3pm. 50 St (1) or 7 Av (B/D/E).",
+  "source": "https://www.broadway.com/shows/the-great-gatsby/schedule/",
+  "audience": "visitor",
+  "theater": "Broadway Theatre"
+ },
+ {
+  "id": "blue-man-group-holiday",
+  "name": "Blue Man Group: A New Holiday Surprise",
+  "hood": "Theater District",
+  "lat": 40.7592,
+  "lon": -73.9859,
+  "moods": [
+   "shows",
+   "kids",
+   "weird"
+  ],
+  "tags": [
+   "broadway"
+  ],
+  "price": 3,
+  "indoor": true,
+  "mins": 90,
+  "week": [
+   null,
+   null,
+   [
+    19,
+    19.25
+   ],
+   [
+    19,
+    19.25
+   ],
+   [
+    19,
+    19.25
+   ],
+   [
+    19,
+    19.25
+   ],
+   [
+    19.5,
+    19.75
+   ]
+  ],
+  "blurb": "The bald blue trio left Astor Place in 2025 and landed on Broadway with a holiday show: drums, paint, mess.",
+  "tip": "Limited run Nov 12, 2026 to Jan 3, 2027. Weekends have 11am and 3pm shows, good for kids 3 and up. 49 St (N/R/W).",
+  "source": "https://www.broadway.com/shows/blue-man-group-a-new-holiday-surprise/schedule/",
+  "audience": "both",
+  "theater": "Lunt-Fontanne Theatre",
+  "from": "2026-11-12",
+  "to": "2027-01-03"
+ },
+ {
+  "id": "little-shop-of-horrors",
+  "name": "Little Shop of Horrors",
+  "hood": "Hell's Kitchen",
+  "lat": 40.7594,
+  "lon": -73.9926,
+  "moods": [
+   "shows",
+   "night",
+   "weird"
+  ],
+  "tags": [
+   "off-broadway"
+  ],
+  "price": 2,
+  "indoor": true,
+  "mins": 120,
+  "week": [
+   [
+    19.5,
+    19.75
+   ],
+   null,
+   [
+    19,
+    19.25
+   ],
+   [
+    19,
+    19.25
+   ],
+   [
+    19,
+    19.25
+   ],
+   [
+    19,
+    19.25
+   ],
+   [
+    20,
+    20.25
+   ]
+  ],
+  "blurb": "The man-eating-plant musical in a small house on 43rd St, where Audrey II is close enough to bite.",
+  "tip": "Telecharge lottery. Matinees Sat & Sun 2pm. 42 St-Port Authority (A/C/E), then walk west past 9th Ave.",
+  "source": "https://www.broadway.com/shows/little-shop-horrors/schedule/",
+  "audience": "both",
+  "theater": "Westside Theatre Upstairs"
+ },
+ {
+  "id": "perfect-crime",
+  "name": "Perfect Crime",
+  "hood": "Theater District",
+  "lat": 40.7615,
+  "lon": -73.9845,
+  "moods": [
+   "shows",
+   "weird",
+   "hidden"
+  ],
+  "tags": [
+   "off-broadway"
+  ],
+  "price": 2,
+  "indoor": true,
+  "mins": 120,
+  "week": [
+   [
+    19.5,
+    19.75
+   ],
+   [
+    20,
+    20.25
+   ],
+   [
+    20,
+    20.25
+   ],
+   null,
+   [
+    20,
+    20.25
+   ],
+   [
+    20,
+    20.25
+   ],
+   [
+    20,
+    20.25
+   ]
+  ],
+  "blurb": "A whodunit running since 1987, with the same lead actress in nearly every performance.",
+  "tip": "Lucky Seat lottery or TodayTix rush. Matinees Sat 2pm and Sun 3pm; dark Wednesdays. 50 St (1) or 49 St (N/R/W).",
+  "source": "https://www.broadway.com/shows/perfect-crime/schedule/",
+  "audience": "both",
+  "theater": "The Theater Center"
+ },
+ {
+  "id": "the-play-that-goes-wrong",
+  "name": "The Play That Goes Wrong",
+  "hood": "Hell's Kitchen",
+  "lat": 40.7628,
+  "lon": -73.9876,
+  "moods": [
+   "shows",
+   "kids"
+  ],
+  "tags": [
+   "off-broadway",
+   "comedy"
+  ],
+  "price": 2,
+  "indoor": true,
+  "mins": 120,
+  "week": [
+   [
+    19,
+    19.25
+   ],
+   [
+    19,
+    19.25
+   ],
+   null,
+   [
+    19,
+    19.25
+   ],
+   [
+    19,
+    19.25
+   ],
+   [
+    19,
+    19.25
+   ],
+   [
+    20,
+    20.25
+   ]
+  ],
+  "blurb": "An amateur murder mystery where the set falls apart around the cast; two hours of slapstick.",
+  "tip": "Telecharge lottery or TodayTix rush. Matinees Sat & Sun 2pm; dark Tuesdays. 50 St (C/E).",
+  "source": "https://www.newyorktheatreguide.com/show/14790-the-play-that-goes-wrong-tickets",
+  "audience": "both",
+  "theater": "New World Stages"
+ },
+ {
+  "id": "metropolitan-opera",
+  "name": "The Metropolitan Opera",
+  "hood": "Upper West Side",
+  "lat": 40.7726,
+  "lon": -73.984,
+  "moods": [
+   "shows",
+   "iconic",
+   "night"
+  ],
+  "tags": [
+   "opera-dance"
+  ],
+  "price": 3,
+  "indoor": true,
+  "mins": 180,
+  "week": [
+   null,
+   [
+    19.5,
+    19.75
+   ],
+   [
+    19.5,
+    19.75
+   ],
+   [
+    19.5,
+    19.75
+   ],
+   [
+    19.5,
+    19.75
+   ],
+   [
+    19.5,
+    19.75
+   ],
+   [
+    20,
+    20.25
+   ]
+  ],
+  "blurb": "The world's biggest opera house, with Chagall murals in the windows and starburst chandeliers that rise before the curtain.",
+  "tip": "$25 rush seats go by lottery in the Met Opera app. Saturday matinees 1pm, some Sunday 3pm shows; long operas start earlier, so check the night. 66 St-Lincoln Center (1).",
+  "source": "https://www.metopera.org/season/2026-27-season/macbeth/",
+  "audience": "both",
+  "theater": "Metropolitan Opera House"
+ },
+ {
+  "id": "nycb-nutcracker",
+  "name": "New York City Ballet: The Nutcracker",
+  "hood": "Upper West Side",
+  "lat": 40.7718,
+  "lon": -73.9834,
+  "moods": [
+   "shows",
+   "kids",
+   "iconic"
+  ],
+  "tags": [
+   "opera-dance"
+  ],
+  "price": 3,
+  "indoor": true,
+  "mins": 120,
+  "week": [
+   [
+    17,
+    17.25
+   ],
+   null,
+   null,
+   [
+    19,
+    19.25
+   ],
+   [
+    19,
+    19.25
+   ],
+   [
+    20,
+    20.25
+   ],
+   [
+    20,
+    20.25
+   ]
+  ],
+  "blurb": "Balanchine's Nutcracker, a New York holiday ritual since 1954: the tree that keeps growing, the snow that keeps falling.",
+  "tip": "Runs Nov 27, 2026 to Jan 2, 2027. NYCB's $30 for 30 & Under rush helps if you qualify. Matinees Sat 2pm and Sun 1pm. 66 St-Lincoln Center (1).",
+  "source": "https://www.nycballet.com/season-and-tickets/",
+  "audience": "both",
+  "theater": "David H. Koch Theater",
+  "from": "2026-11-27",
+  "to": "2027-01-02"
+ },
+ {
+  "id": "joyce-theater",
+  "name": "The Joyce Theater",
+  "hood": "Chelsea",
+  "lat": 40.7428,
+  "lon": -74.0007,
+  "moods": [
+   "shows",
+   "hidden",
+   "night"
+  ],
+  "tags": [
+   "opera-dance"
+  ],
+  "price": 2,
+  "indoor": true,
+  "mins": 90,
+  "week": [
+   null,
+   null,
+   [
+    19.5,
+    19.75
+   ],
+   [
+    19.5,
+    19.75
+   ],
+   [
+    19.5,
+    19.75
+   ],
+   [
+    19.5,
+    19.75
+   ],
+   [
+    19.5,
+    19.75
+   ]
+  ],
+  "blurb": "A 472-seat former movie house in Chelsea that books dance and only dance, a new company almost every week.",
+  "tip": "Tickets $32 to $72 at joyce.org; not sold at TKTS. Through Jan 3: Complexions (to Nov 29), then a swing holiday show, TAO, and Les Ballets Trockadero from Dec 15. 23 St (C/E) or 18 St (1).",
+  "source": "https://www.tdf.org/shows/23340/the-joyce-theater-fall-26-winter-27-season/",
+  "audience": "local",
+  "theater": "The Joyce Theater"
+ },
+ {
+  "id": "carnegie-hall",
+  "name": "Carnegie Hall",
+  "hood": "Midtown",
+  "lat": 40.7651,
+  "lon": -73.9799,
+  "moods": [
+   "shows",
+   "iconic",
+   "night"
+  ],
+  "tags": [
+   "live-music"
+  ],
+  "price": 2,
+  "indoor": true,
+  "mins": 120,
+  "week": [
+   null,
+   [
+    20,
+    20.25
+   ],
+   [
+    20,
+    20.25
+   ],
+   [
+    20,
+    20.25
+   ],
+   [
+    20,
+    20.25
+   ],
+   [
+    20,
+    20.25
+   ],
+   [
+    20,
+    20.25
+   ]
+  ],
+  "blurb": "The hall everyone practices to get to; Stern Auditorium sounds as good as the legend says.",
+  "tip": "$10 same-day rush seats (obstructed view, limit two) for many Carnegie Hall Presents concerts, in person at the box office. Most concerts start at 8pm; check the night. 57 St-7 Av (N/Q/R/W).",
+  "source": "https://carnegiehall.org/Events/Discount-Programs/Rush-Tickets",
+  "audience": "both",
+  "theater": "Carnegie Hall"
+ }
+]

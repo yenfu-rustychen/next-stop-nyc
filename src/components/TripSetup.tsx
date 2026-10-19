@@ -15,11 +15,13 @@ import { NycCalendar } from "@/components/NycCalendar";
  */
 export type SetupValue = { prefs: Prefs; origin: Where; date: string; start: number; end: number; mustSee?: string[]; events?: Place[] };
 
-const INTERESTS: Mood[] = ["food", "art", "shopping", "outdoors", "architecture", "hidden", "film", "kids", "night", "coffee", "photo", "iconic", "weird"];
+const INTERESTS: Mood[] = ["food", "shows", "sports", "art", "shopping", "outdoors", "architecture", "hidden", "film", "kids", "night", "coffee", "photo", "iconic", "weird"];
 /** Kinds worth offering: only those with at least 3 places, so a pick never comes up empty. */
 const KINDS = Object.fromEntries(
   Object.entries(SUBTYPES).map(([mood, list]) => [mood, list!.filter((k) => PLACES.filter((p) => !p.collection && p.tags?.includes(k.id)).length >= 3)]),
 ) as Partial<Record<Mood, { id: string; label: string }[]>>;
+
+const EVENING = new Set(["broadway", "off-broadway", "comedy", "live-music", "opera-dance", "cocktail", "dive", "rooftop", "karaoke", "late-night"]);
 
 /** A smaller, quieter chip for the second level. */
 function SubChip({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
@@ -58,7 +60,13 @@ export function TripSetup({
     v.prefs.moods.includes(m)
       ? setPrefs({ moods: v.prefs.moods.filter((x) => x !== m), tags: (v.prefs.tags ?? []).filter((t) => MOOD_OF[t] !== m) })
       : setPrefs({ moods: [...v.prefs.moods, m] });
-  const toggleTag = (t: string) => setPrefs({ tags: v.prefs.tags?.includes(t) ? v.prefs.tags.filter((x) => x !== t) : [...(v.prefs.tags ?? []), t] });
+  // evening kinds need an evening: picking Broadway on a day that ends at 7 PM stretches it to 11 PM
+  const toggleTag = (t: string) =>
+    setV((x) => {
+      const on = !x.prefs.tags?.includes(t);
+      const tags = on ? [...(x.prefs.tags ?? []), t] : (x.prefs.tags ?? []).filter((y) => y !== t);
+      return { ...x, prefs: { ...x.prefs, tags }, ...(on && EVENING.has(t) && x.end < 22 * 60 ? { end: 23 * 60 } : {}) };
+    });
 
   const week = [0, 1, 2, 3, 4, 5, 6].map((n) => addDays(today, n));
   // a day picked from the calendar can be weeks away: show it as its own chip

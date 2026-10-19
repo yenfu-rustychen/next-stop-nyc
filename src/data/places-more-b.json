@@ -1,1 +1,2036 @@
-[]
+[
+ {
+  "id": "los-tacos-no-1-chelsea",
+  "name": "Los Tacos No. 1",
+  "hood": "Chelsea",
+  "lat": 40.7424,
+  "lon": -74.0061,
+  "moods": [
+   "food",
+   "iconic"
+  ],
+  "tags": [
+   "mexican"
+  ],
+  "price": 1,
+  "indoor": true,
+  "mins": 30,
+  "week": [
+   [
+    11,
+    22
+   ],
+   [
+    11,
+    22
+   ],
+   [
+    11,
+    22
+   ],
+   [
+    11,
+    22
+   ],
+   [
+    11,
+    22
+   ],
+   [
+    11,
+    22
+   ],
+   [
+    11,
+    22
+   ]
+  ],
+  "blurb": "Stand-up taqueria inside Chelsea Market with handmade corn tortillas.",
+  "tip": "Get the adobada (al pastor) on a fresh tortilla and a horchata; the line moves faster than it looks. 14 St–8 Av (A/C/E/L).",
+  "source": "https://www.lostacos1.com/location/los-tacos-chelsea-market/",
+  "audience": "both"
+ },
+ {
+  "id": "birria-landia-jackson-heights",
+  "name": "Birria-Landia",
+  "hood": "Jackson Heights",
+  "lat": 40.7474,
+  "lon": -73.8875,
+  "moods": [
+   "food",
+   "iconic",
+   "night"
+  ],
+  "tags": [
+   "late-night",
+   "mexican",
+   "street-food"
+  ],
+  "price": 1,
+  "indoor": false,
+  "mins": 30,
+  "week": [
+   [
+    12,
+    25
+   ],
+   [
+    17,
+    25
+   ],
+   [
+    17,
+    25
+   ],
+   [
+    17,
+    25
+   ],
+   [
+    17,
+    25
+   ],
+   [
+    17,
+    26
+   ],
+   [
+    12,
+    26
+   ]
+  ],
+  "blurb": "The original Roosevelt Avenue truck for Tijuana-style beef birria tacos.",
+  "tip": "Order the tacos with a cup of consommé for dipping; lines peak 7–10 PM. Under the 7 at 74 St–Broadway/Jackson Hts–Roosevelt Av (7/E/F/M/R).",
+  "source": "https://www.birrialandia.com/",
+  "audience": "both"
+ },
+ {
+  "id": "tacos-el-bronco",
+  "name": "Tacos El Bronco",
+  "hood": "Sunset Park",
+  "lat": 40.6501,
+  "lon": -74.0093,
+  "moods": [
+   "food",
+   "night"
+  ],
+  "tags": [
+   "mexican"
+  ],
+  "price": 1,
+  "indoor": true,
+  "mins": 45,
+  "week": [
+   [
+    11,
+    25
+   ],
+   [
+    11,
+    25
+   ],
+   [
+    11,
+    25
+   ],
+   [
+    11,
+    25
+   ],
+   [
+    11,
+    25
+   ],
+   [
+    11,
+    26
+   ],
+   [
+    11,
+    26
+   ]
+  ],
+  "blurb": "Sunset Park taco institution, with a sit-down shop on 4th Ave and a late-night truck on 5th.",
+  "tip": "Al pastor and barbacoa tacos, or a huarache if you're hungry. The cash-only truck at 5th Ave and 37th St runs later. 45 St (R).",
+  "source": "https://www.restaurantji.com/ny/brooklyn/tacos-el-bronco-/",
+  "audience": "local"
+ },
+ {
+  "id": "la-morada",
+  "name": "La Morada",
+  "hood": "Mott Haven",
+  "lat": 40.8106,
+  "lon": -73.9215,
+  "moods": [
+   "food",
+   "hidden"
+  ],
+  "tags": [
+   "mexican"
+  ],
+  "price": 1,
+  "indoor": true,
+  "mins": 60,
+  "week": [
+   null,
+   null,
+   [
+    10,
+    17
+   ],
+   [
+    10,
+    17
+   ],
+   [
+    10,
+    17
+   ],
+   [
+    10,
+    17
+   ],
+   [
+    10,
+    17
+   ]
+  ],
+  "blurb": "Family-run Oaxacan spot in the South Bronx known for its moles.",
+  "tip": "Get the mole oaxaqueño or the mole sampler, plus an al pastor taco. It's a lunch place now, and hours shift, so call (718) 292-0235 first. 3 Av–138 St (6).",
+  "source": "https://www.restaurantji.com/ny/bronx/la-morada-/",
+  "audience": "local"
+ },
+ {
+  "id": "malecon-washington-heights",
+  "name": "Malecon",
+  "hood": "Washington Heights",
+  "lat": 40.8465,
+  "lon": -73.9389,
+  "moods": [
+   "food"
+  ],
+  "tags": [
+   "mexican"
+  ],
+  "price": 1,
+  "indoor": true,
+  "mins": 60,
+  "week": [
+   [
+    9,
+    23
+   ],
+   [
+    9,
+    23
+   ],
+   [
+    9,
+    23
+   ],
+   [
+    9,
+    23
+   ],
+   [
+    9,
+    23
+   ],
+   [
+    9,
+    24
+   ],
+   [
+    9,
+    24
+   ]
+  ],
+  "blurb": "Dominican corner restaurant on Broadway, turning rotisserie chicken since 1987.",
+  "tip": "Half a pollo al carbón with rice and beans, or mangú for breakfast. Busy and loud on weekend nights. 175 St (A).",
+  "source": "https://www.restaurantji.com/ny/new-york/malecon-/",
+  "audience": "local"
+ },
+ {
+  "id": "her-name-is-han",
+  "name": "Her Name Is Han",
+  "hood": "NoMad",
+  "lat": 40.7462,
+  "lon": -73.9848,
+  "moods": [
+   "food"
+  ],
+  "tags": [
+   "korean"
+  ],
+  "price": 2,
+  "indoor": true,
+  "mins": 75,
+  "week": [
+   [
+    12,
+    23
+   ],
+   [
+    12,
+    23
+   ],
+   [
+    12,
+    23
+   ],
+   [
+    12,
+    23
+   ],
+   [
+    12,
+    23
+   ],
+   [
+    12,
+    24
+   ],
+   [
+    12,
+    24
+   ]
+  ],
+  "blurb": "Home-style Korean cooking in a cozy room off Fifth Ave.",
+  "tip": "Order the slow-cooked pork belly and the corn croquettes; book on Resy. The kitchen takes a 3–5 PM break. 33 St (6) or 34 St–Herald Sq.",
+  "source": "https://www.hernameishan.com/han-menu",
+  "audience": "both"
+ },
+ {
+  "id": "cote-flatiron",
+  "name": "Cote",
+  "hood": "Flatiron",
+  "lat": 40.741,
+  "lon": -73.9914,
+  "moods": [
+   "food",
+   "night"
+  ],
+  "tags": [
+   "korean"
+  ],
+  "price": 3,
+  "indoor": true,
+  "mins": 120,
+  "week": [
+   [
+    17,
+    23
+   ],
+   [
+    17,
+    23
+   ],
+   [
+    17,
+    23
+   ],
+   [
+    17,
+    23
+   ],
+   [
+    17,
+    24
+   ],
+   [
+    17,
+    24
+   ],
+   [
+    17,
+    24
+   ]
+  ],
+  "blurb": "Michelin-starred Korean steakhouse grilling dry-aged beef at your table.",
+  "tip": "The Butcher's Feast is the move. Book on Resy well ahead; there's a no-show fee. 23 St (F/M) or 23 St (R/W).",
+  "source": "https://www.cotekoreansteakhouse.com/locations/cotenycflatiron",
+  "audience": "both"
+ },
+ {
+  "id": "bcd-tofu-house",
+  "name": "BCD Tofu House",
+  "hood": "Koreatown",
+  "lat": 40.748,
+  "lon": -73.986,
+  "moods": [
+   "food",
+   "night"
+  ],
+  "tags": [
+   "korean"
+  ],
+  "price": 2,
+  "indoor": true,
+  "mins": 45,
+  "week": [
+   [
+    10.5,
+    25
+   ],
+   [
+    10.5,
+    25
+   ],
+   [
+    10.5,
+    25
+   ],
+   [
+    10.5,
+    25
+   ],
+   [
+    10.5,
+    25
+   ],
+   [
+    10.5,
+    29
+   ],
+   [
+    10.5,
+    29
+   ]
+  ],
+  "blurb": "Two-floor K-town soondubu spot serving bubbling soft tofu stew until late.",
+  "tip": "Soondubu with an egg cracked in, plus the LA galbi combo; lines move fast. Kitchen closes an hour before the doors. 34 St–Herald Sq (B/D/F/M/N/Q/R/W).",
+  "source": "https://bcdtofuhouse.com/locations",
+  "audience": "both"
+ },
+ {
+  "id": "ippudo-east-village",
+  "name": "Ippudo NY",
+  "hood": "East Village",
+  "lat": 40.7309,
+  "lon": -73.9902,
+  "moods": [
+   "food"
+  ],
+  "tags": [
+   "japanese"
+  ],
+  "price": 2,
+  "indoor": true,
+  "mins": 60,
+  "week": [
+   [
+    11,
+    22.5
+   ],
+   [
+    11.5,
+    22.5
+   ],
+   [
+    11.5,
+    22.5
+   ],
+   [
+    11.5,
+    22.5
+   ],
+   [
+    11.5,
+    22.5
+   ],
+   [
+    11,
+    23
+   ],
+   [
+    11,
+    23
+   ]
+  ],
+  "blurb": "The first US Ippudo, the 4th Ave shop that taught New York about tonkotsu.",
+  "tip": "Akamaru Modern and a side of pork buns. Go right at opening or after 9 PM to skip the wait. Astor Pl (6) or 8 St–NYU (R/W).",
+  "source": "https://foodle.pro/restaurants/new-york/ippudo-ny",
+  "audience": "both"
+ },
+ {
+  "id": "raku-udon",
+  "name": "Raku",
+  "hood": "East Village",
+  "lat": 40.7265,
+  "lon": -73.9866,
+  "moods": [
+   "food"
+  ],
+  "tags": [
+   "japanese"
+  ],
+  "price": 2,
+  "indoor": true,
+  "mins": 60,
+  "week": [
+   [
+    12,
+    21
+   ],
+   [
+    17,
+    21
+   ],
+   [
+    12,
+    21
+   ],
+   [
+    12,
+    21
+   ],
+   [
+    12,
+    21
+   ],
+   [
+    12,
+    21.5
+   ],
+   [
+    12,
+    21.5
+   ]
+  ],
+  "blurb": "Small East 6th St udon bar with springy hand-cut noodles in clear dashi.",
+  "tip": "Tempura udon or the niku (beef) udon. Book on Resy, or show up a few minutes before opening to get on the list. 2 Av (F) or 1 Av (L).",
+  "source": "https://www.rakunyc.com/",
+  "audience": "both"
+ },
+ {
+  "id": "ramen-danbo-park-slope",
+  "name": "Ramen Danbo",
+  "hood": "Park Slope",
+  "lat": 40.6761,
+  "lon": -73.9746,
+  "moods": [
+   "food",
+   "kids"
+  ],
+  "tags": [
+   "japanese"
+  ],
+  "price": 2,
+  "indoor": true,
+  "mins": 45,
+  "week": [
+   [
+    11,
+    23
+   ],
+   [
+    11,
+    23
+   ],
+   [
+    11,
+    23
+   ],
+   [
+    11,
+    23
+   ],
+   [
+    11,
+    23
+   ],
+   [
+    11,
+    23
+   ],
+   [
+    11,
+    23
+   ]
+  ],
+  "blurb": "Fukuoka-style tonkotsu ramen on 7th Ave, where you tune the noodles on an order sheet.",
+  "tip": "Ask for firm noodles and add a kaedama (refill) when your bowl gets low. 7 Av (B/Q) or Grand Army Plaza (2/3).",
+  "source": "https://ramendanbo.com/locations/",
+  "audience": "local"
+ },
+ {
+  "id": "hinomaru-ramen-astoria",
+  "name": "HinoMaru Ramen",
+  "hood": "Astoria",
+  "lat": 40.7749,
+  "lon": -73.9092,
+  "moods": [
+   "food"
+  ],
+  "tags": [
+   "japanese"
+  ],
+  "price": 2,
+  "indoor": true,
+  "mins": 45,
+  "week": [
+   [
+    12,
+    22
+   ],
+   [
+    12,
+    22
+   ],
+   [
+    12,
+    22
+   ],
+   [
+    12,
+    22
+   ],
+   [
+    12,
+    22
+   ],
+   [
+    12,
+    22
+   ],
+   [
+    12,
+    22
+   ]
+  ],
+  "blurb": "Neighborhood ramen shop on Ditmars, with a long run of Bib Gourmand nods.",
+  "tip": "Get the HinoMaru tonkotsu, or the Fireball if you want heat. It closes mid-afternoon (about 3–5 PM), so aim for lunch or dinner. Astoria–Ditmars Blvd (N/W).",
+  "source": "https://www.hinomaruramen.com/",
+  "audience": "local"
+ },
+ {
+  "id": "dhamaka",
+  "name": "Dhamaka",
+  "hood": "Lower East Side",
+  "lat": 40.7182,
+  "lon": -73.9881,
+  "moods": [
+   "food"
+  ],
+  "tags": [
+   "indian"
+  ],
+  "price": 3,
+  "indoor": true,
+  "mins": 90,
+  "week": [
+   [
+    11.5,
+    22
+   ],
+   [
+    17,
+    22
+   ],
+   [
+    17,
+    22
+   ],
+   [
+    17,
+    22
+   ],
+   [
+    17,
+    22
+   ],
+   [
+    17,
+    22
+   ],
+   [
+    11.5,
+    22
+   ]
+  ],
+  "blurb": "Loud, fiery regional Indian cooking you won't find on most NYC menus.",
+  "tip": "Goat neck biryani and the butter pepper garlic crab. Book on SevenRooms; there's no phone, and weekend lunch is easier to get. Delancey St–Essex St (F/J/M/Z).",
+  "source": "https://www.dhamaka.nyc/",
+  "audience": "both"
+ },
+ {
+  "id": "adda-east-village",
+  "name": "Adda",
+  "hood": "East Village",
+  "lat": 40.7268,
+  "lon": -73.9862,
+  "moods": [
+   "food",
+   "night"
+  ],
+  "tags": [
+   "indian"
+  ],
+  "price": 3,
+  "indoor": true,
+  "mins": 90,
+  "week": [
+   [
+    17,
+    22
+   ],
+   [
+    17,
+    22
+   ],
+   [
+    17,
+    22
+   ],
+   [
+    17,
+    22
+   ],
+   [
+    17,
+    22
+   ],
+   [
+    17,
+    22
+   ],
+   [
+    17,
+    22
+   ]
+  ],
+  "blurb": "The Queens Indian canteen, now on First Ave with a bigger room.",
+  "tip": "Baby goat biryani and the tableside butter chicken. Book on SevenRooms. 1 Av (L) or 2 Av (F).",
+  "source": "https://addanyc.com/",
+  "audience": "both"
+ },
+ {
+  "id": "kabab-king-jackson-heights",
+  "name": "Kabab King",
+  "hood": "Jackson Heights",
+  "lat": 40.7473,
+  "lon": -73.8923,
+  "moods": [
+   "food",
+   "night"
+  ],
+  "tags": [
+   "indian"
+  ],
+  "price": 1,
+  "indoor": true,
+  "mins": 40,
+  "week": [
+   [
+    0,
+    24
+   ],
+   [
+    0,
+    24
+   ],
+   [
+    0,
+    24
+   ],
+   [
+    0,
+    24
+   ],
+   [
+    0,
+    24
+   ],
+   [
+    0,
+    24
+   ],
+   [
+    0,
+    24
+   ]
+  ],
+  "blurb": "Round-the-clock Pakistani grill by the 74th St station, a cab-driver standby.",
+  "tip": "Chicken or goat biryani, a seekh kebab and a Kashmiri chai. Best late at night. 74 St–Broadway/Jackson Hts–Roosevelt Av (7/E/F/M/R).",
+  "source": "https://kababking.com/",
+  "audience": "local"
+ },
+ {
+  "id": "peppas-jerk-chicken",
+  "name": "Peppa's Jerk Chicken",
+  "hood": "Flatbush",
+  "lat": 40.6406,
+  "lon": -73.9483,
+  "moods": [
+   "food",
+   "night"
+  ],
+  "tags": [
+   "caribbean"
+  ],
+  "price": 1,
+  "indoor": true,
+  "mins": 30,
+  "week": [
+   [
+    12,
+    26
+   ],
+   [
+    12,
+    26
+   ],
+   [
+    12,
+    26
+   ],
+   [
+    12,
+    26
+   ],
+   [
+    12,
+    26
+   ],
+   [
+    12,
+    26
+   ],
+   [
+    12,
+    26
+   ]
+  ],
+  "blurb": "Brooklyn's go-to jerk chicken, smoked over the drum and chopped to order.",
+  "tip": "Jerk chicken with festival, plus escovitch fish on Fridays. Plan on takeout; waits run long at night. Newkirk Av–Little Haiti (2/5).",
+  "source": "https://www.getsauce.com/order/site/peppas-jerk-chicken",
+  "audience": "local"
+ },
+ {
+  "id": "alis-trinidad-roti",
+  "name": "Ali's Trinidad Roti Shop",
+  "hood": "Bed-Stuy",
+  "lat": 40.6806,
+  "lon": -73.9506,
+  "moods": [
+   "food"
+  ],
+  "tags": [
+   "caribbean"
+  ],
+  "price": 1,
+  "indoor": true,
+  "mins": 30,
+  "week": [
+   [
+    11,
+    21
+   ],
+   [
+    11,
+    21
+   ],
+   [
+    11,
+    21
+   ],
+   [
+    11,
+    21
+   ],
+   [
+    11,
+    21
+   ],
+   [
+    11,
+    21
+   ],
+   [
+    11,
+    21
+   ]
+  ],
+  "blurb": "Decades-old Fulton St counter for Trinidadian doubles and roti.",
+  "tip": "Two doubles, slight pepper, then curry goat roti. There are barely two tables, so take it to go. Nostrand Av (A/C).",
+  "source": "https://www.zabihah.com/restaurants/ca03fa90-7767-11ef-95ae-6045bdeb9f57/alis-roti-shop-brooklyn-ny",
+  "audience": "local"
+ },
+ {
+  "id": "sybils-bakery",
+  "name": "Sybil's Bakery & Restaurant",
+  "hood": "Richmond Hill",
+  "lat": 40.691,
+  "lon": -73.8137,
+  "moods": [
+   "food"
+  ],
+  "tags": [
+   "caribbean",
+   "sweets"
+  ],
+  "price": 1,
+  "indoor": true,
+  "mins": 40,
+  "week": [
+   [
+    6.5,
+    22
+   ],
+   [
+    6.5,
+    22
+   ],
+   [
+    6.5,
+    22
+   ],
+   [
+    6.5,
+    22
+   ],
+   [
+    6.5,
+    22
+   ],
+   [
+    6.5,
+    23.5
+   ],
+   [
+    6.5,
+    23.5
+   ]
+  ],
+  "blurb": "Guyanese bakery and steam table on Liberty Ave, running since 1976.",
+  "tip": "Pepper pot or chicken cook-up, then a pine tart for the road. Cash only, mostly takeout. Take the A to Lefferts Blvd and walk east on Liberty.",
+  "source": "https://www.atly.com/location/Sybil's.md",
+  "audience": "local"
+ },
+ {
+  "id": "kingston-tropical-bakery",
+  "name": "Kingston Tropical Bakery",
+  "hood": "Wakefield",
+  "lat": 40.8887,
+  "lon": -73.8597,
+  "moods": [
+   "food",
+   "hidden"
+  ],
+  "tags": [
+   "caribbean",
+   "sweets"
+  ],
+  "price": 1,
+  "indoor": true,
+  "mins": 20,
+  "week": [
+   [
+    10,
+    16
+   ],
+   [
+    9.5,
+    18.5
+   ],
+   [
+    9.5,
+    18.5
+   ],
+   [
+    9.5,
+    18.5
+   ],
+   [
+    9.5,
+    18.5
+   ],
+   [
+    9.5,
+    18.5
+   ],
+   [
+    9.5,
+    19
+   ]
+  ],
+  "blurb": "North Bronx Jamaican bakery known for patties tucked into coco bread.",
+  "tip": "Beef patty in coco bread and a slice of carrot cake. Cash only, takeout only, daytime only. 225 St (2/5).",
+  "source": "https://www.atly.com/location/KingstonTropicalBakery.md",
+  "audience": "local"
+ },
+ {
+  "id": "tanoreen",
+  "name": "Tanoreen",
+  "hood": "Bay Ridge",
+  "lat": 40.6308,
+  "lon": -74.0279,
+  "moods": [
+   "food"
+  ],
+  "tags": [
+   "middle-eastern"
+  ],
+  "price": 2,
+  "indoor": true,
+  "mins": 90,
+  "week": [
+   [
+    12,
+    22
+   ],
+   null,
+   [
+    12,
+    22
+   ],
+   [
+    12,
+    22
+   ],
+   [
+    12,
+    22
+   ],
+   [
+    12,
+    22
+   ],
+   [
+    12,
+    22
+   ]
+  ],
+  "blurb": "Rawia Bishara's Palestinian restaurant on 3rd Ave, worth the ride to Bay Ridge.",
+  "tip": "Musakhan, fetti with lamb, and order the knafeh early because it bakes for 20 minutes. Book on Resy. 77 St (R).",
+  "source": "https://www.tanoreen.com/location/tanoreen/",
+  "audience": "local"
+ },
+ {
+  "id": "kabab-cafe",
+  "name": "Kabab Cafe",
+  "hood": "Astoria",
+  "lat": 40.7677,
+  "lon": -73.9122,
+  "moods": [
+   "food",
+   "hidden",
+   "weird"
+  ],
+  "tags": [
+   "middle-eastern"
+  ],
+  "price": 2,
+  "indoor": true,
+  "mins": 90,
+  "week": [
+   [
+    13,
+    21
+   ],
+   null,
+   [
+    13,
+    21
+   ],
+   [
+    13,
+    21
+   ],
+   [
+    13,
+    21
+   ],
+   [
+    13,
+    21
+   ],
+   [
+    13,
+    21
+   ]
+  ],
+  "blurb": "Ali El Sayed's tiny Egyptian kitchen on Steinway St, where he cooks whatever he feels like that day.",
+  "tip": "There's no fixed menu: get the mixed starters with Egyptian falafel, then trust Ali. Bring cash and call (718) 728-9858 first. Astoria Blvd (N/W).",
+  "source": "https://www.yelp.com/biz/kabab-caf%C3%A9-astoria-2",
+  "audience": "local"
+ },
+ {
+  "id": "mamouns-falafel",
+  "name": "Mamoun's Falafel",
+  "hood": "Greenwich Village",
+  "lat": 40.7303,
+  "lon": -74.0004,
+  "moods": [
+   "food",
+   "night"
+  ],
+  "tags": [
+   "middle-eastern"
+  ],
+  "price": 1,
+  "indoor": true,
+  "mins": 20,
+  "week": [
+   [
+    11,
+    25
+   ],
+   [
+    11,
+    26
+   ],
+   [
+    11,
+    26
+   ],
+   [
+    11,
+    26
+   ],
+   [
+    11,
+    27
+   ],
+   [
+    11,
+    28
+   ],
+   [
+    11,
+    28
+   ]
+  ],
+  "blurb": "MacDougal St falafel counter, open since 1971 and late every night.",
+  "tip": "Falafel or shawarma sandwich with a careful dose of the hot sauce. Eat it walking to Washington Square. W 4 St (A/B/C/D/E/F/M).",
+  "source": "https://www.mamouns.com/location/mamouns-greenwich-village-nyc/",
+  "audience": "both"
+ },
+ {
+  "id": "wo-hop",
+  "name": "Wo Hop",
+  "hood": "Chinatown",
+  "lat": 40.7143,
+  "lon": -73.9989,
+  "moods": [
+   "food"
+  ],
+  "tags": [
+   "chinese"
+  ],
+  "price": 1,
+  "indoor": true,
+  "mins": 45,
+  "week": [
+   [
+    10.5,
+    21
+   ],
+   [
+    10.5,
+    22
+   ],
+   [
+    10.5,
+    22
+   ],
+   [
+    10.5,
+    22
+   ],
+   [
+    10.5,
+    22
+   ],
+   [
+    10.5,
+    22
+   ],
+   [
+    10.5,
+    22
+   ]
+  ],
+  "blurb": "Basement Cantonese-American spot on Mott St, serving since 1938.",
+  "tip": "Beef chow fun, fried pork dumplings and the lemon chicken. Cash only; it's no longer a 4 AM place. Canal St (J/Z/N/Q/R/W/6).",
+  "source": "https://wohop17.com",
+  "audience": "both"
+ },
+ {
+  "id": "xian-famous-foods-downtown-brooklyn",
+  "name": "Xi'an Famous Foods",
+  "hood": "Downtown Brooklyn",
+  "lat": 40.6921,
+  "lon": -73.9867,
+  "moods": [
+   "food"
+  ],
+  "tags": [
+   "chinese"
+  ],
+  "price": 1,
+  "indoor": true,
+  "mins": 25,
+  "week": [
+   [
+    11,
+    21
+   ],
+   [
+    11,
+    21
+   ],
+   [
+    11,
+    21
+   ],
+   [
+    11,
+    21
+   ],
+   [
+    11,
+    21
+   ],
+   [
+    11,
+    21
+   ],
+   [
+    11,
+    21
+   ]
+  ],
+  "blurb": "The Flushing-born hand-ripped noodle shop, at its Downtown Brooklyn counter.",
+  "tip": "Spicy cumin lamb noodles and a cold liang pi. Quick counter service, good before a walk to Brooklyn Bridge Park. Jay St–MetroTech (A/C/F/R).",
+  "source": "https://www.xianfoods.com/locations",
+  "audience": "both"
+ },
+ {
+  "id": "joes-shanghai",
+  "name": "Joe's Shanghai",
+  "hood": "Chinatown",
+  "lat": 40.7157,
+  "lon": -73.9967,
+  "moods": [
+   "food",
+   "iconic"
+  ],
+  "tags": [
+   "chinese"
+  ],
+  "price": 2,
+  "indoor": true,
+  "mins": 60,
+  "week": [
+   [
+    11,
+    23
+   ],
+   [
+    11,
+    23
+   ],
+   [
+    11,
+    23
+   ],
+   [
+    11,
+    23
+   ],
+   [
+    11,
+    23
+   ],
+   [
+    11,
+    23
+   ],
+   [
+    11,
+    23
+   ]
+  ],
+  "blurb": "The soup dumpling house that hooked New York, now on the Bowery.",
+  "tip": "Crab-and-pork soup dumplings; bite a hole and sip first. Take a number at the door and skip Saturday lunch. Canal St or Grand St (B/D).",
+  "source": "https://joeshanghairestaurants.com/",
+  "audience": "both"
+ },
+ {
+  "id": "via-carota",
+  "name": "Via Carota",
+  "hood": "West Village",
+  "lat": 40.7331,
+  "lon": -74.0036,
+  "moods": [
+   "food"
+  ],
+  "tags": [
+   "italian"
+  ],
+  "price": 3,
+  "indoor": true,
+  "mins": 90,
+  "week": [
+   [
+    10,
+    23
+   ],
+   [
+    11,
+    23
+   ],
+   [
+    11,
+    23
+   ],
+   [
+    11,
+    23
+   ],
+   [
+    11,
+    23
+   ],
+   [
+    10,
+    23
+   ],
+   [
+    10,
+    23
+   ]
+  ],
+  "blurb": "Grove St trattoria with a famously simple green salad and long waits.",
+  "tip": "Insalata verde, cacio e pepe and the fried rabbit. Walk in mid-afternoon on a weekday to cut the wait. Christopher St–Stonewall (1).",
+  "source": "https://www.viacarota.com",
+  "audience": "both"
+ },
+ {
+  "id": "bamontes",
+  "name": "Bamonte's",
+  "hood": "Williamsburg",
+  "lat": 40.7166,
+  "lon": -73.9512,
+  "moods": [
+   "food",
+   "iconic"
+  ],
+  "tags": [
+   "italian"
+  ],
+  "price": 2,
+  "indoor": true,
+  "mins": 90,
+  "week": [
+   [
+    12,
+    23
+   ],
+   null,
+   null,
+   [
+    12,
+    23
+   ],
+   [
+    12,
+    23
+   ],
+   [
+    12,
+    23
+   ],
+   [
+    12,
+    23
+   ]
+  ],
+  "blurb": "Red-sauce Italian on Withers St since 1900, tuxedoed waiters and all.",
+  "tip": "Pork chop with vinegar peppers, veal parm and baked clams. Call (718) 384-8831 to book. Lorimer St (L) or Metropolitan Av (G).",
+  "source": "https://www.timeout.com/newyork/restaurants/bamontes",
+  "audience": "local"
+ },
+ {
+  "id": "park-side-corona",
+  "name": "Park Side Restaurant",
+  "hood": "Corona",
+  "lat": 40.7438,
+  "lon": -73.8561,
+  "moods": [
+   "food"
+  ],
+  "tags": [
+   "italian"
+  ],
+  "price": 2,
+  "indoor": true,
+  "mins": 90,
+  "week": [
+   [
+    13,
+    22
+   ],
+   [
+    12,
+    22
+   ],
+   [
+    12,
+    22
+   ],
+   [
+    12,
+    22
+   ],
+   [
+    12,
+    22
+   ],
+   [
+    12,
+    22
+   ],
+   [
+    12,
+    22
+   ]
+  ],
+  "blurb": "Old-school Corona Italian with a garden room and a crowd of regulars.",
+  "tip": "Shrimp fra diavolo and baked clams; ask for the garden room. Dessert is across the street at Lemon Ice King. 103 St–Corona Plaza (7).",
+  "source": "https://www.parksiderestaurantny.com",
+  "audience": "local"
+ },
+ {
+  "id": "levain-bakery-74th",
+  "name": "Levain Bakery",
+  "hood": "Upper West Side",
+  "lat": 40.7799,
+  "lon": -73.9803,
+  "moods": [
+   "food",
+   "iconic"
+  ],
+  "tags": [
+   "sweets"
+  ],
+  "price": 1,
+  "indoor": true,
+  "mins": 20,
+  "week": [
+   [
+    8,
+    20
+   ],
+   [
+    8,
+    20
+   ],
+   [
+    8,
+    20
+   ],
+   [
+    8,
+    20
+   ],
+   [
+    8,
+    20
+   ],
+   [
+    8,
+    20
+   ],
+   [
+    8,
+    20
+   ]
+  ],
+  "blurb": "The original basement shop for six-ounce chocolate chip walnut cookies.",
+  "tip": "One chocolate chip walnut cookie, still warm, is enough for two. Go early on a weekday. 72 St (1/2/3).",
+  "source": "https://levainbakery.com/pages/west-74th-street",
+  "audience": "both"
+ },
+ {
+  "id": "venieros",
+  "name": "Veniero's",
+  "hood": "East Village",
+  "lat": 40.7294,
+  "lon": -73.9845,
+  "moods": [
+   "food",
+   "iconic"
+  ],
+  "tags": [
+   "sweets"
+  ],
+  "price": 2,
+  "indoor": true,
+  "mins": 40,
+  "week": [
+   [
+    8,
+    22
+   ],
+   [
+    8,
+    22
+   ],
+   [
+    8,
+    22
+   ],
+   [
+    8,
+    22
+   ],
+   [
+    8,
+    22
+   ],
+   [
+    8,
+    23
+   ],
+   [
+    8,
+    23
+   ]
+  ],
+  "blurb": "Italian pastry shop on E 11th St since 1894, with a café room in back.",
+  "tip": "Cannoli, a lobster tail and an espresso at a back table. Take a number at the counter. 1 Av (L) or Astor Pl (6).",
+  "source": "https://venierospastry.com",
+  "audience": "both"
+ },
+ {
+  "id": "fan-fan-doughnuts",
+  "name": "Fan-Fan Doughnuts",
+  "hood": "Bed-Stuy",
+  "lat": 40.6891,
+  "lon": -73.9571,
+  "moods": [
+   "food"
+  ],
+  "tags": [
+   "sweets"
+  ],
+  "price": 1,
+  "indoor": true,
+  "mins": 20,
+  "week": [
+   [
+    9,
+    18
+   ],
+   [
+    8,
+    16
+   ],
+   [
+    8,
+    16
+   ],
+   [
+    8,
+    16
+   ],
+   [
+    8,
+    18
+   ],
+   [
+    8,
+    18
+   ],
+   [
+    9,
+    18
+   ]
+  ],
+  "blurb": "Fany Gerson's brioche doughnut shop with Mexican-leaning flavors.",
+  "tip": "Get whatever seasonal filled doughnut is on the board. Go mid-morning; they close early when they sell out. Classon Av (G).",
+  "source": "https://www.fan-fandoughnuts.com/location/fan-fan-doughnuts/",
+  "audience": "local"
+ },
+ {
+  "id": "rudys-bakery",
+  "name": "Rudy's Bakery & Cafe",
+  "hood": "Ridgewood",
+  "lat": 40.7007,
+  "lon": -73.9037,
+  "moods": [
+   "food"
+  ],
+  "tags": [
+   "sweets"
+  ],
+  "price": 1,
+  "indoor": true,
+  "mins": 25,
+  "week": [
+   [
+    7,
+    17
+   ],
+   [
+    6,
+    16
+   ],
+   [
+    6,
+    16
+   ],
+   [
+    6,
+    19
+   ],
+   [
+    6,
+    19
+   ],
+   [
+    6,
+    19
+   ],
+   [
+    6,
+    19
+   ]
+  ],
+  "blurb": "German-American bakery serving Ridgewood since 1934.",
+  "tip": "Apple crumb cake and a cheap regular coffee at the counter. Holiday hours vary. Seneca Av (M).",
+  "source": "https://www.rudysbakeryandcafe.com",
+  "audience": "local"
+ },
+ {
+  "id": "les-galleries",
+  "name": "Lower East Side Galleries",
+  "hood": "Lower East Side",
+  "lat": 40.7173,
+  "lon": -73.9923,
+  "moods": [
+   "art",
+   "hidden"
+  ],
+  "tags": [
+   "gallery"
+  ],
+  "price": 0,
+  "indoor": true,
+  "mins": 90,
+  "week": [
+   null,
+   null,
+   [
+    10,
+    18
+   ],
+   [
+    10,
+    18
+   ],
+   [
+    10,
+    18
+   ],
+   [
+    10,
+    18
+   ],
+   [
+    10,
+    18
+   ]
+  ],
+  "blurb": "A walkable spread of small contemporary galleries around Eldridge, Orchard and Canal St.",
+  "tip": "Start at Miguel Abreu (88 Eldridge), then Magenta Plains on Canal and Perrotin on Orchard. Free; go Thursday to Saturday afternoons. Grand St (B/D).",
+  "source": "https://www.miguelabreugallery.com/",
+  "audience": "both"
+ },
+ {
+  "id": "tribeca-galleries-walker-st",
+  "name": "Tribeca Galleries (Walker St)",
+  "hood": "Tribeca",
+  "lat": 40.7192,
+  "lon": -74.004,
+  "moods": [
+   "art",
+   "architecture"
+  ],
+  "tags": [
+   "gallery"
+  ],
+  "price": 0,
+  "indoor": true,
+  "mins": 75,
+  "week": [
+   null,
+   null,
+   [
+    10,
+    18
+   ],
+   [
+    10,
+    18
+   ],
+   [
+    10,
+    18
+   ],
+   [
+    10,
+    18
+   ],
+   [
+    10,
+    18
+   ]
+  ],
+  "blurb": "Cast-iron Walker St, where several serious galleries moved in from Chelsea.",
+  "tip": "Bortolami, Derek Eller and James Cohan sit within a block and a half; all free. Shows turn over in late October. Canal St (A/C/E) or Franklin St (1).",
+  "source": "https://www.bortolamigallery.com/",
+  "audience": "both"
+ },
+ {
+  "id": "gagosian-madison",
+  "name": "Gagosian (980 Madison)",
+  "hood": "Upper East Side",
+  "lat": 40.7747,
+  "lon": -73.9635,
+  "moods": [
+   "art"
+  ],
+  "tags": [
+   "gallery"
+  ],
+  "price": 0,
+  "indoor": true,
+  "mins": 40,
+  "week": [
+   null,
+   null,
+   [
+    10,
+    18
+   ],
+   [
+    10,
+    18
+   ],
+   [
+    10,
+    18
+   ],
+   [
+    10,
+    18
+   ],
+   [
+    10,
+    18
+   ]
+  ],
+  "blurb": "Gagosian's uptown flagship, showing museum-grade work in a few quiet rooms.",
+  "tip": "Free, and an easy add-on before or after the Met. Take the elevator up; the ground floor is new. 77 St (6).",
+  "source": "https://gagosian.com/locations/980-madison-avenue/",
+  "audience": "both"
+ },
+ {
+  "id": "welling-court-murals",
+  "name": "Welling Court Murals",
+  "hood": "Astoria",
+  "lat": 40.7714,
+  "lon": -73.9325,
+  "moods": [
+   "art",
+   "outdoors",
+   "photo",
+   "hidden"
+  ],
+  "tags": [
+   "street-art"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 45,
+  "week": [
+   [
+    0,
+    24
+   ],
+   [
+    0,
+    24
+   ],
+   [
+    0,
+    24
+   ],
+   [
+    0,
+    24
+   ],
+   [
+    0,
+    24
+   ],
+   [
+    0,
+    24
+   ],
+   [
+    0,
+    24
+   ]
+  ],
+  "blurb": "A few residential Astoria blocks covered in murals that get repainted every summer.",
+  "tip": "Walk Welling Ct, 30th Ave and 12th St in daylight, then head to Socrates Sculpture Park nearby. It's a 20-minute walk from 30 Av (N/W).",
+  "source": "https://streetartnyc.org/blog/tag/astoria/",
+  "audience": "local"
+ },
+ {
+  "id": "houston-bowery-wall",
+  "name": "Houston Bowery Wall",
+  "hood": "NoHo",
+  "lat": 40.7246,
+  "lon": -73.9929,
+  "moods": [
+   "art",
+   "photo",
+   "iconic"
+  ],
+  "tags": [
+   "street-art"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 10,
+  "week": [
+   [
+    0,
+    24
+   ],
+   [
+    0,
+    24
+   ],
+   [
+    0,
+    24
+   ],
+   [
+    0,
+    24
+   ],
+   [
+    0,
+    24
+   ],
+   [
+    0,
+    24
+   ],
+   [
+    0,
+    24
+   ]
+  ],
+  "blurb": "The rotating mural wall at Houston and Bowery, once painted by Keith Haring.",
+  "tip": "Shoot it from the south side of Houston to get the whole wall. Then walk ten minutes to the LES galleries. 2 Av (F) or Broadway–Lafayette (B/D/F/M).",
+  "source": "https://streetartnyc.org/blog/tag/bowery-wall/",
+  "audience": "both"
+ },
+ {
+  "id": "boone-avenue-walls",
+  "name": "Boone Avenue Walls",
+  "hood": "West Farms",
+  "lat": 40.836,
+  "lon": -73.8833,
+  "moods": [
+   "art",
+   "outdoors",
+   "photo",
+   "hidden"
+  ],
+  "tags": [
+   "street-art"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 60,
+  "week": [
+   [
+    0,
+    24
+   ],
+   [
+    0,
+    24
+   ],
+   [
+    0,
+    24
+   ],
+   [
+    0,
+    24
+   ],
+   [
+    0,
+    24
+   ],
+   [
+    0,
+    24
+   ],
+   [
+    0,
+    24
+   ]
+  ],
+  "blurb": "Warehouse blocks in the South Bronx repainted each summer by hundreds of graffiti writers.",
+  "tip": "Walk Boone Ave, then the walls on Whitlock Ave under the 6. It's industrial, so go in daylight; check booneavenuewalls.org for guided tours. West Farms Sq–E Tremont Av (2/5).",
+  "source": "https://streetartnyc.org/blog/tag/boone-avenue-walls/",
+  "audience": "local"
+ },
+ {
+  "id": "poster-house",
+  "name": "Poster House",
+  "hood": "Chelsea",
+  "lat": 40.7436,
+  "lon": -73.9933,
+  "moods": [
+   "art",
+   "kids"
+  ],
+  "tags": [
+   "small-museum"
+  ],
+  "price": 1,
+  "indoor": true,
+  "mins": 75,
+  "week": [
+   [
+    10,
+    18
+   ],
+   null,
+   null,
+   null,
+   [
+    10,
+    18
+   ],
+   [
+    10,
+    21
+   ],
+   [
+    10,
+    18
+   ]
+  ],
+  "blurb": "The first US museum devoted to posters, from Belle Époque to protest graphics.",
+  "tip": "Free on Fridays (open till 9) and on the third Sunday of each month; under-18s are always free. 23 St (F/M).",
+  "source": "https://posterhouse.org/visit/",
+  "audience": "both"
+ },
+ {
+  "id": "museum-of-the-city-of-new-york",
+  "name": "Museum of the City of New York",
+  "hood": "East Harlem",
+  "lat": 40.7925,
+  "lon": -73.9518,
+  "moods": [
+   "art",
+   "kids",
+   "architecture"
+  ],
+  "tags": [
+   "small-museum"
+  ],
+  "price": 2,
+  "indoor": true,
+  "mins": 90,
+  "week": [
+   [
+    10,
+    18
+   ],
+   [
+    10,
+    17
+   ],
+   [
+    10,
+    17
+   ],
+   [
+    10,
+    21
+   ],
+   [
+    10,
+    17
+   ],
+   [
+    10,
+    17
+   ],
+   [
+    10,
+    18
+   ]
+  ],
+  "blurb": "The city's own history museum, on Fifth Ave across from the Conservatory Garden.",
+  "tip": "Don't miss the 'New York at Its Core' galleries. Wednesdays are free and run late, and NYC residents pay what they can. 103 St (6).",
+  "source": "https://www.mcny.org/visit",
+  "audience": "both"
+ },
+ {
+  "id": "hispanic-society",
+  "name": "Hispanic Society Museum & Library",
+  "hood": "Washington Heights",
+  "lat": 40.8336,
+  "lon": -73.9464,
+  "moods": [
+   "art",
+   "architecture",
+   "hidden"
+  ],
+  "tags": [
+   "small-museum"
+  ],
+  "price": 0,
+  "indoor": true,
+  "mins": 75,
+  "week": [
+   [
+    12,
+    17
+   ],
+   null,
+   null,
+   null,
+   [
+    12,
+    17
+   ],
+   [
+    12,
+    17
+   ],
+   [
+    12,
+    17
+   ]
+  ],
+  "blurb": "Beaux-Arts museum on Audubon Terrace holding Goya, Velázquez and Sorolla's huge Vision of Spain murals.",
+  "tip": "Free, but book a timed ticket online first. Head straight for the Sorolla room. 157 St (1).",
+  "source": "https://hispanicsociety.org/visit/",
+  "audience": "both"
+ }
+]

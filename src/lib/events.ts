@@ -60,6 +60,20 @@ export function eventArt(e: NycEvent) {
   return "/art/events/generic.webp";
 }
 
+// team names alone are risky ("Urban Park Rangers" are nature guides), so those need the full team name
+const SPORT = /baseball|basketball|hockey|soccer|football|tennis|yankees|new york mets|knicks|brooklyn nets|new york liberty|new york rangers|islanders|nycfc|cyclones/i;
+/** Which sport a game is, from Ticketmaster's genre or the team in the title. */
+function sportOf(e: NycEvent) {
+  const c = `${e.category} ${e.title}`;
+  if (!SPORT.test(c) || /park rangers|celebration|watch party/i.test(c)) return null;
+  if (/baseball|yankees|mets|cyclones/i.test(c)) return "baseball";
+  if (/basketball|knicks|nets|liberty/i.test(c)) return "basketball";
+  if (/hockey|rangers|islanders/i.test(c)) return "hockey";
+  if (/soccer|nycfc/i.test(c)) return "soccer";
+  if (/tennis/i.test(c)) return "tennis";
+  return null;
+}
+
 /** An event as a Place, so "Take me there", routing and cards work unchanged. */
 export function eventPlace(e: NycEvent): Place {
   const start = e.start ?? 10 * 60, end = e.end && e.end > start ? e.end : start + 120;
@@ -70,7 +84,13 @@ export function eventPlace(e: NycEvent): Place {
     hood: e.venue || (e.source === "parks" ? "NYC Parks" : "Venue"),
     lat: e.lat,
     lon: e.lon,
-    moods: [...(e.kids ? (["kids"] as const) : []), ...(/music|concert|show|comedy|theat/i.test(e.category) ? (["night"] as const) : [])],
+    moods: [
+      ...(e.kids ? (["kids"] as const) : []),
+      ...(/music|concert|show|comedy|theat/i.test(e.category) ? (["night"] as const) : []),
+      ...(/theat|musical|broadway|comedy|opera|ballet|dance|jazz|concert|music|perform/i.test(e.category) ? (["shows"] as const) : []),
+      ...(sportOf(e) ? (["sports"] as const) : []),
+    ],
+    ...(sportOf(e) ? { tags: [sportOf(e)!] } : /musical|broadway|theat/i.test(`${e.category} ${e.venue}`) ? { tags: ["broadway"] } : /comedy/i.test(e.category) ? { tags: ["comedy"] } : /opera|ballet|dance/i.test(e.category) ? { tags: ["opera-dance"] } : /jazz|music|concert/i.test(e.category) ? { tags: ["live-music"] } : {}),
     price: e.free ? 0 : e.priceFrom == null ? 2 : e.priceFrom < 15 ? 1 : e.priceFrom < 40 ? 2 : 3,
     indoor: e.source === "ticketmaster",
     mins: e.times && e.times.length > 1 ? 75 : Math.min(150, Math.max(30, end - start)),

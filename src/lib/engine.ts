@@ -102,6 +102,8 @@ export function isOpen(p: Place, dow: number, fromMin: number, toMin: number, da
     const prev = week[(dow + 6) % 7];
     if (prev && prev[1] > 24 && toMin <= (prev[1] - 24) * 60) return true;
     const today = week[dow];
+    // a show: you just have to be there for curtain
+    if (p.timed) return !!today && fromMin >= today[0] * 60 && fromMin <= today[1] * 60;
     return !!today && fromMin >= today[0] * 60 && toMin <= today[1] * 60;
   }
   if (p.closed?.includes(dow)) return false;
@@ -201,6 +203,12 @@ function score(p: Place, t: number, travelMin: number, c: Ctx) {
 
 const GAP: Record<Walk, number> = { less: 20, some: 10, lots: 5 };
 
+/** Today's curtain time for a timed place (minutes), or null when it's dark tonight. */
+function curtainAt(p: Place, dow: number, date?: string) {
+  const h = weekOn(p, date)?.[dow];
+  return h ? Math.round(h[0] * 60) : null;
+}
+
 /**
  * Fill [from, until) starting at `origin`. If `then` is set, every pick must still
  * leave time to reach it by `until` (that's how locked commitments are respected).
@@ -220,12 +228,15 @@ function fillGap(
     for (const p of PLACES) {
       if (c.used.has(p.id) || p.price > c.prefs.budget) continue;
       const go = travel(here, p).min;
-      const arrive = t + go;
+      let arrive = t + go;
+      // shows start at curtain: get there up to an hour early and wait (the score below pays for it)
+      const curtain = p.timed ? curtainAt(p, c.dow, c.date) : null;
+      if (curtain != null && arrive < curtain && curtain - arrive <= 60) arrive = curtain;
       const leave = arrive + p.mins;
       const back = then ? travel(p, then).min : 0;
       if (leave + back > until) continue;
       if (!isOpen(p, c.dow, arrive, leave, c.date)) continue;
-      const s = score(p, arrive, go, c);
+      const s = score(p, arrive, go, c) - (curtain != null ? (arrive - t - go) * 0.05 : 0);
       if (!best || s > best.s) best = { p, s, arrive };
     }
     if (!best) break;

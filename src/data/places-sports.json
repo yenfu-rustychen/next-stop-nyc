@@ -1,0 +1,652 @@
+[
+ {
+  "id": "yankee-stadium-tour",
+  "name": "Yankee Stadium Classic Tour",
+  "hood": "Concourse",
+  "lat": 40.8283,
+  "lon": -73.9262,
+  "moods": [
+   "sports",
+   "iconic",
+   "kids",
+   "photo"
+  ],
+  "tags": [
+   "baseball"
+  ],
+  "price": 2,
+  "indoor": false,
+  "mins": 75,
+  "week": [
+   [
+    10,
+    14
+   ],
+   [
+    10,
+    14
+   ],
+   [
+    10,
+    14
+   ],
+   [
+    10,
+    14
+   ],
+   [
+    10,
+    14
+   ],
+   [
+    10,
+    14
+   ],
+   [
+    10,
+    14
+   ]
+  ],
+  "blurb": "An hour inside the Bronx: the Yankees Museum, the dugout level when it's free, and Monument Park's plaques.",
+  "tip": "Tours run year-round, including the offseason, but sell online only and times shift around events, so book ahead. Enter at the Hard Rock Cafe by Gate 6; B, D or 4 to 161 St–Yankee Stadium.",
+  "source": "https://www.mlb.com/yankees/ballpark/tours/public",
+  "audience": "visitor"
+ },
+ {
+  "id": "citi-field",
+  "name": "Citi Field",
+  "hood": "Willets Point",
+  "lat": 40.7571,
+  "lon": -73.8458,
+  "moods": [
+   "sports",
+   "food",
+   "kids"
+  ],
+  "tags": [
+   "baseball"
+  ],
+  "price": 2,
+  "indoor": false,
+  "mins": 180,
+  "week": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "blurb": "The Mets' park: Jackie Robinson Rotunda, the Home Run Apple, and the best ballpark food in town.",
+  "tip": "You come for games (MLB season late Mar–Sep; home opener Apr 2, 2027). The Mets Hall of Fame opens only on game days, and tours run on scattered dates you book on the Mets site. 7 to Mets–Willets Point.",
+  "source": "https://www.mlb.com/mets/ballpark/tours",
+  "audience": "both"
+ },
+ {
+  "id": "msg-tour",
+  "name": "Madison Square Garden Tour Experience",
+  "hood": "Penn Station",
+  "lat": 40.7505,
+  "lon": -73.9934,
+  "moods": [
+   "sports",
+   "iconic",
+   "kids"
+  ],
+  "tags": [
+   "basketball",
+   "hockey"
+  ],
+  "price": 2,
+  "indoor": true,
+  "mins": 60,
+  "week": [
+   [
+    10.5,
+    15
+   ],
+   [
+    10.5,
+    15
+   ],
+   [
+    10.5,
+    15
+   ],
+   [
+    10.5,
+    15
+   ],
+   [
+    10.5,
+    15
+   ],
+   [
+    10.5,
+    15
+   ],
+   [
+    10.5,
+    15
+   ]
+  ],
+  "blurb": "An hour backstage at the Garden: Knicks and Rangers locker rooms on non-game days, a suite, and the bridge under the ceiling.",
+  "tip": "Tours run daily, about every half hour from late morning, with fewer slots on game days. Buy on Ticketmaster or at the 7th Ave tour desk (31st–33rd). A, C, E or 1, 2, 3 to 34 St–Penn Station.",
+  "source": "https://www.msg.com/guided-tours/new-york-city-tours/madison-square-garden-tour",
+  "audience": "visitor"
+ },
+ {
+  "id": "barclays-center",
+  "name": "Barclays Center",
+  "hood": "Prospect Heights",
+  "lat": 40.6826,
+  "lon": -73.9754,
+  "moods": [
+   "sports",
+   "night"
+  ],
+  "tags": [
+   "basketball"
+  ],
+  "price": 2,
+  "indoor": true,
+  "mins": 150,
+  "week": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "blurb": "Home of the Nets and the Liberty, plus the rusted-steel canopy everyone meets under.",
+  "tip": "You come for games (Nets Oct–Apr, Liberty May–Sep). Hour-long building tours run at noon on some non-event days and before some Nets games; dates are on Ticketmaster. 2, 3, 4, 5, B, D, N, Q, R to Atlantic Av–Barclays Ctr.",
+  "source": "https://www.barclayscenter.com/",
+  "audience": "both"
+ },
+ {
+  "id": "maimonides-park",
+  "name": "Maimonides Park (Brooklyn Cyclones)",
+  "hood": "Coney Island",
+  "lat": 40.5747,
+  "lon": -73.9844,
+  "moods": [
+   "sports",
+   "kids",
+   "outdoors",
+   "photo"
+  ],
+  "tags": [
+   "baseball"
+  ],
+  "price": 1,
+  "indoor": false,
+  "mins": 180,
+  "week": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "blurb": "Minor-league ball by the boardwalk, with the Parachute Jump just past the outfield wall.",
+  "tip": "You come for games (Mets High-A affiliate, season Apr–Sep; first 2027 home dates are in early April). Cheap seats, and you can walk the boardwalk after. D, F, N, Q to Coney Island–Stillwell Av.",
+  "source": "https://www.milb.com/brooklyn",
+  "audience": "both"
+ },
+ {
+  "id": "usta-tennis-center",
+  "name": "USTA Billie Jean King National Tennis Center",
+  "hood": "Flushing Meadows",
+  "lat": 40.75,
+  "lon": -73.847,
+  "moods": [
+   "sports",
+   "outdoors"
+  ],
+  "tags": [
+   "tennis",
+   "pickup"
+  ],
+  "price": 2,
+  "indoor": false,
+  "mins": 90,
+  "week": [
+   [
+    7,
+    23
+   ],
+   [
+    7,
+    23
+   ],
+   [
+    7,
+    23
+   ],
+   [
+    7,
+    23
+   ],
+   [
+    7,
+    23
+   ],
+   [
+    7,
+    23
+   ],
+   [
+    7,
+    23
+   ]
+  ],
+  "blurb": "The US Open grounds, and outside the Open anyone can book a court by the hour.",
+  "tip": "Book through the USTA court portal; indoor courts carry you through winter, and courts close to the public around the Open in late Aug–early Sep. 7 to Mets–Willets Point, then the boardwalk over the tracks.",
+  "source": "https://ntc.usta.com/",
+  "audience": "local"
+ },
+ {
+  "id": "rucker-park",
+  "name": "Rucker Park",
+  "hood": "Harlem",
+  "lat": 40.8292,
+  "lon": -73.9361,
+  "moods": [
+   "sports",
+   "outdoors",
+   "iconic"
+  ],
+  "tags": [
+   "basketball",
+   "pickup"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 60,
+  "week": [
+   [
+    7,
+    22
+   ],
+   [
+    7,
+    22
+   ],
+   [
+    7,
+    22
+   ],
+   [
+    7,
+    22
+   ],
+   [
+    7,
+    22
+   ],
+   [
+    7,
+    22
+   ],
+   [
+    7,
+    22
+   ]
+  ],
+  "blurb": "Greg Marius Court, where Harlem streetball turned into legend.",
+  "tip": "Summer evenings bring the Entertainer's Basketball Classic and other tournaments (roughly Jun–Aug); the rest of the year it's open pickup. B or D to 155 St, or C to 155 St.",
+  "source": "https://www.nycgovparks.org/parks/holcombe-rucker-park",
+  "audience": "both"
+ },
+ {
+  "id": "west-4th-cage",
+  "name": "West 4th Street Courts (The Cage)",
+  "hood": "Greenwich Village",
+  "lat": 40.7312,
+  "lon": -74.0009,
+  "moods": [
+   "sports",
+   "outdoors",
+   "photo"
+  ],
+  "tags": [
+   "basketball",
+   "pickup"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 30,
+  "week": [
+   [
+    7,
+    18
+   ],
+   [
+    7,
+    18
+   ],
+   [
+    7,
+    18
+   ],
+   [
+    7,
+    18
+   ],
+   [
+    7,
+    18
+   ],
+   [
+    7,
+    18
+   ],
+   [
+    7,
+    18
+   ]
+  ],
+  "blurb": "A fenced, smaller-than-regulation court on Sixth Avenue with some of the hardest pickup games in the city.",
+  "tip": "Watch from the fence; games get physical, and the summer tournament draws crowds. Handball courts sit next door. A, B, C, D, E, F, M to W 4 St–Washington Sq.",
+  "source": "https://www.nycgovparks.org/parks/west-4th-street-courts",
+  "audience": "both"
+ },
+ {
+  "id": "chelsea-piers",
+  "name": "Chelsea Piers Golf Club & Sky Rink",
+  "hood": "Chelsea",
+  "lat": 40.7462,
+  "lon": -74.0086,
+  "moods": [
+   "sports",
+   "night",
+   "kids"
+  ],
+  "tags": [
+   "pickup",
+   "hockey"
+  ],
+  "price": 2,
+  "indoor": true,
+  "mins": 90,
+  "week": [
+   [
+    7,
+    23
+   ],
+   [
+    7,
+    23
+   ],
+   [
+    7,
+    23
+   ],
+   [
+    7,
+    23
+   ],
+   [
+    7,
+    23
+   ],
+   [
+    7,
+    23
+   ],
+   [
+    7,
+    23
+   ]
+  ],
+  "blurb": "Four floors of heated driving-range stalls aimed at the Hudson, with an indoor ice rink up the pier.",
+  "tip": "The range runs to midnight Mar–Oct and 11 PM Nov–Feb; reserve a bay on weekend nights. Sky Rink public skate sessions vary, so book online. C or E to 23 St, then walk west to the river.",
+  "source": "https://sports.chelseapiers.com/new-york/chelsea/sports/golf",
+  "audience": "both"
+ },
+ {
+  "id": "pier-2-courts",
+  "name": "Brooklyn Bridge Park Pier 2 Courts",
+  "hood": "Brooklyn Heights",
+  "lat": 40.6975,
+  "lon": -73.9995,
+  "moods": [
+   "sports",
+   "outdoors",
+   "photo"
+  ],
+  "tags": [
+   "basketball",
+   "pickup"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 60,
+  "week": [
+   [
+    8,
+    23
+   ],
+   [
+    8,
+    23
+   ],
+   [
+    8,
+    23
+   ],
+   [
+    8,
+    23
+   ],
+   [
+    8,
+    23
+   ],
+   [
+    8,
+    23
+   ],
+   [
+    8,
+    23
+   ]
+  ],
+  "blurb": "Basketball, handball and pickleball on a covered pier with the skyline as the backdrop.",
+  "tip": "Walk-up pickup is free; courts can also be reserved by permit. Hours are seasonal. 2 or 3 to Clark St, or A or C to High St.",
+  "source": "https://www.brooklynbridgepark.org/park/pier-2",
+  "audience": "local"
+ },
+ {
+  "id": "yankee-tavern",
+  "name": "Yankee Tavern",
+  "hood": "Concourse",
+  "lat": 40.8272,
+  "lon": -73.9253,
+  "moods": [
+   "sports",
+   "food",
+   "night"
+  ],
+  "tags": [
+   "baseball"
+  ],
+  "price": 1,
+  "indoor": true,
+  "mins": 60,
+  "week": [
+   [
+    12,
+    24
+   ],
+   [
+    12,
+    24
+   ],
+   [
+    12,
+    24
+   ],
+   [
+    12,
+    24
+   ],
+   [
+    12,
+    24
+   ],
+   [
+    12,
+    24
+   ],
+   [
+    12,
+    24
+   ]
+  ],
+  "blurb": "A Bronx bar a block from the stadium, pouring for Yankees fans since 1927.",
+  "tip": "Open year-round, unlike the game-day-only places on River Ave. Packed before first pitch, easygoing in the offseason. B, D or 4 to 161 St–Yankee Stadium.",
+  "source": "http://www.yankeetavern.nyc/",
+  "audience": "both"
+ },
+ {
+  "id": "stans-sports-bar",
+  "name": "Stan's Sports Bar",
+  "hood": "Concourse",
+  "lat": 40.8267,
+  "lon": -73.9262,
+  "moods": [
+   "sports",
+   "night",
+   "iconic"
+  ],
+  "tags": [
+   "baseball"
+  ],
+  "price": 1,
+  "indoor": true,
+  "mins": 60,
+  "week": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "blurb": "Pinstripes on every surface, directly across River Ave from the stadium since 1979.",
+  "tip": "It opens for Yankee Stadium events, so go before or after a game (MLB season Mar–Sep); expect the crowd to spill onto the sidewalk. B, D or 4 to 161 St–Yankee Stadium.",
+  "source": "https://stanssportsbar.com/",
+  "audience": "both"
+ },
+ {
+  "id": "mustang-harrys",
+  "name": "Mustang Harry's",
+  "hood": "Penn Station",
+  "lat": 40.7483,
+  "lon": -73.9929,
+  "moods": [
+   "sports",
+   "food",
+   "night"
+  ],
+  "tags": [
+   "basketball",
+   "hockey"
+  ],
+  "price": 1,
+  "indoor": true,
+  "mins": 75,
+  "week": [
+   [
+    11.5,
+    25
+   ],
+   [
+    11.5,
+    27
+   ],
+   [
+    11.5,
+    27
+   ],
+   [
+    11.5,
+    27
+   ],
+   [
+    11.5,
+    27
+   ],
+   [
+    11.5,
+    27
+   ],
+   [
+    11.5,
+    27
+   ]
+  ],
+  "blurb": "A Seventh Avenue pub a block from the Garden, full of Knicks and Rangers fans on game nights.",
+  "tip": "Get here before tip-off or puck drop if you want a seat with a screen; the kitchen runs until midnight (10:30 PM Sun). 1 to 28 St, or anything to 34 St–Penn Station.",
+  "source": "https://www.mustangharrys.com/",
+  "audience": "both"
+ },
+ {
+  "id": "donovans-pub",
+  "name": "Donovan's Pub",
+  "hood": "Woodside",
+  "lat": 40.7452,
+  "lon": -73.9068,
+  "moods": [
+   "sports",
+   "food"
+  ],
+  "tags": [
+   "baseball"
+  ],
+  "price": 1,
+  "indoor": true,
+  "mins": 75,
+  "week": [
+   [
+    11,
+    24
+   ],
+   [
+    11,
+    23
+   ],
+   [
+    11,
+    23
+   ],
+   [
+    11,
+    23
+   ],
+   [
+    11,
+    23
+   ],
+   [
+    11,
+    26
+   ],
+   [
+    11,
+    26
+   ]
+  ],
+  "blurb": "A Tudor-style Woodside pub on the 7 line, known for its burgers and its Mets crowd.",
+  "tip": "Eat here before a game, then ride the 7 out to Citi Field (MLB season late Mar–Sep). 7 to 61 St–Woodside.",
+  "source": "https://donovansny.com/",
+  "audience": "local"
+ }
+]

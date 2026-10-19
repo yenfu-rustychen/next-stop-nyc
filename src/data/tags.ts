@@ -19,6 +19,8 @@ export const SUBTYPES: Partial<Record<Mood, { id: string; label: string }[]>> = 
     { id: "middle-eastern", label: "Middle Eastern" },
     { id: "sweets", label: "Sweets & bakeries" },
     { id: "food-hall", label: "Food halls & markets" },
+    { id: "street-food", label: "Street food & slices" },
+    { id: "late-night", label: "Late-night eats" },
   ],
   shopping: [
     { id: "vintage", label: "Vintage & thrift" },
@@ -40,13 +42,29 @@ export const SUBTYPES: Partial<Record<Mood, { id: string; label: string }[]>> = 
     { id: "garden", label: "Gardens" },
     { id: "beach", label: "Beaches" },
     { id: "view", label: "Views" },
+    { id: "boats", label: "On the water" },
+  ],
+  shows: [
+    { id: "broadway", label: "Broadway" },
+    { id: "off-broadway", label: "Off-Broadway" },
+    { id: "comedy", label: "Comedy" },
+    { id: "live-music", label: "Jazz & live music" },
+    { id: "opera-dance", label: "Opera & dance" },
+    { id: "tv-taping", label: "TV tapings" },
+  ],
+  sports: [
+    { id: "baseball", label: "Baseball" },
+    { id: "basketball", label: "Basketball" },
+    { id: "hockey", label: "Hockey" },
+    { id: "soccer", label: "Soccer" },
+    { id: "tennis", label: "Tennis" },
+    { id: "pickup", label: "Pickup & play" },
   ],
   night: [
     { id: "cocktail", label: "Cocktail bars" },
     { id: "dive", label: "Dive bars" },
-    { id: "live-music", label: "Live music" },
-    { id: "comedy", label: "Comedy" },
     { id: "rooftop", label: "Rooftops" },
+    { id: "karaoke", label: "Karaoke" },
   ],
 };
 

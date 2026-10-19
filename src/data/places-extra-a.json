@@ -1,0 +1,715 @@
+[
+ {
+  "id": "statue-of-liberty",
+  "name": "Statue of Liberty",
+  "hood": "Battery Park",
+  "lat": 40.7034,
+  "lon": -74.0168,
+  "moods": [
+   "iconic",
+   "photo",
+   "kids",
+   "outdoors"
+  ],
+  "tags": [
+   "boats",
+   "view",
+   "waterfront"
+  ],
+  "price": 2,
+  "indoor": false,
+  "mins": 240,
+  "week": [
+   [
+    9,
+    17
+   ],
+   [
+    9,
+    17
+   ],
+   [
+    9,
+    17
+   ],
+   [
+    9,
+    17
+   ],
+   [
+    9,
+    17
+   ],
+   [
+    9,
+    17
+   ],
+   [
+    9,
+    17
+   ]
+  ],
+  "blurb": "Liberty Island by ferry from the Battery, with pedestal and crown tickets if you plan ahead.",
+  "tip": "This fall the first boat leaves Castle Clinton at 9am and the last at 3:30pm, and the security line can take an hour, so take an early boat. Crown tickets sell out months ahead and are sold only at statuecitycruises.com. Take the 1 to South Ferry.",
+  "source": "https://statuecitycruises.com/plan-your-visit-schedule",
+  "audience": "visitor"
+ },
+ {
+  "id": "ellis-island",
+  "name": "Ellis Island National Museum of Immigration",
+  "hood": "Battery Park",
+  "lat": 40.7034,
+  "lon": -74.0168,
+  "moods": [
+   "iconic",
+   "kids",
+   "architecture"
+  ],
+  "tags": [
+   "boats",
+   "waterfront"
+  ],
+  "price": 2,
+  "indoor": true,
+  "mins": 150,
+  "week": [
+   [
+    9,
+    17.25
+   ],
+   [
+    9,
+    17.25
+   ],
+   [
+    9,
+    17.25
+   ],
+   [
+    9,
+    17.25
+   ],
+   [
+    9,
+    17.25
+   ],
+   [
+    9,
+    17.25
+   ],
+   [
+    9,
+    17.25
+   ]
+  ],
+  "blurb": "The great hall where 12 million immigrants were processed, second stop on the Statue ferry.",
+  "tip": "It's on the same ferry ticket. Boats stop at Liberty first, so board at the Battery by 2pm to see both islands. This fall the last boat off Ellis is 5:15pm. Take the 1 to South Ferry.",
+  "source": "https://statuecitycruises.com/plan-your-visit-schedule",
+  "audience": "visitor"
+ },
+ {
+  "id": "snl-standby",
+  "name": "Saturday Night Live",
+  "hood": "Midtown",
+  "lat": 40.7588,
+  "lon": -73.9795,
+  "moods": [
+   "shows",
+   "iconic",
+   "night"
+  ],
+  "tags": [
+   "tv-taping"
+  ],
+  "price": 0,
+  "indoor": true,
+  "mins": 240,
+  "week": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   [
+    19,
+    25
+   ]
+  ],
+  "blurb": "Studio 8H, live from New York, if you can last the standby line.",
+  "tip": "Standby only now that the August lottery is closed: reserve online Thursday at 10am the week before, line up Friday 6–7pm at the 49th St marquee, and cards go out at 12:01am. You must be 16+ with photo ID, and it doesn't air every Saturday.",
+  "source": "https://secretnyc.co/how-to-get-snl-standby-tickets-2026/",
+  "audience": "both"
+ },
+ {
+  "id": "tonight-show-fallon",
+  "name": "The Tonight Show Starring Jimmy Fallon",
+  "hood": "Midtown",
+  "lat": 40.7594,
+  "lon": -73.9793,
+  "moods": [
+   "shows",
+   "iconic"
+  ],
+  "tags": [
+   "tv-taping"
+  ],
+  "price": 0,
+  "indoor": true,
+  "mins": 240,
+  "week": [
+   [
+    15.75,
+    19.5
+   ],
+   [
+    15.75,
+    19.5
+   ],
+   [
+    15.75,
+    19.5
+   ],
+   [
+    15.75,
+    19.5
+   ],
+   [
+    15.75,
+    19.5
+   ],
+   null,
+   null
+  ],
+  "blurb": "Fallon and the Roots in Studio 6B at 30 Rock.",
+  "tip": "Request free tickets on 1iota. Without them, get a standby card at the Shop at NBC Studios between 8am and 3pm on taping day. You must be 16+ with photo ID, and groups are capped at 4. Check-in is around 3:45pm at 50 W 50th St (B/D/F/M to 47–50 Sts).",
+  "source": "https://1iota.com/show/353/the-tonight-show-starring-jimmy-fallon",
+  "audience": "both"
+ },
+ {
+  "id": "late-night-seth-meyers",
+  "name": "Late Night with Seth Meyers",
+  "hood": "Midtown",
+  "lat": 40.7594,
+  "lon": -73.9793,
+  "moods": [
+   "shows"
+  ],
+  "tags": [
+   "tv-taping"
+  ],
+  "price": 0,
+  "indoor": true,
+  "mins": 180,
+  "week": [
+   null,
+   [
+    14,
+    20
+   ],
+   null,
+   [
+    14,
+    17.25
+   ],
+   [
+    14,
+    17.25
+   ],
+   null,
+   null
+  ],
+  "blurb": "A smaller, quicker taping in Studio 8G, usually done by 5:15.",
+  "tip": "Book on 1iota. Check-in is 2–2:45pm, and some Mondays add a second show with a 4:45pm check-in. Standby cards are at the Shop at NBC Studios from 8am to 3pm. You must be 16+ with ID, and you can attend only once every four months.",
+  "source": "https://1iota.com/show/461/late-night-with-seth-meyers",
+  "audience": "both"
+ },
+ {
+  "id": "daily-show",
+  "name": "The Daily Show",
+  "hood": "Hell's Kitchen",
+  "lat": 40.767,
+  "lon": -73.9925,
+  "moods": [
+   "shows"
+  ],
+  "tags": [
+   "tv-taping"
+  ],
+  "price": 0,
+  "indoor": true,
+  "mins": 210,
+  "week": [
+   null,
+   [
+    16,
+    19.5
+   ],
+   [
+    16,
+    19.5
+   ],
+   [
+    16,
+    19.5
+   ],
+   [
+    16,
+    19.5
+   ],
+   null,
+   null
+  ],
+  "blurb": "Jon Stewart hosts Mondays and the news team rotates through the rest of the week.",
+  "tip": "Free tickets are on 1iota and get handed out beyond capacity, so arrive 30–45 minutes before your check-in time (around 4:30pm). It's 18+ for everyone in your party. Take the C/E to 50 St and walk west to 11th Ave and 52nd.",
+  "source": "https://1iota.com/show/1248/the-daily-show",
+  "audience": "both"
+ },
+ {
+  "id": "today-show-plaza",
+  "name": "Today Show Plaza",
+  "hood": "Midtown",
+  "lat": 40.7584,
+  "lon": -73.9786,
+  "moods": [
+   "shows",
+   "iconic",
+   "kids"
+  ],
+  "tags": [
+   "tv-taping"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 90,
+  "week": [
+   null,
+   [
+    6.5,
+    10
+   ],
+   [
+    6.5,
+    10
+   ],
+   [
+    6.5,
+    10
+   ],
+   [
+    6.5,
+    10
+   ],
+   [
+    6.5,
+    10
+   ],
+   [
+    6.5,
+    9
+   ]
+  ],
+  "blurb": "Stand outside Studio 1A and wave at home during NBC's morning show.",
+  "tip": "It's free and there are no tickets. Get to 48th St and Rockefeller Plaza by 6:30am for a rail spot, and bring a sign. The main show is 7–9am on weekdays and Saturdays. Take the B/D/F/M to 47–50 Sts.",
+  "source": "https://www.nyctourism.com/articles/live-tv-show-tapings-and-tickets/",
+  "audience": "visitor"
+ },
+ {
+  "id": "the-view",
+  "name": "The View",
+  "hood": "Hudson Square",
+  "lat": 40.7262,
+  "lon": -74.008,
+  "moods": [
+   "shows"
+  ],
+  "tags": [
+   "tv-taping"
+  ],
+  "price": 0,
+  "indoor": true,
+  "mins": 180,
+  "week": [
+   null,
+   [
+    9.5,
+    12.5
+   ],
+   [
+    9.5,
+    12.5
+   ],
+   [
+    9.5,
+    12.5
+   ],
+   [
+    9.5,
+    12.5
+   ],
+   null,
+   null
+  ],
+  "blurb": "Whoopi and the panel, live at 11am from ABC's studio at 7 Hudson Square.",
+  "tip": "Request seats on 1iota. Most dates sell out weeks ahead, so watch for new ones. Call time is about 9:30am and you must be 16+ with ID. Take the C/E to Spring St or the 1 to Houston St.",
+  "source": "https://1iota.com/show/385/the-view",
+  "audience": "visitor"
+ },
+ {
+  "id": "live-kelly-mark",
+  "name": "Live with Kelly and Mark",
+  "hood": "Hudson Square",
+  "lat": 40.7258,
+  "lon": -74.0068,
+  "moods": [
+   "shows",
+   "kids"
+  ],
+  "tags": [
+   "tv-taping"
+  ],
+  "price": 0,
+  "indoor": true,
+  "mins": 180,
+  "week": [
+   null,
+   [
+    7,
+    11
+   ],
+   [
+    7,
+    11
+   ],
+   [
+    7,
+    11
+   ],
+   [
+    7,
+    11
+   ],
+   [
+    7,
+    11
+   ],
+   null
+  ],
+  "blurb": "The 9am morning show, with the most forgiving age rules of the bunch.",
+  "tip": "Request tickets on 1iota, or come to 281 Spring St from 7am for a same-day standby number. Kids 10–17 need an adult, and under-10s can't come in. Take the C/E to Spring St.",
+  "source": "https://livewithkellyandmark.com/show-info/",
+  "audience": "visitor"
+ },
+ {
+  "id": "nyc-ferry-pier-11",
+  "name": "NYC Ferry, East River route",
+  "hood": "Financial District",
+  "lat": 40.7032,
+  "lon": -74.0059,
+  "moods": [
+   "outdoors",
+   "photo"
+  ],
+  "tags": [
+   "boats",
+   "view",
+   "waterfront"
+  ],
+  "price": 1,
+  "indoor": false,
+  "mins": 60,
+  "week": [
+   [
+    8.75,
+    21
+   ],
+   [
+    6.5,
+    21
+   ],
+   [
+    6.5,
+    21
+   ],
+   [
+    6.5,
+    21
+   ],
+   [
+    6.5,
+    21
+   ],
+   [
+    6.5,
+    21
+   ],
+   [
+    8.75,
+    21
+   ]
+  ],
+  "blurb": "The cheapest harbor cruise in town, from Wall St/Pier 11 up past DUMBO, Williamsburg and Greenpoint.",
+  "tip": "It's $5 a ride from Oct 19, 2026. OMNY doesn't work here, so buy in the NYC Ferry app or at the dock machine. Stand on the open top deck at the back. Take the 2/3 to Wall St.",
+  "source": "https://www.ferry.nyc/routes-and-schedules/route/east-river/",
+  "audience": "both"
+ },
+ {
+  "id": "downtown-boathouse",
+  "name": "Downtown Boathouse at Pier 26",
+  "hood": "Tribeca",
+  "lat": 40.7215,
+  "lon": -74.0143,
+  "moods": [
+   "outdoors",
+   "kids"
+  ],
+  "tags": [
+   "boats",
+   "waterfront"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 90,
+  "week": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "blurb": "Free walk-up kayaking in a sheltered patch of the Hudson.",
+  "tip": "Seasonal: late May to early October, on weekends 10am–4:30pm plus Tuesday and Thursday evenings in summer. It's done for 2026 and back in May. It's walk-up only and you must be able to swim. Take the 1 to Franklin St.",
+  "source": "https://www.downtownboathouse.org/",
+  "audience": "both"
+ },
+ {
+  "id": "brooklyn-bridge-park-boathouse",
+  "name": "Brooklyn Bridge Park Boathouse",
+  "hood": "Brooklyn Heights",
+  "lat": 40.6992,
+  "lon": -73.9989,
+  "moods": [
+   "outdoors",
+   "kids",
+   "photo"
+  ],
+  "tags": [
+   "boats",
+   "waterfront",
+   "view"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 60,
+  "week": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "blurb": "Free 20-minute paddles off Pier 2 with the Brooklyn Bridge right overhead.",
+  "tip": "Seasonal: late May through September, Wed/Thu evenings and Saturdays, plus Sunday family slots. It's done for 2026 and back in May. Register free two weeks ahead. Take the 2/3 to Clark St.",
+  "source": "https://secretnyc.co/brooklyn-bridge-park-free-kayaking-2026/",
+  "audience": "local"
+ },
+ {
+  "id": "circle-line",
+  "name": "Circle Line Sightseeing Cruises",
+  "hood": "Hell's Kitchen",
+  "lat": 40.7625,
+  "lon": -74.0013,
+  "moods": [
+   "iconic",
+   "photo",
+   "outdoors"
+  ],
+  "tags": [
+   "boats",
+   "view",
+   "waterfront"
+  ],
+  "price": 2,
+  "indoor": false,
+  "mins": 150,
+  "week": [
+   [
+    10,
+    21
+   ],
+   [
+    10,
+    21
+   ],
+   [
+    10,
+    21
+   ],
+   [
+    10,
+    21
+   ],
+   [
+    10,
+    21
+   ],
+   [
+    10,
+    21
+   ],
+   [
+    10,
+    21
+   ]
+  ],
+  "blurb": "The classic narrated loop from Pier 83, around Manhattan or down to the Statue and back.",
+  "tip": "This fall the full-island Best of NYC cruise leaves at 10am and 1:30pm, shorter Landmarks trips leave midday, and Harbor Lights leaves at 7pm. Sit on the left side heading downtown. Take the A/C/E to 42 St, then the M42 bus west.",
+  "source": "https://www.circleline.com/schedule",
+  "audience": "visitor"
+ },
+ {
+  "id": "schooner-adirondack-sunset-sail",
+  "name": "Sunset Sail on the Schooner Adirondack",
+  "hood": "Chelsea",
+  "lat": 40.7473,
+  "lon": -74.0098,
+  "moods": [
+   "outdoors",
+   "photo",
+   "night"
+  ],
+  "tags": [
+   "boats",
+   "view",
+   "waterfront"
+  ],
+  "price": 3,
+  "indoor": false,
+  "mins": 150,
+  "week": [
+   [
+    17,
+    19.5
+   ],
+   [
+    17,
+    19.5
+   ],
+   [
+    17,
+    19.5
+   ],
+   [
+    17,
+    19.5
+   ],
+   [
+    17,
+    19.5
+   ],
+   [
+    17,
+    19.5
+   ],
+   [
+    17,
+    19.5
+   ]
+  ],
+  "blurb": "Two hours under sail past the Statue of Liberty on an 80-foot schooner.",
+  "tip": "Seasonal: April to early November, and late-October sails leave Pier 62 at 5:25pm. Tickets start around $78 and include one drink. Bring a layer. Take the C/E to 23 St and walk west.",
+  "source": "https://www.sail-nyc.com/sunset-cruises-in-nyc/",
+  "audience": "both"
+ },
+ {
+  "id": "clipper-city-tall-ship",
+  "name": "Clipper City Tall Ship",
+  "hood": "Two Bridges",
+  "lat": 40.7105,
+  "lon": -73.983,
+  "moods": [
+   "outdoors",
+   "photo",
+   "night"
+  ],
+  "tags": [
+   "boats",
+   "view",
+   "waterfront"
+  ],
+  "price": 3,
+  "indoor": false,
+  "mins": 150,
+  "week": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "blurb": "A 158-foot topsail schooner with a sunset jazz sail out to Lady Liberty.",
+  "tip": "Seasonal: there are no public sails on the calendar for the rest of 2026, so check back in spring. It now boards at Pier 36 (299 South St), not Pier 17. Take the F to East Broadway.",
+  "source": "https://manhattanbysail.com/clipper-city/",
+  "audience": "both"
+ },
+ {
+  "id": "governors-island-ferry",
+  "name": "Governors Island Ferry",
+  "hood": "Financial District",
+  "lat": 40.7013,
+  "lon": -74.0115,
+  "moods": [
+   "outdoors",
+   "kids",
+   "photo"
+  ],
+  "tags": [
+   "boats",
+   "view",
+   "waterfront"
+  ],
+  "price": 1,
+  "indoor": false,
+  "mins": 180,
+  "week": [
+   [
+    7,
+    18
+   ],
+   [
+    7,
+    18
+   ],
+   [
+    7,
+    18
+   ],
+   [
+    7,
+    18
+   ],
+   [
+    7,
+    18
+   ],
+   [
+    7,
+    18
+   ],
+   [
+    7,
+    18
+   ]
+  ],
+  "blurb": "A seven-minute ride to 172 car-free acres of lawns, hammocks and harbor views, open all year.",
+  "tip": "It's $5 round trip and free for everyone on weekend boats before 11am. This fall the last public boat over is 4:15pm and the last one back is 6pm. Take the R/W to Whitehall St or the 1 to South Ferry.",
+  "source": "https://www.govisland.com/plan-your-visit/ferry",
+  "audience": "both"
+ }
+]

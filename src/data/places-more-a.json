@@ -1,1 +1,3075 @@
-[]
+[
+ {
+  "id": "beacons-closet-greenpoint",
+  "name": "Beacon's Closet (Greenpoint)",
+  "hood": "Greenpoint",
+  "lat": 40.7237,
+  "lon": -73.9507,
+  "moods": [
+   "shopping",
+   "photo"
+  ],
+  "tags": [
+   "vintage"
+  ],
+  "price": 1,
+  "indoor": true,
+  "mins": 60,
+  "week": [
+   [
+    11,
+    20
+   ],
+   [
+    11,
+    20
+   ],
+   [
+    11,
+    20
+   ],
+   [
+    11,
+    20
+   ],
+   [
+    11,
+    20
+   ],
+   [
+    11,
+    20
+   ],
+   [
+    11,
+    20
+   ]
+  ],
+  "blurb": "A huge buy-sell-trade warehouse with racks sorted by color, not size.",
+  "tip": "Weekday afternoons have fresher racks and shorter fitting-room lines. Bring clothes to sell at the counter for cash or trade credit. G to Nassau Av.",
+  "source": "https://beaconscloset.com/pages/greenpoint",
+  "audience": "both"
+ },
+ {
+  "id": "housing-works-thrift-chelsea",
+  "name": "Housing Works Thrift Shop (Chelsea)",
+  "hood": "Chelsea",
+  "lat": 40.7401,
+  "lon": -73.9963,
+  "moods": [
+   "shopping",
+   "hidden"
+  ],
+  "tags": [
+   "vintage"
+  ],
+  "price": 1,
+  "indoor": true,
+  "mins": 40,
+  "week": [
+   [
+    12,
+    17
+   ],
+   [
+    11,
+    19
+   ],
+   [
+    11,
+    19
+   ],
+   [
+    11,
+    19
+   ],
+   [
+    11,
+    19
+   ],
+   [
+    11,
+    19
+   ],
+   [
+    11,
+    19
+   ]
+  ],
+  "blurb": "Charity thrift shop where Chelsea closets end up: designer labels, furniture, housewares.",
+  "tip": "Check the glass cases by the register for designer bags and jewelry. Sunday closes at 5. Sales fund HIV/AIDS and homelessness work. 1 to 18 St.",
+  "source": "https://shop.housingworks.org/nyc-thrift-shop/chelsea/",
+  "audience": "both"
+ },
+ {
+  "id": "what-goes-around-comes-around-soho",
+  "name": "What Goes Around Comes Around",
+  "hood": "SoHo",
+  "lat": 40.7223,
+  "lon": -74.0036,
+  "moods": [
+   "shopping",
+   "photo"
+  ],
+  "tags": [
+   "vintage"
+  ],
+  "price": 3,
+  "indoor": true,
+  "mins": 40,
+  "week": [
+   [
+    12,
+    18
+   ],
+   [
+    11,
+    19
+   ],
+   [
+    11,
+    19
+   ],
+   [
+    11,
+    19
+   ],
+   [
+    11,
+    19
+   ],
+   [
+    11,
+    19
+   ],
+   [
+    11,
+    19
+   ]
+  ],
+  "blurb": "Luxury vintage: Chanel bags, Hermès, old band tees and archive denim, priced accordingly.",
+  "tip": "Come to look even if you're not buying; the vintage Levi's and rock tees are the easiest way in. A/C/E or 1 to Canal St.",
+  "source": "https://www.whatgoesaroundnyc.com/pages/stores",
+  "audience": "visitor"
+ },
+ {
+  "id": "tokio-7",
+  "name": "Tokio 7",
+  "hood": "East Village",
+  "lat": 40.7275,
+  "lon": -73.9855,
+  "moods": [
+   "shopping",
+   "weird",
+   "hidden"
+  ],
+  "tags": [
+   "vintage"
+  ],
+  "price": 2,
+  "indoor": true,
+  "mins": 30,
+  "week": [
+   [
+    11,
+    19
+   ],
+   [
+    11,
+    19
+   ],
+   [
+    11,
+    19
+   ],
+   [
+    11,
+    19
+   ],
+   [
+    11,
+    19
+   ],
+   [
+    11,
+    19
+   ],
+   [
+    11,
+    19
+   ]
+  ],
+  "blurb": "Designer consignment heavy on Japanese labels, with a scrap-metal Predator guarding the door.",
+  "tip": "Look for Yohji, Comme des Garçons and Issey Miyake; prices drop after 30 and 60 days on the rack. 6 to Astor Pl or F to 2 Av.",
+  "source": "https://helpnewyork.com/the-east-village-store-guarded-by-a-predator-inside-tokio7s-30-year-avant-garde-archive/",
+  "audience": "both"
+ },
+ {
+  "id": "monk-vintage-williamsburg",
+  "name": "Monk Vintage Thrift Shop",
+  "hood": "Williamsburg",
+  "lat": 40.7196,
+  "lon": -73.9558,
+  "moods": [
+   "shopping",
+   "hidden"
+  ],
+  "tags": [
+   "vintage"
+  ],
+  "price": 1,
+  "indoor": true,
+  "mins": 40,
+  "week": [
+   [
+    11.5,
+    20
+   ],
+   [
+    11.5,
+    20
+   ],
+   [
+    11.5,
+    20
+   ],
+   [
+    11.5,
+    20
+   ],
+   [
+    11.5,
+    20
+   ],
+   [
+    11.5,
+    20
+   ],
+   [
+    11.5,
+    20
+   ]
+  ],
+  "blurb": "Two floors of '60s-to-'90s clothes, costume jewelry and odd housewares at fair prices.",
+  "tip": "There's a second entrance on N 9th St, so check both floors. Drop off donations for 25% off your next buy. L to Bedford Av.",
+  "source": "https://www.timeout.com/newyork/shopping/monk-vintage-thrift-shop",
+  "audience": "local"
+ },
+ {
+  "id": "loveday-31-astoria",
+  "name": "Loveday 31",
+  "hood": "Astoria",
+  "lat": 40.7629,
+  "lon": -73.9216,
+  "moods": [
+   "shopping",
+   "hidden"
+  ],
+  "tags": [
+   "vintage"
+  ],
+  "price": 2,
+  "indoor": true,
+  "mins": 30,
+  "week": [
+   [
+    12,
+    18
+   ],
+   null,
+   null,
+   null,
+   [
+    12,
+    19
+   ],
+   [
+    12,
+    19
+   ],
+   [
+    12,
+    19
+   ]
+  ],
+  "blurb": "Small, colorful vintage shop on a residential block, strong on '60s and '70s dresses.",
+  "tip": "Walk-ins Thursday to Sunday; book a weekday appointment if you want the place to yourself. Dig through the costume jewelry. N/W to Broadway or 30 Av.",
+  "source": "https://helpnewyork.com/?p=7155",
+  "audience": "local"
+ },
+ {
+  "id": "james-veloria",
+  "name": "James Veloria",
+  "hood": "Chinatown",
+  "lat": 40.712,
+  "lon": -73.9968,
+  "moods": [
+   "shopping",
+   "weird",
+   "hidden"
+  ],
+  "tags": [
+   "vintage"
+  ],
+  "price": 3,
+  "indoor": true,
+  "mins": 30,
+  "week": [
+   [
+    12,
+    19
+   ],
+   [
+    12,
+    19
+   ],
+   [
+    12,
+    19
+   ],
+   [
+    12,
+    19
+   ],
+   [
+    12,
+    19
+   ],
+   [
+    12,
+    19
+   ],
+   [
+    12,
+    19
+   ]
+  ],
+  "blurb": "Designer vintage from the '90s and 2000s, with plenty of Japanese and European labels.",
+  "tip": "Just moved from the East Broadway mall to a street-level shop at 24B Henry St. Expect runway-era pieces and a fun, loud crowd. F to East Broadway.",
+  "source": "https://jamesveloria.com/contact",
+  "audience": "both"
+ },
+ {
+  "id": "10-ft-single-stella-dallas",
+  "name": "10 Ft Single by Stella Dallas",
+  "hood": "Williamsburg",
+  "lat": 40.7158,
+  "lon": -73.9537,
+  "moods": [
+   "shopping",
+   "photo"
+  ],
+  "tags": [
+   "vintage"
+  ],
+  "price": 2,
+  "indoor": true,
+  "mins": 45,
+  "week": [
+   [
+    12.5,
+    20
+   ],
+   [
+    12.5,
+    19.5
+   ],
+   [
+    12.5,
+    19.5
+   ],
+   [
+    12.5,
+    19.5
+   ],
+   [
+    12.5,
+    19.5
+   ],
+   [
+    12.5,
+    19.5
+   ],
+   [
+    12.5,
+    20
+   ]
+  ],
+  "blurb": "Sprawling vintage room of flannels, logo tees, denim and party dresses.",
+  "tip": "Rarer pieces hang in the back room. Stella Dallas Living, a few doors down, sells vintage fabrics and bedsheets. L to Bedford Av or G to Metropolitan Av.",
+  "source": "https://www.timeout.com/newyork/shopping/10-ft-single-by-stella-dallas",
+  "audience": "local"
+ },
+ {
+  "id": "dover-street-market-ny",
+  "name": "Dover Street Market New York",
+  "hood": "Murray Hill",
+  "lat": 40.7438,
+  "lon": -73.9822,
+  "moods": [
+   "shopping",
+   "art",
+   "architecture"
+  ],
+  "tags": [
+   "boutique"
+  ],
+  "price": 3,
+  "indoor": true,
+  "mins": 60,
+  "week": [
+   [
+    12,
+    18
+   ],
+   [
+    11,
+    18
+   ],
+   [
+    11,
+    18
+   ],
+   [
+    11,
+    18
+   ],
+   [
+    11,
+    19
+   ],
+   [
+    11,
+    19
+   ],
+   [
+    11,
+    19
+   ]
+  ],
+  "blurb": "Seven floors of Comme des Garçons and friends, staged like an art installation.",
+  "tip": "Take the elevator to the top and walk down. Rose Bakery on the ground floor is good for a break. Closes at 6 Monday to Wednesday. 6 to 28 St or 33 St.",
+  "source": "https://newyork.doverstreetmarket.com/pages/locations",
+  "audience": "both"
+ },
+ {
+  "id": "bode-hester-street",
+  "name": "Bode",
+  "hood": "Lower East Side",
+  "lat": 40.7155,
+  "lon": -73.9895,
+  "moods": [
+   "shopping",
+   "photo"
+  ],
+  "tags": [
+   "boutique"
+  ],
+  "price": 3,
+  "indoor": true,
+  "mins": 30,
+  "week": [
+   [
+    11,
+    19
+   ],
+   [
+    11,
+    19
+   ],
+   [
+    11,
+    19
+   ],
+   [
+    11,
+    19
+   ],
+   [
+    11,
+    19
+   ],
+   [
+    11,
+    19
+   ],
+   [
+    11,
+    19
+   ]
+  ],
+  "blurb": "Emily Bode's menswear shop, full of one-off pieces made from antique quilts and textiles.",
+  "tip": "The tailor shop next door pours cardamom coffee. The womenswear store is separate, at 79 Worth St in Tribeca. F/J/M/Z to Delancey St–Essex St.",
+  "source": "https://bode.com/pages/bode-mens",
+  "audience": "both"
+ },
+ {
+  "id": "aime-leon-dore-mulberry",
+  "name": "Aimé Leon Dore",
+  "hood": "Nolita",
+  "lat": 40.7226,
+  "lon": -73.9961,
+  "moods": [
+   "shopping",
+   "coffee",
+   "photo"
+  ],
+  "tags": [
+   "boutique"
+  ],
+  "price": 3,
+  "indoor": true,
+  "mins": 40,
+  "week": [
+   [
+    12,
+    18
+   ],
+   [
+    11,
+    19
+   ],
+   [
+    11,
+    19
+   ],
+   [
+    11,
+    19
+   ],
+   [
+    11,
+    19
+   ],
+   [
+    11,
+    19
+   ],
+   [
+    11,
+    19
+   ]
+  ],
+  "blurb": "Queens-born menswear label's flagship, with a Greek-style café and a listening room.",
+  "tip": "Weekend afternoons bring a line out the door, so go on a weekday morning. The café inside does coffee and pastries. 6 to Spring St or R/W to Prince St.",
+  "source": "https://www.aimeleondore.com/pages/store-new-york",
+  "audience": "visitor"
+ },
+ {
+  "id": "nepenthes-new-york",
+  "name": "Nepenthes New York",
+  "hood": "Garment District",
+  "lat": 40.7556,
+  "lon": -73.9928,
+  "moods": [
+   "shopping",
+   "hidden"
+  ],
+  "tags": [
+   "boutique"
+  ],
+  "price": 3,
+  "indoor": true,
+  "mins": 30,
+  "week": [
+   [
+    12,
+    19
+   ],
+   [
+    12,
+    19
+   ],
+   [
+    12,
+    19
+   ],
+   [
+    12,
+    19
+   ],
+   [
+    12,
+    19
+   ],
+   [
+    12,
+    19
+   ],
+   [
+    12,
+    19
+   ]
+  ],
+  "blurb": "Japanese-owned shop for Engineered Garments, Needles and South2 West8 workwear.",
+  "tip": "It's on a plain Garment District block, easy to miss. Look for Needles track pants and EG jackets sized for real people. A/C/E to 42 St–Port Authority.",
+  "source": "https://www.nepenthesny.com/",
+  "audience": "local"
+ },
+ {
+  "id": "sincerely-tommy",
+  "name": "Sincerely, Tommy",
+  "hood": "Bed-Stuy",
+  "lat": 40.6851,
+  "lon": -73.9443,
+  "moods": [
+   "shopping",
+   "coffee"
+  ],
+  "tags": [
+   "boutique"
+  ],
+  "price": 2,
+  "indoor": true,
+  "mins": 40,
+  "week": [
+   [
+    8,
+    18
+   ],
+   [
+    8,
+    18
+   ],
+   [
+    8,
+    18
+   ],
+   [
+    8,
+    18
+   ],
+   [
+    8,
+    18
+   ],
+   [
+    8,
+    18
+   ],
+   [
+    8,
+    18
+   ]
+  ],
+  "blurb": "Bed-Stuy concept store pairing emerging designers with an espresso bar.",
+  "tip": "Come for coffee in the morning and stay to browse the racks of indie womenswear. Their café-hotel S,T Eat & Stay is nearby on Malcolm X Blvd. C to Kingston–Throop Avs.",
+  "source": "https://sincerelytommy.com/pages/contact",
+  "audience": "local"
+ },
+ {
+  "id": "lockwood-astoria",
+  "name": "Lockwood",
+  "hood": "Astoria",
+  "lat": 40.7647,
+  "lon": -73.9307,
+  "moods": [
+   "shopping",
+   "kids"
+  ],
+  "tags": [
+   "boutique",
+   "design"
+  ],
+  "price": 2,
+  "indoor": true,
+  "mins": 30,
+  "week": [
+   [
+    10,
+    20
+   ],
+   [
+    10,
+    20
+   ],
+   [
+    10,
+    20
+   ],
+   [
+    10,
+    20
+   ],
+   [
+    10,
+    20
+   ],
+   [
+    10,
+    20
+   ],
+   [
+    10,
+    20
+   ]
+  ],
+  "blurb": "Astoria gift-and-clothing shop: casual clothes, candles, cards, toys and NYC-themed goods.",
+  "tip": "Good for a last-minute present or a souvenir that isn't an I-heart-NY tee. The kids' corner keeps little ones busy. N/W to Broadway.",
+  "source": "https://www.lockwoodshop.com/pages/locations",
+  "audience": "local"
+ },
+ {
+  "id": "mcnally-jackson-soho",
+  "name": "McNally Jackson (SoHo)",
+  "hood": "SoHo",
+  "lat": 40.7254,
+  "lon": -74.0006,
+  "moods": [
+   "shopping",
+   "hidden"
+  ],
+  "tags": [
+   "books"
+  ],
+  "price": 1,
+  "indoor": true,
+  "mins": 45,
+  "week": [
+   [
+    10,
+    21
+   ],
+   [
+    10,
+    21
+   ],
+   [
+    10,
+    21
+   ],
+   [
+    10,
+    21
+   ],
+   [
+    10,
+    21
+   ],
+   [
+    10,
+    21
+   ],
+   [
+    10,
+    21
+   ]
+  ],
+  "blurb": "The city's best-curated indie bookstore, organized by country instead of alphabet.",
+  "tip": "Head downstairs for fiction shelved by region and the stationery corner. Open till 9, so it's a good post-dinner browse. Spring St (C/E) or Prince St (R/W).",
+  "source": "https://www.mcnallyjackson.com/store/1",
+  "audience": "both"
+ },
+ {
+  "id": "books-are-magic-smith-st",
+  "name": "Books Are Magic",
+  "hood": "Cobble Hill",
+  "lat": 40.684,
+  "lon": -73.992,
+  "moods": [
+   "shopping",
+   "photo",
+   "kids"
+  ],
+  "tags": [
+   "books"
+  ],
+  "price": 1,
+  "indoor": true,
+  "mins": 30,
+  "week": [
+   [
+    10,
+    18
+   ],
+   [
+    10,
+    18
+   ],
+   [
+    10,
+    18
+   ],
+   [
+    10,
+    18
+   ],
+   [
+    10,
+    18
+   ],
+   [
+    10,
+    18
+   ],
+   [
+    10,
+    18
+   ]
+  ],
+  "blurb": "Emma Straub's neighborhood bookstore, with a deep kids' room and steady author events.",
+  "tip": "Snap the 'Books Are Magic' mural on the Butler St side, then grab a staff pick by the register. Bergen St (F/G).",
+  "source": "https://www.booksaremagic.net/about-us/about-us",
+  "audience": "both"
+ },
+ {
+  "id": "the-lit-bar",
+  "name": "The Lit. Bar",
+  "hood": "Mott Haven",
+  "lat": 40.8073,
+  "lon": -73.9276,
+  "moods": [
+   "shopping",
+   "night",
+   "hidden"
+  ],
+  "tags": [
+   "books"
+  ],
+  "price": 1,
+  "indoor": true,
+  "mins": 60,
+  "week": [
+   [
+    12,
+    18
+   ],
+   null,
+   [
+    14,
+    19
+   ],
+   [
+    14,
+    19
+   ],
+   [
+    14,
+    19
+   ],
+   [
+    14,
+    20
+   ],
+   [
+    12,
+    20
+   ]
+  ],
+  "blurb": "The Bronx's only indie bookstore, with a wine bar in the back.",
+  "tip": "Weekday hours start at 2pm and it's closed Mondays. Buy a book, order a glass, and stay a while. 3 Av–138 St (6).",
+  "source": "https://www.thelitbar.com/visit/location-hours",
+  "audience": "both"
+ },
+ {
+  "id": "astoria-bookshop",
+  "name": "Astoria Bookshop",
+  "hood": "Astoria",
+  "lat": 40.7564,
+  "lon": -73.9308,
+  "moods": [
+   "shopping",
+   "kids"
+  ],
+  "tags": [
+   "books"
+  ],
+  "price": 1,
+  "indoor": true,
+  "mins": 30,
+  "week": [
+   [
+    11,
+    19
+   ],
+   [
+    11,
+    19
+   ],
+   [
+    11,
+    19
+   ],
+   [
+    11,
+    19
+   ],
+   [
+    11,
+    19
+   ],
+   [
+    11,
+    19
+   ],
+   [
+    11,
+    19
+   ]
+  ],
+  "blurb": "Queens' neighborhood indie, now in a roomier storefront on 30th Street.",
+  "tip": "The staff-pick shelf is where to start, and Sunday morning story time packs the kids' corner. 36 Av (N/W), one block away.",
+  "source": "https://www.astoriabookshop.com/contact-hours",
+  "audience": "local"
+ },
+ {
+  "id": "rough-trade-rockefeller",
+  "name": "Rough Trade NYC",
+  "hood": "Midtown",
+  "lat": 40.7591,
+  "lon": -73.9796,
+  "moods": [
+   "shopping",
+   "night"
+  ],
+  "tags": [
+   "records"
+  ],
+  "price": 2,
+  "indoor": true,
+  "mins": 40,
+  "week": [
+   [
+    10,
+    20
+   ],
+   [
+    10,
+    20
+   ],
+   [
+    10,
+    20
+   ],
+   [
+    10,
+    20
+   ],
+   [
+    10,
+    20
+   ],
+   [
+    10,
+    20
+   ],
+   [
+    10,
+    20
+   ]
+  ],
+  "blurb": "The London record chain's NYC store, now at Rockefeller Center, with new vinyl, books and listening stations.",
+  "tip": "Check the in-store gig calendar before you go, and look for signed exclusives near the front. 47–50 Sts–Rockefeller Ctr (B/D/F/M).",
+  "source": "https://www.roughtrade.com/en-us/stores/new-york",
+  "audience": "both"
+ },
+ {
+  "id": "academy-records-18th-st",
+  "name": "Academy Records & CDs",
+  "hood": "Flatiron",
+  "lat": 40.7388,
+  "lon": -73.993,
+  "moods": [
+   "shopping",
+   "hidden"
+  ],
+  "tags": [
+   "records"
+  ],
+  "price": 1,
+  "indoor": true,
+  "mins": 40,
+  "week": [
+   [
+    12,
+    19
+   ],
+   [
+    12,
+    18
+   ],
+   [
+    12,
+    19
+   ],
+   [
+    12,
+    19
+   ],
+   [
+    12,
+    19
+   ],
+   [
+    12,
+    20
+   ],
+   [
+    12,
+    20
+   ]
+  ],
+  "blurb": "Used-vinyl shop running since 1977, strongest in jazz, classical and soul.",
+  "tip": "Opens at noon. The jazz and classical bins are deep and fairly priced, and there are DVDs and Blu-rays in back. 14 St–Union Sq or 14 St (F/M).",
+  "source": "https://www.academy-records.com/",
+  "audience": "local"
+ },
+ {
+  "id": "generation-records",
+  "name": "Generation Records",
+  "hood": "Greenwich Village",
+  "lat": 40.7287,
+  "lon": -73.9992,
+  "moods": [
+   "shopping",
+   "weird"
+  ],
+  "tags": [
+   "records"
+  ],
+  "price": 1,
+  "indoor": true,
+  "mins": 30,
+  "week": [
+   [
+    12,
+    19
+   ],
+   [
+    12,
+    20
+   ],
+   [
+    12,
+    20
+   ],
+   [
+    12,
+    20
+   ],
+   [
+    12,
+    20
+   ],
+   [
+    12,
+    20
+   ],
+   [
+    12,
+    20
+   ]
+  ],
+  "blurb": "Sticker-bombed punk and metal shop with new vinyl upstairs and used bins below.",
+  "tip": "Go straight to the basement for the cheap used stacks. It's two blocks from Washington Square Park. W 4 St–Wash Sq (A/B/C/D/E/F/M).",
+  "source": "https://www.generationrecords.com/",
+  "audience": "both"
+ },
+ {
+  "id": "stranded-records-nyc",
+  "name": "Stranded Records",
+  "hood": "East Village",
+  "lat": 40.7272,
+  "lon": -73.9904,
+  "moods": [
+   "shopping",
+   "hidden"
+  ],
+  "tags": [
+   "records"
+  ],
+  "price": 2,
+  "indoor": true,
+  "mins": 30,
+  "week": [
+   [
+    11,
+    19
+   ],
+   [
+    11,
+    19
+   ],
+   [
+    11,
+    19
+   ],
+   [
+    11,
+    19
+   ],
+   [
+    11,
+    19
+   ],
+   [
+    11,
+    19
+   ],
+   [
+    11,
+    19
+   ]
+  ],
+  "blurb": "Small East 5th Street shop run by the Superior Viaduct label: jazz, funk, experimental.",
+  "tip": "Ask the staff what's new on the wall. They know their avant-garde and reissue stock cold. Astor Pl (6) or 2 Av (F).",
+  "source": "https://www.strandedrecords.com/pages/contact",
+  "audience": "local"
+ },
+ {
+  "id": "human-head-records",
+  "name": "Human Head Records",
+  "hood": "East Williamsburg",
+  "lat": 40.7093,
+  "lon": -73.9361,
+  "moods": [
+   "shopping",
+   "hidden"
+  ],
+  "tags": [
+   "records"
+  ],
+  "price": 1,
+  "indoor": true,
+  "mins": 45,
+  "week": [
+   [
+    12,
+    20
+   ],
+   [
+    12,
+    20
+   ],
+   [
+    12,
+    20
+   ],
+   [
+    12,
+    20
+   ],
+   [
+    12,
+    20
+   ],
+   [
+    12,
+    20
+   ],
+   [
+    12,
+    20
+   ]
+  ],
+  "blurb": "Big, well-sorted used-vinyl room with cheap bins and real collector pieces.",
+  "tip": "Start with the $2 to $6 bins before the wall pieces, and bring records to sell or trade. Montrose Av or Morgan Av (L).",
+  "source": "https://www.requiemforadream.com/best-record-stores-in-brooklyn/",
+  "audience": "local"
+ },
+ {
+  "id": "black-gold-records",
+  "name": "Black Gold Records",
+  "hood": "Carroll Gardens",
+  "lat": 40.6773,
+  "lon": -73.9981,
+  "moods": [
+   "shopping",
+   "coffee",
+   "weird"
+  ],
+  "tags": [
+   "records"
+  ],
+  "price": 1,
+  "indoor": true,
+  "mins": 30,
+  "week": [
+   [
+    8,
+    20
+   ],
+   [
+    8,
+    20
+   ],
+   [
+    8,
+    20
+   ],
+   [
+    8,
+    20
+   ],
+   [
+    8,
+    20
+   ],
+   [
+    8,
+    20
+   ],
+   [
+    8,
+    20
+   ]
+  ],
+  "blurb": "Coffee bar, used records and taxidermy oddities under one roof on Court Street.",
+  "tip": "Get a coffee at the counter and dig through the crates. Watch for their $1 sidewalk sales during street fairs. Carroll St (F/G).",
+  "source": "https://www.requiemforadream.com/best-record-stores-in-brooklyn/",
+  "audience": "both"
+ },
+ {
+  "id": "moma-design-store-soho",
+  "name": "MoMA Design Store (SoHo)",
+  "hood": "SoHo",
+  "lat": 40.7229,
+  "lon": -73.998,
+  "moods": [
+   "shopping",
+   "art"
+  ],
+  "tags": [
+   "design"
+  ],
+  "price": 2,
+  "indoor": true,
+  "mins": 30,
+  "week": [
+   [
+    11,
+    19
+   ],
+   [
+    10,
+    19
+   ],
+   [
+    10,
+    19
+   ],
+   [
+    10,
+    19
+   ],
+   [
+    10,
+    19
+   ],
+   [
+    10,
+    19
+   ],
+   [
+    10,
+    19
+   ]
+  ],
+  "blurb": "The museum's shop, newly redesigned, selling lamps, gadgets and gifts picked by MoMA curators.",
+  "tip": "Easier than the Midtown store, with no museum crowds. The kids' and desk-object tables are where to find small gifts. Prince St (R/W) or Spring St (6).",
+  "source": "https://store.moma.org/pages/stores",
+  "audience": "visitor"
+ },
+ {
+  "id": "pearl-river-mart-soho",
+  "name": "Pearl River Mart",
+  "hood": "SoHo",
+  "lat": 40.7203,
+  "lon": -74.0004,
+  "moods": [
+   "shopping",
+   "photo",
+   "kids"
+  ],
+  "tags": [
+   "design"
+  ],
+  "price": 1,
+  "indoor": true,
+  "mins": 30,
+  "week": [
+   [
+    11,
+    19
+   ],
+   [
+    11,
+    19
+   ],
+   [
+    11,
+    19
+   ],
+   [
+    11,
+    19
+   ],
+   [
+    11,
+    19
+   ],
+   [
+    11,
+    19
+   ],
+   [
+    11,
+    19
+   ]
+  ],
+  "blurb": "Asian American department store, open since 1971: paper lanterns, slippers, teapots and snacks.",
+  "tip": "Check the gallery space in back for rotating Asian American art shows. Canal St (N/Q/R/W/6), then walk 1.5 blocks north on Broadway.",
+  "source": "https://pearlriver.com/pages/contact-us",
+  "audience": "both"
+ },
+ {
+  "id": "citystore-municipal-building",
+  "name": "CityStore",
+  "hood": "Civic Center",
+  "lat": 40.713,
+  "lon": -74.0035,
+  "moods": [
+   "shopping",
+   "weird",
+   "architecture"
+  ],
+  "tags": [
+   "design"
+  ],
+  "price": 1,
+  "indoor": true,
+  "mins": 20,
+  "week": [
+   null,
+   [
+    9,
+    17
+   ],
+   [
+    9,
+    17
+   ],
+   [
+    9,
+    17
+   ],
+   [
+    9,
+    17
+   ],
+   [
+    9,
+    17
+   ],
+   null
+  ],
+  "blurb": "The city government's own shop, selling subway signs, taxi gear and NYC agency merch.",
+  "tip": "Weekdays only, 9 to 5, on the Municipal Building's north plaza. Pair it with a walk onto the Brooklyn Bridge. Chambers St (J/Z) or Brooklyn Bridge–City Hall (4/5/6).",
+  "source": "https://a856-citystore.nyc.gov/",
+  "audience": "visitor"
+ },
+ {
+  "id": "fishs-eddy-flatiron",
+  "name": "Fishs Eddy",
+  "hood": "Flatiron",
+  "lat": 40.7388,
+  "lon": -73.9902,
+  "moods": [
+   "shopping",
+   "kids"
+  ],
+  "tags": [
+   "design"
+  ],
+  "price": 1,
+  "indoor": true,
+  "mins": 30,
+  "week": [
+   [
+    10,
+    18
+   ],
+   [
+    10,
+    20
+   ],
+   [
+    10,
+    20
+   ],
+   [
+    10,
+    20
+   ],
+   [
+    10,
+    20
+   ],
+   [
+    10,
+    20
+   ],
+   [
+    10,
+    20
+   ]
+  ],
+  "blurb": "Dishware store in a corner building at 19th and Broadway: NYC skyline plates, restaurant surplus and odd mugs.",
+  "tip": "The skyline dinnerware travels well as a gift, and the restaurant-surplus pieces are the cheapest buys. 23 St (R/W) or 14 St–Union Sq.",
+  "source": "https://www.fishseddy.com/pages/nyc-store",
+  "audience": "both"
+ },
+ {
+  "id": "la-cabra-east-village",
+  "name": "La Cabra",
+  "hood": "East Village",
+  "lat": 40.7294,
+  "lon": -73.9867,
+  "moods": [
+   "coffee",
+   "food"
+  ],
+  "tags": [],
+  "price": 1,
+  "indoor": true,
+  "mins": 40,
+  "week": [
+   [
+    8,
+    18
+   ],
+   [
+    7,
+    18
+   ],
+   [
+    7,
+    18
+   ],
+   [
+    7,
+    18
+   ],
+   [
+    7,
+    18
+   ],
+   [
+    7,
+    18
+   ],
+   [
+    8,
+    18
+   ]
+  ],
+  "blurb": "Danish roaster pulling light, bright Nordic coffee next to a serious pastry case.",
+  "tip": "Get a filter coffee and a cardamom bun, and come before 9 on weekends to beat the line. Astor Pl (6) is a short walk.",
+  "source": "https://lacabra.com/pages/eastvillage",
+  "audience": "both"
+ },
+ {
+  "id": "cafe-integral-nolita",
+  "name": "Café Integral",
+  "hood": "Nolita",
+  "lat": 40.7204,
+  "lon": -73.9953,
+  "moods": [
+   "coffee"
+  ],
+  "tags": [],
+  "price": 1,
+  "indoor": true,
+  "mins": 30,
+  "week": [
+   [
+    8,
+    16
+   ],
+   [
+    8,
+    16
+   ],
+   [
+    8,
+    16
+   ],
+   [
+    8,
+    16
+   ],
+   [
+    8,
+    16
+   ],
+   [
+    8,
+    16
+   ],
+   [
+    8,
+    16
+   ]
+  ],
+  "blurb": "Small Elizabeth Street bar devoted to single-origin Nicaraguan coffee.",
+  "tip": "Seats are few, so plan to sip at the counter or take it on a Nolita stroll. Closes at 4. Spring St (6) or Prince St (R/W).",
+  "source": "https://cafeintegral.com/nyc",
+  "audience": "both"
+ },
+ {
+  "id": "black-fox-coffee-fidi",
+  "name": "Black Fox Coffee",
+  "hood": "Financial District",
+  "lat": 40.7065,
+  "lon": -74.0078,
+  "moods": [
+   "coffee",
+   "architecture"
+  ],
+  "tags": [],
+  "price": 1,
+  "indoor": true,
+  "mins": 30,
+  "week": [
+   [
+    8,
+    16
+   ],
+   [
+    7,
+    17
+   ],
+   [
+    7,
+    17
+   ],
+   [
+    7,
+    17
+   ],
+   [
+    7,
+    17
+   ],
+   [
+    7,
+    17
+   ],
+   [
+    8,
+    16
+   ]
+  ],
+  "blurb": "Aussie-style espresso bar at the foot of the Art Deco tower at 70 Pine.",
+  "tip": "Order a flat white, then look up at the building's limestone crown. Weekends close at 4. Wall St (2/3) is around the corner.",
+  "source": "https://blackfoxcoffee.com/pages/locations",
+  "audience": "both"
+ },
+ {
+  "id": "ninth-street-espresso-alphabet-city",
+  "name": "Ninth Street Espresso",
+  "hood": "Alphabet City",
+  "lat": 40.7251,
+  "lon": -73.9778,
+  "moods": [
+   "coffee"
+  ],
+  "tags": [],
+  "price": 1,
+  "indoor": true,
+  "mins": 30,
+  "week": [
+   [
+    7,
+    19
+   ],
+   [
+    7,
+    19
+   ],
+   [
+    7,
+    19
+   ],
+   [
+    7,
+    19
+   ],
+   [
+    7,
+    19
+   ],
+   [
+    7,
+    19
+   ],
+   [
+    7,
+    19
+   ]
+  ],
+  "blurb": "The flagship of a downtown espresso pioneer, out on East 9th near Avenue C.",
+  "tip": "Keep it simple with a straight espresso or cortado, then walk it over to Tompkins Square Park. 1 Av (L) is about ten minutes away.",
+  "source": "https://ninthstreetespresso.com/pages/locations",
+  "audience": "local"
+ },
+ {
+  "id": "sey-coffee-bushwick",
+  "name": "Sey Coffee",
+  "hood": "Bushwick",
+  "lat": 40.7053,
+  "lon": -73.9324,
+  "moods": [
+   "coffee",
+   "photo"
+  ],
+  "tags": [],
+  "price": 1,
+  "indoor": true,
+  "mins": 45,
+  "week": [
+   [
+    8,
+    17
+   ],
+   [
+    7,
+    17
+   ],
+   [
+    7,
+    17
+   ],
+   [
+    7,
+    17
+   ],
+   [
+    7,
+    17
+   ],
+   [
+    7,
+    17
+   ],
+   [
+    8,
+    17
+   ]
+  ],
+  "blurb": "Skylit warehouse café roasting some of the lightest, fruitiest coffee in the city.",
+  "tip": "Try the espresso or a pour-over before adding milk. It closes at 5, so make it a morning stop. Morgan Av (L).",
+  "source": "https://www.seycoffee.com",
+  "audience": "both"
+ },
+ {
+  "id": "partners-coffee-bedford",
+  "name": "Partners Coffee Bedford",
+  "hood": "Williamsburg",
+  "lat": 40.7189,
+  "lon": -73.9562,
+  "moods": [
+   "coffee",
+   "food"
+  ],
+  "tags": [],
+  "price": 1,
+  "indoor": true,
+  "mins": 40,
+  "week": [
+   [
+    7,
+    18
+   ],
+   [
+    7,
+    18
+   ],
+   [
+    7,
+    18
+   ],
+   [
+    7,
+    18
+   ],
+   [
+    7,
+    18
+   ],
+   [
+    7,
+    18
+   ],
+   [
+    7,
+    18
+   ]
+  ],
+  "blurb": "Partners' newest Williamsburg café, with a curved marble bar and its deepest single-origin list.",
+  "tip": "Ask what single-origin just landed, and stay for eggs cooked to order. Corner of Bedford and N 9th, two blocks from Bedford Av (L).",
+  "source": "https://www.partnerscoffee.com/blogs/education/our-bedford-cafe",
+  "audience": "both"
+ },
+ {
+  "id": "cafe-grumpy-greenpoint",
+  "name": "Café Grumpy Greenpoint",
+  "hood": "Greenpoint",
+  "lat": 40.7287,
+  "lon": -73.9487,
+  "moods": [
+   "coffee"
+  ],
+  "tags": [],
+  "price": 1,
+  "indoor": true,
+  "mins": 45,
+  "week": [
+   [
+    7,
+    18
+   ],
+   [
+    7,
+    18
+   ],
+   [
+    7,
+    18
+   ],
+   [
+    7,
+    18
+   ],
+   [
+    7,
+    18
+   ],
+   [
+    7,
+    18
+   ],
+   [
+    7,
+    18
+   ]
+  ],
+  "blurb": "The original 2005 Grumpy, roomy and laptop-friendly, right next door to its roastery.",
+  "tip": "This is the Grumpy with space and WiFi, so settle in with a pour-over. Nassau Av (G) is a few blocks away.",
+  "source": "https://cafegrumpy.com/locations/greenpoint/",
+  "audience": "local"
+ },
+ {
+  "id": "sweetleaf-jackson-ave",
+  "name": "Sweetleaf",
+  "hood": "Long Island City",
+  "lat": 40.7433,
+  "lon": -73.9517,
+  "moods": [
+   "coffee",
+   "hidden"
+  ],
+  "tags": [],
+  "price": 1,
+  "indoor": true,
+  "mins": 40,
+  "week": [
+   [
+    8,
+    19
+   ],
+   [
+    7,
+    19
+   ],
+   [
+    7,
+    19
+   ],
+   [
+    7,
+    19
+   ],
+   [
+    7,
+    19
+   ],
+   [
+    7,
+    19
+   ],
+   [
+    8,
+    19
+   ]
+  ],
+  "blurb": "Sweetleaf's first shop, with a record-lined back room behind the espresso bar.",
+  "tip": "Order the Rocket Fuel iced coffee and grab a seat in the back room. Vernon Blvd-Jackson Av (7) is steps away.",
+  "source": "https://www.sweetleafcoffee.com/pages/jackson-avenue",
+  "audience": "local"
+ },
+ {
+  "id": "kinship-coffee-steinway",
+  "name": "Kinship Coffee",
+  "hood": "Astoria",
+  "lat": 40.7635,
+  "lon": -73.9151,
+  "moods": [
+   "coffee"
+  ],
+  "tags": [],
+  "price": 1,
+  "indoor": true,
+  "mins": 30,
+  "week": [
+   [
+    7,
+    18
+   ],
+   [
+    7,
+    18
+   ],
+   [
+    7,
+    18
+   ],
+   [
+    7,
+    18
+   ],
+   [
+    7,
+    18
+   ],
+   [
+    7,
+    19
+   ],
+   [
+    7,
+    19
+   ]
+  ],
+  "blurb": "The small original shop of Astoria's homegrown roaster, on Steinway Street.",
+  "tip": "It's tiny and fills fast, so get it to go and walk 30th Ave. Steinway St (M/R) is about six minutes south.",
+  "source": "https://www.kinshipcoffeeroasters.com/pages/locations",
+  "audience": "local"
+ },
+ {
+  "id": "boogie-down-grind",
+  "name": "The Boogie Down Grind",
+  "hood": "Hunts Point",
+  "lat": 40.8185,
+  "lon": -73.8887,
+  "moods": [
+   "coffee",
+   "art"
+  ],
+  "tags": [],
+  "price": 1,
+  "indoor": true,
+  "mins": 40,
+  "week": [
+   null,
+   [
+    7,
+    16
+   ],
+   [
+    7,
+    16
+   ],
+   [
+    7,
+    22
+   ],
+   [
+    7,
+    16
+   ],
+   [
+    7,
+    16
+   ],
+   [
+    11,
+    16
+   ]
+  ],
+  "blurb": "Hip-hop-loving neighborhood café that doubles as a Hunts Point community hub.",
+  "tip": "Wednesdays it stays open late for events, so check the calendar first. Closed Sundays. Hunts Point Av (6) is right there.",
+  "source": "https://www.boogiedowngrind.com/",
+  "audience": "local"
+ },
+ {
+  "id": "westlight-william-vale",
+  "name": "Westlight",
+  "hood": "Williamsburg",
+  "lat": 40.7223,
+  "lon": -73.9567,
+  "moods": [
+   "night",
+   "photo"
+  ],
+  "tags": [
+   "cocktail",
+   "rooftop"
+  ],
+  "price": 3,
+  "indoor": true,
+  "mins": 90,
+  "week": [
+   [
+    12,
+    24
+   ],
+   [
+    16,
+    24
+   ],
+   [
+    16,
+    24
+   ],
+   [
+    16,
+    24
+   ],
+   [
+    16,
+    24
+   ],
+   [
+    16,
+    25
+   ],
+   [
+    12,
+    26
+   ]
+  ],
+  "blurb": "Cocktail lounge and wraparound terrace on the 22nd floor of the William Vale.",
+  "tip": "Book for sunset, when the Manhattan skyline goes gold. Smart-casual dress. Bedford Av (L) or Nassau Av (G), both about ten minutes.",
+  "source": "https://www.thewilliamvale.com/dining/westlight/",
+  "audience": "both"
+ },
+ {
+  "id": "230-fifth-rooftop",
+  "name": "230 Fifth",
+  "hood": "NoMad",
+  "lat": 40.7442,
+  "lon": -73.9885,
+  "moods": [
+   "night",
+   "photo"
+  ],
+  "tags": [
+   "rooftop"
+  ],
+  "price": 2,
+  "indoor": false,
+  "mins": 90,
+  "week": [
+   [
+    11,
+    25.5
+   ],
+   [
+    12,
+    25.5
+   ],
+   [
+    12,
+    25.5
+   ],
+   [
+    12,
+    25.5
+   ],
+   [
+    12,
+    25.5
+   ],
+   [
+    12,
+    26
+   ],
+   [
+    11,
+    28
+   ]
+  ],
+  "blurb": "Big open-air roof deck with a straight-on view of the Empire State Building.",
+  "tip": "Go for 2-5pm happy hour; heated igloos run November to April. No sweatpants or gym clothes. 28 St (R/W).",
+  "source": "https://www.230-fifth.com/info",
+  "audience": "visitor"
+ },
+ {
+  "id": "overstory-70-pine",
+  "name": "Overstory",
+  "hood": "Financial District",
+  "lat": 40.7065,
+  "lon": -74.0078,
+  "moods": [
+   "night",
+   "photo",
+   "architecture"
+  ],
+  "tags": [
+   "cocktail",
+   "rooftop"
+  ],
+  "price": 3,
+  "indoor": true,
+  "mins": 90,
+  "week": [
+   [
+    16,
+    23
+   ],
+   [
+    17,
+    24
+   ],
+   [
+    17,
+    24
+   ],
+   [
+    17,
+    24
+   ],
+   [
+    16,
+    24
+   ],
+   [
+    16,
+    24
+   ],
+   [
+    16,
+    24
+   ]
+  ],
+  "blurb": "Cocktail bar on the 64th floor of 70 Pine, ringed by an Art Deco terrace.",
+  "tip": "Reservations carry a $75-per-person minimum; walk-ins are welcome if there's room. No tank tops or athletic wear. Wall St (2/3).",
+  "source": "https://overstory-nyc.com",
+  "audience": "both"
+ },
+ {
+  "id": "mr-purple-les",
+  "name": "Mr. Purple",
+  "hood": "Lower East Side",
+  "lat": 40.7218,
+  "lon": -73.9879,
+  "moods": [
+   "night",
+   "photo"
+  ],
+  "tags": [
+   "rooftop"
+  ],
+  "price": 2,
+  "indoor": true,
+  "mins": 90,
+  "week": [
+   [
+    14,
+    26
+   ],
+   [
+    16,
+    26
+   ],
+   [
+    16,
+    26
+   ],
+   [
+    16,
+    26
+   ],
+   [
+    16,
+    27
+   ],
+   [
+    16,
+    28
+   ],
+   [
+    14,
+    28
+   ]
+  ],
+  "blurb": "Fifteenth-floor hotel bar with terraces looking out over the Lower East Side.",
+  "tip": "Walk-ins are welcome, but the door gets picky late on weekends, so arrive early and dress up a little. Delancey St-Essex St (F/J/M/Z).",
+  "source": "https://www.mrpurplenyc.com/location/mr-purple-nyc/",
+  "audience": "both"
+ },
+ {
+  "id": "pdt-please-dont-tell",
+  "name": "PDT (Please Don't Tell)",
+  "hood": "East Village",
+  "lat": 40.7271,
+  "lon": -73.9837,
+  "moods": [
+   "night",
+   "hidden",
+   "weird"
+  ],
+  "tags": [
+   "cocktail"
+  ],
+  "price": 3,
+  "indoor": true,
+  "mins": 75,
+  "week": [
+   [
+    17,
+    26
+   ],
+   [
+    17,
+    26
+   ],
+   [
+    17,
+    26
+   ],
+   [
+    17,
+    26
+   ],
+   [
+    17,
+    26
+   ],
+   [
+    17,
+    27
+   ],
+   [
+    17,
+    27
+   ]
+  ],
+  "blurb": "Small cocktail den you enter through a phone booth inside Crif Dogs.",
+  "tip": "Book on Resy; there's no standing room, so walk-ins only get in when seats open. Order a Crif dog with your drink. 1 Av (L) or Astor Pl (6).",
+  "source": "https://www.timeout.com/newyork/bars/pdt",
+  "audience": "both"
+ },
+ {
+  "id": "attaboy-les",
+  "name": "Attaboy",
+  "hood": "Lower East Side",
+  "lat": 40.7189,
+  "lon": -73.9914,
+  "moods": [
+   "night",
+   "hidden"
+  ],
+  "tags": [
+   "cocktail"
+  ],
+  "price": 3,
+  "indoor": true,
+  "mins": 75,
+  "week": [
+   [
+    17,
+    27
+   ],
+   [
+    17,
+    27
+   ],
+   [
+    17,
+    27
+   ],
+   [
+    17,
+    27
+   ],
+   [
+    17,
+    27
+   ],
+   [
+    17,
+    27
+   ],
+   [
+    17,
+    27
+   ]
+  ],
+  "blurb": "No sign, no menu: tell the bartender what you like and they build it.",
+  "tip": "Mostly first-come, first-served with a few OpenTable slots; groups of six max. Go right at 5pm on a weeknight. Grand St (B D).",
+  "source": "https://www.attaboy.us/visit-us",
+  "audience": "both"
+ },
+ {
+  "id": "double-chicken-please",
+  "name": "Double Chicken Please",
+  "hood": "Lower East Side",
+  "lat": 40.7196,
+  "lon": -73.9905,
+  "moods": [
+   "night",
+   "food"
+  ],
+  "tags": [
+   "cocktail"
+  ],
+  "price": 3,
+  "indoor": true,
+  "mins": 90,
+  "week": [
+   [
+    17,
+    24
+   ],
+   null,
+   [
+    17,
+    25
+   ],
+   [
+    17,
+    25
+   ],
+   [
+    17,
+    25
+   ],
+   [
+    17,
+    25.5
+   ],
+   [
+    17,
+    25.5
+   ]
+  ],
+  "blurb": "Award-winning bar whose back-room cocktails are built to taste like specific dishes.",
+  "tip": "Most seats are walk-in: add your name to the text waitlist and grab a drink nearby. Get the fried chicken sandwich. Closed Mondays. Delancey St–Essex St (F J M Z).",
+  "source": "https://www.doublechickenplease.com/pages/visitus",
+  "audience": "both"
+ },
+ {
+  "id": "employees-only",
+  "name": "Employees Only",
+  "hood": "West Village",
+  "lat": 40.7334,
+  "lon": -74.0061,
+  "moods": [
+   "night",
+   "food"
+  ],
+  "tags": [
+   "cocktail"
+  ],
+  "price": 3,
+  "indoor": true,
+  "mins": 90,
+  "week": [
+   [
+    18,
+    28
+   ],
+   [
+    18,
+    28
+   ],
+   [
+    18,
+    28
+   ],
+   [
+    18,
+    28
+   ],
+   [
+    18,
+    28
+   ],
+   [
+    18,
+    28
+   ],
+   [
+    18,
+    28
+   ]
+  ],
+  "blurb": "Art deco bar with white-jacketed bartenders and a kitchen that runs late.",
+  "tip": "Book a dinner table or squeeze in at the bar before 9pm; after midnight it's a bartenders' hangout. Christopher St–Stonewall (1).",
+  "source": "https://www.timeout.com/newyork/bars/employees-only",
+  "audience": "both"
+ },
+ {
+  "id": "clover-club",
+  "name": "Clover Club",
+  "hood": "Cobble Hill",
+  "lat": 40.6846,
+  "lon": -73.9921,
+  "moods": [
+   "night",
+   "food"
+  ],
+  "tags": [
+   "cocktail"
+  ],
+  "price": 3,
+  "indoor": true,
+  "mins": 90,
+  "week": [
+   [
+    12,
+    24
+   ],
+   [
+    16,
+    24
+   ],
+   [
+    16,
+    24
+   ],
+   [
+    16,
+    24
+   ],
+   [
+    16,
+    24
+   ],
+   [
+    16,
+    26
+   ],
+   [
+    12,
+    26
+   ]
+  ],
+  "blurb": "Julie Reiner's Victorian-style bar on Smith Street, serious about classics since 2008.",
+  "tip": "Order the namesake Clover Club. Weekday 4–6pm is the calm window; weekend brunch gets packed. Bergen St (F G) is a block away.",
+  "source": "https://www.cloverclubny.com/",
+  "audience": "both"
+ },
+ {
+  "id": "sunken-harbor-club",
+  "name": "Sunken Harbor Club",
+  "hood": "Downtown Brooklyn",
+  "lat": 40.6915,
+  "lon": -73.9878,
+  "moods": [
+   "night",
+   "hidden",
+   "weird"
+  ],
+  "tags": [
+   "cocktail"
+  ],
+  "price": 3,
+  "indoor": true,
+  "mins": 75,
+  "week": [
+   [
+    17,
+    23
+   ],
+   [
+    17,
+    23
+   ],
+   [
+    17,
+    23
+   ],
+   [
+    17,
+    23
+   ],
+   [
+    17,
+    23
+   ],
+   [
+    17,
+    24
+   ],
+   [
+    17,
+    24
+   ]
+  ],
+  "blurb": "Shipwreck-themed tiki bar tucked upstairs from Gage & Tollner on Fulton Street.",
+  "tip": "No reservations: get there at 5pm to put your name on the list, since seats go fast. Jay St–MetroTech (A C F R) or Hoyt St (2 3).",
+  "source": "https://timeout.com/newyork/bars/sunken-harbor-club",
+  "audience": "both"
+ },
+ {
+  "id": "rudys-bar-and-grill",
+  "name": "Rudy's Bar & Grill",
+  "hood": "Hell's Kitchen",
+  "lat": 40.76,
+  "lon": -73.9917,
+  "moods": [
+   "night",
+   "weird"
+  ],
+  "tags": [
+   "dive"
+  ],
+  "price": 1,
+  "indoor": true,
+  "mins": 45,
+  "week": [
+   [
+    8,
+    28
+   ],
+   [
+    8,
+    28
+   ],
+   [
+    8,
+    28
+   ],
+   [
+    8,
+    28
+   ],
+   [
+    8,
+    28
+   ],
+   [
+    8,
+    28
+   ],
+   [
+    8,
+    28
+   ]
+  ],
+  "blurb": "Red-booth dive with a pig statue out front and free hot dogs.",
+  "tip": "Cash only. Every drink comes with a free hot dog; handy after a Broadway show. 42 St–Port Authority (A C E).",
+  "source": "https://www.timeout.com/newyork/bars/rudys-bar-grill",
+  "audience": "both"
+ },
+ {
+  "id": "sophies-east-village",
+  "name": "Sophie's",
+  "hood": "East Village",
+  "lat": 40.7247,
+  "lon": -73.9839,
+  "moods": [
+   "night"
+  ],
+  "tags": [
+   "dive"
+  ],
+  "price": 1,
+  "indoor": true,
+  "mins": 60,
+  "week": [
+   [
+    15,
+    28
+   ],
+   [
+    15,
+    28
+   ],
+   [
+    15,
+    28
+   ],
+   [
+    15,
+    28
+   ],
+   [
+    15,
+    28
+   ],
+   [
+    15,
+    28
+   ],
+   [
+    15,
+    28
+   ]
+  ],
+  "blurb": "Cheap, dark East 5th Street bar with a pool table and loud jukebox.",
+  "tip": "Weeknights are calm, weekends fill with twentysomethings after 11pm. Come early for the pool table. Second Av (F), about 10 minutes away.",
+  "source": "https://sideways.nyc/2012/06/sophies/",
+  "audience": "local"
+ },
+ {
+  "id": "montero-bar-and-grill",
+  "name": "Montero Bar & Grill",
+  "hood": "Brooklyn Heights",
+  "lat": 40.6914,
+  "lon": -73.9979,
+  "moods": [
+   "night",
+   "weird"
+  ],
+  "tags": [
+   "dive"
+  ],
+  "price": 1,
+  "indoor": true,
+  "mins": 60,
+  "week": [
+   [
+    14,
+    28
+   ],
+   [
+    14,
+    28
+   ],
+   [
+    14,
+    28
+   ],
+   [
+    14,
+    28
+   ],
+   [
+    14,
+    28
+   ],
+   [
+    14,
+    28
+   ],
+   [
+    14,
+    28
+   ]
+  ],
+  "blurb": "Old longshoremen's bar from 1939, walls covered in ship models and maritime junk.",
+  "tip": "Karaoke runs Thursday through Saturday nights. New owners took over in 2026, and it takes cards now. Borough Hall (2 3 4 5), 10-minute walk.",
+  "source": "https://punchdrink.com/venues/montero-bar-grill/",
+  "audience": "both"
+ },
+ {
+  "id": "aunt-ginnys-ridgewood",
+  "name": "Aunt Ginny's",
+  "hood": "Ridgewood",
+  "lat": 40.7056,
+  "lon": -73.9071,
+  "moods": [
+   "night",
+   "food"
+  ],
+  "tags": [
+   "dive"
+  ],
+  "price": 1,
+  "indoor": true,
+  "mins": 75,
+  "week": [
+   [
+    14,
+    26
+   ],
+   [
+    16,
+    26
+   ],
+   [
+    16,
+    26
+   ],
+   [
+    16,
+    28
+   ],
+   [
+    16,
+    28
+   ],
+   [
+    16,
+    28
+   ],
+   [
+    14,
+    28
+   ]
+  ],
+  "blurb": "Roomy Ridgewood dive with a pool table and real food from the back kitchen.",
+  "tip": "The I Like Food kitchen in back does above-average bar food, vegan options included. Weeknights are best for pool. Seneca Av (M).",
+  "source": "https://www.timeout.com/newyork/bars/best-dive-bars-in-nyc",
+  "audience": "local"
+ },
+ {
+  "id": "blue-note-jazz-club",
+  "name": "Blue Note Jazz Club",
+  "hood": "Greenwich Village",
+  "lat": 40.7308,
+  "lon": -74.0007,
+  "moods": [
+   "night",
+   "iconic"
+  ],
+  "tags": [
+   "live-music"
+  ],
+  "price": 3,
+  "indoor": true,
+  "mins": 120,
+  "week": [
+   [
+    12,
+    24
+   ],
+   [
+    18,
+    24
+   ],
+   [
+    18,
+    24
+   ],
+   [
+    18,
+    24
+   ],
+   [
+    18,
+    24
+   ],
+   [
+    18,
+    24
+   ],
+   [
+    18,
+    24
+   ]
+  ],
+  "blurb": "Tight, red-lit jazz room booking big names for two sets a night.",
+  "tip": "Book the 8pm set online; doors open at 6 and tables carry a $20 minimum. Sunday brunch set is the cheaper way in. W 4 St (A/B/C/D/E/F/M).",
+  "source": "https://www.bluenotejazz.com/nyc/faqs/",
+  "audience": "visitor"
+ },
+ {
+  "id": "smoke-jazz-club",
+  "name": "Smoke Jazz & Supper Club",
+  "hood": "Upper West Side",
+  "lat": 40.8011,
+  "lon": -73.9682,
+  "moods": [
+   "night",
+   "food"
+  ],
+  "tags": [
+   "live-music"
+  ],
+  "price": 3,
+  "indoor": true,
+  "mins": 120,
+  "week": [
+   [
+    16,
+    24
+   ],
+   null,
+   null,
+   [
+    16,
+    24
+   ],
+   [
+    16,
+    24
+   ],
+   [
+    16,
+    25
+   ],
+   [
+    16,
+    25
+   ]
+  ],
+  "blurb": "Supper club on Broadway where serious straight-ahead jazz plays to a listening crowd.",
+  "tip": "Dinner sets need an entree per person; the 10pm set is just a $20 minimum. The front bar needs no ticket. Closed Mon-Tue. 103 St (1).",
+  "source": "https://smokejazz.com/faq/",
+  "audience": "both"
+ },
+ {
+  "id": "barbes-park-slope",
+  "name": "Barbès",
+  "hood": "Park Slope",
+  "lat": 40.6677,
+  "lon": -73.9839,
+  "moods": [
+   "night",
+   "hidden",
+   "weird"
+  ],
+  "tags": [
+   "live-music"
+  ],
+  "price": 1,
+  "indoor": true,
+  "mins": 90,
+  "week": [
+   [
+    14,
+    27
+   ],
+   [
+    17,
+    26
+   ],
+   [
+    17,
+    26
+   ],
+   [
+    17,
+    26
+   ],
+   [
+    17,
+    26
+   ],
+   [
+    17,
+    26
+   ],
+   [
+    14,
+    27
+   ]
+  ],
+  "blurb": "French-run neighborhood bar with a curtained back room for cumbia, Balkan brass and jazz.",
+  "tip": "Some sets are donation, some have a fixed door price, so check the calendar and carry cash. Two or three sets a night. 7 Av (F/G).",
+  "source": "https://www.barbesbrooklyn.com/events",
+  "audience": "local"
+ },
+ {
+  "id": "bar-lunatico",
+  "name": "Bar LunÀtico",
+  "hood": "Bed-Stuy",
+  "lat": 40.6834,
+  "lon": -73.9347,
+  "moods": [
+   "night",
+   "hidden",
+   "food"
+  ],
+  "tags": [
+   "live-music"
+  ],
+  "price": 1,
+  "indoor": true,
+  "mins": 120,
+  "week": [
+   [
+    17,
+    25
+   ],
+   [
+    17,
+    25
+   ],
+   [
+    17,
+    25
+   ],
+   [
+    17,
+    25
+   ],
+   [
+    17,
+    25
+   ],
+   [
+    17,
+    25
+   ],
+   [
+    17,
+    25
+   ]
+  ],
+  "blurb": "Small corner bar with good small plates and jazz or Brazilian bands every night.",
+  "tip": "Music runs 9pm and 10:15pm; no cover, just a suggested $10 cash donation. Eat before 9 to keep your seat. Utica Av (A/C).",
+  "source": "https://www.barlunatico.com/music",
+  "audience": "local"
+ },
+ {
+  "id": "terraza-7",
+  "name": "Terraza 7",
+  "hood": "Elmhurst",
+  "lat": 40.7475,
+  "lon": -73.882,
+  "moods": [
+   "night",
+   "hidden"
+  ],
+  "tags": [
+   "live-music"
+  ],
+  "price": 1,
+  "indoor": true,
+  "mins": 120,
+  "week": [
+   [
+    16,
+    28
+   ],
+   [
+    16,
+    28
+   ],
+   [
+    16,
+    28
+   ],
+   [
+    16,
+    28
+   ],
+   [
+    16,
+    28
+   ],
+   [
+    16,
+    28
+   ],
+   [
+    16,
+    28
+   ]
+  ],
+  "blurb": "Two-level Queens bar where Latin jazz and flamenco bands play on a loft above the bar.",
+  "tip": "Listening from the bar is free; pay for mezzanine seats to face the band. Happy hour 4-8pm, shows around 7:30-8. 82 St-Jackson Hts (7).",
+  "source": "https://www.terraza7.com",
+  "audience": "local"
+ },
+ {
+  "id": "the-stand-nyc",
+  "name": "The Stand",
+  "hood": "Gramercy",
+  "lat": 40.7353,
+  "lon": -73.9885,
+  "moods": [
+   "night",
+   "food"
+  ],
+  "tags": [
+   "comedy"
+  ],
+  "price": 2,
+  "indoor": true,
+  "mins": 105,
+  "week": [
+   [
+    17.5,
+    24
+   ],
+   [
+    17.5,
+    24
+   ],
+   [
+    17.5,
+    24
+   ],
+   [
+    17.5,
+    24
+   ],
+   [
+    17.5,
+    24
+   ],
+   [
+    17.5,
+    26
+   ],
+   [
+    17.5,
+    26
+   ]
+  ],
+  "blurb": "Comedy club and restaurant with stacked stand-up lineups from early evening to midnight.",
+  "tip": "Shows start 7 to 10pm, with 11pm-plus sets on weekends, and the club skips the two-drink minimum. Buy weekends online. 14 St-Union Sq (4/5/6/L/N/Q/R/W).",
+  "source": "https://thestandnyc.com",
+  "audience": "both"
+ },
+ {
+  "id": "gotham-comedy-club",
+  "name": "Gotham Comedy Club",
+  "hood": "Chelsea",
+  "lat": 40.7441,
+  "lon": -73.9964,
+  "moods": [
+   "night"
+  ],
+  "tags": [
+   "comedy"
+  ],
+  "price": 2,
+  "indoor": true,
+  "mins": 105,
+  "week": [
+   [
+    18,
+    23
+   ],
+   [
+    18,
+    23
+   ],
+   [
+    18,
+    23
+   ],
+   [
+    18,
+    23
+   ],
+   [
+    18,
+    23
+   ],
+   [
+    17.5,
+    24.5
+   ],
+   [
+    17.5,
+    24.5
+   ]
+  ],
+  "blurb": "Big, polished stand-up room where TV regulars and touring headliners work out sets.",
+  "tip": "Two-drink minimum on top of the ticket. Fri-Sat have the most shows; arrive 30 minutes early for decent seats. 23 St (C/E) or 23 St (1).",
+  "source": "https://gothamcomedyclub.com",
+  "audience": "visitor"
+ },
+ {
+  "id": "union-hall",
+  "name": "Union Hall",
+  "hood": "Park Slope",
+  "lat": 40.676,
+  "lon": -73.9801,
+  "moods": [
+   "night",
+   "weird"
+  ],
+  "tags": [
+   "comedy"
+  ],
+  "price": 1,
+  "indoor": true,
+  "mins": 120,
+  "week": [
+   [
+    13,
+    28
+   ],
+   [
+    16,
+    28
+   ],
+   [
+    16,
+    28
+   ],
+   [
+    16,
+    28
+   ],
+   [
+    16,
+    28
+   ],
+   [
+    16,
+    28
+   ],
+   [
+    13,
+    28
+   ]
+  ],
+  "blurb": "Library-themed bar with bocce courts upstairs and an alt-comedy basement downstairs.",
+  "tip": "Basement shows usually run 7:30 and 10pm with cheap tickets and no food minimum. Grab a bocce court before. Union St (R).",
+  "source": "https://www.timeout.com/newyork/bars/union-hall",
+  "audience": "local"
+ },
+ {
+  "id": "qed-astoria",
+  "name": "QED Astoria",
+  "hood": "Astoria",
+  "lat": 40.7755,
+  "lon": -73.9149,
+  "moods": [
+   "night",
+   "hidden",
+   "weird"
+  ],
+  "tags": [
+   "comedy"
+  ],
+  "price": 1,
+  "indoor": true,
+  "mins": 90,
+  "week": [
+   [
+    18.5,
+    23
+   ],
+   [
+    18.5,
+    23
+   ],
+   [
+    18.5,
+    23
+   ],
+   [
+    18.5,
+    23
+   ],
+   [
+    18.5,
+    23
+   ],
+   [
+    18.5,
+    24.5
+   ],
+   [
+    18.5,
+    24.5
+   ]
+  ],
+  "blurb": "Tiny Queens comedy room with stand-up, storytelling and the odd spelling bee.",
+  "tip": "The room is small, so buy weekend tickets online ahead. Beer, wine and coffee, snacks only, so eat first. Astoria-Ditmars Blvd (N/W), three blocks.",
+  "source": "https://www.qedastoria.com",
+  "audience": "local"
+ }
+]

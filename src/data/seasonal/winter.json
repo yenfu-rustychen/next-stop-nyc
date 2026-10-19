@@ -1,659 +1,690 @@
 [
-  {
-    "id": "chinatown-firecracker-ceremony",
-    "name": "Chinatown Firecracker Ceremony",
-    "collection": "winter",
-    "moment": "lunar-new-year",
-    "kind": "event",
-    "hood": "Chinatown / Lower East Side",
-    "lat": 40.7178,
-    "lon": -73.9938,
-    "from": "2027-02-06",
-    "to": "2027-02-06",
-    "hours": [
-      11,
-      15.5
-    ],
-    "days": null,
-    "dates": [
-      "2027-02-06"
-    ],
-    "moods": [
-      "iconic",
-      "outdoors",
-      "photo",
-      "kids"
-    ],
-    "price": 0,
-    "indoor": false,
-    "mins": 90,
-    "audience": "both",
-    "blurb": "Chinatown rings in the new year in Sara D. Roosevelt Park with a wall of firecrackers set off to scare away bad luck, then lion dances, performances and food.",
-    "tip": "Take the B/D to Grand St; the park is right there at Chrystie. Get there by 10:30 to see the firecrackers, bring earplugs for kids, and follow the lion dancers into the shops on Mott St after.",
-    "source": "https://www.aaartsalliance.org/events/28th-new-year-firecracker-ceremony-cultural-festival",
-    "confidence": "low",
-    "note": "2027 date not announced. Lunar New Year 2027 (Year of the Goat) is Sat Feb 6. The ceremony has been held on New Year's Day (2024 Feb 10, 2025 Jan 29, 2026 Feb 17, 11am-3:30pm at Grand & Chrystie), so Feb 6 is an estimate."
-  },
-  {
-    "id": "chinatown-lunar-new-year-parade",
-    "name": "Chinatown Lunar New Year Parade",
-    "collection": "winter",
-    "moment": "lunar-new-year",
-    "kind": "event",
-    "hood": "Chinatown",
-    "lat": 40.7167,
-    "lon": -73.9983,
-    "from": "2027-02-21",
-    "to": "2027-02-21",
-    "hours": [
-      13,
-      15.5
-    ],
-    "days": null,
-    "dates": [
-      "2027-02-21"
-    ],
-    "moods": [
-      "iconic",
-      "outdoors",
-      "photo",
-      "kids",
-      "food"
-    ],
-    "price": 0,
-    "indoor": false,
-    "mins": 120,
-    "audience": "both",
-    "blurb": "Lion and dragon dancers, marching bands, floats and confetti cannons wind from Mott and Canal down to Chatham Square, East Broadway and Forsyth.",
-    "tip": "Take the 6/J/N/Q/R/W/Z to Canal St. Mott St is jammed, so watch from East Broadway or Forsyth near the end, then go eat dumplings on Eldridge.",
-    "source": "https://www.fox5ny.com/news/nyc-lunar-new-year-parade-chinatown-watch",
-    "confidence": "low",
-    "note": "2027 date not announced. It's usually a Sunday one to three weeks after New Year's Day (2024 Feb 25, 2025 Feb 16, 2026 Mar 1, starting 1pm at Mott & Canal). Feb 21 is the best guess; Feb 14 is possible."
-  },
-  {
-    "id": "flushing-lunar-new-year-parade",
-    "name": "Flushing Lunar New Year Parade",
-    "collection": "winter",
-    "moment": "lunar-new-year",
-    "kind": "event",
-    "hood": "Flushing",
-    "lat": 40.76,
-    "lon": -73.827,
-    "from": "2027-02-06",
-    "to": "2027-02-06",
-    "hours": [
-      11,
-      13
-    ],
-    "days": null,
-    "dates": [
-      "2027-02-06"
-    ],
-    "moods": [
-      "outdoors",
-      "food",
-      "photo",
-      "kids"
-    ],
-    "price": 0,
-    "indoor": false,
-    "mins": 90,
-    "audience": "local",
-    "blurb": "Queens' biggest Lunar New Year parade runs through downtown Flushing, with lion dances, community groups and a stop for speeches at the Queens Public Library on Main Street.",
-    "tip": "Take the 7 to Flushing-Main St (tap OMNY; the 7 express saves ten minutes). Watch from Union St, then eat your way through the food courts at the New World Mall or Tangram.",
-    "source": "https://qns.com/2026/02/flushing-lunar-new-year-parade-2026/",
-    "confidence": "low",
-    "note": "2027 date not announced. 2026 parade was Sat Feb 21 at 11am (37th Ave, Union St, Sanford Ave, Main St, 39th Ave to Queens Crossing). It's held on the first Saturday on or after New Year's, so Feb 6, 2027 is an estimate."
-  },
-  {
-    "id": "sunset-park-lunar-new-year-parade",
-    "name": "Sunset Park Lunar New Year Parade",
-    "collection": "winter",
-    "moment": "lunar-new-year",
-    "kind": "event",
-    "hood": "Sunset Park",
-    "lat": 40.641,
-    "lon": -74.0095,
-    "from": "2027-02-07",
-    "to": "2027-02-07",
-    "hours": [
-      11,
-      14.5
-    ],
-    "days": null,
-    "dates": [
-      "2027-02-07"
-    ],
-    "moods": [
-      "outdoors",
-      "food",
-      "hidden",
-      "kids"
-    ],
-    "price": 0,
-    "indoor": false,
-    "mins": 90,
-    "audience": "local",
-    "blurb": "Brooklyn's Chinatown parades lion dancers and marching teams down Eighth Avenue between 50th and 61st Streets, with firecrackers going off in front of the bakeries.",
-    "tip": "Take the N to 8 Av and walk north; the stage is at 8th Ave and 52nd St. Afterward, get egg tarts and roast pork buns along Eighth.",
-    "source": "https://www.brooklynpaper.com/celebrate-lunar-new-year-brooklyn-2026",
-    "confidence": "low",
-    "note": "2027 date not announced. The 2026 parade was Sun Feb 22, 11am-2:30pm (march at 1pm), the first Sunday after New Year's, so Sun Feb 7, 2027 is an estimate."
-  },
-  {
-    "id": "lincoln-center-lunar-new-year",
-    "name": "Lunar New Year at Lincoln Center",
-    "collection": "winter",
-    "moment": "lunar-new-year",
-    "kind": "event",
-    "hood": "Lincoln Square",
-    "lat": 40.7736,
-    "lon": -73.983,
-    "from": "2027-02-14",
-    "to": "2027-02-14",
-    "hours": [
-      11,
-      15
-    ],
-    "days": null,
-    "dates": [
-      "2027-02-14"
-    ],
-    "moods": [
-      "kids",
-      "art",
-      "iconic"
-    ],
-    "price": 0,
-    "indoor": true,
-    "mins": 90,
-    "audience": "both",
-    "blurb": "A free family day in David Geffen Hall with lion dancing, Korean and Chinese music, storytime and crafts.",
-    "tip": "Take the 1 to 66 St-Lincoln Center. It's first come, first served, so get there right at 11 if you want to see the lion dance up close.",
-    "source": "https://lincolnsquarebid.org/news/celebrate-the-year-of-the-horse-in-lincoln-square",
-    "confidence": "low",
-    "note": "2027 date not announced. The 2026 edition was Sun Feb 22, 11am-3pm, free, no registration. Feb 14, 2027 is an estimate (a Sunday soon after New Year's)."
-  },
-  {
-    "id": "nyc-restaurant-week-winter",
-    "name": "NYC Restaurant Week (Winter)",
-    "collection": "winter",
-    "moment": "restaurant-week",
-    "kind": "event",
-    "hood": "Citywide",
-    "lat": 40.7414,
-    "lon": -73.988,
-    "from": "2027-01-19",
-    "to": "2027-02-11",
-    "hours": [
-      11.5,
-      22
-    ],
-    "days": null,
-    "dates": null,
-    "moods": [
-      "food"
-    ],
-    "price": 2,
-    "indoor": true,
-    "mins": 90,
-    "audience": "both",
-    "blurb": "Hundreds of restaurants across all five boroughs do prix-fixe menus at three price levels: two courses at lunch, three at dinner.",
-    "tip": "Book as soon as reservations open in early January; the big names fill up in a day. Lunch is the better deal, and the pin is just one cluster of participating spots around Madison Square Park.",
-    "source": "https://www.amny.com/lifestyle/eat-and-drink/nyc-winter-restaurant-week-2026",
-    "confidence": "low",
-    "note": "2027 dates not announced. Winter 2026 ran Jan 20-Feb 12 at $30/$45/$60, 2025 ran Jan 21-Feb 9, and 2024 ran Jan 16-Feb 4, so Jan 19-Feb 11, 2027 is an estimate. Official site: nyctourism.com/restaurantweek."
-  },
-  {
-    "id": "westminster-dog-show-javits",
-    "name": "Westminster Dog Show: Breed Judging & Benching",
-    "collection": "winter",
-    "moment": "westminster-dog-show",
-    "kind": "event",
-    "hood": "Hudson Yards",
-    "lat": 40.7577,
-    "lon": -74.0023,
-    "from": "2027-01-30",
-    "to": "2027-02-02",
-    "hours": [
-      8,
-      17
-    ],
-    "days": null,
-    "dates": [
-      "2027-01-30",
-      "2027-02-01",
-      "2027-02-02"
-    ],
-    "moods": [
-      "kids",
-      "weird",
-      "iconic"
-    ],
-    "price": 2,
-    "indoor": true,
-    "mins": 180,
-    "audience": "both",
-    "blurb": "The 151st Westminster takes over the Javits Center for breed judging, agility and flyball, and the benching area where you can meet the dogs up close.",
-    "tip": "Take the 7 to 34 St-Hudson Yards. Go Feb 1 or 2 between 11 and 4 for benching (ask the handler before you pet), and Saturday Jan 30 is the agility-and-flyball day.",
-    "source": "https://westminsterkennelclub.org/westminster-week/",
-    "confidence": "high",
-    "note": "Jan 30 (Canine Celebration) and Feb 1-2, 2027 at Javits, doors 7am, verified on the club's site. Benching is open to guests 11am-4pm on Feb 1-2; ticket prices not listed."
-  },
-  {
-    "id": "westminster-best-in-show-msg",
-    "name": "Westminster Best in Show at the Garden",
-    "collection": "winter",
-    "moment": "westminster-dog-show",
-    "kind": "event",
-    "hood": "Midtown / Penn Station",
-    "lat": 40.7505,
-    "lon": -73.9934,
-    "from": "2027-02-01",
-    "to": "2027-02-02",
-    "hours": [
-      19,
-      23
-    ],
-    "days": null,
-    "dates": [
-      "2027-02-01",
-      "2027-02-02"
-    ],
-    "moods": [
-      "iconic",
-      "night",
-      "weird"
-    ],
-    "price": 3,
-    "indoor": true,
-    "mins": 210,
-    "audience": "both",
-    "blurb": "Evening group judging at Madison Square Garden, ending with Best in Show on Tuesday night as the seven group winners face off.",
-    "tip": "Take the 1/2/3/A/C/E to 34 St-Penn Station. Tuesday Feb 2 is the night you want; cheap upper-level seats are fine since the dogs gait in a big oval.",
-    "source": "https://westminsterkennelclub.org/westminster-week/",
-    "confidence": "high",
-    "note": "Group judging 7:30pm Feb 1-2, Junior Showmanship finals 7pm and Best in Show Feb 2, verified on the club's site; end time estimated."
-  },
-  {
-    "id": "davis-center-gottesman-rink",
-    "name": "Gottesman Rink at the Davis Center",
-    "collection": "winter",
-    "moment": "winter-skating",
-    "kind": "spot",
-    "hood": "Central Park / Harlem Meer",
-    "lat": 40.7966,
-    "lon": -73.953,
-    "from": "2027-01-07",
-    "to": "2027-03-07",
-    "hours": [
-      7.5,
-      24
-    ],
-    "days": null,
-    "dates": null,
-    "moods": [
-      "outdoors",
-      "kids",
-      "night"
-    ],
-    "price": 1,
-    "indoor": false,
-    "mins": 90,
-    "audience": "local",
-    "blurb": "The new rink on the Harlem Meer, which replaced Lasker, is mostly set aside for cheap community skating, with a DJ on Saturday nights for Harlem Nights.",
-    "tip": "Take the 2/3 to Central Park North-110 St and walk in at Malcolm X Blvd. Off-peak adult tickets are $5 versus $10 peak, and rentals are $10.",
-    "source": "https://daviscenter.centralparknyc.org/visit",
-    "confidence": "high",
-    "note": "Rink opened Nov 1, 2026; the facility is open daily 7:30am-midnight through Mar 7, 2027. Session times vary, so hours here are facility hours. Prices from the Davis Center FAQ."
-  },
-  {
-    "id": "lefrak-center-lakeside",
-    "name": "LeFrak Center at Lakeside",
-    "collection": "winter",
-    "moment": "winter-skating",
-    "kind": "spot",
-    "hood": "Prospect Park",
-    "lat": 40.6591,
-    "lon": -73.9645,
-    "from": "2027-01-07",
-    "to": "2027-03-07",
-    "hours": [
-      9,
-      18
-    ],
-    "days": null,
-    "dates": null,
-    "moods": [
-      "outdoors",
-      "kids"
-    ],
-    "price": 1,
-    "indoor": false,
-    "mins": 90,
-    "audience": "local",
-    "blurb": "Prospect Park's two rinks, one covered and one open-air, sit by the Lake, with Friday and Saturday evening skates.",
-    "tip": "Take the B/Q to Prospect Park, enter at Lincoln Road and Ocean Ave, and walk west to Lakeside. Mondays have been the cheap day.",
-    "source": "https://www.prospectpark.org/visit-the-park/places-to-go/lefrak-center-lakeside",
-    "confidence": "low",
-    "note": "The 2026-27 season wasn't announced at research time ('return to the ice toward the end of 2026'). Hours and prices are from 2025-26 ($10 general, $5 Mondays, $15 evenings, $10 rentals)."
-  },
-  {
-    "id": "riverbank-state-park-rink",
-    "name": "Riverbank State Park Ice Rink",
-    "collection": "winter",
-    "moment": "winter-skating",
-    "kind": "spot",
-    "hood": "Hamilton Heights",
-    "lat": 40.827,
-    "lon": -73.9535,
-    "from": "2027-01-07",
-    "to": "2027-03-10",
-    "hours": [
-      13,
-      21
-    ],
-    "days": [
-      0,
-      5,
-      6
-    ],
-    "dates": null,
-    "moods": [
-      "outdoors",
-      "hidden",
-      "kids"
-    ],
-    "price": 1,
-    "indoor": false,
-    "mins": 90,
-    "audience": "local",
-    "blurb": "A covered outdoor rink on a park built on top of a Hudson River treatment plant, with river views and some of the cheapest skating in Manhattan.",
-    "tip": "Take the 1 to 145 St and walk west to Riverside Drive. Sessions are Fri 6-9pm and Sat-Sun 1-4pm and 6-9pm, and rentals are about $6; call 212-694-3642 if the weather's iffy.",
-    "source": "https://parks.ny.gov/parks/riverbank/details.aspx",
-    "confidence": "medium",
-    "note": "Nov-Mar season (weather permitting) and session times are from the state parks page and the 2026-27 program guide. The $6 rental price is from the spring 2026 price list."
-  },
-  {
-    "id": "rink-at-brookfield-place",
-    "name": "The Rink at Brookfield Place",
-    "collection": "winter",
-    "moment": "winter-skating",
-    "kind": "spot",
-    "hood": "Battery Park City",
-    "lat": 40.713,
-    "lon": -74.016,
-    "from": "2027-01-07",
-    "to": "2027-02-28",
-    "hours": [
-      16,
-      21.25
-    ],
-    "days": null,
-    "dates": null,
-    "moods": [
-      "outdoors",
-      "night",
-      "photo"
-    ],
-    "price": 2,
-    "indoor": false,
-    "mins": 60,
-    "audience": "both",
-    "blurb": "A small rink on the Hudson waterfront terrace at Brookfield Place, with the marina and New Jersey lights across the river.",
-    "tip": "Take the E to World Trade Center and walk through the Oculus to the waterfront. Weekday sessions start at 4pm, and weekends run from 9am; book the hour online.",
-    "source": "https://bfplny.com/directory/the-rink",
-    "confidence": "low",
-    "note": "2026-27 dates not posted; 2025-26 ran Nov 2025-Mar 1, 2026 with $15-17 admission. Hours are last season's: weekdays 4-9pm, weekends and holidays from 9am."
-  },
-  {
-    "id": "pilgrim-hill-sledding",
-    "name": "Sledding on Pilgrim Hill",
-    "collection": "winter",
-    "moment": "winter-skating",
-    "kind": "spot",
-    "hood": "Central Park (East 72nd)",
-    "lat": 40.7735,
-    "lon": -73.969,
-    "from": "2027-01-07",
-    "to": "2027-03-10",
-    "hours": [
-      8,
-      17
-    ],
-    "days": null,
-    "dates": null,
-    "moods": [
-      "outdoors",
-      "kids",
-      "iconic"
-    ],
-    "price": 0,
-    "indoor": false,
-    "mins": 60,
-    "audience": "local",
-    "blurb": "When it snows, Central Park's most popular sledding hill fills up just inside the Fifth Avenue entrance at 72nd St; Cedar Hill near the Met is the quieter backup.",
-    "tip": "Only go after a real storm; the city wants 4-6 inches on the ground before sledding. Take the 6 to 68 St-Hunter College and walk west. Bring a plastic sled; trays and cardboard don't do much.",
-    "source": "https://www.6sqft.com/best-places-to-go-sledding-nyc/",
-    "confidence": "medium",
-    "note": "Location verified. It depends on snow, so it isn't a scheduled event. The 4-6 inch rule comes from older NYC Parks guidance."
-  },
-  {
-    "id": "schomburg-center",
-    "name": "Schomburg Center for Research in Black Culture",
-    "collection": "winter",
-    "moment": "black-history-month",
-    "kind": "spot",
-    "hood": "Harlem",
-    "lat": 40.8144,
-    "lon": -73.941,
-    "from": "2027-02-01",
-    "to": "2027-02-28",
-    "hours": [
-      10,
-      18
-    ],
-    "days": [
-      1,
-      2,
-      3,
-      4,
-      5,
-      6
-    ],
-    "dates": null,
-    "moods": [
-      "art",
-      "architecture",
-      "hidden"
-    ],
-    "price": 0,
-    "indoor": true,
-    "mins": 90,
-    "audience": "both",
-    "blurb": "The NYPL's research center for Black history and culture has free exhibitions, the Langston Hughes atrium, and a full calendar of talks and screenings every February.",
-    "tip": "Take the 2/3 to 135 St; it's right on the corner of Malcolm X Blvd. Check the NYPL calendar and reserve February talks early, since the big ones fill up.",
-    "source": "https://www.nypl.org/locations/schomburg",
-    "confidence": "medium",
-    "note": "Exhibition hours Mon-Sat 10am-6pm (closed Sunday) from an NYPL listing; the 2027 February program isn't announced. Its centennial show 'Arturo Schomburg's Library' closes Dec 5, 2026."
-  },
-  {
-    "id": "studio-museum-harlem",
-    "name": "Studio Museum in Harlem",
-    "collection": "winter",
-    "moment": "black-history-month",
-    "kind": "spot",
-    "hood": "Harlem",
-    "lat": 40.8085,
-    "lon": -73.948,
-    "from": "2027-02-01",
-    "to": "2027-02-28",
-    "hours": [
-      11,
-      18
-    ],
-    "days": [
-      0,
-      3,
-      4,
-      5,
-      6
-    ],
-    "dates": null,
-    "moods": [
-      "art",
-      "architecture"
-    ],
-    "price": 1,
-    "indoor": true,
-    "mins": 90,
-    "audience": "both",
-    "blurb": "The museum's new seven-story building on 125th Street, opened in November 2025, shows artists of African descent and its own artist-in-residence program.",
-    "tip": "Take the 2/3 to 125 St. Sundays are free, Friday and Saturday run until 9pm, and the suggested donation is $16 the rest of the time.",
-    "source": "https://www.nyctourism.com/articles/guide-to-the-studio-museum-in-harlem/",
-    "confidence": "medium",
-    "note": "Wed-Sun 11am-6pm (Fri-Sat to 9pm), suggested $16, free Sundays, per a Jan 2026 NYC Tourism guide; Black History Month programs not announced."
-  },
-  {
-    "id": "african-burial-ground",
-    "name": "African Burial Ground National Monument",
-    "collection": "winter",
-    "moment": "black-history-month",
-    "kind": "spot",
-    "hood": "Civic Center",
-    "lat": 40.7146,
-    "lon": -74.0045,
-    "from": "2027-02-01",
-    "to": "2027-02-28",
-    "hours": [
-      10,
-      16
-    ],
-    "days": [
-      2,
-      3,
-      4,
-      5,
-      6
-    ],
-    "dates": null,
-    "moods": [
-      "hidden",
-      "architecture",
-      "outdoors"
-    ],
-    "price": 0,
-    "indoor": true,
-    "mins": 60,
-    "audience": "both",
-    "blurb": "A memorial and a National Park Service visitor center on the site where free and enslaved Africans were buried in the 1600s and 1700s, rediscovered in 1991.",
-    "tip": "Take the R/W to City Hall or the A/C to Chambers St. The visitor center at 290 Broadway has airport-style security, so bring ID; the outdoor memorial is around the corner on Duane St.",
-    "source": "https://www.nps.gov/afbg/planyourvisit/hours.htm",
-    "confidence": "high",
-    "note": "Visitor center Tue-Sat 10am-4pm, free, per NPS; the outdoor memorial closes at 4pm outside summer."
-  },
-  {
-    "id": "grand-central-whispering-gallery",
-    "name": "Grand Central Whispering Gallery",
-    "collection": "winter",
-    "moment": "valentines-day",
-    "kind": "spot",
-    "hood": "Midtown East",
-    "lat": 40.7525,
-    "lon": -73.9772,
-    "from": "2027-02-10",
-    "to": "2027-02-14",
-    "hours": [
-      5.5,
-      26
-    ],
-    "days": null,
-    "dates": null,
-    "moods": [
-      "iconic",
-      "hidden",
-      "architecture",
-      "photo"
-    ],
-    "price": 0,
-    "indoor": true,
-    "mins": 30,
-    "audience": "both",
-    "blurb": "Under the Guastavino tile arches outside the Oyster Bar, a whisper into one corner carries clearly to the person in the opposite corner.",
-    "tip": "Take the 4/5/6/7/S to Grand Central, go down the ramps to the dining-concourse level outside the Oyster Bar, and stand at diagonal corners facing the wall. Then get oysters and a martini at the bar.",
-    "source": "https://www.amny.com/nyc-transit/ask-the-mta-whispering-gallery-a-line-service",
-    "confidence": "medium",
-    "note": "How it works, per Metro-North's architect via amNY. Terminal hours (about 5:30am-2am) are general knowledge and weren't re-verified. Valentine's Day 2027 is a Sunday."
-  },
-  {
-    "id": "central-park-bow-bridge",
-    "name": "Bow Bridge, Central Park",
-    "collection": "winter",
-    "moment": "valentines-day",
-    "kind": "spot",
-    "hood": "Central Park (mid-park at 74th)",
-    "lat": 40.7757,
-    "lon": -73.9719,
-    "from": "2027-02-10",
-    "to": "2027-02-14",
-    "hours": [
-      7,
-      17.5
-    ],
-    "days": null,
-    "dates": null,
-    "moods": [
-      "iconic",
-      "outdoors",
-      "photo"
-    ],
-    "price": 0,
-    "indoor": false,
-    "mins": 45,
-    "audience": "visitor",
-    "blurb": "Central Park's cast-iron bridge over the Lake, a favorite spot for proposals, with the San Remo towers behind it.",
-    "tip": "Take the B/C to 72 St, enter at West 72nd, and walk to the Lake. Go at sunset for the skyline glow, then warm up at the Loeb Boathouse bar.",
-    "source": "https://www.centralparknyc.org/locations/bow-bridge",
-    "confidence": "high",
-    "note": "Location (mid-park at 74th) and its romantic reputation are per the Conservancy. Hours are daylight; the park is open 6am-1am."
-  },
-  {
-    "id": "nybg-orchid-show",
-    "name": "The Orchid Show at NYBG",
-    "collection": "winter",
-    "moment": "orchid-show",
-    "kind": "event",
-    "hood": "Bronx Park",
-    "lat": 40.863,
-    "lon": -73.8796,
-    "from": "2027-02-06",
-    "to": "2027-04-25",
-    "hours": [
-      10,
-      18
-    ],
-    "days": [
-      0,
-      2,
-      3,
-      4,
-      5,
-      6
-    ],
-    "dates": null,
-    "moods": [
-      "art",
-      "photo",
-      "kids"
-    ],
-    "price": 2,
-    "indoor": true,
-    "mins": 120,
-    "audience": "both",
-    "blurb": "The annual orchid show fills the glass Haupt Conservatory with thousands of orchids, a warm, humid break from February.",
-    "tip": "Take Metro-North's Harlem line to Botanical Garden, or the B/D/4 to Bedford Park Blvd and walk 20 minutes east. Book a weekday timed ticket; weekends sell out.",
-    "source": "https://www.nybg.org/whats-on/month-view/by-month/2027-02",
-    "confidence": "medium",
-    "note": "NYBG's calendar lists The Orchid Show from Feb 6, 2027 (Tue-Sun). The end date is estimated from 2026's Feb 7-Apr 26 run, and the 2027 theme isn't announced."
-  }
+ {
+  "id": "chinatown-firecracker-ceremony",
+  "name": "Chinatown Firecracker Ceremony",
+  "collection": "winter",
+  "moment": "lunar-new-year",
+  "kind": "event",
+  "hood": "Chinatown / Lower East Side",
+  "lat": 40.7178,
+  "lon": -73.9938,
+  "from": "2027-02-06",
+  "to": "2027-02-06",
+  "hours": [
+   11,
+   15.5
+  ],
+  "days": null,
+  "dates": [
+   "2027-02-06"
+  ],
+  "moods": [
+   "iconic",
+   "outdoors",
+   "photo",
+   "kids"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 90,
+  "audience": "both",
+  "blurb": "Chinatown rings in the new year in Sara D. Roosevelt Park with a wall of firecrackers set off to scare away bad luck, then lion dances, performances and food.",
+  "tip": "Take the B/D to Grand St; the park is right there at Chrystie. Get there by 10:30 to see the firecrackers, bring earplugs for kids, and follow the lion dancers into the shops on Mott St after.",
+  "source": "https://www.aaartsalliance.org/events/28th-new-year-firecracker-ceremony-cultural-festival",
+  "confidence": "low",
+  "note": "2027 date not announced. Lunar New Year 2027 (Year of the Goat) is Sat Feb 6. The ceremony has been held on New Year's Day (2024 Feb 10, 2025 Jan 29, 2026 Feb 17, 11am-3:30pm at Grand & Chrystie), so Feb 6 is an estimate."
+ },
+ {
+  "id": "chinatown-lunar-new-year-parade",
+  "name": "Chinatown Lunar New Year Parade",
+  "collection": "winter",
+  "moment": "lunar-new-year",
+  "kind": "event",
+  "hood": "Chinatown",
+  "lat": 40.7167,
+  "lon": -73.9983,
+  "from": "2027-02-21",
+  "to": "2027-02-21",
+  "hours": [
+   13,
+   15.5
+  ],
+  "days": null,
+  "dates": [
+   "2027-02-21"
+  ],
+  "moods": [
+   "iconic",
+   "outdoors",
+   "photo",
+   "kids",
+   "food"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 120,
+  "audience": "both",
+  "blurb": "Lion and dragon dancers, marching bands, floats and confetti cannons wind from Mott and Canal down to Chatham Square, East Broadway and Forsyth.",
+  "tip": "Take the 6/J/N/Q/R/W/Z to Canal St. Mott St is jammed, so watch from East Broadway or Forsyth near the end, then go eat dumplings on Eldridge.",
+  "source": "https://www.fox5ny.com/news/nyc-lunar-new-year-parade-chinatown-watch",
+  "confidence": "low",
+  "note": "2027 date not announced. It's usually a Sunday one to three weeks after New Year's Day (2024 Feb 25, 2025 Feb 16, 2026 Mar 1, starting 1pm at Mott & Canal). Feb 21 is the best guess; Feb 14 is possible."
+ },
+ {
+  "id": "flushing-lunar-new-year-parade",
+  "name": "Flushing Lunar New Year Parade",
+  "collection": "winter",
+  "moment": "lunar-new-year",
+  "kind": "event",
+  "hood": "Flushing",
+  "lat": 40.76,
+  "lon": -73.827,
+  "from": "2027-02-06",
+  "to": "2027-02-06",
+  "hours": [
+   11,
+   13
+  ],
+  "days": null,
+  "dates": [
+   "2027-02-06"
+  ],
+  "moods": [
+   "outdoors",
+   "food",
+   "photo",
+   "kids"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 90,
+  "audience": "local",
+  "blurb": "Queens' biggest Lunar New Year parade runs through downtown Flushing, with lion dances, community groups and a stop for speeches at the Queens Public Library on Main Street.",
+  "tip": "Take the 7 to Flushing-Main St (tap OMNY; the 7 express saves ten minutes). Watch from Union St, then eat your way through the food courts at the New World Mall or Tangram.",
+  "source": "https://qns.com/2026/02/flushing-lunar-new-year-parade-2026/",
+  "confidence": "low",
+  "note": "2027 date not announced. 2026 parade was Sat Feb 21 at 11am (37th Ave, Union St, Sanford Ave, Main St, 39th Ave to Queens Crossing). It's held on the first Saturday on or after New Year's, so Feb 6, 2027 is an estimate."
+ },
+ {
+  "id": "sunset-park-lunar-new-year-parade",
+  "name": "Sunset Park Lunar New Year Parade",
+  "collection": "winter",
+  "moment": "lunar-new-year",
+  "kind": "event",
+  "hood": "Sunset Park",
+  "lat": 40.641,
+  "lon": -74.0095,
+  "from": "2027-02-07",
+  "to": "2027-02-07",
+  "hours": [
+   11,
+   14.5
+  ],
+  "days": null,
+  "dates": [
+   "2027-02-07"
+  ],
+  "moods": [
+   "outdoors",
+   "food",
+   "hidden",
+   "kids"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 90,
+  "audience": "local",
+  "blurb": "Brooklyn's Chinatown parades lion dancers and marching teams down Eighth Avenue between 50th and 61st Streets, with firecrackers going off in front of the bakeries.",
+  "tip": "Take the N to 8 Av and walk north; the stage is at 8th Ave and 52nd St. Afterward, get egg tarts and roast pork buns along Eighth.",
+  "source": "https://www.brooklynpaper.com/celebrate-lunar-new-year-brooklyn-2026",
+  "confidence": "low",
+  "note": "2027 date not announced. The 2026 parade was Sun Feb 22, 11am-2:30pm (march at 1pm), the first Sunday after New Year's, so Sun Feb 7, 2027 is an estimate."
+ },
+ {
+  "id": "lincoln-center-lunar-new-year",
+  "name": "Lunar New Year at Lincoln Center",
+  "collection": "winter",
+  "moment": "lunar-new-year",
+  "kind": "event",
+  "hood": "Lincoln Square",
+  "lat": 40.7736,
+  "lon": -73.983,
+  "from": "2027-02-14",
+  "to": "2027-02-14",
+  "hours": [
+   11,
+   15
+  ],
+  "days": null,
+  "dates": [
+   "2027-02-14"
+  ],
+  "moods": [
+   "kids",
+   "art",
+   "iconic"
+  ],
+  "price": 0,
+  "indoor": true,
+  "mins": 90,
+  "audience": "both",
+  "blurb": "A free family day in David Geffen Hall with lion dancing, Korean and Chinese music, storytime and crafts.",
+  "tip": "Take the 1 to 66 St-Lincoln Center. It's first come, first served, so get there right at 11 if you want to see the lion dance up close.",
+  "source": "https://lincolnsquarebid.org/news/celebrate-the-year-of-the-horse-in-lincoln-square",
+  "confidence": "low",
+  "note": "2027 date not announced. The 2026 edition was Sun Feb 22, 11am-3pm, free, no registration. Feb 14, 2027 is an estimate (a Sunday soon after New Year's)."
+ },
+ {
+  "id": "nyc-restaurant-week-winter",
+  "name": "NYC Restaurant Week (Winter)",
+  "collection": "winter",
+  "moment": "restaurant-week",
+  "kind": "event",
+  "hood": "Citywide",
+  "lat": 40.7414,
+  "lon": -73.988,
+  "from": "2027-01-19",
+  "to": "2027-02-11",
+  "hours": [
+   11.5,
+   22
+  ],
+  "days": null,
+  "dates": null,
+  "moods": [
+   "food"
+  ],
+  "price": 2,
+  "indoor": true,
+  "mins": 90,
+  "audience": "both",
+  "blurb": "Hundreds of restaurants across all five boroughs do prix-fixe menus at three price levels: two courses at lunch, three at dinner.",
+  "tip": "Book as soon as reservations open in early January; the big names fill up in a day. Lunch is the better deal, and the pin is just one cluster of participating spots around Madison Square Park.",
+  "source": "https://www.amny.com/lifestyle/eat-and-drink/nyc-winter-restaurant-week-2026",
+  "confidence": "low",
+  "note": "2027 dates not announced. Winter 2026 ran Jan 20-Feb 12 at $30/$45/$60, 2025 ran Jan 21-Feb 9, and 2024 ran Jan 16-Feb 4, so Jan 19-Feb 11, 2027 is an estimate. Official site: nyctourism.com/restaurantweek."
+ },
+ {
+  "id": "westminster-dog-show-javits",
+  "name": "Westminster Dog Show: Breed Judging & Benching",
+  "collection": "winter",
+  "moment": "westminster-dog-show",
+  "kind": "event",
+  "hood": "Hudson Yards",
+  "lat": 40.7577,
+  "lon": -74.0023,
+  "from": "2027-01-30",
+  "to": "2027-02-02",
+  "hours": [
+   8,
+   17
+  ],
+  "days": null,
+  "dates": [
+   "2027-01-30",
+   "2027-02-01",
+   "2027-02-02"
+  ],
+  "moods": [
+   "kids",
+   "weird",
+   "iconic"
+  ],
+  "price": 2,
+  "indoor": true,
+  "mins": 180,
+  "audience": "both",
+  "blurb": "The 151st Westminster takes over the Javits Center for breed judging, agility and flyball, and the benching area where you can meet the dogs up close.",
+  "tip": "Take the 7 to 34 St-Hudson Yards. Go Feb 1 or 2 between 11 and 4 for benching (ask the handler before you pet), and Saturday Jan 30 is the agility-and-flyball day.",
+  "source": "https://westminsterkennelclub.org/westminster-week/",
+  "confidence": "high",
+  "note": "Jan 30 (Canine Celebration) and Feb 1-2, 2027 at Javits, doors 7am, verified on the club's site. Benching is open to guests 11am-4pm on Feb 1-2; ticket prices not listed."
+ },
+ {
+  "id": "westminster-best-in-show-msg",
+  "name": "Westminster Best in Show at the Garden",
+  "collection": "winter",
+  "moment": "westminster-dog-show",
+  "kind": "event",
+  "hood": "Midtown / Penn Station",
+  "lat": 40.7505,
+  "lon": -73.9934,
+  "from": "2027-02-01",
+  "to": "2027-02-02",
+  "hours": [
+   19,
+   23
+  ],
+  "days": null,
+  "dates": [
+   "2027-02-01",
+   "2027-02-02"
+  ],
+  "moods": [
+   "iconic",
+   "night",
+   "weird"
+  ],
+  "price": 3,
+  "indoor": true,
+  "mins": 210,
+  "audience": "both",
+  "blurb": "Evening group judging at Madison Square Garden, ending with Best in Show on Tuesday night as the seven group winners face off.",
+  "tip": "Take the 1/2/3/A/C/E to 34 St-Penn Station. Tuesday Feb 2 is the night you want; cheap upper-level seats are fine since the dogs gait in a big oval.",
+  "source": "https://westminsterkennelclub.org/westminster-week/",
+  "confidence": "high",
+  "note": "Group judging 7:30pm Feb 1-2, Junior Showmanship finals 7pm and Best in Show Feb 2, verified on the club's site; end time estimated."
+ },
+ {
+  "id": "davis-center-gottesman-rink",
+  "name": "Gottesman Rink at the Davis Center",
+  "collection": "winter",
+  "moment": "winter-skating",
+  "kind": "spot",
+  "hood": "Central Park / Harlem Meer",
+  "lat": 40.7966,
+  "lon": -73.953,
+  "from": "2027-01-07",
+  "to": "2027-03-07",
+  "hours": [
+   7.5,
+   24
+  ],
+  "days": null,
+  "dates": null,
+  "moods": [
+   "outdoors",
+   "kids",
+   "night"
+  ],
+  "price": 1,
+  "indoor": false,
+  "mins": 90,
+  "audience": "local",
+  "blurb": "The new rink on the Harlem Meer, which replaced Lasker, is mostly set aside for cheap community skating, with a DJ on Saturday nights for Harlem Nights.",
+  "tip": "Take the 2/3 to Central Park North-110 St and walk in at Malcolm X Blvd. Off-peak adult tickets are $5 versus $10 peak, and rentals are $10.",
+  "source": "https://daviscenter.centralparknyc.org/visit",
+  "confidence": "high",
+  "note": "Rink opened Nov 1, 2026; the facility is open daily 7:30am-midnight through Mar 7, 2027. Session times vary, so hours here are facility hours. Prices from the Davis Center FAQ."
+ },
+ {
+  "id": "lefrak-center-lakeside",
+  "name": "LeFrak Center at Lakeside",
+  "collection": "winter",
+  "moment": "winter-skating",
+  "kind": "spot",
+  "hood": "Prospect Park",
+  "lat": 40.6591,
+  "lon": -73.9645,
+  "from": "2027-01-07",
+  "to": "2027-03-07",
+  "hours": [
+   9,
+   18
+  ],
+  "days": null,
+  "dates": null,
+  "moods": [
+   "outdoors",
+   "kids"
+  ],
+  "price": 1,
+  "indoor": false,
+  "mins": 90,
+  "audience": "local",
+  "blurb": "Prospect Park's two rinks, one covered and one open-air, sit by the Lake, with Friday and Saturday evening skates.",
+  "tip": "Take the B/Q to Prospect Park, enter at Lincoln Road and Ocean Ave, and walk west to Lakeside. Mondays have been the cheap day.",
+  "source": "https://www.prospectpark.org/visit-the-park/places-to-go/lefrak-center-lakeside",
+  "confidence": "low",
+  "note": "The 2026-27 season wasn't announced at research time ('return to the ice toward the end of 2026'). Hours and prices are from 2025-26 ($10 general, $5 Mondays, $15 evenings, $10 rentals)."
+ },
+ {
+  "id": "riverbank-state-park-rink",
+  "name": "Riverbank State Park Ice Rink",
+  "collection": "winter",
+  "moment": "winter-skating",
+  "kind": "spot",
+  "hood": "Hamilton Heights",
+  "lat": 40.827,
+  "lon": -73.9535,
+  "from": "2027-01-07",
+  "to": "2027-03-10",
+  "hours": [
+   13,
+   21
+  ],
+  "days": [
+   0,
+   5,
+   6
+  ],
+  "dates": null,
+  "moods": [
+   "outdoors",
+   "hidden",
+   "kids"
+  ],
+  "price": 1,
+  "indoor": false,
+  "mins": 90,
+  "audience": "local",
+  "blurb": "A covered outdoor rink on a park built on top of a Hudson River treatment plant, with river views and some of the cheapest skating in Manhattan.",
+  "tip": "Take the 1 to 145 St and walk west to Riverside Drive. Sessions are Fri 6-9pm and Sat-Sun 1-4pm and 6-9pm, and rentals are about $6; call 212-694-3642 if the weather's iffy.",
+  "source": "https://parks.ny.gov/parks/riverbank/details.aspx",
+  "confidence": "medium",
+  "note": "Nov-Mar season (weather permitting) and session times are from the state parks page and the 2026-27 program guide. The $6 rental price is from the spring 2026 price list."
+ },
+ {
+  "id": "rink-at-brookfield-place",
+  "name": "The Rink at Brookfield Place",
+  "collection": "winter",
+  "moment": "winter-skating",
+  "kind": "spot",
+  "hood": "Battery Park City",
+  "lat": 40.713,
+  "lon": -74.016,
+  "from": "2027-01-07",
+  "to": "2027-02-28",
+  "hours": [
+   16,
+   21.25
+  ],
+  "days": null,
+  "dates": null,
+  "moods": [
+   "outdoors",
+   "night",
+   "photo"
+  ],
+  "price": 2,
+  "indoor": false,
+  "mins": 60,
+  "audience": "both",
+  "blurb": "A small rink on the Hudson waterfront terrace at Brookfield Place, with the marina and New Jersey lights across the river.",
+  "tip": "Take the E to World Trade Center and walk through the Oculus to the waterfront. Weekday sessions start at 4pm, and weekends run from 9am; book the hour online.",
+  "source": "https://bfplny.com/directory/the-rink",
+  "confidence": "low",
+  "note": "2026-27 dates not posted; 2025-26 ran Nov 2025-Mar 1, 2026 with $15-17 admission. Hours are last season's: weekdays 4-9pm, weekends and holidays from 9am."
+ },
+ {
+  "id": "pilgrim-hill-sledding",
+  "name": "Sledding on Pilgrim Hill",
+  "collection": "winter",
+  "moment": "winter-skating",
+  "kind": "spot",
+  "hood": "Central Park (East 72nd)",
+  "lat": 40.7735,
+  "lon": -73.969,
+  "from": "2027-01-07",
+  "to": "2027-03-10",
+  "hours": [
+   8,
+   17
+  ],
+  "days": null,
+  "dates": null,
+  "moods": [
+   "outdoors",
+   "kids",
+   "iconic"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 60,
+  "audience": "local",
+  "blurb": "When it snows, Central Park's most popular sledding hill fills up just inside the Fifth Avenue entrance at 72nd St; Cedar Hill near the Met is the quieter backup.",
+  "tip": "Only go after a real storm; the city wants 4-6 inches on the ground before sledding. Take the 6 to 68 St-Hunter College and walk west. Bring a plastic sled; trays and cardboard don't do much.",
+  "source": "https://www.6sqft.com/best-places-to-go-sledding-nyc/",
+  "confidence": "medium",
+  "note": "Location verified. It depends on snow, so it isn't a scheduled event. The 4-6 inch rule comes from older NYC Parks guidance."
+ },
+ {
+  "id": "schomburg-center",
+  "name": "Schomburg Center for Research in Black Culture",
+  "collection": "winter",
+  "moment": "black-history-month",
+  "kind": "spot",
+  "hood": "Harlem",
+  "lat": 40.8144,
+  "lon": -73.941,
+  "from": "2027-02-01",
+  "to": "2027-02-28",
+  "hours": [
+   10,
+   18
+  ],
+  "days": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6
+  ],
+  "dates": null,
+  "moods": [
+   "art",
+   "architecture",
+   "hidden"
+  ],
+  "price": 0,
+  "indoor": true,
+  "mins": 90,
+  "audience": "both",
+  "blurb": "The NYPL's research center for Black history and culture has free exhibitions, the Langston Hughes atrium, and a full calendar of talks and screenings every February.",
+  "tip": "Take the 2/3 to 135 St; it's right on the corner of Malcolm X Blvd. Check the NYPL calendar and reserve February talks early, since the big ones fill up.",
+  "source": "https://www.nypl.org/locations/schomburg",
+  "confidence": "medium",
+  "note": "Exhibition hours Mon-Sat 10am-6pm (closed Sunday) from an NYPL listing; the 2027 February program isn't announced. Its centennial show 'Arturo Schomburg's Library' closes Dec 5, 2026."
+ },
+ {
+  "id": "studio-museum-harlem",
+  "name": "Studio Museum in Harlem",
+  "collection": "winter",
+  "moment": "black-history-month",
+  "kind": "spot",
+  "hood": "Harlem",
+  "lat": 40.8085,
+  "lon": -73.948,
+  "from": "2027-02-01",
+  "to": "2027-02-28",
+  "hours": [
+   11,
+   18
+  ],
+  "days": [
+   0,
+   3,
+   4,
+   5,
+   6
+  ],
+  "dates": null,
+  "moods": [
+   "art",
+   "architecture"
+  ],
+  "price": 1,
+  "indoor": true,
+  "mins": 90,
+  "audience": "both",
+  "blurb": "The museum's new seven-story building on 125th Street, opened in November 2025, shows artists of African descent and its own artist-in-residence program.",
+  "tip": "Take the 2/3 to 125 St. Sundays are free, Friday and Saturday run until 9pm, and the suggested donation is $16 the rest of the time.",
+  "source": "https://www.nyctourism.com/articles/guide-to-the-studio-museum-in-harlem/",
+  "confidence": "medium",
+  "note": "Wed-Sun 11am-6pm (Fri-Sat to 9pm), suggested $16, free Sundays, per a Jan 2026 NYC Tourism guide; Black History Month programs not announced."
+ },
+ {
+  "id": "african-burial-ground",
+  "name": "African Burial Ground National Monument",
+  "collection": "winter",
+  "moment": "black-history-month",
+  "kind": "spot",
+  "hood": "Civic Center",
+  "lat": 40.7146,
+  "lon": -74.0045,
+  "from": "2027-02-01",
+  "to": "2027-02-28",
+  "hours": [
+   10,
+   16
+  ],
+  "days": [
+   2,
+   3,
+   4,
+   5,
+   6
+  ],
+  "dates": null,
+  "moods": [
+   "hidden",
+   "architecture",
+   "outdoors"
+  ],
+  "price": 0,
+  "indoor": true,
+  "mins": 60,
+  "audience": "both",
+  "blurb": "A memorial and a National Park Service visitor center on the site where free and enslaved Africans were buried in the 1600s and 1700s, rediscovered in 1991.",
+  "tip": "Take the R/W to City Hall or the A/C to Chambers St. The visitor center at 290 Broadway has airport-style security, so bring ID; the outdoor memorial is around the corner on Duane St.",
+  "source": "https://www.nps.gov/afbg/planyourvisit/hours.htm",
+  "confidence": "high",
+  "note": "Visitor center Tue-Sat 10am-4pm, free, per NPS; the outdoor memorial closes at 4pm outside summer."
+ },
+ {
+  "id": "grand-central-whispering-gallery",
+  "name": "Grand Central Whispering Gallery",
+  "collection": "winter",
+  "moment": "valentines-day",
+  "kind": "spot",
+  "hood": "Midtown East",
+  "lat": 40.7525,
+  "lon": -73.9772,
+  "from": "2027-02-10",
+  "to": "2027-02-14",
+  "hours": [
+   5.5,
+   26
+  ],
+  "days": null,
+  "dates": null,
+  "moods": [
+   "iconic",
+   "hidden",
+   "architecture",
+   "photo"
+  ],
+  "price": 0,
+  "indoor": true,
+  "mins": 30,
+  "audience": "both",
+  "blurb": "Under the Guastavino tile arches outside the Oyster Bar, a whisper into one corner carries clearly to the person in the opposite corner.",
+  "tip": "Take the 4/5/6/7/S to Grand Central, go down the ramps to the dining-concourse level outside the Oyster Bar, and stand at diagonal corners facing the wall. Then get oysters and a martini at the bar.",
+  "source": "https://www.amny.com/nyc-transit/ask-the-mta-whispering-gallery-a-line-service",
+  "confidence": "medium",
+  "note": "How it works, per Metro-North's architect via amNY. Terminal hours (about 5:30am-2am) are general knowledge and weren't re-verified. Valentine's Day 2027 is a Sunday."
+ },
+ {
+  "id": "central-park-bow-bridge",
+  "name": "Bow Bridge, Central Park",
+  "collection": "winter",
+  "moment": "valentines-day",
+  "kind": "spot",
+  "hood": "Central Park (mid-park at 74th)",
+  "lat": 40.7757,
+  "lon": -73.9719,
+  "from": "2027-02-10",
+  "to": "2027-02-14",
+  "hours": [
+   7,
+   17.5
+  ],
+  "days": null,
+  "dates": null,
+  "moods": [
+   "iconic",
+   "outdoors",
+   "photo"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 45,
+  "audience": "visitor",
+  "blurb": "Central Park's cast-iron bridge over the Lake, a favorite spot for proposals, with the San Remo towers behind it.",
+  "tip": "Take the B/C to 72 St, enter at West 72nd, and walk to the Lake. Go at sunset for the skyline glow, then warm up at the Loeb Boathouse bar.",
+  "source": "https://www.centralparknyc.org/locations/bow-bridge",
+  "confidence": "high",
+  "note": "Location (mid-park at 74th) and its romantic reputation are per the Conservancy. Hours are daylight; the park is open 6am-1am."
+ },
+ {
+  "id": "nybg-orchid-show",
+  "name": "The Orchid Show at NYBG",
+  "collection": "winter",
+  "moment": "orchid-show",
+  "kind": "event",
+  "hood": "Bronx Park",
+  "lat": 40.863,
+  "lon": -73.8796,
+  "from": "2027-02-06",
+  "to": "2027-04-25",
+  "hours": [
+   10,
+   18
+  ],
+  "days": [
+   0,
+   2,
+   3,
+   4,
+   5,
+   6
+  ],
+  "dates": null,
+  "moods": [
+   "art",
+   "photo",
+   "kids"
+  ],
+  "price": 2,
+  "indoor": true,
+  "mins": 120,
+  "audience": "both",
+  "blurb": "The annual orchid show fills the glass Haupt Conservatory with thousands of orchids, a warm, humid break from February.",
+  "tip": "Take Metro-North's Harlem line to Botanical Garden, or the B/D/4 to Bedford Park Blvd and walk 20 minutes east. Book a weekday timed ticket; weekends sell out.",
+  "source": "https://www.nybg.org/whats-on/month-view/by-month/2027-02",
+  "confidence": "medium",
+  "note": "NYBG's calendar lists The Orchid Show from Feb 6, 2027 (Tue-Sun). The end date is estimated from 2026's Feb 7-Apr 26 run, and the 2027 theme isn't announced."
+ },
+ {
+  "id": "broadway-week-winter",
+  "name": "NYC Broadway Week",
+  "collection": "winter",
+  "moment": "broadway-week-winter",
+  "kind": "spot",
+  "hood": "Theater District",
+  "lat": 40.759,
+  "lon": -73.9845,
+  "from": "2027-01-19",
+  "to": "2027-02-11",
+  "hours": [
+   10,
+   20
+  ],
+  "days": null,
+  "dates": null,
+  "moods": [
+   "shows",
+   "iconic"
+  ],
+  "price": 2,
+  "indoor": true,
+  "mins": 30,
+  "audience": "both",
+  "blurb": "Twice a year you get two Broadway seats for the price of one at two dozen-plus shows; winter is the time to see a hit for half.",
+  "tip": "Buy at nyctourism.com once sales open (a couple of weeks before) — the hits go first. Then plan the show itself as your evening.",
+  "source": "https://www.nyctourism.com/nyc-broadway-week",
+  "confidence": "low",
+  "note": "Dates estimated from the 2025 and 2026 editions; not announced yet."
+ }
 ]

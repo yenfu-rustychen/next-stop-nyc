@@ -2,9 +2,13 @@ import verified from "@/data/verified-hours.json";
 import { RESEARCHED } from "@/data/places-researched";
 import { SEASONAL } from "@/data/seasonal";
 import { TRENDING } from "@/data/trending";
-import { PLACE_TAGS } from "@/data/tags";
+import { MOOD_OF, PLACE_TAGS } from "@/data/tags";
 import moreA from "@/data/places-more-a.json";
 import moreB from "@/data/places-more-b.json";
+import shows from "@/data/places-shows.json";
+import sports from "@/data/places-sports.json";
+import extraA from "@/data/places-extra-a.json";
+import extraB from "@/data/places-extra-b.json";
 
 // Curated NYC places — the personality layer. Hours are approximate local-time
 // windows (24h, close may exceed 24 for after-midnight); always worth a quick check.
@@ -22,7 +26,9 @@ export type Mood =
   | "kids"
   | "weird"
   | "architecture"
-  | "film";
+  | "film"
+  | "shows"
+  | "sports";
 
 /** A film or TV appearance — the "as seen in" layer. */
 export type Screen = { title: string; year: string; kind: "film" | "tv"; scene: string };
@@ -49,6 +55,8 @@ export type Place = {
   on?: { from: string; to: string; days?: number[]; dates?: string[] };
   /** seasonal collection it belongs to (Halloween, holidays, …) */
   collection?: CollectionId;
+  /** `week` holds start times, not opening hours (a 7 PM curtain): arrive by then, stay `mins` */
+  timed?: boolean;
   /** what kind of food, shop, art, park or night out (src/data/tags.ts) — the second level of "Into" */
   tags?: string[];
   /** the celebration it's part of, in the NYC calendar (src/data/moments.json) */
@@ -91,6 +99,8 @@ export const MOODS: { id: Mood; label: string; emoji: string }[] = [
   { id: "kids", label: "Kids", emoji: "🧸" },
   { id: "weird", label: "Weird", emoji: "🌀" },
   { id: "film", label: "Film & TV", emoji: "🎬" },
+  { id: "shows", label: "Shows", emoji: "🎭" },
+  { id: "sports", label: "Sports", emoji: "🏟" },
 ];
 
 const RAW: Place[] = [
@@ -414,7 +424,7 @@ const RAW: Place[] = [
   { id: "conference-house", name: "Conference House Park", hood: "Tottenville", lat: 40.5030, lon: -74.2523, moods: ["outdoors", "hidden", "photo"], price: 0, indoor: false, mins: 60,
     blurb: "The southernmost point of New York State.", tip: "Ride the Staten Island Railway to the end of the line at Tottenville and walk to the beach." },
   { id: "snug-harbor", name: "Snug Harbor Cultural Center", hood: "Livingston", lat: 40.6432, lon: -74.1025, moods: ["outdoors", "art", "architecture"], price: 1, indoor: false, mins: 90, hours: [10, 17],
-    blurb: "Greek Revival sailors' home with a Chinese scholar's garden.", tip: "The New York Chinese Scholar's Garden is the hidden gem here." },
+    blurb: "Greek Revival sailors' home with a Chinese scholar's garden.", tip: "Don't skip the New York Chinese Scholar's Garden in the back — a walled garden of ponds and pavilions few visitors find." },
 ];
 
 export type CollectionId = "fall" | "halloween" | "holidays" | "winter" | "spring" | "blossoms" | "june" | "summer" | "september";
@@ -445,14 +455,24 @@ const SINCE: Record<string, string> = {
 
 /** Curated places with verified hours/coordinates applied (see verified-hours.json); permanently closed ones dropped. */
 /** Researched for the "Into" sub-types (vintage, records, cocktail bars, tacos…), Oct 2026. */
-type MoreRaw = Place & { source?: string };
-const MORE: Place[] = [...(moreA as unknown as MoreRaw[]), ...(moreB as unknown as MoreRaw[])].map(({ source, ...p }) =>
-  source ? { ...p, checked: { on: "2026-10-18", confidence: "medium" as const, source } } : p,
-);
+type MoreRaw = Place & { source?: string; from?: string; to?: string };
+const MORE: Place[] = [...(moreA as unknown as MoreRaw[]), ...(moreB as unknown as MoreRaw[]), ...(shows as unknown as MoreRaw[]), ...(sports as unknown as MoreRaw[]), ...(extraA as unknown as MoreRaw[]), ...(extraB as unknown as MoreRaw[])].map(({ source, from, to, ...p }) => ({
+  ...p,
+  // limited runs (a holiday show, the Nutcracker) only plan in on their dates
+  ...(from && to ? { on: { from, to } } : {}),
+  ...(source ? { checked: { on: "2026-10-18", confidence: "medium" as const, source } } : {}),
+  // a show's "hours" are a 15-minute curtain window
+  ...(p.week?.some(Boolean) && p.week.every((h) => !h || h[1] - h[0] <= 0.5) ? { timed: true } : {}),
+}));
 
 export const PLACES: Place[] = [...RAW, ...RESEARCHED, ...TRENDING, ...MORE, ...SEASONAL]
   .map((p) => (SINCE[p.id] ? { ...p, since: SINCE[p.id] } : p))
   .map((p) => (PLACE_TAGS[p.id] ? { ...p, tags: [...new Set([...(p.tags ?? []), ...PLACE_TAGS[p.id]])] } : p))
+  // a kind implies its interest: a jazz club tagged live-music is also a Show
+  .map((p) => {
+    const add = (p.tags ?? []).map((t) => MOOD_OF[t]).filter((m) => m && !p.moods.includes(m));
+    return add.length ? { ...p, moods: [...p.moods, ...new Set(add)] } : p;
+  })
   .flatMap((p) => {
   const v = (verified as unknown as Record<string, Verified>)[p.id];
   if (!v) return [p];

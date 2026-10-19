@@ -439,5 +439,36 @@
   "source": "https://www.showsbee.com/fairs/108950-Climate-Week-NYC-2028.html",
   "confidence": "low",
   "note": "2026 ran Sept 20-27. A third-party calendar lists Sept 19-26, 2027, unconfirmed by climateweeknyc.org. Events run citywide. Lat/lon is Union Square, used only as a central reference point."
+ },
+ {
+  "id": "broadway-week-fall",
+  "name": "NYC Broadway Week",
+  "collection": "september",
+  "moment": "broadway-week-fall",
+  "kind": "spot",
+  "hood": "Theater District",
+  "lat": 40.759,
+  "lon": -73.9845,
+  "from": "2027-09-07",
+  "to": "2027-09-19",
+  "hours": [
+   10,
+   20
+  ],
+  "days": null,
+  "dates": null,
+  "moods": [
+   "shows",
+   "iconic"
+  ],
+  "price": 2,
+  "indoor": true,
+  "mins": 30,
+  "audience": "both",
+  "blurb": "The late-summer round of 2-for-1 Broadway tickets, right after Labor Day.",
+  "tip": "Buy at nyctourism.com once sales open (a couple of weeks before) — the hits go first. Then plan the show itself as your evening.",
+  "source": "https://www.nyctourism.com/nyc-broadway-week",
+  "confidence": "low",
+  "note": "Dates estimated from the 2025 and 2026 editions; not announced yet."
  }
 ]

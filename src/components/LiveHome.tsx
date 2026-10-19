@@ -137,6 +137,8 @@ export function LiveHome({
     { id: "now", label: "⚡ On now", feed: (i) => i.src === "event" },
     { id: "eat", label: "🍜 Eat", moods: ["food"], feed: (i) => i.place.moods.includes("food") },
     { id: "coffee", label: "☕ Coffee", moods: ["coffee"], feed: (i) => i.place.moods.includes("coffee") },
+    { id: "shows", label: "🎭 Shows", moods: ["shows"], feed: (i) => i.place.moods.includes("shows") },
+    { id: "sports", label: "🏟 Sports", moods: ["sports"], feed: (i) => i.place.moods.includes("sports") },
     { id: "drinks", label: "🍸 Drinks", moods: ["night"], feed: (i) => i.place.moods.includes("night") },
     { id: "art", label: "🎨 Art", moods: ["art"], feed: (i) => i.place.moods.includes("art") },
     { id: "outside", label: "🌳 Outside", moods: ["outdoors", "photo"], feed: (i) => !i.place.indoor },

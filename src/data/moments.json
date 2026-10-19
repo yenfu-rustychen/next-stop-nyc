@@ -583,5 +583,23 @@
   "from": "2027-07-11",
   "to": "2027-07-12",
   "blurb": "Twice a summer the sunset lines up with the street grid, and half the city stops in the middle of the crosstown streets to photograph it."
+ },
+ {
+  "id": "broadway-week-winter",
+  "name": "NYC Broadway Week",
+  "emoji": "🎭",
+  "collection": "winter",
+  "from": "2027-01-19",
+  "to": "2027-02-11",
+  "blurb": "Two Broadway seats for the price of one at two dozen-plus shows."
+ },
+ {
+  "id": "broadway-week-fall",
+  "name": "NYC Broadway Week",
+  "emoji": "🎭",
+  "collection": "september",
+  "from": "2027-09-07",
+  "to": "2027-09-19",
+  "blurb": "The late-summer round of 2-for-1 Broadway seats."
  }
 ]

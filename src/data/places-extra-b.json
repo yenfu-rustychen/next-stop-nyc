@@ -1,0 +1,870 @@
+[
+ {
+  "id": "halal-guys-53rd-6th",
+  "name": "The Halal Guys (original cart)",
+  "hood": "Midtown",
+  "lat": 40.7618,
+  "lon": -73.9794,
+  "moods": [
+   "food",
+   "iconic",
+   "night"
+  ],
+  "tags": [
+   "street-food",
+   "late-night"
+  ],
+  "price": 1,
+  "indoor": false,
+  "mins": 20,
+  "week": [
+   [
+    10,
+    28
+   ],
+   [
+    10,
+    28
+   ],
+   [
+    10,
+    28
+   ],
+   [
+    10,
+    28
+   ],
+   [
+    10,
+    28
+   ],
+   [
+    10,
+    29
+   ],
+   [
+    10,
+    29
+   ]
+  ],
+  "blurb": "The cart that turned chicken-over-rice into a New York religion, still working the corner of 53rd & 6th until 4 AM.",
+  "tip": "Get the combo platter, go easy on the red sauce. Copycat carts share the block, so check the official sign. E/M to 5 Av/53 St.",
+  "source": "https://www.google.com/maps/place/?q=place_id:ChIJz7d4K2VZwokRGOW9yyiNsck",
+  "audience": "visitor"
+ },
+ {
+  "id": "sammys-halal-jackson-heights",
+  "name": "Sammy's Halal Food",
+  "hood": "Jackson Heights",
+  "lat": 40.7475,
+  "lon": -73.8928,
+  "moods": [
+   "food",
+   "night"
+  ],
+  "tags": [
+   "street-food",
+   "late-night"
+  ],
+  "price": 1,
+  "indoor": false,
+  "mins": 15,
+  "week": [
+   [
+    0,
+    24
+   ],
+   [
+    0,
+    24
+   ],
+   [
+    0,
+    24
+   ],
+   [
+    0,
+    24
+   ],
+   [
+    0,
+    24
+   ],
+   [
+    0,
+    24
+   ],
+   [
+    0,
+    24
+   ]
+  ],
+  "blurb": "Vendy-winning halal cart at 73rd & Broadway that never closes.",
+  "tip": "Chicken and lamb over rice with extra white sauce. Bring cash just in case; 7 to 74 St-Broadway or E/F/M/R to Jackson Hts-Roosevelt Av.",
+  "source": "https://www.google.com/maps/place/?q=place_id:ChIJS36lfQpfwokRA1cAPpT3zUo",
+  "audience": "local"
+ },
+ {
+  "id": "king-of-falafel-astoria",
+  "name": "King of Falafel & Shawarma",
+  "hood": "Astoria",
+  "lat": 40.7623,
+  "lon": -73.9255,
+  "moods": [
+   "food"
+  ],
+  "tags": [
+   "street-food"
+  ],
+  "price": 1,
+  "indoor": true,
+  "mins": 25,
+  "week": [
+   [
+    11,
+    22
+   ],
+   [
+    11,
+    22
+   ],
+   [
+    11,
+    22
+   ],
+   [
+    11,
+    22
+   ],
+   [
+    11,
+    22
+   ],
+   [
+    11,
+    22
+   ],
+   [
+    11,
+    22
+   ]
+  ],
+  "blurb": "Freddy's Vendy-winning falafel cart grew into a Broadway storefront and kept the crunch.",
+  "tip": "Falafel sandwich or the chicken shawarma platter; grab extra hot sauce. N/W to Broadway.",
+  "source": "https://www.google.com/maps/place/?q=place_id:ChIJ1WruMDdfwokRyKCxb3ItMBA",
+  "audience": "both"
+ },
+ {
+  "id": "2-bros-pizza-st-marks",
+  "name": "2 Bros. Pizza",
+  "hood": "East Village",
+  "lat": 40.7287,
+  "lon": -73.9885,
+  "moods": [
+   "food",
+   "night"
+  ],
+  "tags": [
+   "street-food",
+   "late-night"
+  ],
+  "price": 1,
+  "indoor": true,
+  "mins": 10,
+  "week": [
+   [
+    10,
+    26
+   ],
+   [
+    10,
+    26
+   ],
+   [
+    10,
+    26
+   ],
+   [
+    10,
+    26
+   ],
+   [
+    10,
+    26
+   ],
+   [
+    10,
+    26
+   ],
+   [
+    10,
+    26
+   ]
+  ],
+  "blurb": "The dollar-slice chain that set the price floor; the slice is $1.50 now and still feeds the whole block.",
+  "tip": "Plain cheese, fold it, eat it walking down St. Marks. 6 to Astor Pl.",
+  "source": "https://www.google.com/maps/place/?q=place_id:ChIJFzu9fZxZwokRazSJaduDtXA",
+  "audience": "both"
+ },
+ {
+  "id": "hajjis-blue-sky-deli",
+  "name": "Blue Sky Deli (Hajji's)",
+  "hood": "East Harlem",
+  "lat": 40.7922,
+  "lon": -73.9385,
+  "moods": [
+   "food",
+   "iconic",
+   "night"
+  ],
+  "tags": [
+   "street-food",
+   "late-night"
+  ],
+  "price": 1,
+  "indoor": true,
+  "mins": 15,
+  "week": [
+   [
+    0,
+    24
+   ],
+   [
+    0,
+    24
+   ],
+   [
+    0,
+    24
+   ],
+   [
+    0,
+    24
+   ],
+   [
+    0,
+    24
+   ],
+   [
+    0,
+    24
+   ],
+   [
+    0,
+    24
+   ]
+  ],
+  "blurb": "The East Harlem bodega that claims it invented the chopped cheese, and makes a strong case 24 hours a day.",
+  "tip": "Order the chopped cheese on a hero with everything. 6 to 110 St, then walk east to 1st Ave.",
+  "source": "https://www.google.com/maps/place/?q=place_id:ChIJh2sn3AD2wokRRqIxdBacfuM",
+  "audience": "both"
+ },
+ {
+  "id": "sunny-and-annies-deli",
+  "name": "Sunny & Annie's Deli",
+  "hood": "East Village",
+  "lat": 40.7246,
+  "lon": -73.9817,
+  "moods": [
+   "food",
+   "night",
+   "hidden"
+  ],
+  "tags": [
+   "street-food",
+   "late-night"
+  ],
+  "price": 1,
+  "indoor": true,
+  "mins": 15,
+  "week": [
+   [
+    0,
+    24
+   ],
+   [
+    0,
+    24
+   ],
+   [
+    0,
+    24
+   ],
+   [
+    0,
+    24
+   ],
+   [
+    0,
+    24
+   ],
+   [
+    0,
+    24
+   ],
+   [
+    0,
+    24
+   ]
+  ],
+  "blurb": "24-hour Avenue B bodega with a wall of oddly named sandwiches and a textbook bacon, egg and cheese.",
+  "tip": "BEC on a roll, salt-pepper-ketchup, any hour. L to 1 Av or F to 2 Av, then walk east.",
+  "source": "https://www.google.com/maps/place/?q=place_id:ChIJu4XyF3hZwokR2NUbybMOg6g",
+  "audience": "local"
+ },
+ {
+  "id": "grays-papaya-72nd",
+  "name": "Gray's Papaya",
+  "hood": "Upper West Side",
+  "lat": 40.7784,
+  "lon": -73.9816,
+  "moods": [
+   "food",
+   "iconic"
+  ],
+  "tags": [
+   "street-food"
+  ],
+  "price": 1,
+  "indoor": true,
+  "mins": 10,
+  "week": [
+   [
+    8,
+    23
+   ],
+   [
+    8,
+    23
+   ],
+   [
+    8,
+    23
+   ],
+   [
+    8,
+    23
+   ],
+   [
+    8,
+    23
+   ],
+   [
+    8,
+    23
+   ],
+   [
+    8,
+    23
+   ]
+  ],
+  "blurb": "The last Gray's standing: snappy franks and papaya drink at a stand-up counter on 72nd & Broadway.",
+  "tip": "Recession Special: two dogs and a drink. No longer 24 hours, it closes at 11 PM. 1/2/3 to 72 St.",
+  "source": "https://www.google.com/maps/place/?q=place_id:ChIJlfr4bIpYwokRRazoMFwBzWo",
+  "audience": "visitor"
+ },
+ {
+  "id": "arepa-lady-jackson-heights",
+  "name": "Arepa Lady",
+  "hood": "Jackson Heights",
+  "lat": 40.7495,
+  "lon": -73.8883,
+  "moods": [
+   "food",
+   "iconic"
+  ],
+  "tags": [
+   "street-food"
+  ],
+  "price": 1,
+  "indoor": true,
+  "mins": 30,
+  "week": [
+   [
+    11,
+    22
+   ],
+   [
+    12,
+    22
+   ],
+   [
+    12,
+    22
+   ],
+   [
+    12,
+    22
+   ],
+   [
+    12,
+    22
+   ],
+   [
+    12,
+    23
+   ],
+   [
+    11,
+    23
+   ]
+  ],
+  "blurb": "Maria Cano's legendary late-night arepa cart, now a sit-down room on 37th Ave run by her family.",
+  "tip": "Arepa de choclo with queso; it's sweet, salty and huge. 7 to 74 St-Broadway or 82 St.",
+  "source": "https://www.google.com/maps/place/?q=place_id:ChIJnyOF-alfwokR7sHwDUkuKoY",
+  "audience": "both"
+ },
+ {
+  "id": "tacos-el-bronco-truck",
+  "name": "Tacos El Bronco (truck)",
+  "hood": "Sunset Park",
+  "lat": 40.6521,
+  "lon": -74.0032,
+  "moods": [
+   "food",
+   "night",
+   "hidden"
+  ],
+  "tags": [
+   "street-food",
+   "late-night"
+  ],
+  "price": 1,
+  "indoor": false,
+  "mins": 20,
+  "week": [
+   [
+    13,
+    26
+   ],
+   [
+    13,
+    26
+   ],
+   [
+    13,
+    26
+   ],
+   [
+    18,
+    26
+   ],
+   [
+    13,
+    26
+   ],
+   [
+    13,
+    26
+   ],
+   [
+    13,
+    26
+   ]
+  ],
+  "blurb": "Sunset Park's taco truck on 5th Ave and 37th, griddles going until 2 AM.",
+  "tip": "Cabeza and birria tacos; bring cash just in case. D/N/R to 36 St; the restaurant on 4th Ave has the long menu.",
+  "source": "https://www.google.com/maps/place/?q=place_id:ChIJzXwG8MZawokRO5ruSmFSEfc",
+  "audience": "local"
+ },
+ {
+  "id": "kelloggs-diner",
+  "name": "Kellogg's Diner",
+  "hood": "Williamsburg",
+  "lat": 40.7139,
+  "lon": -73.9518,
+  "moods": [
+   "food",
+   "night",
+   "iconic"
+  ],
+  "tags": [
+   "late-night"
+  ],
+  "price": 2,
+  "indoor": true,
+  "mins": 45,
+  "week": [
+   [
+    0,
+    24
+   ],
+   [
+    0,
+    24
+   ],
+   [
+    0,
+    24
+   ],
+   [
+    0,
+    24
+   ],
+   [
+    0,
+    24
+   ],
+   [
+    0,
+    24
+   ],
+   [
+    0,
+    24
+   ]
+  ],
+  "blurb": "1970s chrome diner on Metropolitan Ave, refreshed but still open around the clock.",
+  "tip": "Patty melt or pancakes at 3 AM, booth by the window. L to Lorimer St or G to Metropolitan Av, right outside.",
+  "source": "https://www.google.com/maps/place/?q=place_id:ChIJIccpGllZwokRx0BsEyyeQg4",
+  "audience": "both"
+ },
+ {
+  "id": "coppelia-chelsea",
+  "name": "Coppelia",
+  "hood": "Chelsea",
+  "lat": 40.7389,
+  "lon": -74.0,
+  "moods": [
+   "food",
+   "night"
+  ],
+  "tags": [
+   "late-night"
+  ],
+  "price": 2,
+  "indoor": true,
+  "mins": 45,
+  "week": [
+   [
+    0,
+    24
+   ],
+   [
+    0,
+    24
+   ],
+   [
+    0,
+    24
+   ],
+   [
+    0,
+    24
+   ],
+   [
+    0,
+    24
+   ],
+   [
+    0,
+    24
+   ],
+   [
+    0,
+    24
+   ]
+  ],
+  "blurb": "24-hour Cuban luncheonette on 14th St with a counter, bright colors and a long menu.",
+  "tip": "Cubano or ropa vieja, plus a cafe con leche. 1/2/3 to 14 St or A/C/E/L to 14 St-8 Av.",
+  "source": "https://www.google.com/maps/place/?q=place_id:ChIJZ66u571ZwokRnGWVfoiFiCA",
+  "audience": "both"
+ },
+ {
+  "id": "corner-bistro-west-village",
+  "name": "Corner Bistro",
+  "hood": "West Village",
+  "lat": 40.738,
+  "lon": -74.0037,
+  "moods": [
+   "food",
+   "night",
+   "iconic"
+  ],
+  "tags": [
+   "late-night"
+  ],
+  "price": 2,
+  "indoor": true,
+  "mins": 45,
+  "week": [
+   [
+    10,
+    26
+   ],
+   [
+    10,
+    26
+   ],
+   [
+    10,
+    26
+   ],
+   [
+    10,
+    26
+   ],
+   [
+    10,
+    26
+   ],
+   [
+    10,
+    28
+   ],
+   [
+    10,
+    28
+   ]
+  ],
+  "blurb": "Dark West Village tavern serving the Bistro Burger on paper plates until 2, or 4 on weekends.",
+  "tip": "Bistro Burger with bacon, fries, a cheap draft. Expect a wait after midnight Fridays. A/C/E/L to 14 St-8 Av.",
+  "source": "https://www.google.com/maps/place/?q=place_id:ChIJ0_ZHCiRZwokRUydW_tjoTs4",
+  "audience": "both"
+ },
+ {
+  "id": "bel-aire-diner-astoria",
+  "name": "Bel Aire Diner",
+  "hood": "Astoria",
+  "lat": 40.7653,
+  "lon": -73.9313,
+  "moods": [
+   "food",
+   "night"
+  ],
+  "tags": [
+   "late-night"
+  ],
+  "price": 2,
+  "indoor": true,
+  "mins": 45,
+  "week": [
+   [
+    5,
+    26
+   ],
+   [
+    5,
+    24
+   ],
+   [
+    5,
+    26
+   ],
+   [
+    5,
+    26
+   ],
+   [
+    5,
+    26
+   ],
+   [
+    5,
+    26
+   ],
+   [
+    5,
+    26
+   ]
+  ],
+  "blurb": "Big Greek-American Astoria diner with a menu the size of a phone book, open until 2 AM most nights.",
+  "tip": "Gyro platter or disco fries. It closes at midnight Mondays. N/W to Broadway, then walk west to 21st St.",
+  "source": "https://www.google.com/maps/place/?q=place_id:ChIJYQWTyTVfwokRzZtviJxFeb8",
+  "audience": "local"
+ },
+ {
+  "id": "bedford-cafe-bronx",
+  "name": "Bedford Cafe",
+  "hood": "Bedford Park",
+  "lat": 40.8735,
+  "lon": -73.8891,
+  "moods": [
+   "food",
+   "night"
+  ],
+  "tags": [
+   "late-night"
+  ],
+  "price": 1,
+  "indoor": true,
+  "mins": 40,
+  "week": [
+   [
+    0,
+    24
+   ],
+   [
+    0,
+    24
+   ],
+   [
+    0,
+    24
+   ],
+   [
+    0,
+    24
+   ],
+   [
+    0,
+    24
+   ],
+   [
+    0,
+    24
+   ],
+   [
+    0,
+    24
+   ]
+  ],
+  "blurb": "The Bronx's 24-hour corner diner by Lehman College, feeding students, nurses and night shift.",
+  "tip": "Breakfast all day, or a burger deluxe. 4 to Bedford Park Blvd-Lehman College, steps away.",
+  "source": "https://www.google.com/maps/place/?q=place_id:ChIJU4H-KHbzwokRxvdlQH8O_o8",
+  "audience": "local"
+ },
+ {
+  "id": "sing-sing-st-marks",
+  "name": "Sing Sing Karaoke",
+  "hood": "East Village",
+  "lat": 40.7294,
+  "lon": -73.9892,
+  "moods": [
+   "night"
+  ],
+  "tags": [
+   "karaoke",
+   "late-night"
+  ],
+  "price": 2,
+  "indoor": true,
+  "mins": 120,
+  "week": [
+   [
+    18,
+    28
+   ],
+   [
+    18,
+    28
+   ],
+   [
+    18,
+    28
+   ],
+   [
+    18,
+    28
+   ],
+   [
+    18,
+    28
+   ],
+   [
+    18,
+    28
+   ],
+   [
+    18,
+    28
+   ]
+  ],
+  "blurb": "Private-room karaoke on St. Marks, open until 4 AM every night.",
+  "tip": "Rooms go by the hour; book ahead Friday and Saturday. 6 to Astor Pl.",
+  "source": "https://www.google.com/maps/place/?q=place_id:ChIJoxGMiJtZwokRNR1UcM8iIC0",
+  "audience": "both"
+ },
+ {
+  "id": "karaoke-duet-48",
+  "name": "Karaoke Duet 48",
+  "hood": "Midtown East",
+  "lat": 40.7534,
+  "lon": -73.9692,
+  "moods": [
+   "night"
+  ],
+  "tags": [
+   "karaoke"
+  ],
+  "price": 2,
+  "indoor": true,
+  "mins": 120,
+  "week": [
+   [
+    14,
+    24
+   ],
+   null,
+   [
+    17,
+    24
+   ],
+   [
+    17,
+    25
+   ],
+   [
+    17,
+    26
+   ],
+   [
+    17,
+    27
+   ],
+   [
+    14,
+    27
+   ]
+  ],
+  "blurb": "Midtown East karaoke palace with lots of private rooms and a huge song list.",
+  "tip": "Reserve a room online; it's closed Mondays. 6 to 51 St or E/M to Lexington Av-53 St.",
+  "source": "https://www.google.com/maps/place/?q=place_id:ChIJb3chih1ZwokRBPNHD9LMRyc",
+  "audience": "both"
+ },
+ {
+  "id": "insa-gowanus",
+  "name": "Insa",
+  "hood": "Gowanus",
+  "lat": 40.6795,
+  "lon": -73.9826,
+  "moods": [
+   "night",
+   "food"
+  ],
+  "tags": [
+   "karaoke"
+  ],
+  "price": 3,
+  "indoor": true,
+  "mins": 150,
+  "week": [
+   [
+    16,
+    22
+   ],
+   null,
+   null,
+   [
+    17.5,
+    24
+   ],
+   [
+    17.5,
+    24
+   ],
+   [
+    17.5,
+    26
+   ],
+   [
+    17.5,
+    26
+   ]
+  ],
+  "blurb": "Korean barbecue up front, private karaoke rooms in back: dinner and a show in one booking.",
+  "tip": "Book the BBQ and a karaoke room together for groups. Closed Mon-Tue. R to Union St.",
+  "source": "https://www.google.com/maps/place/?q=place_id:ChIJo-EvNqtbwokRjZnXUY-cyCk",
+  "audience": "local"
+ }
+]
