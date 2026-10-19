@@ -3,7 +3,9 @@ import dynamic from "next/dynamic";
 import { useEffect, useMemo, useState } from "react";
 import { MOODS } from "@/data/places";
 import { alternatives, hoursLabel, isNew, isTrending, placeById, reflow, travel, uid, type Stop } from "@/lib/engine";
-import { currentStop, editStops, extendDay, generatePlan, isToday, markDone, regenerate, wrapUpReady } from "@/lib/actions";
+import { addSeasonal, addToDay, currentStop, editStops, extendDay, generatePlan, isToday, markDone, regenerate, wrapUpReady } from "@/lib/actions";
+import { PlaceSearch } from "@/components/PlaceSearch";
+import type { Place } from "@/data/places";
 import { setTrip, useTrip } from "@/lib/store";
 import { dowOf, fmtDate, fmtDur, fmtMin, nycNow } from "@/lib/time";
 import { Chip, HotBadge, NewBadge, PlaceArt, ScreenCredits, TripLine, priceLabel } from "@/components/ui";
@@ -423,6 +425,15 @@ function Picker({ picker, close }: { picker: { mode: "replace" | "add"; index: n
     exclude: trip.stops.map((s) => s.placeId),
     n: 5,
   });
+  const [miss, setMiss] = useState<string | null>(null);
+  // a place found by name: fit it in the day at a time it's open (shows lock at curtain)
+  const pickNamed = (p: Place) => {
+    if (trip.stops.some((x) => x.placeId === p.id)) return setMiss(`${p.name} is already in your day.`);
+    if (picker.mode === "replace") editStops(trip.stops.filter((_, i) => i !== picker.index));
+    if (p.timed || p.kind === "event") addSeasonal(p, trip.date);
+    else if (!addToDay(p)) return setMiss(`${p.name} isn't open during your day (${hoursLabel(p, dowOf(trip.date), trip.date)}). Try a longer day.`);
+    close();
+  };
   const choose = (id: string) => {
     const p = placeById.get(id)!;
     const s = [...trip.stops];
@@ -439,6 +450,11 @@ function Picker({ picker, close }: { picker: { mode: "replace" | "add"; index: n
           ✕
         </button>
       </div>
+      <div className="px-1 pb-2">
+        <PlaceSearch dark date={trip.date} picked={trip.stops.map((x) => x.placeId)} onPick={pickNamed} placeholder="Or search: Statue of Liberty, Hamilton…" />
+        {miss && <p className="mt-2 text-[13px] text-[#ffb46b]">{miss}</p>}
+      </div>
+      <div className="px-1 pb-1 text-[11px] font-bold tracking-[0.12em] text-white/40 uppercase">Fits nearby</div>
       {options.length ? (
         options.map((p) => (
           <button key={p.id} type="button" onClick={() => choose(p.id)} className="flex w-full items-center gap-3 rounded-2xl px-2 py-2 text-left hover:bg-white/10">

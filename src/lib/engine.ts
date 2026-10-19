@@ -122,7 +122,7 @@ export function hoursLabel(p: Place, dow: number, date?: string) {
     const m = Math.round((x % 24) * 60), hh = Math.floor(m / 60), mm = m % 60;
     return `${hh % 12 || 12}${mm ? `:${String(mm).padStart(2, "0")}` : ""} ${hh < 12 ? "AM" : "PM"}`;
   };
-  return `${f(h[0])}–${f(h[1])}`;
+  return p.timed ? `Curtain ${f(h[0])}` : `${f(h[0])}–${f(h[1])}`;
 }
 
 const tripCache = new Map<string, Trip>();

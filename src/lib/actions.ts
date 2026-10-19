@@ -50,7 +50,7 @@ export function generatePlan(v: SetupValue) {
     ...events.map((e) => ({ p: e as Place | undefined, live: true })),
   ].filter((x): x is { p: Place; live: boolean } => !!x.p);
   // timed things first (shows, parades), so flexible picks fit around them
-  const timed = (x: { p: Place; live: boolean }) => (x.live || x.p.kind === "event") && !flexible(x.p);
+  const timed = (x: { p: Place; live: boolean }) => !!x.p.timed || ((x.live || x.p.kind === "event") && !flexible(x.p));
   for (const x of [...picks.filter(timed), ...picks.filter((x) => !timed(x))]) {
     if (getTrip().stops.some((st) => st.placeId === x.p.id)) continue;
     if (x.live) addEvent(x.p, v.date, !timed(x));

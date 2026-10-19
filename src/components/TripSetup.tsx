@@ -2,12 +2,14 @@
 import { useState } from "react";
 import { MOODS, PLACES, type Mood, type Place } from "@/data/places";
 import { MOOD_OF, SUBTYPES } from "@/data/tags";
-import { STYLE_VIBE, dayStyle, type DayStyle, type Prefs, type Where } from "@/lib/engine";
+import { STYLE_VIBE, dayStyle, placeById, type DayStyle, type Prefs, type Where } from "@/lib/engine";
 import { addDays, fmtDate, fmtMin, nycNow } from "@/lib/time";
 import { Chip, Label, Segmented } from "@/components/ui";
 import { LocationPicker } from "@/components/LocationPicker";
 import { EventPicker, ScenePicker, SeasonPicker, TrendingPicker } from "@/components/PlanScenes";
 import { NycCalendar } from "@/components/NycCalendar";
+import { PlaceSearch } from "@/components/PlaceSearch";
+import { nextDate } from "@/components/Season";
 
 /**
  * Picked in setup and fitted into the plan: mustSee = curated places (seasonal, trending, scene spots),
@@ -52,7 +54,14 @@ export function TripSetup({
   secondary?: { label: string; onClick: (v: SetupValue) => void };
 }) {
   const today = nycNow().date;
-  const [v, setV] = useState<SetupValue>({ ...initial, date: initial.date && initial.date >= today ? initial.date : today });
+  // times snap to the half-hour choices on screen, so the picker never shows one time while the day uses another
+  // (a LIVE detour can leave the day starting at 10:38 PM)
+  const snap = (m: number) => Math.min(HOURS[HOURS.length - 1], Math.max(HOURS[0], Math.round(m / 30) * 30));
+  const [v, setV] = useState<SetupValue>(() => {
+    const date = initial.date && initial.date >= today ? initial.date : today;
+    const start = snap(initial.start);
+    return { ...initial, date, start, end: Math.max(snap(initial.end), start + 60) };
+  });
   const set = (p: Partial<SetupValue>) => setV((x) => ({ ...x, ...p }));
   const setPrefs = (p: Partial<Prefs>) => setV((x) => ({ ...x, prefs: { ...x.prefs, ...p } }));
   // turning an interest off drops its kinds too (no "Chinese" left over without Food)
@@ -98,7 +107,23 @@ export function TripSetup({
         <Label>When</Label>
         <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4">
           {dates.map((d) => (
-            <Chip key={d} active={v.date === d} onClick={() => set(d === v.date ? {} : { date: d, events: [], mustSee: curated(v.mustSee) })}>
+            <Chip
+              key={d}
+              active={v.date === d}
+              onClick={() =>
+                set(
+                  d === v.date
+                    ? {}
+                    : {
+                        date: d,
+                        events: [],
+                        mustSee: curated(v.mustSee),
+                        // tonight's late start doesn't carry over to a whole new day
+                        ...(d !== today && v.start >= 18 * 60 ? { start: 11 * 60, end: Math.max(19 * 60, v.end) } : {}),
+                      },
+                )
+              }
+            >
               {d === today ? "Today" : d === week[1] ? "Tomorrow" : week.includes(d) ? fmtDate(d).split(",")[0] + " " + fmtDate(d).split(" ").pop() : fmtDate(d).replace(",", "")}
             </Chip>
           ))}
@@ -175,6 +200,44 @@ export function TripSetup({
             ))}
           </select>
         </div>
+      </section>
+
+      {/* a specific place you want in the day, found by name */}
+      <section>
+        <Label>Must-see</Label>
+        <PlaceSearch
+          date={v.date}
+          picked={v.mustSee ?? []}
+          onPick={(p) =>
+            setV((x) => {
+              // a seasonal thing on another day takes you to that day
+              const day = p.collection ? nextDate(p, x.date) : x.date;
+              if (day && day !== x.date) return { ...x, date: day, events: [], mustSee: [p.id] };
+              const has = x.mustSee?.includes(p.id);
+              return { ...x, mustSee: has ? x.mustSee!.filter((m) => m !== p.id) : [...(x.mustSee ?? []), p.id] };
+            })
+          }
+        />
+        {!!v.mustSee?.length && (
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {v.mustSee.map((id) => {
+              const p = placeById.get(id);
+              if (!p) return null;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setV((x) => ({ ...x, mustSee: (x.mustSee ?? []).filter((m) => m !== id) }))}
+                  aria-label={`Remove ${p.name}`}
+                  className="flex max-w-full items-center gap-1.5 rounded-full bg-[#fff1e6] py-1 pr-2 pl-3 text-[13px] font-semibold text-[#b8561b] ring-1 ring-[#f3cfb1]"
+                >
+                  <span className="truncate">{p.name}</span>
+                  <span aria-hidden>✕</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
       </section>
 
       {/* add to your day: tick anything to include — Build / Rebuild fits it in */}
