@@ -1,12 +1,17 @@
 "use client";
 import { useState } from "react";
-import { MOODS, type Mood } from "@/data/places";
+import { MOODS, type Mood, type Place } from "@/data/places";
 import { STYLE_VIBE, dayStyle, type DayStyle, type Prefs, type Where } from "@/lib/engine";
 import { addDays, fmtDate, fmtMin, nycNow } from "@/lib/time";
 import { Chip, Label, Segmented } from "@/components/ui";
 import { LocationPicker } from "@/components/LocationPicker";
+import { EventPicker, ScenePicker, SeasonPicker, TrendingPicker } from "@/components/PlanScenes";
 
-export type SetupValue = { prefs: Prefs; origin: Where; date: string; start: number; end: number };
+/**
+ * Picked in setup and fitted into the plan: mustSee = curated places (seasonal, trending, scene spots),
+ * events = live events (not in the curated list, so they travel as places).
+ */
+export type SetupValue = { prefs: Prefs; origin: Where; date: string; start: number; end: number; mustSee?: string[]; events?: Place[] };
 
 const INTERESTS: Mood[] = ["food", "art", "shopping", "outdoors", "architecture", "hidden", "film", "kids", "night", "coffee", "photo", "iconic", "weird"];
 const HOURS = Array.from({ length: 36 }, (_, i) => 7 * 60 + i * 30); // 7:00 → 0:30
@@ -31,6 +36,19 @@ export function TripSetup({
     setPrefs({ moods: v.prefs.moods.includes(m) ? v.prefs.moods.filter((x) => x !== m) : [...v.prefs.moods, m] });
 
   const dates = [0, 1, 2, 3, 4, 5, 6].map((n) => addDays(today, n));
+  const pick = {
+    origin: v.origin,
+    date: v.date,
+    start: v.start,
+    end: v.end,
+    picked: [...(v.mustSee ?? []), ...(v.events ?? []).map((e) => e.id)],
+    onToggle: (id: string, event?: Place) =>
+      setV((x) =>
+        event
+          ? { ...x, events: x.events?.some((e) => e.id === id) ? x.events.filter((e) => e.id !== id) : [...(x.events ?? []), event] }
+          : { ...x, mustSee: x.mustSee?.includes(id) ? x.mustSee.filter((m) => m !== id) : [...(x.mustSee ?? []), id] },
+      ),
+  };
 
   return (
     <div className="space-y-6">
@@ -43,7 +61,7 @@ export function TripSetup({
         <Label>When</Label>
         <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4">
           {dates.map((d, i) => (
-            <Chip key={d} active={v.date === d} onClick={() => set({ date: d })}>
+            <Chip key={d} active={v.date === d} onClick={() => set(d === v.date ? {} : { date: d, events: [], mustSee: (v.mustSee ?? []).filter((id) => !id.startsWith("tm-") && !id.startsWith("parks-")) })}>
               {i === 0 ? "Today" : i === 1 ? "Tomorrow" : fmtDate(d).split(",")[0] + " " + fmtDate(d).split(" ").pop()}
             </Chip>
           ))}
@@ -79,6 +97,12 @@ export function TripSetup({
           </select>
         </div>
       </section>
+
+      {/* add to your day: tick anything to include — Build / Rebuild fits it in */}
+      <SeasonPicker {...pick} />
+      <EventPicker {...pick} />
+      <TrendingPicker {...pick} />
+      <ScenePicker {...pick} />
 
       <section>
         <Label>What kind of day?</Label>

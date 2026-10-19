@@ -1,1 +1,877 @@
-[]
+[
+ {
+  "id": "carnegie-deli-2026",
+  "name": "Carnegie Deli",
+  "hood": "Midtown",
+  "borough": "MN",
+  "lat": 40.7634,
+  "lon": -73.9818,
+  "moods": [
+   "food",
+   "iconic",
+   "photo"
+  ],
+  "price": 2,
+  "indoor": true,
+  "mins": 60,
+  "week": [
+   [
+    11,
+    22
+   ],
+   [
+    11,
+    22
+   ],
+   [
+    11,
+    22
+   ],
+   [
+    11,
+    22
+   ],
+   [
+    11,
+    22
+   ],
+   [
+    11,
+    22
+   ],
+   [
+    11,
+    22
+   ]
+  ],
+  "blurb": "The sky-high pastrami deli is back on Seventh Avenue, a block from its old home, after closing at the end of 2016.",
+  "tip": "No reservations, so skip the lunch rush: come mid-afternoon on a weekday, split one pastrami or corned beef sandwich, and save room for cheesecake.",
+  "why": "Reopened September 15 after nearly a decade away; on day one the line started forming at 7 AM.",
+  "since": "2026-09-15",
+  "source": "https://ny1.com/nyc/all-boroughs/news/2026/09/16/beloved-carnegie-deli-reopens-in-midtown-after-nearly-a-decade-away-",
+  "confidence": "high",
+  "note": "Address (834 7th Ave) and hours (daily 11am\u201310pm, no reservations) are from the official carnegiedeli.com flagship page."
+ },
+ {
+  "id": "el-camaron-peludo",
+  "name": "El Camar\u00f3n Peludo",
+  "hood": "West Village",
+  "borough": "MN",
+  "lat": 40.7313,
+  "lon": -74.002,
+  "moods": [
+   "food",
+   "night",
+   "hidden"
+  ],
+  "price": 3,
+  "indoor": true,
+  "mins": 75,
+  "week": [
+   [
+    16,
+    24
+   ],
+   null,
+   null,
+   [
+    16,
+    24
+   ],
+   [
+    16,
+    24
+   ],
+   [
+    16,
+    24
+   ],
+   [
+    16,
+    24
+   ]
+  ],
+  "blurb": "A tiny Mexican seafood and wine bar on Cornelia Street from the Taqueria Ramirez team.",
+  "tip": "It's walk-in only, so grab a front-bar seat to watch the shucking, then order in small rounds: michelada oysters, aguachile negro tostada, and camarones zarandeados.",
+  "why": "Opened in mid-September; it's on The Infatuation's Hit List (rated 8.3) and the Taqueria Ramirez name has drawn crowds.",
+  "since": "2026-09-16",
+  "source": "https://www.theinfatuation.com/new-york/reviews/el-camaron-peludo",
+  "confidence": "medium",
+  "note": "Hours (Wed\u2013Sun 4pm\u2013midnight, closed Mon\u2013Tue) come from a single Fine Dining Lovers listing. The opening date is the scheduled date from Infatuation's fall preview."
+ },
+ {
+  "id": "cafe-charmant",
+  "name": "Cafe Charmant",
+  "hood": "West Village",
+  "borough": "MN",
+  "lat": 40.7337,
+  "lon": -74.0045,
+  "moods": [
+   "food",
+   "night",
+   "photo"
+  ],
+  "price": 3,
+  "indoor": true,
+  "mins": 90,
+  "week": [
+   null,
+   null,
+   [
+    17,
+    22
+   ],
+   [
+    17,
+    22
+   ],
+   [
+    17,
+    22
+   ],
+   [
+    17,
+    22
+   ],
+   [
+    17,
+    22
+   ]
+  ],
+  "blurb": "A coastal-French brasserie on Bleecker Street from the Corner Store team.",
+  "tip": "Reservations are near-impossible, so line up for the walk-in waitlist by 5 PM and order the steak au poivre and the tableside chocolate mousse.",
+  "why": "Opened in September and went straight to #1 on The Infatuation's Hit List; it's the latest hot table from the Corner Store group.",
+  "since": "2026-09-01",
+  "source": "https://www.theinfatuation.com/new-york/guides/best-new-new-york-restaurants-hit-list",
+  "confidence": "high",
+  "note": "Hours (Tue\u2013Sat 5\u201310pm) and address are from the official cafecharmantnyc.com. The exact opening day in September isn't confirmed, so 'since' is approximate."
+ },
+ {
+  "id": "humm-west-village",
+  "name": "Humm",
+  "hood": "West Village",
+  "borough": "MN",
+  "lat": 40.7305,
+  "lon": -74.0072,
+  "moods": [
+   "food",
+   "night",
+   "art"
+  ],
+  "price": 3,
+  "indoor": true,
+  "mins": 90,
+  "week": [
+   [
+    17,
+    22
+   ],
+   [
+    17,
+    22
+   ],
+   [
+    17,
+    22
+   ],
+   [
+    17,
+    22
+   ],
+   [
+    17,
+    22
+   ],
+   [
+    17,
+    22
+   ],
+   [
+    17,
+    22
+   ]
+  ],
+  "blurb": "Daniel Humm's casual \u00e0 la carte sibling to Eleven Madison Park, with a rolling martini cart and Louise Bourgeois art on the walls.",
+  "tip": "Book on Resy, or try for the bar and lounge (smaller menu); if you get a table, order the wood-fired roast chicken for two.",
+  "why": "Opened October 10 as the Eleven Madison Park team's first casual spot, and it's the most talked-about opening of the month.",
+  "since": "2026-10-10",
+  "source": "https://www.timeout.com/newyork/news/the-eleven-madison-park-crew-is-opening-a-casual-west-village-sister-restaurant-this-week-with-a-rolling-martini-cart-and-a-showpiece-chicken-100626",
+  "confidence": "high",
+  "note": "Hours (daily 5\u201310pm) are from the official hummnyc.com. Walk-in policy isn't stated; the bar and lounge seats are the best bet without a booking."
+ },
+ {
+  "id": "wus-dynasty",
+  "name": "Wu's Dynasty",
+  "hood": "Upper West Side",
+  "borough": "MN",
+  "lat": 40.7775,
+  "lon": -73.9835,
+  "moods": [
+   "food",
+   "kids"
+  ],
+  "price": 2,
+  "indoor": true,
+  "mins": 75,
+  "week": [
+   [
+    10,
+    22
+   ],
+   [
+    10,
+    22
+   ],
+   [
+    10,
+    22
+   ],
+   [
+    10,
+    22
+   ],
+   [
+    10,
+    22
+   ],
+   [
+    10,
+    22
+   ],
+   [
+    10,
+    22
+   ]
+  ],
+  "blurb": "A cavernous 200-seat Cantonese hall that brings old-school push-cart dim sum to the Upper West Side.",
+  "tip": "Come before 3 PM, when the carts stop rolling: grab sesame balls and pork buns, or get the $16.99 weekday lunch special; walk-ins are welcome.",
+  "why": "Opened in September as one of the only cart dim sum spots outside Chinatown and Flushing, and it's on The Infatuation's Hit List.",
+  "since": "2026-09-04",
+  "source": "https://www.theinfatuation.com/new-york/reviews/wus-dynasty",
+  "confidence": "high",
+  "note": "Hours (10am\u201310pm daily, carts 10am\u20133pm) come from I Love the Upper West Side (Sept 2), citing the restaurant. The address shows as 208 or 210 W 70th St."
+ },
+ {
+  "id": "baekjeong-black",
+  "name": "Baekjeong Black",
+  "hood": "Koreatown",
+  "borough": "MN",
+  "lat": 40.7485,
+  "lon": -73.9878,
+  "moods": [
+   "food",
+   "night"
+  ],
+  "price": 3,
+  "indoor": true,
+  "mins": 90,
+  "week": [
+   [
+    17,
+    23
+   ],
+   null,
+   null,
+   [
+    17,
+    23
+   ],
+   [
+    17,
+    23
+   ],
+   [
+    17,
+    23
+   ],
+   [
+    17,
+    23
+   ]
+  ],
+  "blurb": "A revived upscale Korean BBQ house inside the landmarked Martinique hotel, with a Yangban cocktail bar downstairs.",
+  "tip": "Book on Resy and get a Butcher Set to share (72-hour marinated short rib, Iberico presa); have a Banana Milk Keopi at the downstairs bar after.",
+  "why": "One of K-town's great KBBQ names, brought back in early October by Joseph Ko.",
+  "since": "2026-10-05",
+  "source": "https://www.timeout.com/newyork/news/one-of-new-yorks-greatest-kbbq-restaurants-has-just-been-resurrected-in-koreatown-100526",
+  "confidence": "high",
+  "note": "The official site shows 5\u201311pm; Time Out gives the days as Wed\u2013Sun, with lunch planned. 'Since' is the Time Out article date, and the exact opening day isn't confirmed."
+ },
+ {
+  "id": "good-time-country-buffet",
+  "name": "Good Time Country Buffet",
+  "hood": "East Village",
+  "borough": "MN",
+  "lat": 40.7288,
+  "lon": -73.984,
+  "moods": [
+   "food",
+   "weird",
+   "kids"
+  ],
+  "price": 2,
+  "indoor": true,
+  "mins": 75,
+  "week": [
+   [
+    17,
+    22
+   ],
+   null,
+   null,
+   [
+    17,
+    22
+   ],
+   [
+    17,
+    22
+   ],
+   [
+    17,
+    22
+   ],
+   [
+    17,
+    22
+   ]
+  ],
+  "blurb": "A $26.99 all-you-can-eat Southern buffet in the Golden Corral mold, with fried chicken and boozy slushies, from the Kisa team.",
+  "tip": "Reservations drop two weeks ahead at noon, but walk-ins are accepted; come hungry right at 5 PM when the trays are freshest.",
+  "why": "Opened September 12; a fixed-price buffet in the East Village is a novelty, and the retro signage and $26.99 price got lots of press.",
+  "since": "2026-09-12",
+  "source": "https://blog.resy.com/2026/09/good-time-country-buffet-nyc/",
+  "confidence": "medium",
+  "note": "Hours (Wed\u2013Sun 5\u201310pm) are from third-party listings (Foodle, Fine Dining Lovers) and not confirmed on an official site."
+ },
+ {
+  "id": "brasserie-boulud",
+  "name": "Brasserie Boulud",
+  "hood": "Upper West Side",
+  "borough": "MN",
+  "lat": 40.7719,
+  "lon": -73.9819,
+  "moods": [
+   "food",
+   "night"
+  ],
+  "price": 3,
+  "indoor": true,
+  "mins": 90,
+  "week": [
+   [
+    16.5,
+    22.5
+   ],
+   null,
+   [
+    16.5,
+    22.5
+   ],
+   [
+    16.5,
+    22.5
+   ],
+   [
+    16.5,
+    22.5
+   ],
+   [
+    16.5,
+    22.5
+   ],
+   [
+    16.5,
+    22.5
+   ]
+  ],
+  "blurb": "Daniel Boulud's giant two-level French brasserie, with a bar and speakeasy, steps from Lincoln Center.",
+  "tip": "Ideal before or after a Lincoln Center show; the bar is the best walk-in bet if you can't get a reservation.",
+  "why": "Opened in mid-October as one of the fall's most anticipated openings.",
+  "since": "2026-10-14",
+  "source": "https://www.timeout.com/newyork/news/daniel-boulud-has-finally-opened-his-giant-brasserie-boulud-just-down-the-street-from-lincoln-center-101426",
+  "confidence": "high",
+  "note": "Hours (Tue\u2013Sun 4:30\u201310:30pm) and address (1900 Broadway) are from the official brasserieboulud.com. 'Since' is the Time Out article date."
+ },
+ {
+  "id": "bar-etienne",
+  "name": "Bar Etienne",
+  "hood": "West Village",
+  "borough": "MN",
+  "lat": 40.7304,
+  "lon": -74.0042,
+  "moods": [
+   "night",
+   "food",
+   "hidden"
+  ],
+  "price": 2,
+  "indoor": true,
+  "mins": 60,
+  "week": [
+   [
+    14,
+    26
+   ],
+   [
+    16,
+    26
+   ],
+   [
+    16,
+    26
+   ],
+   [
+    16,
+    26
+   ],
+   [
+    16,
+    26
+   ],
+   [
+    16,
+    26
+   ],
+   [
+    14,
+    26
+   ]
+  ],
+  "blurb": "An intimate corner bar in the old Bandits space, known for $14 'Teeny 'Tinis' and a French onion grilled cheese.",
+  "tip": "Order a flight of mini martinis (classic, dirty, mushroom) with the grilled cheese; weekend afternoons from 2 PM are the easiest time to get in.",
+  "why": "Opened in September, and its tiny martinis are all over West Village Instagram.",
+  "since": "2026-09-21",
+  "source": "https://www.timeout.com/newyork/news/this-new-west-village-bar-serves-tiny-martinis-and-french-onion-grilled-cheese-092126",
+  "confidence": "medium",
+  "note": "Hours (Mon\u2013Fri 4pm\u20132am, Sat\u2013Sun 2pm\u20132am) are from Time Out; the address (44 Bedford St) is from The Infatuation. 'Since' is the article date, and the exact opening day isn't confirmed."
+ },
+ {
+  "id": "momath-escher",
+  "name": "MoMath: Mathematics and the Art of M.C. Escher",
+  "hood": "Chelsea",
+  "borough": "MN",
+  "lat": 40.7407,
+  "lon": -73.9947,
+  "moods": [
+   "art",
+   "kids",
+   "weird"
+  ],
+  "price": 2,
+  "indoor": true,
+  "mins": 90,
+  "week": [
+   [
+    10,
+    17
+   ],
+   [
+    10,
+    17
+   ],
+   [
+    10,
+    17
+   ],
+   [
+    10,
+    17
+   ],
+   [
+    10,
+    17
+   ],
+   [
+    10,
+    17
+   ],
+   [
+    10,
+    17
+   ]
+  ],
+  "blurb": "The National Museum of Mathematics, in its new permanent home on Sixth Avenue, pairs hands-on math exhibits with a big M.C. Escher show.",
+  "tip": "Pair the Escher galleries with the square-wheeled tricycle; go on a weekday morning to avoid school groups, and buy tickets online (adults $33).",
+  "why": "The Escher exhibition opened October 1 (runs to Feb 8, 2027) and is on the fall must-see lists.",
+  "since": "2026-10-01",
+  "source": "https://secretnyc.co/museum-shows-art-exhibits-nyc-fall-2026/",
+  "confidence": "high",
+  "note": "Hours (daily 10am\u20135pm) and pricing are from momath.org/visit. The museum closes early (2:30pm) on some Wednesdays, e.g. Nov 4."
+ },
+ {
+  "id": "city-lore-sense-and-the-city",
+  "name": "\"Sense & the City\" at City Lore Gallery",
+  "hood": "East Village",
+  "borough": "MN",
+  "lat": 40.7238,
+  "lon": -73.9894,
+  "moods": [
+   "art",
+   "weird",
+   "hidden"
+  ],
+  "price": 0,
+  "indoor": true,
+  "mins": 45,
+  "week": [
+   [
+    12,
+    18
+   ],
+   null,
+   null,
+   null,
+   null,
+   null,
+   [
+    12,
+    18
+   ]
+  ],
+  "blurb": "A small exhibition that maps NYC through all five senses, with scratch-and-sniff city smells, a tactile rail, and a piano that plays Queens street sounds.",
+  "tip": "Weekends only; don't skip the 40 'ghost sites' wall of vanished places like Kensington's Buzz-a-Rama.",
+  "why": "Opened October 8 (runs to Jan 18, 2027); Time Out highlighted the scratch-and-sniff NYC smells.",
+  "since": "2026-10-08",
+  "source": "https://www.timeout.com/newyork/news/this-new-east-village-art-exhibition-lets-you-explore-new-york-city-through-all-five-senses-yes-even-smell-100126",
+  "confidence": "medium",
+  "note": "Hours (Sat\u2013Sun 12\u20136pm) are from Time Out. Admission isn't listed (City Lore gallery is usually free or by donation), and I couldn't reach citylore.org to confirm."
+ },
+ {
+  "id": "kirbees-bbq",
+  "name": "Kirbee's",
+  "hood": "Greenpoint",
+  "borough": "BK",
+  "lat": 40.7243,
+  "lon": -73.9482,
+  "moods": [
+   "food",
+   "outdoors"
+  ],
+  "price": 2,
+  "indoor": false,
+  "mins": 75,
+  "week": [
+   [
+    11,
+    15
+   ],
+   null,
+   null,
+   null,
+   null,
+   [
+    11,
+    15
+   ],
+   [
+    11,
+    15
+   ]
+  ],
+  "blurb": "Texas barbecue from Goldee's co-founder Jonny White and Barbs B Q's Chuck Charnichart, served from a walk-up window.",
+  "tip": "It opens at 11 AM and the line wraps the block, so arrive early; get Chuck's Plate (brisket, serrano-glazed ribs, sausage, green spaghetti) and eat on the outdoor ledges.",
+  "why": "Officially opened September 4, and it's NYC's barbecue line of the fall, with a Texas pedigree and a spot on the Hit List.",
+  "since": "2026-09-04",
+  "source": "https://www.theinfatuation.com/new-york/reviews/kirbees",
+  "confidence": "medium",
+  "note": "Fri\u2013Sun lunch only, opening at 11am (Infatuation). The closing time isn't published, since it runs until sold out; 3pm is an estimate. The address is listed as 55 McGuinness Blvd (S); coordinates come from OSM."
+ },
+ {
+  "id": "bark-barbecue-bushwick",
+  "name": "Bark Barbecue (Bushwick)",
+  "hood": "Bushwick",
+  "borough": "BK",
+  "lat": 40.7051,
+  "lon": -73.932,
+  "moods": [
+   "food",
+   "night"
+  ],
+  "price": 2,
+  "indoor": true,
+  "mins": 60,
+  "week": [
+   [
+    11,
+    21
+   ],
+   [
+    11,
+    20
+   ],
+   [
+    11,
+    20
+   ],
+   [
+    11,
+    20
+   ],
+   [
+    11,
+    20
+   ],
+   [
+    11,
+    21
+   ],
+   [
+    11,
+    21
+   ]
+  ],
+  "blurb": "A Dominican-Texan barbecue flagship on Thames Street, with brisket, maduros, fried pork belly, and a cafecito counter.",
+  "tip": "Walk-in counter line, so go at weekday lunch; get brisket with maduros or the Tres Golpes sandwich.",
+  "why": "Moved into a big new Bushwick home this summer and is #2 on Time Out's best new restaurants list (Oct 13).",
+  "since": "2026-07-01",
+  "source": "https://www.timeout.com/newyork/restaurants/the-best-new-restaurants-in-nyc",
+  "confidence": "medium",
+  "note": "Hours conflict: Time Out's listing says Mon\u2013Thu 11am\u20138pm and Fri\u2013Sun 11am\u20139pm (used here), while its opening article said 9am cafecito and closing 10pm/midnight. Opened around July 1, which is just outside the 3-month window."
+ },
+ {
+  "id": "zig-zag-oyster-bar",
+  "name": "Zig Zag Oyster Bar",
+  "hood": "Prospect Heights",
+  "borough": "BK",
+  "lat": 40.6763,
+  "lon": -73.9631,
+  "moods": [
+   "food",
+   "night"
+  ],
+  "price": 3,
+  "indoor": true,
+  "mins": 75,
+  "week": [
+   null,
+   null,
+   [
+    17,
+    23
+   ],
+   [
+    17,
+    23
+   ],
+   [
+    17,
+    23
+   ],
+   [
+    17,
+    23
+   ],
+   [
+    17,
+    23
+   ]
+  ],
+  "blurb": "A corner raw bar on Prospect Place and Grand Ave with seafood towers, peel-and-eat shrimp, and cosmos.",
+  "tip": "Most seats are held for walk-ins: put your name in at opening and have a drink on the outdoor benches; order the tower and horseradish potatoes.",
+  "why": "Opened in late July, it's on The Infatuation's Hit List and is Prospect Heights' new date-night line.",
+  "since": "2026-07-28",
+  "source": "https://www.theinfatuation.com/new-york/reviews/zig-zag-oyster-bar",
+  "confidence": "medium",
+  "note": "Hours (Tue\u2013Sat 5\u201311pm) are from launch coverage, which said Sunday and Monday service would come later, so they may have expanded. Resy releases some tables two weeks ahead at noon."
+ },
+ {
+  "id": "sams-restaurant-cobble-hill",
+  "name": "Sam's Restaurant",
+  "hood": "Cobble Hill",
+  "borough": "BK",
+  "lat": 40.6859,
+  "lon": -73.9945,
+  "moods": [
+   "food",
+   "iconic",
+   "film"
+  ],
+  "price": 2,
+  "indoor": true,
+  "mins": 75,
+  "week": [
+   [
+    16,
+    23
+   ],
+   null,
+   null,
+   [
+    17,
+    23
+   ],
+   [
+    17,
+    23
+   ],
+   [
+    17,
+    23
+   ],
+   [
+    17,
+    23
+   ]
+  ],
+  "blurb": "A roughly 90-year-old Court Street red-sauce joint, back with its red vinyl booths and checkered tablecloths and a brick-oven pizza menu.",
+  "tip": "Half the room is kept for walk-ins; order the brick-oven pie, baked clams, and chicken parm, and look for the old phone booths; it's been in about 60 films and shows.",
+  "why": "Closed in 2025 and reopened September 10 under new owners, with a Hit List spot and plenty of nostalgia coverage.",
+  "since": "2026-09-10",
+  "source": "https://www.theinfatuation.com/new-york/guides/best-new-new-york-restaurants-hit-list",
+  "confidence": "high",
+  "note": "Hours are from the official samsbrooklyn.com: Wed\u2013Sat 5\u201310pm last seating, Sun 4\u201310pm last seating, bar until 11pm. Closing is set at 23 for the bar. Walk-in share is per OpenTable."
+ },
+ {
+  "id": "million-goods-fort-greene",
+  "name": "Million Goods (Fort Greene)",
+  "hood": "Fort Greene",
+  "borough": "BK",
+  "lat": 40.6897,
+  "lon": -73.9716,
+  "moods": [
+   "night",
+   "shopping",
+   "hidden"
+  ],
+  "price": 2,
+  "indoor": true,
+  "mins": 60,
+  "week": [
+   [
+    12,
+    22
+   ],
+   null,
+   [
+    12,
+    22
+   ],
+   [
+    12,
+    23
+   ],
+   [
+    12,
+    24
+   ],
+   [
+    12,
+    24
+   ],
+   [
+    12,
+    24
+   ]
+  ],
+  "blurb": "A brownstone that's part menswear shop, part natural-wine bar, and part hi-fi listening lounge, with a backyard garden.",
+  "tip": "Come for a glass of low-intervention wine on a weeknight when the listening room is calm; check their Instagram for DJ and listening sessions.",
+  "why": "The Greenpoint cult shop opened this bigger Fort Greene flagship in September, and listening bars are having a moment.",
+  "since": "2026-09-24",
+  "source": "https://www.timeout.com/newyork/news/first-look-at-the-new-fort-greene-flagship-for-million-goods-092426",
+  "confidence": "high",
+  "note": "Hours are from the official site (closed Mon). 'Since' is the Time Out first-look date, and the exact opening day isn't confirmed."
+ },
+ {
+  "id": "bushwick-inlet-park-motiva",
+  "name": "Bushwick Inlet Park: Motiva Beach",
+  "hood": "Williamsburg/Greenpoint",
+  "borough": "BK",
+  "lat": 40.7245,
+  "lon": -73.9578,
+  "moods": [
+   "outdoors",
+   "photo",
+   "hidden"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 45,
+  "week": [
+   [
+    8,
+    19
+   ],
+   [
+    8,
+    19
+   ],
+   [
+    8,
+    19
+   ],
+   [
+    8,
+    19
+   ],
+   [
+    8,
+    19
+   ],
+   [
+    8,
+    19
+   ],
+   [
+    8,
+    19
+   ]
+  ],
+  "blurb": "The newest piece of Bushwick Inlet Park, a former oil-terminal lot near N 14th St turned into restored wetlands with a small beach, kayak launch, and osprey stand.",
+  "tip": "Go at golden hour for Manhattan skyline views across the inlet, and pair it with Kirbee's or a Greenpoint coffee.",
+  "why": "The inlet is open to the public for the first time in 100+ years; the parcel opened April 30, with an official city ceremony in June.",
+  "since": "2026-04-30",
+  "source": "https://www.brooklynpaper.com/bushwick-inlet-park-motiva-opens-at-last/",
+  "confidence": "medium",
+  "note": "Older than 3 months but the newest outdoor opening I could confirm. Park hours aren't confirmed (NYC Parks site blocked), so daytime hours are entered. Coordinates are approximate (Kent Ave at N 14th St)."
+ },
+ {
+  "id": "masani-pizza",
+  "name": "Masani Pizza",
+  "hood": "Forest Hills",
+  "borough": "QN",
+  "lat": 40.7169,
+  "lon": -73.8523,
+  "moods": [
+   "food",
+   "kids"
+  ],
+  "price": 1,
+  "indoor": true,
+  "mins": 40,
+  "week": [
+   [
+    12,
+    20
+   ],
+   null,
+   [
+    12,
+    20
+   ],
+   [
+    12,
+    20
+   ],
+   [
+    12,
+    20
+   ],
+   [
+    12,
+    20
+   ],
+   [
+    12,
+    20
+   ]
+  ],
+  "blurb": "The old Lillian Pizzeria, relaunched by the Food Baby NY Instagram family, with vodka and cacio e pepe slices and Lemon Ice King ices.",
+  "tip": "Get a vodka slice and a cacio e pepe slice, then an ube ice cream sandwich from Supermoon Bakehouse; it's a short walk from the 67th Ave M/R stop.",
+  "why": "Opened in mid-July by the family behind @foodbabyny, whose huge following turned it into a pilgrimage; The Infatuation reviewed it in August.",
+  "since": "2026-07-15",
+  "source": "https://www.theinfatuation.com/new-york/reviews/masani",
+  "confidence": "medium",
+  "note": "The July 15 opening comes from the shop's social post (year implied by Infatuation's Aug 12, 2026 review saying it was 'several weeks in'). Hours (Tue\u2013Sun 12\u20138pm, closed Mon) come from a single Fine Dining Lovers listing."
+ }
+]

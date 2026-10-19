@@ -35,7 +35,29 @@ export function generatePlan(v: SetupValue) {
   // A plan for today can't start in the past
   if (v.date === now.date && v.start < now.min) v = { ...v, start: Math.ceil(now.min / 15) * 15, end: Math.max(v.end, Math.ceil(now.min / 15) * 15 + 60) };
   const stops = buildPlan({ prefs: v.prefs, origin: v.origin, date: v.date, dow: dowOf(v.date), start: v.start, end: v.end });
-  setTrip({ ...v, stops, done: [], narration: null, changed: null, onboarded: true, mode: "plan", extras: [] });
+  const { mustSee = [], events = [], ...rest } = v;
+  setTrip({ ...rest, stops, done: [], narration: null, changed: null, onboarded: true, mode: "plan", extras: [] });
+  // picked in setup: seasonal one-offs and shows lock at their time; spots, trending, scene spots and
+  // timed-entry exhibits go next to the nearest stop while open
+  const closed: string[] = []; // picks with no open slot left in the day
+  const dow = dowOf(v.date);
+  const flexible = (p: Place) => {
+    const h = p.week?.[dow];
+    return !h || (h[1] - h[0]) * 60 > p.mins + 30;
+  };
+  const picks = [
+    ...mustSee.map((id) => ({ p: placeById.get(id), live: false })),
+    ...events.map((e) => ({ p: e as Place | undefined, live: true })),
+  ].filter((x): x is { p: Place; live: boolean } => !!x.p);
+  // timed things first (shows, parades), so flexible picks fit around them
+  const timed = (x: { p: Place; live: boolean }) => (x.live || x.p.kind === "event") && !flexible(x.p);
+  for (const x of [...picks.filter(timed), ...picks.filter((x) => !timed(x))]) {
+    if (getTrip().stops.some((st) => st.placeId === x.p.id)) continue;
+    if (x.live) addEvent(x.p, v.date, !timed(x));
+    else if (timed(x)) addSeasonal(x.p, v.date);
+    else if (!addToDay(x.p)) closed.push(x.p.name);
+  }
+  if (closed.length) setTrip({ changed: `Couldn't fit ${closed.join(" or ")} — not open in the time left. Try a longer day.` });
   narrate();
 }
 
@@ -145,7 +167,14 @@ export function commitLive(sug: Suggestion, origin: { lat: number; lon: number; 
 
 let narrateSeq = 0;
 /** Ask Claude for a title, intro and one line per stop. Silent no-op on failure. */
-export async function narrate() {
+/** Ask Claude to write up the plan — debounced, so a burst of rebuilds (several picks at once) sends one request. */
+let narrateTimer: ReturnType<typeof setTimeout> | null = null;
+export function narrate() {
+  if (narrateTimer) clearTimeout(narrateTimer);
+  narrateTimer = setTimeout(() => void narrateNow(), 300);
+}
+
+async function narrateNow() {
   const s = getTrip();
   if (!s.stops.length) return;
   const key = s.stops.map((x) => x.placeId).join(",");
@@ -242,9 +271,12 @@ export function addToDay(place: Place) {
     return p ? meters(p.lat, p.lon, place.lat, place.lon) : Infinity;
   };
   const aim = [...flex].sort((a, b) => dist(a.placeId) - dist(b.placeId))[0]?.start ?? from;
+  // keep clear of Must-Dos already in the day (shows, parades), with ~20 min to get between them
+  const locked = s.stops.filter((x) => x.locked);
+  const clashes = (t: number) => locked.some((x) => t < x.start + x.mins + 20 && x.start < t + place.mins + 20);
   let best: number | null = null;
   for (let t = from; t + place.mins <= Math.max(s.end, from + place.mins); t += 15)
-    if (isOpen(place, dow, t, t + place.mins, s.date) && (best == null || Math.abs(t - aim) < Math.abs(best - aim))) best = t;
+    if (isOpen(place, dow, t, t + place.mins, s.date) && !clashes(t) && (best == null || Math.abs(t - aim) < Math.abs(best - aim))) best = t;
   if (best == null) return false;
   addSeasonal(place, s.date, best);
   return true;

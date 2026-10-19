@@ -206,14 +206,18 @@ function mergeSlots(list: NycEvent[]): NycEvent[] {
     byTitle.set(k, groups);
   }
   const groups = [...byTitle.values()].flat();
-  return groups.map((g) => {
-    if (g.length === 1) return g[0];
+  return groups.flatMap((g) => {
+    if (g.length === 1) return g;
     const times = [...new Set(g.map((e) => e.start).filter((t): t is number => t != null))].sort((a, b) => a - b);
     const first = [...g].sort((a, b) => (a.start ?? 9999) - (b.start ?? 9999))[0];
-    if (times.length < 2) return first;
+    if (times.length < 2) return [first];
+    // separate performances (a 2 PM matinee and an 8 PM show) stay separate — one per start time;
+    // only frequent entry slots (an hour or less apart) are one visit you can make any time
+    const gaps = times.slice(1).map((t, i) => t - times[i]);
+    if (Math.max(...gaps) > 60) return times.map((t) => g.find((e) => e.start === t)!);
     const last = times[times.length - 1];
     const prices = g.map((e) => e.priceFrom).filter((x): x is number => x != null);
-    return { ...first, start: times[0], end: Math.max(last + 60, ...g.map((e) => e.end ?? 0)), times, priceFrom: prices.length ? Math.min(...prices) : first.priceFrom };
+    return [{ ...first, start: times[0], end: Math.max(last + 60, ...g.map((e) => e.end ?? 0)), times, priceFrom: prices.length ? Math.min(...prices) : first.priceFrom }];
   });
 }
 
