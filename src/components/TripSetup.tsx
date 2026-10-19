@@ -120,7 +120,7 @@ export function TripSetup({
               const start = +e.target.value;
               set({ start, end: Math.max(v.end, start + 60) });
             }}
-            className="select flex-1 rounded-xl bg-white py-2.5 pr-9 pl-3 ring-1 ring-line"
+            className="select flex-1 rounded-xl bg-white py-2.5 pr-11 pl-4 ring-1 ring-line"
             aria-label="Start time"
           >
             {HOURS.map((h) => (
@@ -133,7 +133,7 @@ export function TripSetup({
           <select
             value={v.end}
             onChange={(e) => set({ end: +e.target.value })}
-            className="select flex-1 rounded-xl bg-white py-2.5 pr-9 pl-3 ring-1 ring-line"
+            className="select flex-1 rounded-xl bg-white py-2.5 pr-11 pl-4 ring-1 ring-line"
             aria-label="End time"
           >
             {HOURS.filter((h) => h > v.start).map((h) => (
