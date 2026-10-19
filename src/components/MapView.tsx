@@ -2,7 +2,7 @@
 import "leaflet/dist/leaflet.css";
 import { useEffect, useImperativeHandle, useRef, type Ref } from "react";
 import type * as Leaflet from "leaflet";
-import { ROUTES, SHAPES, STATIONS, routeById, routeLabel, stationById } from "@/lib/subway";
+import { ROUTES, SHAPES, alongTrack, STATIONS, routeById, routeLabel, stationById } from "@/lib/subway";
 import type { LiveTrain } from "@/lib/hooks";
 
 export type Pin = { id: string; lat: number; lon: number; label: string; tone?: "stop" | "done" | "next" | "place"; title?: string };
@@ -37,6 +37,8 @@ type Props = {
   onlyRoutes?: string[];
   onlyStations?: string[];
   me?: { lat: number; lon: number } | null;
+  /** the "me" dot is a stand-in (no location fix): draw it hollow */
+  meApprox?: boolean;
   /** change this to re-fit the view to `fit` */
   fitKey?: string;
   fit?: [number, number][];
@@ -70,7 +72,7 @@ export function trainLatLon(t: LiveTrain, nowSec: number): [number, number] | nu
   const prev = t.prev ? stationById.get(t.prev) : null;
   if (t.status === "at" || !prev) return [next.lat, next.lon];
   const progress = Math.min(1, Math.max(0, 1 - (t.eta - nowSec) / Math.max(30, t.run)));
-  return [prev.lat + (next.lat - prev.lat) * progress, prev.lon + (next.lon - prev.lon) * progress];
+  return alongTrack(t.route, prev, next, progress) ?? [prev.lat + (next.lat - prev.lat) * progress, prev.lon + (next.lon - prev.lon) * progress];
 }
 
 export default function MapView(props: Props) {
@@ -296,7 +298,7 @@ export default function MapView(props: Props) {
     }
     if (me) {
       Lf.marker([me.lat, me.lon], {
-        icon: Lf.divIcon({ className: "me-icon", iconSize: [16, 16], html: '<div class="me-dot"></div>' }),
+        icon: Lf.divIcon({ className: "me-icon", iconSize: [16, 16], html: `<div class="me-dot${latest.current.meApprox ? " approx" : ""}"></div>` }),
         zIndexOffset: 2000,
       }).addTo(g);
     }
@@ -333,7 +335,7 @@ export default function MapView(props: Props) {
   useEffect(() => {
     if (ready.current) drawOverlay();
      
-  }, [props.pins, props.path, props.me, props.routeLines]);
+  }, [props.pins, props.path, props.me, props.meApprox, props.routeLines]);
 
   useEffect(() => {
     if (ready.current) drawCams();

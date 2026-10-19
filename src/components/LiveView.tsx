@@ -7,7 +7,7 @@ import type { MapHandle, RouteLine } from "@/components/MapView";
 import { MOODS, type Mood, type Place } from "@/data/places";
 import { styleLine, hoursLabel, isNew, isTrending, nearStation, oneMoreStop, placeById, stopsRidden, suggest, travel, type Mindset, type Suggestion, type Where } from "@/lib/engine";
 import { commitLive, currentStop, isToday, markDone, nextCommitment, nextStopAfter, splitByNow, wrapUpReady } from "@/lib/actions";
-import { arrivalsAt, requestLocation, useClock, useLiveTrains, useWeather, type LiveTrain } from "@/lib/hooks";
+import { arrivalsAt, useClock, useLocation, useLiveTrains, useWeather, type LiveTrain } from "@/lib/hooks";
 import { getTrip, setTrip, useTrip } from "@/lib/store";
 import { useOfflineStatus } from "@/lib/offline";
 import { LINE_CHIPS, directionLabel, legStations, nearestStations, routeLabel, stationById, type Leg } from "@/lib/subway";
@@ -45,8 +45,6 @@ export function LiveView() {
   const now = nycNow(new Date(nowMs));
   const nowSec = Math.floor(nowMs / 1000);
 
-  const [geo, setGeo] = useState<Where | null>(null);
-  const [geoNote, setGeoNote] = useState<string | null>(null);
   const [focusRoute, setFocusRoute] = useState<string | null>(null);
   const [sheet, setSheet] = useState<Sheet>({ kind: "home" });
   const [mystery, setMystery] = useState(false);
@@ -56,12 +54,17 @@ export function LiveView() {
   const [showCams, setShowCams] = useState(false);
   const allCams = useCams();
 
-  useEffect(() => {
-    requestLocation().then((g) => {
-      if (g?.inNYC) setGeo({ lat: g.lat, lon: g.lon, label: "You" });
-      else setGeoNote(g ? "You're outside NYC — previewing from your plan's location." : null);
-    });
-  }, []);
+  // your location, followed as you move; when there's no fix, say why
+  const { loc, refresh: refreshLoc } = useLocation();
+  const geo = useMemo<Where | null>(() => (loc.status === "ok" ? { lat: loc.lat!, lon: loc.lon!, label: "You" } : null), [loc.status, loc.lat, loc.lon]);
+  const geoNote =
+    loc.status === "denied"
+      ? "📍 Location is off for this app, so the dot is your plan's area. iPhone: Settings → Privacy & Security → Location Services → Safari Websites → While Using the App."
+      : loc.status === "outside"
+        ? "📍 You're outside NYC, so the dot is your plan's area."
+        : loc.status === "unavailable"
+          ? "📍 Couldn't get your location, so the dot is your plan's area."
+          : null;
 
   // Where am I? Real location, else the last place in today's plan, else the trip's start.
   const origin: Where = useMemo(() => {
@@ -199,6 +202,7 @@ export function LiveView() {
           cams={showCams ? allCams : undefined}
           onCam={(id) => open({ kind: "cam", id })}
           me={origin}
+          meApprox={!geo}
           pins={pins}
           routeLines={routeLines}
           onlyRoutes={tripFocus?.routes}
@@ -319,7 +323,13 @@ export function LiveView() {
             label={ride ? "Follow my train" : "Center on me"}
             onClick={() => {
               setFollow(true);
-              if (!ride) mapRef.current?.frame([[origin.lat, origin.lon]]);
+              if (ride) return;
+              mapRef.current?.frame([[origin.lat, origin.lon]]);
+              // ask for a fresh fix, re-center on it — or open the info panel to say why there isn't one
+              refreshLoc().then((l) => {
+                if (l.status === "ok") mapRef.current?.frame([[l.lat!, l.lon!]]);
+                else setInfoOpen(true);
+              });
             }}
           >
             ◎

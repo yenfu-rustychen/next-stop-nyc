@@ -376,3 +376,56 @@ export function legStations(route: string, dir: Dir, from: string, to: string): 
   }
   return cur === to ? out : [from, to];
 }
+
+// ── train positions along the track: interpolate on the route's drawn shape, not in a straight line
+// (straight lines cut across curves, so zoomed in a train floated off its line)
+const shapeIndex = new Map<string, { pts: [number, number][]; cum: number[] }>();
+const projCache = new Map<string, { d: number; off: number } | null>();
+
+function shapeOf(route: string) {
+  let s = shapeIndex.get(route);
+  if (!s) {
+    const pts = SHAPES[route];
+    if (!pts?.length) return null;
+    const cum = [0];
+    for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + meters(pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1]));
+    shapeIndex.set(route, (s = { pts, cum }));
+  }
+  return s;
+}
+
+/** Where a station sits along a route's shape: distance from the start, and how far off the line it is. */
+function project(route: string, st: { id: string; lat: number; lon: number }) {
+  const key = `${route}|${st.id}`;
+  if (projCache.has(key)) return projCache.get(key)!;
+  const s = shapeOf(route);
+  let best: { d: number; off: number } | null = null;
+  if (s) {
+    const KX = 84_300, KY = 111_320;
+    for (let i = 1; i < s.pts.length; i++) {
+      const [a, b] = [s.pts[i - 1], s.pts[i]];
+      const ax = (a[1] - st.lon) * KX, ay = (a[0] - st.lat) * KY, bx = (b[1] - st.lon) * KX, by = (b[0] - st.lat) * KY;
+      const dx = bx - ax, dy = by - ay;
+      const t = dx || dy ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / (dx * dx + dy * dy))) : 0;
+      const off = Math.hypot(ax + t * dx, ay + t * dy);
+      if (!best || off < best.off) best = { d: s.cum[i - 1] + t * (s.cum[i] - s.cum[i - 1]), off };
+    }
+  }
+  projCache.set(key, best);
+  return best;
+}
+
+/** A point `progress` (0–1) of the way from station a to b, following the route's track; null if the shape doesn't fit. */
+export function alongTrack(route: string, a: Station, b: Station, progress: number): [number, number] | null {
+  const s = shapeOf(route);
+  const pa = project(route, a), pb = project(route, b);
+  // branches the single drawn shape doesn't cover, or stations far apart along it: fall back to a straight line
+  if (!s || !pa || !pb || pa.off > 150 || pb.off > 150 || Math.abs(pb.d - pa.d) > 4 * meters(a.lat, a.lon, b.lat, b.lon) + 500) return null;
+  const target = pa.d + (pb.d - pa.d) * progress;
+  let i = 1;
+  while (i < s.cum.length - 1 && s.cum[i] < target) i++;
+  const seg = s.cum[i] - s.cum[i - 1] || 1;
+  const f = Math.max(0, Math.min(1, (target - s.cum[i - 1]) / seg));
+  const [p, q] = [s.pts[i - 1], s.pts[i]];
+  return [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f];
+}

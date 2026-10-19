@@ -87,6 +87,12 @@ body[data-mode="live"] {
   border: 3px solid #fff;
   box-shadow: 0 0 0 6px rgba(47, 128, 255, 0.25);
 }
+/* no location fix: the dot is a stand-in (your plan's area), so draw it hollow */
+.me-dot.approx {
+  background: transparent;
+  border-color: #9aa0a6;
+  box-shadow: 0 0 0 4px rgba(154, 160, 166, 0.2);
+}
 .leaflet-control-attribution {
   font-size: 9px !important;
   opacity: 0.7;

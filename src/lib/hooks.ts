@@ -59,6 +59,50 @@ const MIDTOWN = { lat: 40.754, lon: -73.984 };
 
 export type Geo = { lat: number; lon: number; inNYC: boolean } | null;
 
+/** Your location while LIVE is open: followed as you move. status says why there's no fix, if there isn't one. */
+export type LocState = { status: "pending" | "ok" | "outside" | "denied" | "unavailable"; lat?: number; lon?: number; acc?: number };
+
+const toLoc = (p: GeolocationPosition): LocState => {
+  const { latitude: lat, longitude: lon, accuracy: acc } = p.coords;
+  return { status: meters(lat, lon, MIDTOWN.lat, MIDTOWN.lon) < 40_000 ? "ok" : "outside", lat, lon, acc };
+};
+
+export function useLocation() {
+  const [loc, setLoc] = useState<LocState>({ status: "pending" });
+  useEffect(() => {
+    if (!("geolocation" in navigator)) {
+      setTimeout(() => setLoc({ status: "unavailable" }), 0);
+      return;
+    }
+    const id = navigator.geolocation.watchPosition(
+      (p) => setLoc(toLoc(p)),
+      // keep the last good fix through a brief signal drop (underground); only "denied" replaces it
+      (e) => setLoc((l) => (e.code === e.PERMISSION_DENIED ? { status: "denied" } : l.status === "ok" ? l : { status: "unavailable" })),
+      { enableHighAccuracy: true, maximumAge: 10_000, timeout: 20_000 },
+    );
+    return () => navigator.geolocation.clearWatch(id);
+  }, []);
+  /** A fresh fix right now (the ◎ button), not a cached one. */
+  const refresh = () =>
+    new Promise<LocState>((resolve) => {
+      if (!("geolocation" in navigator)) return resolve({ status: "unavailable" });
+      navigator.geolocation.getCurrentPosition(
+        (p) => {
+          const l = toLoc(p);
+          setLoc(l);
+          resolve(l);
+        },
+        (e) => {
+          const l: LocState = { status: e.code === e.PERMISSION_DENIED ? "denied" : "unavailable" };
+          setLoc((prev) => (l.status === "unavailable" && prev.status === "ok" ? prev : l));
+          resolve(l);
+        },
+        { enableHighAccuracy: true, maximumAge: 0, timeout: 10_000 },
+      );
+    });
+  return { loc, refresh };
+}
+
 export function requestLocation(): Promise<Geo> {
   return new Promise((resolve) => {
     if (!("geolocation" in navigator)) return resolve(null);
