@@ -1,0 +1,443 @@
+[
+ {
+  "id": "west-indian-day-parade",
+  "name": "West Indian American Day Carnival Parade",
+  "collection": "september",
+  "moment": "labor-day-carnival",
+  "kind": "event",
+  "hood": "Crown Heights",
+  "lat": 40.6712,
+  "lon": -73.955,
+  "from": "2027-09-06",
+  "to": "2027-09-06",
+  "hours": [
+   "2027-09-06"
+  ],
+  "days": [
+   11,
+   17.5
+  ],
+  "dates": null,
+  "moods": [
+   "iconic",
+   "food",
+   "photo",
+   "outdoors"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 180,
+  "audience": "both",
+  "blurb": "One of the biggest Caribbean carnivals anywhere: feathered mas bands, soca trucks and jerk smoke along Eastern Parkway on Labor Day.",
+  "tip": "Stand east of the Brooklyn Museum, near Nostrand or Kingston Ave, where the bands linger and the food stalls are best. Take the 3/4 to Nostrand Av or Kingston Av. Come ready to get glitter on you.",
+  "source": "https://ny1.com/nyc/brooklyn/news/2026/09/04/j-ouvert-west-indian-day-parade-2026-nyc-street-closures-security",
+  "confidence": "medium",
+  "note": "Always held on Labor Day (Sept 6, 2027). The times and route are from 2026: 11am step-off at Eastern Pkwy & Rochester Ave, west to Grand Army Plaza, ending around 5:30pm. Lat/lon is Eastern Pkwy & Nostrand Ave."
+ },
+ {
+  "id": "jouvert-brooklyn",
+  "name": "J'Ouvert",
+  "collection": "september",
+  "moment": "labor-day-carnival",
+  "kind": "event",
+  "hood": "Flatbush / Crown Heights",
+  "lat": 40.663,
+  "lon": -73.962,
+  "from": "2027-09-06",
+  "to": "2027-09-06",
+  "hours": [
+   "2027-09-06"
+  ],
+  "days": [
+   6,
+   11
+  ],
+  "dates": null,
+  "moods": [
+   "iconic",
+   "night",
+   "photo",
+   "weird"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 180,
+  "audience": "local",
+  "blurb": "The pre-dawn start to Carnival: steel pan, paint, powder and mud, moving through Flatbush from first light.",
+  "tip": "Wear clothes you'll throw away. Spectators enter through NYPD checkpoints from 2am, with no bags or alcohol. Take the B/Q to Prospect Park or the 2/5 to Sterling St.",
+  "source": "https://ny1.com/nyc/brooklyn/news/2026/09/04/j-ouvert-west-indian-day-parade-2026-nyc-street-closures-security",
+  "confidence": "medium",
+  "note": "Labor Day morning. In 2026 it ran 6-11am, with spectator access from 2am. The route starts near Grand Army Plaza and runs down Flatbush Ave and Empire Blvd. Lat/lon is Flatbush Ave & Empire Blvd."
+ },
+ {
+  "id": "us-open-2027",
+  "name": "US Open",
+  "collection": "september",
+  "moment": "us-open",
+  "kind": "event",
+  "hood": "Flushing Meadows",
+  "lat": 40.7498,
+  "lon": -73.8458,
+  "from": "2027-08-29",
+  "to": "2027-09-12",
+  "hours": [
+   11,
+   24
+  ],
+  "days": null,
+  "dates": null,
+  "moods": [
+   "iconic",
+   "food",
+   "night"
+  ],
+  "price": 3,
+  "indoor": false,
+  "mins": 300,
+  "audience": "both",
+  "blurb": "The final Grand Slam of the year, with night sessions under the lights at Arthur Ashe Stadium and a famous food court.",
+  "tip": "A grounds pass in the first week is the best value: you can wander onto the outer courts and see top-50 players up close. Take the 7 to Mets-Willets Point (tap OMNY) and skip driving.",
+  "source": "https://www.basket-mag.com/us/us-open-2027-dates-tickets-prices/",
+  "confidence": "low",
+  "note": "Sources disagree on the 2027 start (Sun Aug 29 or Mon Aug 30), and the finals are around Sept 12. The USTA hasn't confirmed. Sessions run from about 11am to past midnight."
+ },
+ {
+  "id": "feast-of-san-gennaro",
+  "name": "Feast of San Gennaro",
+  "collection": "september",
+  "moment": "san-gennaro",
+  "kind": "event",
+  "hood": "Little Italy",
+  "lat": 40.7193,
+  "lon": -73.9973,
+  "from": "2027-09-16",
+  "to": "2027-09-26",
+  "hours": [
+   11,
+   23
+  ],
+  "days": null,
+  "dates": null,
+  "moods": [
+   "food",
+   "iconic",
+   "night",
+   "photo"
+  ],
+  "price": 1,
+  "indoor": false,
+  "mins": 120,
+  "audience": "both",
+  "blurb": "Eleven days of zeppole, sausage-and-pepper heroes, cannoli and carnival games on Mulberry St, honoring Naples' patron saint.",
+  "tip": "Go on a weeknight, when it's half as crowded as the weekend. The cannoli at Ferrara on Grand St beat most of the stalls. Take the 6/J/Z/N/Q/R/W to Canal St or the B/D to Grand St.",
+  "source": "https://loving-newyork.com/feast-of-san-gennaro-nyc/",
+  "confidence": "low",
+  "note": "2027 dates aren't announced. The feast always runs Thursday to Sunday across two weekends and includes the Sept 19 feast day (2026 ran Sept 17-27), so Sept 16-26, 2027 is an estimate. It's on Mulberry St from Canal to Houston."
+ },
+ {
+  "id": "san-gennaro-feast-day-procession",
+  "name": "San Gennaro Feast-Day Mass & Procession",
+  "collection": "september",
+  "moment": "san-gennaro",
+  "kind": "event",
+  "hood": "Little Italy",
+  "lat": 40.7186,
+  "lon": -73.9984,
+  "from": "2027-09-19",
+  "to": "2027-09-19",
+  "hours": [
+   "2027-09-19"
+  ],
+  "days": [
+   17,
+   20
+  ],
+  "dates": null,
+  "moods": [
+   "iconic",
+   "hidden",
+   "photo"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 90,
+  "audience": "local",
+  "blurb": "The religious heart of the feast: a Mass at Most Precious Blood Church, then the saint's statue is carried through the streets with a brass band.",
+  "tip": "The church is on Baxter St, a block west of the food stalls. Line up along Mulberry for the procession. Take the 6/J/Z to Canal St.",
+  "source": "https://loving-newyork.com/feast-of-san-gennaro-nyc/",
+  "confidence": "low",
+  "note": "The feast day is Sept 19 (a Sunday in 2027), but the time and format of the Mass and procession are an estimate from past years. Lat/lon is Most Precious Blood Church, 113 Baxter St."
+ },
+ {
+  "id": "atlantic-antic",
+  "name": "Atlantic Antic",
+  "collection": "september",
+  "moment": "brooklyn-weekend",
+  "kind": "event",
+  "hood": "Boerum Hill",
+  "lat": 40.6876,
+  "lon": -73.9887,
+  "from": "2027-09-26",
+  "to": "2027-09-26",
+  "hours": [
+   "2027-09-26"
+  ],
+  "days": [
+   12,
+   18
+  ],
+  "dates": null,
+  "moods": [
+   "food",
+   "shopping",
+   "kids",
+   "outdoors"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 150,
+  "audience": "local",
+  "blurb": "Brooklyn's biggest street fair: a mile of Atlantic Avenue from Hicks St to Fourth Ave packed with bands, food and Middle Eastern bakeries.",
+  "tip": "Start at the Hicks St end for Sahadi's and the Lebanese bakeries, then work east. Take the 2/3/4/5/R to Borough Hall or the A/C/G to Hoyt-Schermerhorn.",
+  "source": "https://www.iloveny.com/thebeat/post/the-51st-annual-atlantic-antic-returns-to-atlantic-avenue-on-sunday-september-27-2026/",
+  "confidence": "low",
+  "note": "In 2026 it was Sunday, Sept 27, noon-6pm (last Sunday of September), and one listing later showed Oct 4. Sept 26, 2027 is an estimate. Lat/lon is Atlantic Ave & Hoyt St."
+ },
+ {
+  "id": "brooklyn-book-festival",
+  "name": "Brooklyn Book Festival",
+  "collection": "september",
+  "moment": "brooklyn-weekend",
+  "kind": "event",
+  "hood": "Downtown Brooklyn",
+  "lat": 40.6928,
+  "lon": -73.9903,
+  "from": "2027-09-26",
+  "to": "2027-09-26",
+  "hours": [
+   "2027-09-26"
+  ],
+  "days": [
+   10,
+   18
+  ],
+  "dates": null,
+  "moods": [
+   "art",
+   "kids",
+   "outdoors",
+   "shopping"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 150,
+  "audience": "local",
+  "blurb": "The city's largest free literary festival fills the plaza around Brooklyn Borough Hall with publisher booths and author talks.",
+  "tip": "Pick two or three talks in advance, since the popular ones fill up, and browse the indie press tables in between. Take the 2/3/4/5/R to Borough Hall.",
+  "source": "https://www.iloveny.com/thebeat/post/brooklyn-book-festival-announces-2026-programming/",
+  "confidence": "low",
+  "note": "In 2026, Festival Day was Sunday, Sept 27, 10am-6pm, with Children's Day on Saturday and events all week. The 2027 date is estimated as the last Sunday of September."
+ },
+ {
+  "id": "african-american-day-parade",
+  "name": "African American Day Parade",
+  "collection": "september",
+  "moment": "african-american-day",
+  "kind": "event",
+  "hood": "Harlem",
+  "lat": 40.8094,
+  "lon": -73.948,
+  "from": "2027-09-19",
+  "to": "2027-09-19",
+  "hours": [
+   "2027-09-19"
+  ],
+  "days": [
+   12.5,
+   18
+  ],
+  "dates": null,
+  "moods": [
+   "iconic",
+   "photo",
+   "outdoors"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 120,
+  "audience": "local",
+  "blurb": "A Harlem tradition since 1969: marching bands, drill teams, churches and community groups head up Adam Clayton Powell Jr. Blvd.",
+  "tip": "Watch near 125th St, then get lunch on Malcolm X Blvd. Take the 2/3 to 125 St.",
+  "source": "https://www.newyorklatinculture.com/latin/african",
+  "confidence": "low",
+  "note": "Held the third Sunday of September (2025 was Sept 21, 12:30-6pm, on ACP Blvd from 111th to 137th St). Sept 19, 2027 is an estimate. Lat/lon is ACP Blvd & 125th St."
+ },
+ {
+  "id": "steuben-parade",
+  "name": "German-American Steuben Parade",
+  "collection": "september",
+  "moment": "steuben-parade",
+  "kind": "event",
+  "hood": "Upper East Side",
+  "lat": 40.7773,
+  "lon": -73.9638,
+  "from": "2027-09-18",
+  "to": "2027-09-18",
+  "hours": [
+   "2027-09-18"
+  ],
+  "days": [
+   12,
+   15
+  ],
+  "dates": null,
+  "moods": [
+   "iconic",
+   "photo",
+   "outdoors"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 90,
+  "audience": "both",
+  "blurb": "Lederhosen, oompah bands and dirndls march up Fifth Avenue along Central Park, followed by beer and pretzels in Yorkville.",
+  "tip": "Watch from the park side around 79th St, then walk to 86th St for German food at Heidelberg. Take the 6 to 77 St or 86 St.",
+  "source": "https://www.gisny.org/news-events/news-details/~board/newsletter/post/steuben-parade-2026",
+  "confidence": "low",
+  "note": "Held the third Saturday in September (Sept 19 in 2026), noon to about 3pm, so Sept 18, 2027 is an estimate. Route is Fifth Ave from about 68th to 86th St. Lat/lon is Fifth Ave & 79th St."
+ },
+ {
+  "id": "mexican-day-parade",
+  "name": "Mexican Independence Day Parade",
+  "collection": "september",
+  "moment": "hispanic-heritage-month",
+  "kind": "event",
+  "hood": "NoMad",
+  "lat": 40.748,
+  "lon": -73.984,
+  "from": "2027-09-19",
+  "to": "2027-09-19",
+  "hours": [
+   "2027-09-19"
+  ],
+  "days": [
+   12,
+   16
+  ],
+  "dates": null,
+  "moods": [
+   "iconic",
+   "food",
+   "photo",
+   "outdoors"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 90,
+  "audience": "both",
+  "blurb": "Charros, folklórico dancers and mariachi head down Madison Avenue to celebrate el Grito and Mexican independence.",
+  "tip": "Afterward, get tacos in Sunset Park or Corona for the real celebration. For the parade, take the 6 to 33 St.",
+  "source": "https://www.manhattanbp.nyc.gov/?p=252968",
+  "confidence": "low",
+  "note": "Held the third Sunday in September (Sept 20 in 2026, noon, Madison Ave from 38th to 27th St). Sept 19, 2027 is an estimate. Lat/lon is Madison Ave & 33rd St."
+ },
+ {
+  "id": "el-museo-del-barrio-hispanic-heritage",
+  "name": "El Museo del Barrio for Hispanic Heritage Month",
+  "collection": "september",
+  "moment": "hispanic-heritage-month",
+  "kind": "spot",
+  "hood": "East Harlem",
+  "lat": 40.7932,
+  "lon": -73.9515,
+  "from": "2027-09-15",
+  "to": "2027-10-15",
+  "hours": [
+   11,
+   17
+  ],
+  "days": [
+   0,
+   4,
+   5,
+   6
+  ],
+  "dates": null,
+  "moods": [
+   "art",
+   "iconic"
+  ],
+  "price": 1,
+  "indoor": true,
+  "mins": 90,
+  "audience": "both",
+  "blurb": "New York's Latino and Latin American art museum on Fifth Avenue, which runs talks, films and family programs through Hispanic Heritage Month.",
+  "tip": "Admission is pay-what-you-can (the suggested price is $9). Pair it with lunch on 116th St. Take the 6 to 103 St.",
+  "source": "https://elmuseo.org/plan-your-visit/",
+  "confidence": "medium",
+  "note": "Open Thu-Sun 11am-5pm. Hispanic Heritage Month always runs Sept 15-Oct 15. Specific 2027 programs aren't announced (2026 included free Noches de Cine screenings)."
+ },
+ {
+  "id": "new-york-film-festival",
+  "name": "New York Film Festival",
+  "collection": "september",
+  "moment": "nyff",
+  "kind": "event",
+  "hood": "Upper West Side",
+  "lat": 40.7725,
+  "lon": -73.983,
+  "from": "2027-09-24",
+  "to": "2027-10-10",
+  "hours": [
+   11,
+   23
+  ],
+  "days": null,
+  "dates": null,
+  "moods": [
+   "art",
+   "night",
+   "iconic"
+  ],
+  "price": 2,
+  "indoor": true,
+  "mins": 150,
+  "audience": "both",
+  "blurb": "Film at Lincoln Center's festival of the year's major films, with premieres and Q&As at Alice Tully Hall and the Walter Reade.",
+  "tip": "The public sale is mid-September and big titles sell out within minutes. Standby lines often get you into gala screenings. Take the 1 to 66 St-Lincoln Center.",
+  "source": "https://www.netflixjunkie.com/hollywood-news-new-york-film-festival-2026-dates-venues-schedule-film-lineup/",
+  "confidence": "low",
+  "note": "2026 (the 64th) ran Sept 25-Oct 12, opening on a Friday. The late-September opening for 2027 is estimated. Lat/lon is Alice Tully Hall."
+ },
+ {
+  "id": "climate-week-nyc",
+  "name": "Climate Week NYC",
+  "collection": "september",
+  "moment": "climate-week",
+  "kind": "event",
+  "hood": "Citywide",
+  "lat": 40.7359,
+  "lon": -73.9906,
+  "from": "2027-09-19",
+  "to": "2027-09-26",
+  "hours": [
+   9,
+   21
+  ],
+  "days": null,
+  "dates": null,
+  "moods": [
+   "outdoors",
+   "art"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 120,
+  "audience": "local",
+  "blurb": "The world's largest climate week runs alongside the UN General Assembly, with hundreds of events across the city, many of them free and public: talks, film screenings, concerts and marches.",
+  "tip": "Most public events need an RSVP on the official calendar. Expect road closures around the UN on the East Side all week, so take the subway (tap OMNY) instead of cabs.",
+  "source": "https://www.showsbee.com/fairs/108950-Climate-Week-NYC-2028.html",
+  "confidence": "low",
+  "note": "2026 ran Sept 20-27. A third-party calendar lists Sept 19-26, 2027, unconfirmed by climateweeknyc.org. Events run citywide. Lat/lon is Union Square, used only as a central reference point."
+ }
+]

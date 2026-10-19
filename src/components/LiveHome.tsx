@@ -120,7 +120,7 @@ export function LiveHome({
       for (const p of PLACES.filter((p) => p.collection === season.id && onDate(p, date) && near(p, 8))) {
         const h = p.week?.[dow];
         if (h && h[1] * 60 <= t) continue;
-        add(p, "season", `${season.emoji} ${season.id === "halloween" ? "Halloween" : "Holidays"}`, h ? (h[0] * 60 > t ? `from ${fmtMin(Math.round(h[0] * 60))}` : `until ${fmtMin(Math.round((h[1] % 24) * 60))}`) : "today", 9);
+        add(p, "season", `${season.emoji} ${season.short}`, h ? (h[0] * 60 > t ? `from ${fmtMin(Math.round(h[0] * 60))}` : `until ${fmtMin(Math.round((h[1] % 24) * 60))}`) : "today", 9);
       }
     // 🔥 trending spots open now
     for (const p of PLACES.filter((p) => isTrending(p, date) && near(p, 4) && isOpen(p, dow, t, t + 45, date))) add(p, "trending", "🔥 Trending", closesLabel(p, dow), 6);
@@ -143,7 +143,7 @@ export function LiveHome({
     { id: "indoors", label: "🏠 Indoors", mindset: "indoors", feed: (i) => i.place.indoor },
     { id: "closer", label: "📍 Close by", mindset: "closer", feed: (i) => i.min <= 12 },
     { id: "free", label: "🆓 Free", free: true, feed: (i) => i.place.price === 0 },
-    ...(season ? [{ id: "season", label: `${season.emoji} ${season.id === "halloween" ? "Halloween" : "Holidays"}`, feed: (i: FeedItem) => i.src === "season" }] : []),
+    ...(season ? [{ id: "season", label: `${season.emoji} ${season.short}`, feed: (i: FeedItem) => i.src === "season" }] : []),
     { id: "trending", label: "🔥 Trending", feed: (i) => i.src === "trending" },
     { id: "scenes", label: "🎬 Film & TV", feed: (i) => !!i.place.screen },
   ];

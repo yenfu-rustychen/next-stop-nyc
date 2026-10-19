@@ -1,7 +1,7 @@
 // Next Stop NYC service worker — works underground:
 // app shell + code + art cached, map tiles cached (and pre-downloaded for today's plan),
 // pages fall back to the saved copy when the signal is weak, live APIs are never cached.
-const CACHE = "nextstop-v6"; // bump when art or the app shell changes in place (old caches are deleted on activate)
+const CACHE = "nextstop-v7"; // bump when art or the app shell changes in place (old caches are deleted on activate)
 const TILES = "nextstop-tiles"; // kept across versions; trimmed to MAX_TILES
 const MAX_TILES = 2500;
 const SHELL = ["/", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png", "/logo/mark.svg"];

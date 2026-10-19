@@ -1,0 +1,458 @@
+[
+ {
+  "id": "nyc-pride-march-fifth-ave",
+  "name": "NYC Pride March",
+  "collection": "june",
+  "moment": "pride",
+  "kind": "event",
+  "hood": "Flatiron",
+  "lat": 40.74,
+  "lon": -73.9903,
+  "from": "2027-06-27",
+  "to": "2027-06-27",
+  "hours": [
+   "2027-06-27"
+  ],
+  "days": [
+   12,
+   20
+  ],
+  "dates": null,
+  "moods": [
+   "iconic",
+   "photo",
+   "outdoors"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 150,
+  "audience": "both",
+  "blurb": "The city's huge Pride March steps off at noon at Fifth Ave and 26th St and heads down Fifth into the West Village, with hundreds of contingents passing for most of the afternoon.",
+  "tip": "Grab curb space on Fifth between 23rd and 18th St, where the sidewalks are wider than they are downtown. Take the R/W or F/M to 23 St, and bring water, because there's little shade.",
+  "source": "https://www.gaytravel4u.com/event/new-york-city-pride/",
+  "confidence": "low",
+  "note": "Not yet announced by NYC Pride. The march is always the last Sunday in June (June 27, 2027), and third-party listings give the same date. The noon start and the Fifth Ave & 26th St to Seventh Ave & 15th St route are from 2026. Lat/lon is Fifth Ave & 20th St, a viewing spot."
+ },
+ {
+  "id": "pride-march-greenwich-village-viewing",
+  "name": "Pride March from the Village end",
+  "collection": "june",
+  "moment": "pride",
+  "kind": "event",
+  "hood": "West Village",
+  "lat": 40.7369,
+  "lon": -74.0012,
+  "from": "2027-06-27",
+  "to": "2027-06-27",
+  "hours": [
+   "2027-06-27"
+  ],
+  "days": [
+   13,
+   20
+  ],
+  "dates": null,
+  "moods": [
+   "iconic",
+   "photo",
+   "night"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 120,
+  "audience": "local",
+  "blurb": "The last stretch of the march runs through the West Village, near the Stonewall Inn, where the crowds stay out partying long after the floats have gone.",
+  "tip": "Stand on Seventh Ave South near Greenwich Ave and expect the floats to reach you around 1pm. Take the 1 to Christopher St or the 1/2/3 to 14 St, and stay for the street party on Christopher St afterward.",
+  "source": "https://www.nycpride.org/events/pridefest",
+  "confidence": "low",
+  "note": "2027 route not announced; based on the 2026 route, which dispersed at 15th St & Seventh Ave via the Village. Lat/lon is Seventh Ave South & Greenwich Ave."
+ },
+ {
+  "id": "stonewall-national-monument",
+  "name": "Stonewall National Monument",
+  "collection": "june",
+  "moment": "pride",
+  "kind": "spot",
+  "hood": "West Village",
+  "lat": 40.7338,
+  "lon": -74.0021,
+  "from": "2027-06-01",
+  "to": "2027-06-30",
+  "hours": [
+   10,
+   16
+  ],
+  "days": [
+   0,
+   2,
+   3,
+   4,
+   5,
+   6
+  ],
+  "dates": null,
+  "moods": [
+   "iconic",
+   "art",
+   "photo"
+  ],
+  "price": 0,
+  "indoor": true,
+  "mins": 45,
+  "audience": "both",
+  "blurb": "The free National Park Service visitor center at 51 Christopher St, next door to the Stonewall Inn, tells the story of the 1969 uprising. Across the street, Christopher Park has George Segal's white figures.",
+  "tip": "Go on a June weekday morning, before the Pride crowds arrive. Take the 1 to Christopher St, and finish with a drink at the Stonewall Inn itself.",
+  "source": "https://www.nps.gov/ston/planyourvisit/index.htm",
+  "confidence": "medium",
+  "note": "NPS lists the visitor center as open Tue-Sun 10am-4pm and free. Christopher Park is open 7am-8pm, May through Oct. Hours on Pride weekend may be different."
+ },
+ {
+  "id": "nyc-pridefest",
+  "name": "PrideFest street fair",
+  "collection": "june",
+  "moment": "pride",
+  "kind": "event",
+  "hood": "East Village",
+  "lat": 40.7322,
+  "lon": -73.99,
+  "from": "2027-06-27",
+  "to": "2027-06-27",
+  "hours": [
+   "2027-06-27"
+  ],
+  "days": [
+   11,
+   18
+  ],
+  "dates": null,
+  "moods": [
+   "food",
+   "shopping",
+   "outdoors"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 90,
+  "audience": "both",
+  "blurb": "NYC Pride's free street fair fills Fourth Ave from 14th St down to Astor Place on March day, with vendors, food stalls and a stage.",
+  "tip": "Do it in the morning, then walk west to catch the march. Take the 6 to Astor Pl or the L/N/Q/R/W/4/5/6 to 14 St-Union Sq.",
+  "source": "https://www.nycpride.org/events/pridefest",
+  "confidence": "low",
+  "note": "In 2026 it ran Sunday, June 28, 11am-6pm, on Fourth Ave from 14th St to Astor Place. The 2027 date assumes it runs again on March Sunday."
+ },
+ {
+  "id": "coney-island-mermaid-parade",
+  "name": "Coney Island Mermaid Parade",
+  "collection": "june",
+  "moment": "mermaid-parade",
+  "kind": "event",
+  "hood": "Coney Island",
+  "lat": 40.575,
+  "lon": -73.9845,
+  "from": "2027-06-19",
+  "to": "2027-06-19",
+  "hours": [
+   "2027-06-19"
+  ],
+  "days": [
+   13,
+   17
+  ],
+  "dates": null,
+  "moods": [
+   "weird",
+   "iconic",
+   "photo",
+   "outdoors"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 180,
+  "audience": "both",
+  "blurb": "The country's biggest art parade: homemade sea-creature costumes, glitter and floats roll down Surf Ave and onto the boardwalk to open the beach season.",
+  "tip": "Be on Surf Ave by noon. The spots near W 16th St fill first, so walk toward W 21st St for more room. Take the D/F/N/Q to Coney Island-Stillwell Av, and tap OMNY before the crowd jams the turnstiles afterward.",
+  "source": "https://www.carnifest.com/coney-island-mermaid-parade-2027/",
+  "confidence": "low",
+  "note": "Coney Island USA hasn't announced the 2027 date. Recent parades were held Saturday, June 22, 2024, June 21, 2025 and June 20, 2026, so June 19, 2027 is an estimate. The 1pm start is from 2026."
+ },
+ {
+  "id": "puerto-rican-day-parade",
+  "name": "National Puerto Rican Day Parade",
+  "collection": "june",
+  "moment": "puerto-rican-day",
+  "kind": "event",
+  "hood": "Upper East Side",
+  "lat": 40.768,
+  "lon": -73.9707,
+  "from": "2027-06-13",
+  "to": "2027-06-13",
+  "hours": [
+   "2027-06-13"
+  ],
+  "days": [
+   12,
+   17
+  ],
+  "dates": null,
+  "moods": [
+   "iconic",
+   "photo",
+   "outdoors"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 120,
+  "audience": "both",
+  "blurb": "More than a million people line Fifth Avenue from 44th to 79th St for one of the city's loudest parades, with flags everywhere, salsa and reggaetón floats.",
+  "tip": "Watch from the Central Park side between 60th and 70th St, where you get shade and room. Take the N/R/W to 5 Av/59 St or the 6 to 68 St, then get pastelillos in East Harlem afterward.",
+  "source": "https://www.fox5ny.com/news/national-puerto-rican-day-parade-nyc-guide",
+  "confidence": "low",
+  "note": "It's held on the second Sunday of June (June 14 in 2026), so June 13, 2027 is an estimate. The noon start and the Fifth Ave route from 44th to 79th St are from 2026. Lat/lon is Fifth Ave & 66th St."
+ },
+ {
+  "id": "philippine-independence-day-parade",
+  "name": "Philippine Independence Day Parade",
+  "collection": "june",
+  "moment": "philippine-independence-day",
+  "kind": "event",
+  "hood": "NoMad",
+  "lat": 40.7467,
+  "lon": -73.985,
+  "from": "2027-06-06",
+  "to": "2027-06-06",
+  "hours": [
+   "2027-06-06"
+  ],
+  "days": [
+   12,
+   17
+  ],
+  "dates": null,
+  "moods": [
+   "food",
+   "photo",
+   "outdoors"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 90,
+  "audience": "local",
+  "blurb": "Filipino New York marches down Madison Avenue in barongs and folk dress, followed by a street fair with lechon, halo-halo and ube everything.",
+  "tip": "The parade itself is short, so come mostly for the food fair. Take the 6 to 28 St or 33 St.",
+  "source": "https://newyorkpcg.org/pcgny/2026/06/09/new-yorks-madison-avenue-ignites-with-filipino-pride-as-36th-annual-independence-day-parade-and-celebrations-draw-massive-turnout/",
+  "confidence": "low",
+  "note": "It's held on the first Sunday of June (June 7, 2026), so June 6, 2027 is an estimate. In 2026 it ran noon-2pm on Madison Ave from 38th to 27th St. Lat/lon is Madison Ave & 31st St."
+ },
+ {
+  "id": "juneteenth-weeksville-food-festival",
+  "name": "Juneteenth Food Festival at Weeksville",
+  "collection": "june",
+  "moment": "juneteenth",
+  "kind": "event",
+  "hood": "Crown Heights",
+  "lat": 40.6727,
+  "lon": -73.9254,
+  "from": "2027-06-19",
+  "to": "2027-06-19",
+  "hours": [
+   "2027-06-19"
+  ],
+  "days": [
+   12,
+   20
+  ],
+  "dates": null,
+  "moods": [
+   "food",
+   "kids",
+   "outdoors",
+   "hidden"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 120,
+  "audience": "local",
+  "blurb": "Thirty-plus Black-owned food vendors, double dutch and a drumline on the grounds of Weeksville, one of the country's largest free Black communities of the 1800s.",
+  "tip": "Bring cash and an appetite, and tour the historic Hunterfly Road houses while you're there. Take the A/C or 3/4 to Utica Av, then walk about 10 minutes south.",
+  "source": "https://www.iloveny.com/thebeat/post/brooklyns-juneteenth-food-festival-returns-for-5th-year/",
+  "confidence": "low",
+  "note": "The 5th edition was June 19, 2026, noon-8pm, free, at 158 Buffalo Ave. The 2027 date assumes it stays on Juneteenth (a Saturday in 2027)."
+ },
+ {
+  "id": "museum-mile-festival",
+  "name": "Museum Mile Festival",
+  "collection": "june",
+  "moment": "summer-arts-kickoff",
+  "kind": "event",
+  "hood": "Upper East Side",
+  "lat": 40.783,
+  "lon": -73.959,
+  "from": "2027-06-08",
+  "to": "2027-06-08",
+  "hours": [
+   "2027-06-08"
+  ],
+  "days": [
+   18,
+   21
+  ],
+  "dates": null,
+  "moods": [
+   "art",
+   "iconic",
+   "kids",
+   "outdoors"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 150,
+  "audience": "both",
+  "blurb": "For one evening, Fifth Avenue from 82nd to 110th St closes to cars, and the Met, the Guggenheim, the Cooper Hewitt, the Jewish Museum and El Museo del Barrio let everyone in free, with chalk art and bands in the street.",
+  "tip": "The lines at the Met and the Guggenheim are long, so start uptown at El Museo or the Museum of the City of New York and walk south. Take the 6 to 103 St and leave from the 4/5/6 at 86 St.",
+  "source": "https://www.neuegalerie.org/programs/museum-mile-festival-2026",
+  "confidence": "low",
+  "note": "2026 was Tuesday, June 9, 6-9pm (the second Tuesday). June 8, 2027 is estimated from that pattern. Lat/lon is Fifth Ave & 89th St, by the Guggenheim."
+ },
+ {
+  "id": "tribeca-festival",
+  "name": "Tribeca Festival",
+  "collection": "june",
+  "moment": "tribeca-festival",
+  "kind": "event",
+  "hood": "Tribeca",
+  "lat": 40.7215,
+  "lon": -74.0062,
+  "from": "2027-06-03",
+  "to": "2027-06-12",
+  "hours": [
+   10,
+   23
+  ],
+  "days": null,
+  "dates": null,
+  "moods": [
+   "art",
+   "night",
+   "iconic"
+  ],
+  "price": 2,
+  "indoor": true,
+  "mins": 150,
+  "audience": "both",
+  "blurb": "Robert De Niro's film festival takes over downtown for ten days of premieres, talks, games and immersive work, plus some free outdoor screenings.",
+  "tip": "Rush lines for sold-out screenings often get in, so show up 45 minutes early. Take the 1 to Franklin St or the A/C/E to Canal St.",
+  "source": "https://tribecafilm.com/press-center/press-releases/tribeca-festival-announces-2027-dates-and-calls-for-submissions",
+  "confidence": "high",
+  "note": "Tribeca announced the 26th edition for June 3-12, 2027 (Sept 30, 2026 press release). Venues and hours aren't set yet. Lat/lon is Spring Studios (50 Varick St), the festival hub."
+ },
+ {
+  "id": "shakespeare-in-the-park",
+  "name": "Shakespeare in the Park at the Delacorte",
+  "collection": "june",
+  "moment": "summer-arts-kickoff",
+  "kind": "event",
+  "hood": "Central Park",
+  "lat": 40.7802,
+  "lon": -73.969,
+  "from": "2027-06-01",
+  "to": "2027-08-29",
+  "hours": [
+   20,
+   23
+  ],
+  "days": [
+   0,
+   2,
+   3,
+   4,
+   5,
+   6
+  ],
+  "dates": null,
+  "moods": [
+   "iconic",
+   "night",
+   "outdoors",
+   "art"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 180,
+  "audience": "both",
+  "blurb": "Free Shakespeare under the stars at the newly rebuilt Delacorte. The 2027 summer has three shows: Henry IV Parts 1 & 2 (with Wendell Pierce as Falstaff), Counting and Cracking, and a Public Works Midsummer Night's Dream.",
+  "tip": "Free tickets come through the Public's digital lottery and the in-person line. Enter the park at W 81st St (B/C to 81 St-Museum of Natural History) and bring a layer, because it gets cool by the second act.",
+  "source": "https://www.newyorktheatreguide.com/theatre-news/news/the-public-theater-sets-additional-2026-27-season-productions-including-shakespeare-in-the-park",
+  "confidence": "low",
+  "note": "The three 2027 productions are announced, but their dates aren't. The June-August run and 8pm curtain follow past seasons, and the theater is usually dark on Mondays."
+ },
+ {
+  "id": "bric-celebrate-brooklyn",
+  "name": "BRIC Celebrate Brooklyn!",
+  "collection": "june",
+  "moment": "summer-arts-kickoff",
+  "kind": "event",
+  "hood": "Park Slope",
+  "lat": 40.6609,
+  "lon": -73.9765,
+  "from": "2027-06-03",
+  "to": "2027-09-18",
+  "hours": [
+   19,
+   22.5
+  ],
+  "days": [
+   4,
+   5,
+   6
+  ],
+  "dates": null,
+  "moods": [
+   "night",
+   "outdoors",
+   "iconic"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 180,
+  "audience": "local",
+  "blurb": "Brooklyn's long-running free outdoor concert series at the Lena Horne Bandshell in Prospect Park, with a big opening night in early June.",
+  "tip": "Free shows aren't ticketed and capacity is limited, so arrive when the gates open with a blanket and a picnic. Take the F/G to 15 St-Prospect Park and enter at Prospect Park West & 11th St.",
+  "source": "https://www.brooklynvegan.com/bric-celebrate-brooklyn-festival-2026-schedule-for-free-shows-at-prospect-park/",
+  "confidence": "low",
+  "note": "The 2026 season ran June 4-Sept 19 (opening night Thursday, June 4, with Sheila E.). The 2027 dates and lineup aren't announced, so these are estimated from that pattern. Shows run on select nights, mostly Thu-Sat, and some are paid benefits."
+ },
+ {
+  "id": "bryant-park-movie-nights-june",
+  "name": "Bryant Park Movie Nights",
+  "collection": "june",
+  "moment": "summer-arts-kickoff",
+  "kind": "event",
+  "hood": "Midtown",
+  "lat": 40.7536,
+  "lon": -73.9832,
+  "from": "2027-06-14",
+  "to": "2027-08-23",
+  "hours": [
+   17,
+   22.5
+  ],
+  "days": [
+   1
+  ],
+  "dates": null,
+  "moods": [
+   "iconic",
+   "night",
+   "outdoors"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 210,
+  "audience": "both",
+  "blurb": "Free Monday-night classics on the Bryant Park lawn, with the skyline lit up behind the screen.",
+  "tip": "The lawn opens at 5pm and fills almost immediately, so send someone early with a blanket. Take the B/D/F/M to 42 St-Bryant Pk or the 7 to 5 Av.",
+  "source": "https://secretnyc.co/bryant-park-free-movie-nights-2026/",
+  "confidence": "low",
+  "note": "2026 ran later than usual (Mondays, July 13-Sept 14, likely because of the World Cup). Earlier seasons started in mid-June, so the June 14, 2027 start is a guess. Lawn opens at 5pm and films start around 8pm."
+ }
+]

@@ -30,7 +30,8 @@
   "tip": "Be on Central Park West between about 75th and 61st St by 6-6:30am (B/C to 72 St or 59 St-Columbus Circle), or on Sixth Ave in the 40s-50s. Skip 34th St, where the TV broadcast zone blocks most public viewing.",
   "source": "https://www.esimpass.com/en/events/macys-thanksgiving-parade",
   "confidence": "medium",
-  "note": "The date (Thursday Nov 26, 2026) and 8:30am start are firm. The route is the one used in recent years and described in 2026 previews, but I couldn't load macys.com/parade (403) to confirm the official 2026 map or any centennial changes. Lat/lon is the start at CPW & W 77th St."
+  "note": "The date (Thursday Nov 26, 2026) and 8:30am start are firm. The route is the one used in recent years and described in 2026 previews, but I couldn't load macys.com/parade (403) to confirm the official 2026 map or any centennial changes. Lat/lon is the start at CPW & W 77th St.",
+  "moment": "thanksgiving"
  },
  {
   "id": "macys-balloon-inflation",
@@ -64,7 +65,8 @@
   "tip": "In 2025 the public line opened at noon at Columbus Ave & W 72nd St (B/C to 72 St) and moved one way north around the museum. Weekday early afternoon has the shortest wait, and lines close at 6pm.",
   "source": "https://www.nbcnewyork.com/holidays/thanksgiving-parade-2025-balloon-inflation-where-to-see-in-person-in-nyc/6423199/",
   "confidence": "medium",
-  "note": "The Wednesday-before-Thanksgiving date is reliable. The 1-6pm hours and the W 72nd St entry are from 2025, and Macy's posts 2026 access details closer to the date. Lat/lon is the museum, where the balloons are inflated."
+  "note": "The Wednesday-before-Thanksgiving date is reliable. The 1-6pm hours and the W 72nd St entry are from 2025, and Macy's posts 2026 access details closer to the date. Lat/lon is the museum, where the balloons are inflated.",
+  "moment": "thanksgiving"
  },
  {
   "id": "rockefeller-tree-lighting",
@@ -97,7 +99,8 @@
   "tip": "Area access is heavily restricted and pens fill by mid-afternoon. Most people get a better view by coming the next evening or on a weekday morning before 8am (B/D/F/M to 47-50 Sts-Rockefeller Ctr).",
   "source": "https://www.timeout.com/newyork/news/the-2026-rockefeller-center-christmas-tree-lighting-has-officially-been-announced-and-its-happening-earlier-than-you-think-092926",
   "confidence": "high",
-  "note": "Wednesday Dec 2, 2026 is confirmed. The ceremony time hasn't been announced; the 2025 broadcast ran 8-10pm ET. The tree arrives Sat Nov 7."
+  "note": "Wednesday Dec 2, 2026 is confirmed. The ceremony time hasn't been announced; the 2025 broadcast ran 8-10pm ET. The tree arrives Sat Nov 7.",
+  "moment": "tree-and-lights"
  },
  {
   "id": "rockefeller-center-christmas-tree",
@@ -129,7 +132,8 @@
   "tip": "Come before 8am or after 10pm on a weeknight to avoid shoulder-to-shoulder crowds. Saks' light show is right across Fifth Ave.",
   "source": "https://www.timeout.com/newyork/news/the-2026-rockefeller-center-christmas-tree-lighting-has-officially-been-announced-and-its-happening-earlier-than-you-think-092926",
   "confidence": "medium",
-  "note": "Daily viewing hours for 2026 aren't announced yet. 5am-midnight is the usual schedule (24 hours on Christmas Day, earlier shutoff on New Year's Eve). The end date is typical (mid-January) and not announced."
+  "note": "Daily viewing hours for 2026 aren't announced yet. 5am-midnight is the usual schedule (24 hours on Christmas Day, earlier shutoff on New Year's Eve). The end date is typical (mid-January) and not announced.",
+  "moment": "tree-and-lights"
  },
  {
   "id": "rink-at-rockefeller-center",
@@ -158,7 +162,8 @@
   "tip": "Book a timed session online. Early-morning and weekday slots before Thanksgiving are cheapest, and December sessions under the tree sell out.",
   "source": "https://www.rockefellercenter.com/tickets/the-rink-at-rockefeller-center/",
   "confidence": "high",
-  "note": "The season runs Oct 10, 2026-Mar 27, 2027. Session hours were 'to be announced' on the official page. December prices are well above $40."
+  "note": "The season runs Oct 10, 2026-Mar 27, 2027. Session hours were 'to be announced' on the official page. December prices are well above $40.",
+  "moment": "skating"
  },
  {
   "id": "bryant-park-winter-village-rink",
@@ -190,7 +195,8 @@
   "tip": "Admission is free if you bring your own skates, or rent them. Reserve a free time slot online, as walk-ups wait on weekends (B/D/F/M to 42 St-Bryant Park or the 7 to 5 Av).",
   "source": "https://www.timeout.com/newyork/news/nycs-most-famous-winter-village-is-making-its-festive-return-next-month-with-free-skating-and-180-vendors-091926",
   "confidence": "high",
-  "note": "Oct 28, 2026-Feb 28, 2027 per Time Out. The 8am-10pm hours are typical of past seasons and not confirmed. Skate rental makes the price level 1-2."
+  "note": "Oct 28, 2026-Feb 28, 2027 per Time Out. The 8am-10pm hours are typical of past seasons and not confirmed. Skate rental makes the price level 1-2.",
+  "moment": "skating"
  },
  {
   "id": "bryant-park-holiday-shops",
@@ -221,7 +227,8 @@
   "tip": "Weekday afternoons are calmest. Pair it with the New York Public Library's main reading room next door, which is free.",
   "source": "https://www.timeout.com/newyork/news/nycs-most-famous-winter-village-is-making-its-festive-return-next-month-with-free-skating-and-180-vendors-091926",
   "confidence": "high",
-  "note": "The Oct 28, 2026-Jan 3, 2027 dates are confirmed. Hours are approximate from past seasons (weekends open earlier)."
+  "note": "The Oct 28, 2026-Jan 3, 2027 dates are confirmed. Hours are approximate from past seasons (weekends open earlier).",
+  "moment": "holiday-markets"
  },
  {
   "id": "union-square-holiday-market",
@@ -251,7 +258,8 @@
   "tip": "Go on a weekday before 3pm. Take the 4/5/6/L/N/Q/R/W to 14 St-Union Sq, which exits right at the market.",
   "source": "https://ultimatechristmasmarkets.com/usa/union-square-holiday-market/",
   "confidence": "low",
-  "note": "The 2026 dates aren't announced. Nov 12-Dec 24 is the expected window based on 2025 (Nov 13-Dec 24). Hours are approximate."
+  "note": "The 2026 dates aren't announced. Nov 12-Dec 24 is the expected window based on 2025 (Nov 13-Dec 24). Hours are approximate.",
+  "moment": "holiday-markets"
  },
  {
   "id": "columbus-circle-holiday-market",
@@ -281,7 +289,8 @@
   "tip": "Combine it with a walk into Central Park toward Wollman Rink. Take the A/B/C/D/1 to 59 St-Columbus Circle.",
   "source": "https://www.westsiderag.com/2025/12/03/uws-largest-holiday-market-opens-for-the-season-at-columbus-circle",
   "confidence": "low",
-  "note": "The 2026 dates aren't announced; aggregators guess Dec 1 or 3 through Dec 31, closed Christmas Day. 2025 hours were 11am-7pm Sun-Thu and 10am-8pm Fri-Sat. Lat/lon is the Merchants' Gate side of the circle."
+  "note": "The 2026 dates aren't announced; aggregators guess Dec 1 or 3 through Dec 31, closed Christmas Day. 2025 hours were 11am-7pm Sun-Thu and 10am-8pm Fri-Sat. Lat/lon is the Merchants' Gate side of the circle.",
+  "moment": "holiday-markets"
  },
  {
   "id": "grand-central-holiday-fair",
@@ -312,7 +321,8 @@
   "tip": "This is the market to pick on a cold or rainy day. Afterward, look up at the Main Concourse ceiling and find the Whispering Gallery outside the Oyster Bar (4/5/6/7/S to Grand Central).",
   "source": "https://grandcentralterminal.com/?p=67677",
   "confidence": "high",
-  "note": "Nov 9-Dec 24, 2026 is from Grand Central's vendor page. 2025 hours were Mon-Sat 10am-7pm and Sun 11am-6pm, likely longer in late December. It's closed Thanksgiving."
+  "note": "Nov 9-Dec 24, 2026 is from Grand Central's vendor page. 2025 hours were Mon-Sat 10am-7pm and Sun 11am-6pm, likely longer in late December. It's closed Thanksgiving.",
+  "moment": "holiday-markets"
  },
  {
   "id": "saks-holiday-light-show",
@@ -344,7 +354,8 @@
   "tip": "Watch from the Rockefeller Center Channel Gardens steps across Fifth Ave, which gives the full facade view. Weeknights after 9pm are calmest.",
   "source": "https://chainstoreage.com/saks-fifth-avenue-holiday-campaign-includes-flagship-windows-light-show",
   "confidence": "low",
-  "note": "A trade report says the light show returns in 2026, but I couldn't open it (403) to confirm dates. The dates shown are a guess from 2025 (unveiled Nov 24, shows every 10 minutes 5-11pm, through Jan 4). The show was skipped in 2024, so check before sending users."
+  "note": "A trade report says the light show returns in 2026, but I couldn't open it (403) to confirm dates. The dates shown are a guess from 2025 (unveiled Nov 24, shows every 10 minutes 5-11pm, through Jan 4). The show was skipped in 2024, so check before sending users.",
+  "moment": "tree-and-lights"
  },
  {
   "id": "macys-herald-square-windows",
@@ -373,7 +384,8 @@
   "tip": "Pair the windows with Santaland on the 8th floor (free, reserve ahead). Take the B/D/F/M/N/Q/R/W to 34 St-Herald Sq.",
   "source": "https://spectrumlocalnews.com/us/snplus/news/2025/11/26/macys-holiday-window-displays-exclusive-look",
   "confidence": "low",
-  "note": "This is an annual tradition, but the 2026 unveiling isn't announced. 2025 windows were unveiled about Nov 20-21 and stayed up into January, and the dates here assume the same."
+  "note": "This is an annual tradition, but the 2026 unveiling isn't announced. 2025 windows were unveiled about Nov 20-21 and stayed up into January, and the dates here assume the same.",
+  "moment": "tree-and-lights"
  },
  {
   "id": "bergdorf-goodman-windows",
@@ -402,7 +414,8 @@
   "tip": "Go after dark for the best lighting. Then cross to the Plaza and Grand Army Plaza, where the giant menorah stands during Hanukkah (N/R/W to 5 Av-59 St).",
   "source": "https://www.bergdorfgoodman.com/",
   "confidence": "low",
-  "note": "This is an annual tradition, but I didn't confirm 2026 dates. Windows are typically unveiled the week before Thanksgiving and stay up into early January."
+  "note": "This is an annual tradition, but I didn't confirm 2026 dates. Windows are typically unveiled the week before Thanksgiving and stay up into early January.",
+  "moment": "tree-and-lights"
  },
  {
   "id": "radio-city-christmas-spectacular",
@@ -430,7 +443,8 @@
   "tip": "Early-November and weekday-morning shows are cheapest. Take the B/D/F/M to 47-50 Sts-Rockefeller Ctr, and see the tree and Saks next door.",
   "source": "https://www.rockettes.com/blog/the-christmas-spectacular-just-got-even-more-spectacular/",
   "confidence": "high",
-  "note": "Runs Nov 4, 2026-Jan 4, 2027 per MSG/Rockettes. Up to five shows a day at varying times."
+  "note": "Runs Nov 4, 2026-Jan 4, 2027 per MSG/Rockettes. Up to five shows a day at varying times.",
+  "moment": "holiday-shows"
  },
  {
   "id": "nybg-holiday-train-show",
@@ -461,7 +475,8 @@
   "tip": "Book a timed ticket for a weekday morning. Take Metro-North (Harlem line) to Botanical Garden from Grand Central, about 20 minutes, or the B/D/4 to Bedford Park Blvd plus a 20-minute walk.",
   "source": "https://www.nybg.org/event/holiday-train-show/",
   "confidence": "high",
-  "note": "Nov 14, 2026-Jan 10, 2027. Evening hours to 8pm (last entry 7pm) on Nov 27-29, Dec 5, 11, 12, 18-20, 26-30 and Jan 2. NYBG is normally closed Mondays except holiday weeks. Ticket prices weren't shown, and peak-date adult tickets may top $40."
+  "note": "Nov 14, 2026-Jan 10, 2027. Evening hours to 8pm (last entry 7pm) on Nov 27-29, Dec 5, 11, 12, 18-20, 26-30 and Jan 2. NYBG is normally closed Mondays except holiday weeks. Ticket prices weren't shown, and peak-date adult tickets may top $40.",
+  "moment": "holiday-shows"
  },
  {
   "id": "bronx-zoo-holiday-lights",
@@ -522,7 +537,8 @@
   "tip": "Tickets let you in from 1pm, so arrive mid-afternoon to see some animals in daylight before the lights come on at 4:30pm. Last entry is 8pm. Take the 2/5 to West Farms Sq or the Bx9/Bx19 to the Southern Blvd gate.",
   "source": "https://newsroom.wcs.org/News-Releases/articleType/ArticleView/articleId/26540/Bronx-Zoo-Expands-2026-27-Holiday-Lights-Festival-with-New-Nighttime-Access-to-Childrens-Zoo-and-Select-Animal-Exhibits.aspx",
   "confidence": "high",
-  "note": "Select nights only, listed in dates (from WCS). Advance tickets are required, and the price isn't in the release. The closing time isn't stated, so 9pm is an estimate."
+  "note": "Select nights only, listed in dates (from WCS). Advance tickets are required, and the price isn't in the release. The closing time isn't stated, so 9pm is an estimate.",
+  "moment": "tree-and-lights"
  },
  {
   "id": "dyker-heights-christmas-lights",
@@ -555,7 +571,8 @@
   "tip": "Take the D to 79 St and walk about 15 minutes west, or the R to 86 St (Bay Ridge) and walk about 25 minutes east; don't drive. Go on a weeknight in the first half of December, around 6-9pm, and use a bathroom before you go, since there are none on the blocks.",
   "source": "https://www.freetoursbyfoot.com/dyker-heights-christmas-lights/",
   "confidence": "medium",
-  "note": "This is an annual tradition, and houses don't publish dates. Most are lit from about Thanksgiving weekend through New Year's, roughly dusk to 10pm. Lat/lon is 84th St between 11th and 12th Avenues (the Spata house block)."
+  "note": "This is an annual tradition, and houses don't publish dates. Most are lit from about Thanksgiving weekend through New Year's, roughly dusk to 10pm. Lat/lon is 84th St between 11th and 12th Avenues (the Spata house block).",
+  "moment": "tree-and-lights"
  },
  {
   "id": "times-square-new-years-eve",
@@ -587,7 +604,8 @@
   "tip": "Pens open around 3pm and fill fast, and leaving means you can't get back in. There are no bathrooms, bags or alcohol. Enter from Sixth or Eighth Ave at the cross streets the NYPD announces, and expect nearby subway exits to be closed.",
   "source": "https://abc7ny.com/post/new-years-eve-nycs-times-square-everything-know-ball-drop-how-watch-more/18330767/",
   "confidence": "medium",
-  "note": "The date is fixed. Access details are from the 2025-26 event (viewing from 3pm, entry points at 45th, 49th, 52nd and 56th Streets off 6th/8th Aves), and 2026-27 specifics haven't been announced."
+  "note": "The date is fixed. Access details are from the 2025-26 event (viewing from 3pm, entry points at 45th, 49th, 52nd and 56th Streets off 6th/8th Aves), and 2026-27 specifics haven't been announced.",
+  "moment": "new-years-eve"
  },
  {
   "id": "hanukkah-menorah-manhattan",
@@ -624,7 +642,8 @@
   "tip": "Weeknight lightings are usually around 5:30pm. Friday's is before sundown and Saturday's is after Shabbat ends (N/R/W to 5 Av-59 St).",
   "source": "https://www.6sqft.com/worlds-largest-menorah-returns-to-central-park-for-hanukkah/",
   "confidence": "medium",
-  "note": "Hanukkah 2026 runs from sundown Fri Dec 4 to Sat Dec 12, so lightings are Dec 4-11. Nightly times are based on 2025 (mostly 5:30pm, early on Friday, late on Saturday); check with Lubavitch Youth Organization."
+  "note": "Hanukkah 2026 runs from sundown Fri Dec 4 to Sat Dec 12, so lightings are Dec 4-11. Nightly times are based on 2025 (mostly 5:30pm, early on Friday, late on Saturday); check with Lubavitch Youth Organization.",
+  "moment": "hanukkah"
  },
  {
   "id": "hanukkah-menorah-brooklyn",
@@ -661,7 +680,8 @@
   "tip": "Take the 2/3 to Grand Army Plaza. The Brooklyn Public Library's main branch and the Prospect Park arch are right there.",
   "source": "https://www.6sqft.com/worlds-largest-menorah-returns-to-central-park-for-hanukkah/",
   "confidence": "medium",
-  "note": "Hanukkah 2026 dates are fixed (lightings Dec 4-11). The format and times are based on 2025 (Chabad of Park Slope), and the 2026 schedule isn't posted."
+  "note": "Hanukkah 2026 dates are fixed (lightings Dec 4-11). The format and times are based on 2025 (Chabad of Park Slope), and the 2026 schedule isn't posted.",
+  "moment": "hanukkah"
  },
  {
   "id": "holiday-nostalgia-train",
@@ -698,7 +718,8 @@
   "tip": "Board at 2 Av (F) or 96 St (Q). Trains run about every 2 hours, so check the Transit Museum schedule and arrive 15 minutes early, as the cars fill fast.",
   "source": "https://www.nytransitmuseum.org/holidaynostalgiarides",
   "confidence": "low",
-  "note": "The 2026 schedule isn't announced. Dates assume every Sunday in December, as in 2025 (2 Av F to 96 St-2 Av Q, about 10am-5pm). The trains are weather permitting."
+  "note": "The 2026 schedule isn't announced. Dates assume every Sunday in December, as in 2025 (2 Av F to 96 St-2 Av Q, about 10am-5pm). The trains are weather permitting.",
+  "moment": "holiday-shows"
  },
  {
   "id": "wollman-rink",
@@ -727,7 +748,8 @@
   "tip": "Book a timed session online and go on a weekday morning. Enter at Sixth Ave & Central Park South (F to 57 St or N/Q/R/W to 5 Av-59 St).",
   "source": "https://www.westsiderag.com/2025/10/01/city-selects-new-operator-for-central-parks-wollman-rink-what-to-know",
   "confidence": "low",
-  "note": "I couldn't confirm the 2026-27 opening date or prices. The rink usually opens in late October. A new operator (Related/CityPickle) takes over May 1, 2027, so who runs the 2026-27 season and its schedule are unconfirmed."
+  "note": "I couldn't confirm the 2026-27 opening date or prices. The rink usually opens in late October. A new operator (Related/CityPickle) takes over May 1, 2027, so who runs the 2026-27 season and its schedule are unconfirmed.",
+  "moment": "skating"
  },
  {
   "id": "christmas-historic-richmond-town",
@@ -760,7 +782,8 @@
   "tip": "Take the Staten Island Ferry, then the S74 bus from St. George (about 30 minutes) to Richmond Rd/St Patrick's Pl.",
   "source": "https://www.nyctourism.com/events/christmas-in-historic-richmond-town/",
   "confidence": "high",
-  "note": "Tree lighting Fri Dec 4, 5-6pm (free), and the celebration Dec 5-6. Daytime hours and the price aren't listed. It's reachable by ferry plus bus, with no subway or SIR station nearby."
+  "note": "Tree lighting Fri Dec 4, 5-6pm (free), and the celebration Dec 5-6. Daytime hours and the price aren't listed. It's reachable by ferry plus bus, with no subway or SIR station nearby.",
+  "moment": "holiday-shows"
  },
  {
   "id": "transit-museum-holiday-train-show",
@@ -791,6 +814,7 @@
   "tip": "It's in the shuttle passage near the Station Master's Office. It's small and free, so pair it with the Holiday Fair in Vanderbilt Hall.",
   "source": "https://grandcentralterminal.com/event/new-york-transit-museums-holiday-train-show",
   "confidence": "low",
-  "note": "2026-27 dates aren't announced. The dates are a guess from 2025-26 (Nov 13-Feb 22; weekdays 10am-7:30pm, weekends 10am-6pm, closed major holidays)."
+  "note": "2026-27 dates aren't announced. The dates are a guess from 2025-26 (Nov 13-Feb 22; weekdays 10am-7:30pm, weekends 10am-6pm, closed major holidays).",
+  "moment": "holiday-shows"
  }
 ]

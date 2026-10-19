@@ -1,11 +1,13 @@
 // Events for "Happening now": NYC Parks (free feed, with coordinates) + Ticketmaster (shows, concerts,
-// comedy, games — needs TICKETMASTER_KEY). Today and the next 7 days, NYC time; cached for 30 minutes.
+// comedy, games — needs TICKETMASTER_KEY) + the city's permitted parades, street fairs and greenmarkets.
+// Today and the next 7 days, NYC time; cached for 30 minutes.
 import { landOf } from "@/lib/land";
+import { permits } from "@/lib/permits";
 
 export type NycEvent = {
   id: string;
   title: string;
-  source: "parks" | "ticketmaster";
+  source: "parks" | "ticketmaster" | "city";
   date: string; // YYYY-MM-DD, NYC
   start: number | null; // minutes since midnight, NYC
   end: number | null;
@@ -221,6 +223,40 @@ function mergeSlots(list: NycEvent[]): NycEvent[] {
   });
 }
 
+/** City permits → events. Parades, street fairs and markets are free and outdoors. */
+async function city(from: string, to: string): Promise<NycEvent[]> {
+  const list = await permits(from, to);
+  return list.map((p) => {
+    const kind = p.type === "Farmers Market" ? "Market" : p.type === "Parade" || p.type === "Religious Event" ? "Parade" : /festival|fair|bid/i.test(p.type) ? "Street fair" : "Street event";
+    const blurb =
+      kind === "Parade"
+        ? `A permitted parade or procession — it starts on ${p.where}.`
+        : kind === "Market"
+          ? `Open-air market on ${p.where}.`
+          : kind === "Street fair"
+            ? `Street fair on ${p.where}: food stands, vendors, music.`
+            : `Public event on ${p.where}.`;
+    return {
+      id: p.id,
+      title: p.name,
+      source: "city" as const,
+      date: p.date,
+      start: p.start,
+      end: p.end ?? (p.start != null ? p.start + (kind === "Parade" ? 120 : 360) : 18 * 60),
+      lat: p.lat,
+      lon: p.lon,
+      venue: p.where,
+      category: kind,
+      blurb,
+      url: "",
+      free: true,
+      priceFrom: 0,
+      kids: kind !== "Market",
+      halloween: /halloween|haunted|spooky|pumpkin|trick.or.treat|boo\b/i.test(p.name),
+    };
+  });
+}
+
 let cache: { at: number; data: { events: NycEvent[]; sources: Record<string, number | string> } } | null = null;
 
 /** ?date=YYYY-MM-DD returns just that day (what the app asks for); no date returns the whole week. */
@@ -229,12 +265,13 @@ export async function GET(request: Request) {
   const pick = (d: NonNullable<typeof cache>["data"]) => (date ? { ...d, events: d.events.filter((e) => e.date === date) } : d);
   if (cache && Date.now() - cache.at < 30 * 60_000) return Response.json(pick(cache.data));
   const from = nycDate(), to = addDays(from, 7);
-  const [p, t] = await Promise.allSettled([parks(from, to), ticketmaster(from, to)]);
-  const events = mergeSlots([...(p.status === "fulfilled" ? p.value : []), ...(t.status === "fulfilled" ? t.value : [])]).sort(
+  const [p, t, c] = await Promise.allSettled([parks(from, to), ticketmaster(from, to), city(from, to)]);
+  const events = mergeSlots([...(p.status === "fulfilled" ? p.value : []), ...(t.status === "fulfilled" ? t.value : []), ...(c.status === "fulfilled" ? c.value : [])]).sort(
     (a, b) => a.date.localeCompare(b.date) || (a.start ?? 0) - (b.start ?? 0),
   );
   const sources = {
     parks: p.status === "fulfilled" ? p.value.length : `error: ${String(p.reason).slice(0, 80)}`,
+    city: c.status === "fulfilled" ? c.value.length : `error: ${String(c.reason).slice(0, 80)}`,
     ticketmaster: !process.env.TICKETMASTER_KEY ? "no key" : t.status === "fulfilled" ? t.value.length : `error: ${String(t.reason).slice(0, 80)}`,
   };
   const data = { events, sources };

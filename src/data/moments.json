@@ -1,0 +1,83 @@
+[
+ {
+  "id": "halloween",
+  "name": "Halloween",
+  "emoji": "🎃",
+  "collection": "halloween",
+  "from": "2026-10-01",
+  "to": "2026-10-31",
+  "blurb": "The Village parade, decked-out brownstone blocks and a month of haunted tours."
+ },
+ {
+  "id": "dia-de-muertos",
+  "name": "Día de los Muertos",
+  "emoji": "💀",
+  "collection": "halloween",
+  "from": "2026-10-03",
+  "to": "2026-11-02",
+  "blurb": "Altars, marigolds and music, with the biggest celebration at the Botanical Garden in the Bronx."
+ },
+ {
+  "id": "thanksgiving",
+  "name": "Thanksgiving",
+  "emoji": "🦃",
+  "collection": "holidays",
+  "from": "2026-11-25",
+  "to": "2026-11-26",
+  "blurb": "Watch the balloons get blown up the night before, then the 100th Macy's parade down Central Park West."
+ },
+ {
+  "id": "tree-and-lights",
+  "name": "The tree & the lights",
+  "emoji": "🎄",
+  "collection": "holidays",
+  "from": "2026-11-19",
+  "to": "2027-01-16",
+  "blurb": "Rockefeller's tree, the Fifth Ave windows, Saks' light show and the over-the-top houses of Dyker Heights."
+ },
+ {
+  "id": "holiday-markets",
+  "name": "Holiday markets",
+  "emoji": "🛍️",
+  "collection": "holidays",
+  "from": "2026-10-28",
+  "to": "2026-12-24",
+  "blurb": "Bryant Park, Union Square, Columbus Circle and Grand Central fill up with gift stalls and hot cider."
+ },
+ {
+  "id": "skating",
+  "name": "Ice skating",
+  "emoji": "⛸️",
+  "collection": "holidays",
+  "from": "2026-10-10",
+  "to": "2027-03-31",
+  "blurb": "Rockefeller for the photo, Bryant Park for free admission, Wollman for the skyline."
+ },
+ {
+  "id": "holiday-shows",
+  "name": "Holiday shows & trains",
+  "emoji": "🚂",
+  "collection": "holidays",
+  "from": "2026-11-04",
+  "to": "2027-02-21",
+  "blurb": "The Rockettes, model trains running past tiny landmarks, and vintage subway cars back in service."
+ },
+ {
+  "id": "hanukkah",
+  "name": "Hanukkah",
+  "emoji": "🕎",
+  "collection": "holidays",
+  "from": "2026-12-04",
+  "to": "2026-12-11",
+  "blurb": "The world's largest menorahs get lit each night at Grand Army Plaza in Brooklyn and on Fifth Ave."
+ },
+ {
+  "id": "new-years-eve",
+  "name": "New Year's Eve",
+  "emoji": "🎆",
+  "collection": "holidays",
+  "from": "2026-12-31",
+  "to": "2026-12-31",
+  "blurb": "The ball drop in Times Square. Locals watch the Prospect Park fireworks instead."
+ }
+]

@@ -47,6 +47,8 @@ export function useEvents(date: string) {
 export function eventArt(e: NycEvent) {
   const c = `${e.category} ${e.title}`.toLowerCase();
   if (e.halloween) return "/art/events/halloween.webp";
+  if (e.source === "city" || /parade|street fair|greenmarket|farmers market/.test(c))
+    return e.category === "Market" || /market/.test(c) ? "/art/events/market.webp" : /parade|procession/.test(c) ? "/art/events/parade.webp" : "/art/events/fair.webp";
   if (/concert|music|jazz|rock|pop|hip-hop|r&b|classical|country|latin|alternative|band|dj/.test(c)) return "/art/events/music.webp";
   if (/theat|broadway|comedy|musical|opera|ballet|dance|perform/.test(c)) return "/art/events/show.webp";
   if (/film|movie|cinema/.test(c)) return "/art/events/film.webp";
@@ -75,8 +77,13 @@ export function eventPlace(e: NycEvent): Place {
     week,
     on: { from: e.date, to: e.date },
     blurb: e.blurb || `${e.category} at ${e.venue}.`,
-    tip: e.source === "parks" ? "Free NYC Parks event — check the listing for sign-up details." : "Tickets on Ticketmaster; prices change by seat.",
-    url: e.url,
+    tip:
+      e.source === "parks"
+        ? "Free NYC Parks event — check the listing for sign-up details."
+        : e.source === "city"
+          ? "Free and open to all — it's on the city's permit list. Times can shift a little, and nearby streets close for it."
+          : "Tickets on Ticketmaster; prices change by seat.",
+    ...(e.url ? { url: e.url } : {}),
     art: eventArt(e),
   };
 }

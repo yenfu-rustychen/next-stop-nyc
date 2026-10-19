@@ -1,0 +1,648 @@
+[
+ {
+  "id": "macys-fireworks-fdr",
+  "name": "Macy's 4th of July Fireworks from the FDR",
+  "collection": "summer",
+  "moment": "fourth-of-july",
+  "kind": "event",
+  "hood": "Lower East Side",
+  "lat": 40.7106,
+  "lon": -73.9906,
+  "from": "2027-07-04",
+  "to": "2027-07-04",
+  "hours": [
+   "2027-07-04"
+  ],
+  "days": [
+   18,
+   22
+  ],
+  "dates": null,
+  "moods": [
+   "iconic",
+   "night",
+   "photo"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 240,
+  "audience": "both",
+  "blurb": "The country's biggest fireworks show. When it fires over the lower East River, the NYPD closes the FDR Drive and opens it as free, unticketed viewing.",
+  "tip": "NYPD opens the entry points in the afternoon, and once a section is full it closes. No bags, coolers, chairs or alcohol. Take the F to East Broadway and walk to South St.",
+  "source": "https://www.iloveny.com/thebeat/post/public-viewing-for-macys-4th-of-july-fireworks/",
+  "confidence": "low",
+  "note": "Macy's hasn't announced the 2027 location. In 2025 and 2026 the show fired from the Brooklyn Bridge and East River barges, with free FDR viewing, so this assumes the East River again. July 4, 2027 is a Sunday. The show usually starts around 9:25pm."
+ },
+ {
+  "id": "macys-fireworks-brooklyn-bridge-park",
+  "name": "Macy's Fireworks at Brooklyn Bridge Park",
+  "collection": "summer",
+  "moment": "fourth-of-july",
+  "kind": "event",
+  "hood": "DUMBO / Brooklyn Heights",
+  "lat": 40.702,
+  "lon": -73.9967,
+  "from": "2027-07-04",
+  "to": "2027-07-04",
+  "hours": [
+   "2027-07-04"
+  ],
+  "days": [
+   17,
+   22
+  ],
+  "dates": null,
+  "moods": [
+   "iconic",
+   "night",
+   "photo"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 240,
+  "audience": "both",
+  "blurb": "The best seat in the city when the show fires off the Brooklyn Bridge: the piers sit right under the bridge, with lower Manhattan behind it.",
+  "tip": "In 2025-26 the park sections needed a free city-issued ticket, so watch for the lottery in June. Take the A/C to High St or the 2/3 to Clark St.",
+  "source": "https://www.iloveny.com/thebeat/post/public-viewing-for-macys-4th-of-july-fireworks/",
+  "confidence": "low",
+  "note": "Assumes the 2027 show is on the East River again (not announced). Brooklyn Bridge Park and some Seaport sections were free but ticketed in 2026. Lat/lon is Pier 1."
+ },
+ {
+  "id": "nathans-hot-dog-eating-contest",
+  "name": "Nathan's Hot Dog Eating Contest",
+  "collection": "summer",
+  "moment": "fourth-of-july",
+  "kind": "event",
+  "hood": "Coney Island",
+  "lat": 40.5754,
+  "lon": -73.9812,
+  "from": "2027-07-04",
+  "to": "2027-07-04",
+  "hours": [
+   "2027-07-04"
+  ],
+  "days": [
+   10.5,
+   13.5
+  ],
+  "dates": null,
+  "moods": [
+   "weird",
+   "iconic",
+   "food",
+   "photo"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 150,
+  "audience": "both",
+  "blurb": "The Fourth of July tradition at Nathan's flagship on Surf and Stillwell: competitive eaters, a raucous crowd and a mustard-yellow belt.",
+  "tip": "The women's contest is mid-morning and the men's is around 12:30pm. Get there by 10am to see the stage, then hit the beach. Take the D/F/N/Q to Coney Island-Stillwell Av.",
+  "source": "https://www.fox5ny.com/news/nyc-nathans-hot-dog-eating-contest-july-4th-joey-chestnut-coney-island",
+  "confidence": "medium",
+  "note": "Always held July 4 at 1310 Surf Ave. The times are from 2026 coverage, and the 2027 schedule isn't posted yet."
+ },
+ {
+  "id": "manhattanhenge-42nd-street",
+  "name": "Manhattanhenge on 42nd St",
+  "collection": "summer",
+  "moment": "manhattanhenge",
+  "kind": "event",
+  "hood": "Murray Hill / Tudor City",
+  "lat": 40.7489,
+  "lon": -73.9715,
+  "from": "2027-07-11",
+  "to": "2027-07-12",
+  "hours": [
+   19.5,
+   20.75
+  ],
+  "days": null,
+  "dates": [
+   "2027-07-11",
+   "2027-07-12"
+  ],
+  "moods": [
+   "photo",
+   "iconic",
+   "outdoors",
+   "weird"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 60,
+  "audience": "both",
+  "blurb": "Twice a summer the sunset lines up with Manhattan's street grid, and the sun drops right between the towers at the end of the crosstown streets.",
+  "tip": "The Tudor City overpass over 42nd St gets packed, so go early, or try 34th St by the Empire State Building or 14th St for more room. Take the 4/5/6/7/S to Grand Central-42 St.",
+  "source": "https://abc7ny.com/post/manhattanhenge-2026-when-where-watch-nyc-sunset-spectacle/19486486/",
+  "confidence": "low",
+  "note": "The 2027 dates aren't published yet (AMNH usually posts them in spring). The July dates were the 11th and 12th in both 2025 and 2026, so 2027 should be close. Sunset is around 8:20pm. Lat/lon is the Tudor City overpass."
+ },
+ {
+  "id": "summer-streets-park-avenue",
+  "name": "Summer Streets",
+  "collection": "summer",
+  "moment": "summer-streets",
+  "kind": "event",
+  "hood": "Midtown East",
+  "lat": 40.7505,
+  "lon": -73.979,
+  "from": "2027-08-07",
+  "to": "2027-08-21",
+  "hours": [
+   7,
+   15
+  ],
+  "days": null,
+  "dates": [
+   "2027-08-07",
+   "2027-08-14",
+   "2027-08-21"
+  ],
+  "moods": [
+   "outdoors",
+   "iconic",
+   "kids",
+   "photo"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 150,
+  "audience": "both",
+  "blurb": "The city closes miles of Manhattan streets to cars from the Brooklyn Bridge to Inwood for three Saturday mornings, with free bikes, rest stops and the Park Ave viaduct open to walkers.",
+  "tip": "Walk or bike the Park Avenue Viaduct around Grand Central, which you can't do any other day. Go early, before the August heat. Take the 4/5/6 to Grand Central-42 St.",
+  "source": "https://www.6sqft.com/summer-streets-new-york-2026/",
+  "confidence": "low",
+  "note": "2027 dates aren't announced. Manhattan's three Saturdays were Aug 1, 8 and 15 in 2026 (7am-3pm), so this estimates the first three Saturdays of August 2027. The outer boroughs get their own Saturdays (Eastern Pkwy, the Grand Concourse, Vernon Blvd)."
+ },
+ {
+  "id": "central-park-summerstage",
+  "name": "SummerStage in Central Park",
+  "collection": "summer",
+  "moment": "outdoor-stages",
+  "kind": "event",
+  "hood": "Central Park",
+  "lat": 40.7719,
+  "lon": -73.9714,
+  "from": "2027-06-01",
+  "to": "2027-09-30",
+  "hours": [
+   18,
+   22.5
+  ],
+  "days": null,
+  "dates": null,
+  "moods": [
+   "night",
+   "outdoors",
+   "iconic"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 180,
+  "audience": "both",
+  "blurb": "City Parks Foundation's outdoor stage at Rumsey Playfield, with free and benefit concerts all summer, from jazz and Latin to indie.",
+  "tip": "Free shows are first come, first served, and the line forms hours ahead for big names. Enter at Fifth Ave & 69th St, and take the 6 to 68 St-Hunter College.",
+  "source": "https://www.ilovetheupperwestside.com/central-park-summerstage-2026-lineup-announced/",
+  "confidence": "low",
+  "note": "Shows run on select nights only, so check the calendar. The 2026 season ran about May 30-Oct 1, and the 2027 dates are estimated from that."
+ },
+ {
+  "id": "lincoln-center-summer-for-the-city",
+  "name": "Lincoln Center Summer for the City",
+  "collection": "summer",
+  "moment": "outdoor-stages",
+  "kind": "event",
+  "hood": "Upper West Side",
+  "lat": 40.7724,
+  "lon": -73.9835,
+  "from": "2027-06-09",
+  "to": "2027-08-07",
+  "hours": [
+   17,
+   23
+  ],
+  "days": null,
+  "dates": null,
+  "moods": [
+   "night",
+   "outdoors",
+   "art",
+   "iconic"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 150,
+  "audience": "both",
+  "blurb": "Weeks of free and choose-what-you-pay shows across the Lincoln Center campus, including outdoor dance nights on the plaza and concerts.",
+  "tip": "Free tickets open about three weeks ahead and go quickly, but plaza dance nights usually take walk-ups. Take the 1 to 66 St-Lincoln Center.",
+  "source": "https://dctheaterarts.org/?p=386785",
+  "confidence": "low",
+  "note": "2026 ran June 10-Aug 8, so the 2027 dates are estimated. Damrosch Park is closed for construction until 2028, so events use the rest of the campus. Lat/lon is Josie Robertson Plaza."
+ },
+ {
+  "id": "bryant-park-movie-nights",
+  "name": "Bryant Park Movie Nights",
+  "collection": "summer",
+  "moment": "outdoor-stages",
+  "kind": "event",
+  "hood": "Midtown",
+  "lat": 40.7536,
+  "lon": -73.9832,
+  "from": "2027-06-14",
+  "to": "2027-08-23",
+  "hours": [
+   17,
+   22.5
+  ],
+  "days": [
+   1
+  ],
+  "dates": null,
+  "moods": [
+   "iconic",
+   "night",
+   "outdoors"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 210,
+  "audience": "both",
+  "blurb": "Free Monday-night classics on the Bryant Park lawn, with the skyline lit up behind the screen.",
+  "tip": "The lawn opens at 5pm and fills almost immediately, so send someone early with a blanket. Take the B/D/F/M to 42 St-Bryant Pk or the 7 to 5 Av.",
+  "source": "https://secretnyc.co/bryant-park-free-movie-nights-2026/",
+  "confidence": "low",
+  "note": "2026 ran Mondays, July 13-Sept 14, a later start than usual. The 2027 run is estimated at mid-June through late August, based on earlier seasons."
+ },
+ {
+  "id": "rooftop-cinema-club-midtown",
+  "name": "Rooftop Cinema Club Midtown",
+  "collection": "summer",
+  "moment": "outdoor-stages",
+  "kind": "spot",
+  "hood": "Midtown South",
+  "lat": 40.7508,
+  "lon": -73.9858,
+  "from": "2027-04-01",
+  "to": "2027-10-31",
+  "hours": [
+   19.5,
+   23.5
+  ],
+  "days": null,
+  "dates": null,
+  "moods": [
+   "night",
+   "photo",
+   "iconic"
+  ],
+  "price": 2,
+  "indoor": false,
+  "mins": 150,
+  "audience": "both",
+  "blurb": "Movies with headphones and deck chairs on a hotel terrace on West 37th St, with the Empire State Building lit up overhead.",
+  "tip": "Book the sunset showing on a clear night, and upgrade to a daybed if you're on a date. Take the B/D/F/M/N/Q/R/W to 34 St-Herald Sq.",
+  "source": "https://rooftopcinemaclub.com/us/new-york/rooftop-cinema-club-midtown",
+  "confidence": "medium",
+  "note": "On the 3rd-floor terrace of the Embassy Suites, 60 W 37th St. The season usually runs spring through fall, and the 2027 dates aren't posted. Ticketed."
+ },
+ {
+  "id": "rockaway-beach",
+  "name": "Rockaway Beach",
+  "collection": "summer",
+  "moment": "beach-days",
+  "kind": "spot",
+  "hood": "Rockaway",
+  "lat": 40.5843,
+  "lon": -73.8164,
+  "from": "2027-05-29",
+  "to": "2027-09-06",
+  "hours": [
+   10,
+   18
+  ],
+  "days": null,
+  "dates": null,
+  "moods": [
+   "outdoors",
+   "food",
+   "iconic"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 300,
+  "audience": "local",
+  "blurb": "The city's surf beach: miles of sand, a boardwalk lined with taco and pizza stands, and surfers at the Beach 90s.",
+  "tip": "Take the NYC Ferry from Wall St to Beach 108 St, or the A to Broad Channel and the S shuttle to Beach 98 St (tap OMNY). Lifeguards are on duty 10am-6pm, and swimming is only allowed then.",
+  "source": "https://prd2.nycgovparks.org/facilities/beaches/4",
+  "confidence": "medium",
+  "note": "City beaches open Memorial Day weekend and close after Labor Day. The 2027 dates (May 29-Sept 6) are inferred from that rule. Lifeguard hours (10am-6pm) are from NYC Parks. Lat/lon is Beach 97th St."
+ },
+ {
+  "id": "coney-island-beach",
+  "name": "Coney Island Beach & Boardwalk",
+  "collection": "summer",
+  "moment": "beach-days",
+  "kind": "spot",
+  "hood": "Coney Island",
+  "lat": 40.5726,
+  "lon": -73.98,
+  "from": "2027-05-29",
+  "to": "2027-09-06",
+  "hours": [
+   10,
+   18
+  ],
+  "days": null,
+  "dates": null,
+  "moods": [
+   "outdoors",
+   "iconic",
+   "food",
+   "kids",
+   "photo"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 240,
+  "audience": "both",
+  "blurb": "The classic city beach, with the Wonder Wheel, the Cyclone, Nathan's and the boardwalk all in one stop.",
+  "tip": "Weekends get crowded near Stillwell, so walk east toward Brighton for space. Take the D/F/N/Q to Coney Island-Stillwell Av, and stay for the Friday-night fireworks at Luna Park if they're on.",
+  "source": "https://prd2.nycgovparks.org/facilities/beaches/3",
+  "confidence": "medium",
+  "note": "Swim season runs Memorial Day weekend to Labor Day, with lifeguards 10am-6pm. The 2027 dates are inferred from that pattern. Lat/lon is the boardwalk at Stillwell Ave."
+ },
+ {
+  "id": "brighton-beach",
+  "name": "Brighton Beach",
+  "collection": "summer",
+  "moment": "beach-days",
+  "kind": "spot",
+  "hood": "Brighton Beach",
+  "lat": 40.5762,
+  "lon": -73.96,
+  "from": "2027-05-29",
+  "to": "2027-09-06",
+  "hours": [
+   10,
+   18
+  ],
+  "days": null,
+  "dates": null,
+  "moods": [
+   "outdoors",
+   "food",
+   "hidden"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 240,
+  "audience": "local",
+  "blurb": "The calmer, Russian-speaking end of the Coney boardwalk: older locals playing cards, cafes on the boardwalk and room to lay out a towel.",
+  "tip": "Get smoked fish and pelmeni for the beach on Brighton Beach Ave under the elevated train. Take the B/Q to Brighton Beach.",
+  "source": "https://prd2.nycgovparks.org/facilities/beaches/3",
+  "confidence": "medium",
+  "note": "Part of the same NYC Parks beach as Coney Island, with the same Memorial Day-Labor Day season (2027 dates inferred). Lat/lon is the boardwalk at Brighton 6th St."
+ },
+ {
+  "id": "governors-island-summer",
+  "name": "Governors Island",
+  "collection": "summer",
+  "moment": "beach-days",
+  "kind": "spot",
+  "hood": "Governors Island",
+  "lat": 40.6895,
+  "lon": -74.0168,
+  "from": "2027-05-28",
+  "to": "2027-09-06",
+  "hours": [
+   7,
+   22
+  ],
+  "days": null,
+  "dates": null,
+  "moods": [
+   "outdoors",
+   "kids",
+   "photo",
+   "art"
+  ],
+  "price": 1,
+  "indoor": false,
+  "mins": 240,
+  "audience": "both",
+  "blurb": "A car-free island 7 minutes off Lower Manhattan, with hammocks, the Hills overlook, bike rentals, art and late summer nights.",
+  "tip": "Take the ferry from the Battery Maritime Building (1 to South Ferry, R/W to Whitehall), or on weekends from Brooklyn Bridge Park Pier 6. Climb Outlook Hill for the Statue of Liberty at sunset.",
+  "source": "https://www.govisland.com/blog/trust-for-governors-island-announces-expanded-summer-ferry-service-beginning-memorial-day-weekend",
+  "confidence": "medium",
+  "note": "In summer 2026 the island was open until 10pm Sun-Thu and 11pm Fri-Sat, and the ferry was $5 round trip (free for kids 12 and under, seniors and IDNYC holders). The 2027 summer dates are inferred from that pattern."
+ },
+ {
+  "id": "harlem-week-harlem-day",
+  "name": "Harlem Week: Harlem Day on 135th St",
+  "collection": "summer",
+  "moment": "harlem-week",
+  "kind": "event",
+  "hood": "Harlem",
+  "lat": 40.8156,
+  "lon": -73.9431,
+  "from": "2027-07-31",
+  "to": "2027-08-15",
+  "hours": [
+   12,
+   18
+  ],
+  "days": null,
+  "dates": [
+   "2027-08-14",
+   "2027-08-15"
+  ],
+  "moods": [
+   "food",
+   "iconic",
+   "kids",
+   "outdoors"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 180,
+  "audience": "local",
+  "blurb": "Harlem's two-week-plus summer festival ends with a huge street fair on 135th St, with stages, food and an Apollo showcase.",
+  "tip": "Eat your way along 135th, then walk to Sylvia's or Red Rooster. Take the 2/3 to 135 St.",
+  "source": "https://www.amny.com/news/harlem-week-2026-returns-in-august/",
+  "confidence": "low",
+  "note": "2026 ran Aug 1-16, with the 135th St festival on the final weekend (Aug 15-16, noon-6pm). The 2027 dates are estimated. Lat/lon is 135th St & Adam Clayton Powell Jr Blvd."
+ },
+ {
+  "id": "nyc-restaurant-week-summer",
+  "name": "NYC Restaurant Week (Summer)",
+  "collection": "summer",
+  "moment": "summer-eats",
+  "kind": "event",
+  "hood": "Citywide",
+  "lat": 40.7359,
+  "lon": -73.9906,
+  "from": "2027-07-19",
+  "to": "2027-08-15",
+  "hours": [
+   11.5,
+   22
+  ],
+  "days": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "dates": null,
+  "moods": [
+   "food"
+  ],
+  "price": 2,
+  "indoor": true,
+  "mins": 90,
+  "audience": "local",
+  "blurb": "More than 600 restaurants across five boroughs offer $30, $45 and $60 prix-fixe lunches and dinners for four weeks.",
+  "tip": "Book the places that are normally hard to get into, and lunch is the best deal. Reservations open about a week before. Saturdays are excluded.",
+  "source": "https://business.nyctourism.com/press-media/press-releases/nyc-restaurant-week-summer-2026",
+  "confidence": "low",
+  "note": "2026 ran July 20-Aug 16, Monday to Sunday over four weeks, so the 2027 dates are estimated. It runs citywide. Lat/lon is Union Square, used only as a central reference point."
+ },
+ {
+  "id": "smorgasburg-williamsburg",
+  "name": "Smorgasburg Williamsburg",
+  "collection": "summer",
+  "moment": "summer-eats",
+  "kind": "event",
+  "hood": "Williamsburg",
+  "lat": 40.7216,
+  "lon": -73.9618,
+  "from": "2027-04-03",
+  "to": "2027-10-30",
+  "hours": [
+   11,
+   18
+  ],
+  "days": [
+   6
+  ],
+  "dates": null,
+  "moods": [
+   "food",
+   "outdoors",
+   "iconic",
+   "photo"
+  ],
+  "price": 1,
+  "indoor": false,
+  "mins": 120,
+  "audience": "both",
+  "blurb": "The city's big outdoor food market: dozens of vendors on the waterfront at Marsha P. Johnson State Park, with the skyline across the river.",
+  "tip": "Go at 11am, before the lines, and split dishes so you can try more. Take the L to Bedford Av or the NYC Ferry to North Williamsburg. Sundays it moves to Breeze Hill in Prospect Park.",
+  "source": "https://helpnewyork.com/smorgasburg-2026-nyc-outdoor-food-markets-field-guide/",
+  "confidence": "medium",
+  "note": "In 2026 it ran Saturdays 11am-6pm at 90 Kent Ave, with the season running about April through October. The 2027 season dates are estimated. Entry is free, and you pay per dish."
+ },
+ {
+  "id": "dominican-day-parade",
+  "name": "National Dominican Day Parade",
+  "collection": "summer",
+  "moment": "dominican-day",
+  "kind": "event",
+  "hood": "Midtown",
+  "lat": 40.7568,
+  "lon": -73.9829,
+  "from": "2027-08-08",
+  "to": "2027-08-08",
+  "hours": [
+   "2027-08-08"
+  ],
+  "days": [
+   11,
+   16
+  ],
+  "dates": null,
+  "moods": [
+   "iconic",
+   "photo",
+   "outdoors"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 120,
+  "audience": "both",
+  "blurb": "Merengue, bachata and a sea of red, white and blue flags fill Sixth Avenue from 37th to 55th St.",
+  "tip": "Stand between 42nd and 50th St. You can only cross Sixth at a few streets once it starts, so pick your side. Take the B/D/F/M to 42 St-Bryant Pk or 47-50 Sts-Rockefeller Ctr.",
+  "source": "https://abc7ny.com/post/2026-national-dominican-day-parade-route-start-time-stream-sunday-august-9/19607753/",
+  "confidence": "low",
+  "note": "It's held on the second Sunday in August (Aug 9 in 2026), so Aug 8, 2027 is an estimate. The 11am start and the Sixth Ave route from 37th to 55th St are from 2026. Lat/lon is Sixth Ave & 45th St."
+ },
+ {
+  "id": "india-day-parade",
+  "name": "India Day Parade",
+  "collection": "summer",
+  "moment": "india-day",
+  "kind": "event",
+  "hood": "NoMad",
+  "lat": 40.7457,
+  "lon": -73.9857,
+  "from": "2027-08-15",
+  "to": "2027-08-15",
+  "hours": [
+   "2027-08-15"
+  ],
+  "days": [
+   12,
+   17
+  ],
+  "dates": null,
+  "moods": [
+   "food",
+   "photo",
+   "outdoors"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 120,
+  "audience": "both",
+  "blurb": "The biggest Indian Independence Day parade outside India rolls down Madison Avenue, with Bollywood guests and a food fest on E 26th St.",
+  "tip": "Watch near 30th St, then head to the food stalls on 26th, or eat in Curry Hill on Lexington afterward. Take the 6 to 28 St.",
+  "source": "https://www.fianynjct.org/",
+  "confidence": "low",
+  "note": "Held on the Sunday nearest Aug 15 (Aug 16 in 2026). Aug 15, 2027 falls on a Sunday, so that's the estimate. In 2026 it ran on Madison Ave from 38th to 27th St at noon. Lat/lon is Madison Ave & 30th St."
+ },
+ {
+  "id": "us-open-fan-week",
+  "name": "US Open Fan Week",
+  "collection": "summer",
+  "moment": "us-open-fan-week",
+  "kind": "event",
+  "hood": "Flushing Meadows",
+  "lat": 40.7498,
+  "lon": -73.8458,
+  "from": "2027-08-22",
+  "to": "2027-08-28",
+  "hours": [
+   10,
+   21
+  ],
+  "days": null,
+  "dates": null,
+  "moods": [
+   "iconic",
+   "outdoors",
+   "kids"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 240,
+  "audience": "both",
+  "blurb": "The week before the main draw, the US Open grounds are open free: qualifying matches, top pros practicing on the show courts, and the food court without the September crowds.",
+  "tip": "The best free tennis of the year. Sit by the practice courts to see the stars up close. Take the 7 to Mets-Willets Point.",
+  "source": "https://bronx.news12.com/road-trip-us-open-fan-week-brings-the-stars-to-queens-ahead-of-event",
+  "confidence": "low",
+  "note": "2026 Fan Week ran Aug 23-29. The 2027 tournament dates conflict across sources (Aug 29 or Aug 30 start), so Fan Week is estimated at the week before. Some events need a free ticket."
+ }
+]

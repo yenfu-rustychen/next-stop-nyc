@@ -44,8 +44,10 @@ export type Place = {
   week?: ([number, number] | null)[];
   /** dated events and seasonal spots: only on between these dates (YYYY-MM-DD), optionally only on some weekdays or nights */
   on?: { from: string; to: string; days?: number[]; dates?: string[] };
-  /** seasonal collection it belongs to (Halloween, holidays) */
+  /** seasonal collection it belongs to (Halloween, holidays, …) */
   collection?: CollectionId;
+  /** the celebration it's part of, in the NYC calendar (src/data/moments.json) */
+  moment?: string;
   /** "event" happens at a set time (parade, lighting); "spot" is somewhere to wander while it's on */
   kind?: "event" | "spot";
   /** who it's best for, when it leans one way */
@@ -410,7 +412,7 @@ const RAW: Place[] = [
     blurb: "Greek Revival sailors' home with a Chinese scholar's garden.", tip: "The New York Chinese Scholar's Garden is the hidden gem here." },
 ];
 
-export type CollectionId = "halloween" | "holidays";
+export type CollectionId = "fall" | "halloween" | "holidays" | "winter" | "spring" | "blossoms" | "june" | "summer" | "september";
 
 export type Season = { from: string; to: string; week: ([number, number] | null)[] };
 

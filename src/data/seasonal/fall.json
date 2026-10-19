@@ -1,0 +1,652 @@
+[
+  {
+    "id": "marathon-first-avenue",
+    "name": "Marathon: First Avenue Wall of Sound",
+    "collection": "fall",
+    "moment": "nyc-marathon",
+    "kind": "event",
+    "hood": "Upper East Side",
+    "lat": 40.7677,
+    "lon": -73.9547,
+    "from": "2026-11-01",
+    "to": "2026-11-01",
+    "hours": [
+      9.5,
+      15.5
+    ],
+    "days": null,
+    "dates": [
+      "2026-11-01"
+    ],
+    "moods": [
+      "iconic",
+      "outdoors",
+      "photo"
+    ],
+    "price": 0,
+    "indoor": false,
+    "mins": 90,
+    "audience": "both",
+    "blurb": "Runners come off the Queensboro Bridge at mile 16 into a straight four-mile canyon of people on First Avenue, the loudest stretch of the course.",
+    "tip": "Take the Q to 72 St and walk east; the 60s are packed near the bridge, so set up in the 70s or 80s for a rail spot. Stand on the west side so you can duck back to the Q or the 6 afterward.",
+    "source": "https://www.rockefellercenter.com/magazine/events/nyc-marathon-2026-route-date-and-best-places-to-watch",
+    "confidence": "medium",
+    "note": "Race date Sun Nov 1, 2026 (50th five-borough course) verified. Pass-by window is estimated from typical start times (pro women ~8:35, pro men ~9:05, last wave ~11:30); NYRR's official spectator page was behind a queue and not read."
+  },
+  {
+    "id": "marathon-fort-greene-lafayette",
+    "name": "Marathon: Lafayette Avenue, Fort Greene",
+    "collection": "fall",
+    "moment": "nyc-marathon",
+    "kind": "event",
+    "hood": "Fort Greene / Clinton Hill",
+    "lat": 40.6872,
+    "lon": -73.9746,
+    "from": "2026-11-01",
+    "to": "2026-11-01",
+    "hours": [
+      9,
+      14
+    ],
+    "days": null,
+    "dates": [
+      "2026-11-01"
+    ],
+    "moods": [
+      "outdoors",
+      "photo",
+      "food"
+    ],
+    "price": 0,
+    "indoor": false,
+    "mins": 90,
+    "audience": "local",
+    "blurb": "Around miles 8 to 10 the course turns onto tree-lined Lafayette Avenue, where brownstone stoops turn into block parties with speakers and coffee.",
+    "tip": "Take the C to Lafayette Av or the G to Fulton St and stand anywhere between South Portland and Classon; it's tighter than Manhattan but way more neighborly. Grab coffee on DeKalb before the leaders come through around 9:30.",
+    "source": "https://www.rockefellercenter.com/magazine/events/nyc-marathon-2026-route-date-and-best-places-to-watch",
+    "confidence": "medium",
+    "note": "Lafayette Ave segment is a long-standing part of the course; times are estimates from typical start waves, not an official 2026 schedule."
+  },
+  {
+    "id": "marathon-bronx-mile-20",
+    "name": "Marathon: The Bronx at Mile 20",
+    "collection": "fall",
+    "moment": "nyc-marathon",
+    "kind": "event",
+    "hood": "Mott Haven",
+    "lat": 40.81,
+    "lon": -73.9255,
+    "from": "2026-11-01",
+    "to": "2026-11-01",
+    "hours": [
+      9.5,
+      16
+    ],
+    "days": null,
+    "dates": [
+      "2026-11-01"
+    ],
+    "moods": [
+      "outdoors",
+      "hidden"
+    ],
+    "price": 0,
+    "indoor": false,
+    "mins": 60,
+    "audience": "local",
+    "blurb": "Mile 20 is where runners hit the wall, and the short Bronx loop is where they most need a crowd. New for 2026, the loop runs East 135th, Alexander Avenue, East 141st and Third Avenue.",
+    "tip": "Take the 6 to 3 Av-138 St and you're on the new route; there's room on the curb here when First Avenue is ten deep. Runners remember the people who cheered at mile 20.",
+    "source": "https://www.marathons.com/en/new-york-marathon/new-york-city-marathon-2026-course-to-change-in-the-bronx-for-the-first-time-in-15-years_2e3l",
+    "confidence": "medium",
+    "note": "2026 Bronx course change (E 135th, Alexander Ave, E 141st, Third Ave, E 138th to the Madison Ave Bridge) verified via marathons.com citing NYRR. Pass-by times estimated."
+  },
+  {
+    "id": "marathon-fifth-avenue-mile-23",
+    "name": "Marathon: Fifth Avenue Hill to Engineers' Gate",
+    "collection": "fall",
+    "moment": "nyc-marathon",
+    "kind": "event",
+    "hood": "Upper East Side / Carnegie Hill",
+    "lat": 40.7848,
+    "lon": -73.9586,
+    "from": "2026-11-01",
+    "to": "2026-11-01",
+    "hours": [
+      10,
+      16.5
+    ],
+    "days": null,
+    "dates": [
+      "2026-11-01"
+    ],
+    "moods": [
+      "outdoors",
+      "iconic",
+      "photo"
+    ],
+    "price": 0,
+    "indoor": false,
+    "mins": 60,
+    "audience": "both",
+    "blurb": "Miles 23 and 24 climb a long, gentle hill down Fifth Avenue alongside Central Park before runners turn in at East 90th Street.",
+    "tip": "Take the 4/5/6 to 86 St and walk west to Fifth; the park side of the avenue near 90th has the most room. You're about 20 minutes' walk from the finish if your runner wants a hug later.",
+    "source": "https://www.rockefellercenter.com/magazine/events/nyc-marathon-2026-route-date-and-best-places-to-watch",
+    "confidence": "medium",
+    "note": "Fifth Ave segment along the park is standard course; times estimated."
+  },
+  {
+    "id": "marathon-columbus-circle-finish",
+    "name": "Marathon: Central Park South to Columbus Circle",
+    "collection": "fall",
+    "moment": "nyc-marathon",
+    "kind": "event",
+    "hood": "Midtown / Columbus Circle",
+    "lat": 40.7675,
+    "lon": -73.9795,
+    "from": "2026-11-01",
+    "to": "2026-11-01",
+    "hours": [
+      10,
+      17
+    ],
+    "days": null,
+    "dates": [
+      "2026-11-01"
+    ],
+    "moods": [
+      "iconic",
+      "outdoors",
+      "photo"
+    ],
+    "price": 0,
+    "indoor": false,
+    "mins": 60,
+    "audience": "visitor",
+    "blurb": "The last mile runs along Central Park South and back into the park at Columbus Circle, about 500 feet from the finish line.",
+    "tip": "Take the A/B/C/D/1 to 59 St-Columbus Circle. Without a grandstand ticket you're in a standing area that closes when full, so go early or cheer on Central Park South near Sixth Ave instead.",
+    "source": "https://www.rockefellercenter.com/magazine/events/nyc-marathon-2026-route-date-and-best-places-to-watch",
+    "confidence": "medium",
+    "note": "Standing area inside the park from Columbus Circle to the south end of the grandstands and capacity limits are per NYRR guidance quoted in 2026 guides; grandstand ticket details were still 'to come' at time of research."
+  },
+  {
+    "id": "jackson-heights-74th-street-diwali",
+    "name": "Diwali Shopping on 74th Street",
+    "collection": "fall",
+    "moment": "diwali",
+    "kind": "spot",
+    "hood": "Jackson Heights",
+    "lat": 40.7475,
+    "lon": -73.8916,
+    "from": "2026-11-02",
+    "to": "2026-11-08",
+    "hours": [
+      10,
+      21
+    ],
+    "days": null,
+    "dates": null,
+    "moods": [
+      "food",
+      "shopping",
+      "photo"
+    ],
+    "price": 1,
+    "indoor": false,
+    "mins": 90,
+    "audience": "both",
+    "blurb": "Queens' Little India gears up for Diwali: sweet shops stack boxes of mithai, sari and jewelry stores stay busy, and diyas and rangoli supplies fill the windows along 74th Street.",
+    "tip": "Take the E/F/M/R/7 to Jackson Hts-Roosevelt Av; 74th Street is right outside. Buy sweets the weekend before Diwali (Nov 6-7) before the lines get long, and eat chaat in Diversity Plaza on 37th Road.",
+    "source": "https://southasianherald.com/nostalgic-hindi-film-songs-jalebis-and-lighted-trees-usher-in-diwali-at-jackson-heights/",
+    "confidence": "medium",
+    "note": "Diwali 2026 is Sun Nov 8 (Lakshmi Puja), with Dhanteras Nov 6. 74th St's Diwali shopping is a yearly fixture; the Merchants' Association Diwali Mela on 74th St (Roosevelt to 37th Ave) has no 2026 date announced and may fall before this window. Shop hours are typical, not verified per store."
+  },
+  {
+    "id": "ganesh-temple-flushing-diwali",
+    "name": "Diwali at the Ganesh Temple",
+    "collection": "fall",
+    "moment": "diwali",
+    "kind": "event",
+    "hood": "Flushing",
+    "lat": 40.7508,
+    "lon": -73.8195,
+    "from": "2026-11-08",
+    "to": "2026-11-08",
+    "hours": [
+      8,
+      21
+    ],
+    "days": null,
+    "dates": [
+      "2026-11-08"
+    ],
+    "moods": [
+      "food",
+      "architecture",
+      "hidden"
+    ],
+    "price": 0,
+    "indoor": true,
+    "mins": 75,
+    "audience": "both",
+    "blurb": "The Hindu Temple Society of North America on Bowne Street, one of the oldest Hindu temples in the country, holds Lakshmi Puja and Diwali programs, and the basement canteen serves dosas all day.",
+    "tip": "Take the 7 to Flushing-Main St, then walk 20 minutes south or hop the Q27 along Kissena. Take your shoes off at the entrance, dress modestly, and go downstairs to the canteen afterward.",
+    "source": "https://nyganeshtemple.org/",
+    "confidence": "medium",
+    "note": "Temple and Diwali date (Nov 8) are verified; the temple's 2026 Diwali schedule wasn't posted yet, so puja times and hours are typical, not confirmed."
+  },
+  {
+    "id": "liberty-avenue-diwali",
+    "name": "Diwali on Liberty Avenue",
+    "collection": "fall",
+    "moment": "diwali",
+    "kind": "spot",
+    "hood": "Richmond Hill",
+    "lat": 40.6858,
+    "lon": -73.8253,
+    "from": "2026-11-02",
+    "to": "2026-11-10",
+    "hours": [
+      10,
+      21
+    ],
+    "days": null,
+    "dates": null,
+    "moods": [
+      "food",
+      "shopping",
+      "hidden"
+    ],
+    "price": 1,
+    "indoor": false,
+    "mins": 75,
+    "audience": "local",
+    "blurb": "Little Guyana's main street celebrates Diwali Indo-Caribbean style, with lights strung over Liberty Avenue, roti shops and Guyanese bakeries going full tilt.",
+    "tip": "Take the A to Lefferts Blvd and walk east along Liberty Ave under the el toward 130th St. Get doubles and pholourie to go, and pick up a box of mithai from a Guyanese sweet shop.",
+    "source": "https://caribbeanlifenews.com/liberty-avenue-lit-to-mark-diwali-celebrations",
+    "confidence": "low",
+    "note": "The Diwali Motorcade on Liberty Ave is Sat Oct 24, 2026 (diwalimotorcade.com), before this window. Street lights for Diwali are reported in past years and not confirmed for 2026."
+  },
+  {
+    "id": "veterans-day-parade",
+    "name": "Veterans Day Parade on Fifth Avenue",
+    "collection": "fall",
+    "moment": "veterans-day",
+    "kind": "event",
+    "hood": "Flatiron / Midtown",
+    "lat": 40.7436,
+    "lon": -73.988,
+    "from": "2026-11-11",
+    "to": "2026-11-11",
+    "hours": [
+      11,
+      15.5
+    ],
+    "days": null,
+    "dates": [
+      "2026-11-11"
+    ],
+    "moods": [
+      "iconic",
+      "outdoors",
+      "photo"
+    ],
+    "price": 0,
+    "indoor": false,
+    "mins": 90,
+    "audience": "both",
+    "blurb": "The country's largest Veterans Day parade marches about 20,000 people up Fifth Avenue from 26th Street to around 50th, with the Navy as the featured branch this year.",
+    "tip": "Come at 11 for the wreath-laying at the Eternal Light Flagstaff in Madison Square Park, then follow the parade north. The R/W to 23 St or 28 St puts you at the start, and the curb above 34th is easier to get on.",
+    "source": "https://uwvc.org/parade",
+    "confidence": "high",
+    "note": "Wed Nov 11, 2026 on Fifth Ave, 12:30 to about 3:30pm, rain or shine, Navy featured (UWVC sponsor listing). The 11am Madison Square Park wreath-laying follows the 2025 pattern and isn't confirmed for 2026."
+  },
+  {
+    "id": "central-park-north-woods",
+    "name": "Central Park North Woods",
+    "collection": "fall",
+    "moment": "fall-foliage",
+    "kind": "spot",
+    "hood": "Central Park (north end)",
+    "lat": 40.7962,
+    "lon": -73.958,
+    "from": "2026-11-02",
+    "to": "2026-11-14",
+    "hours": [
+      6,
+      17
+    ],
+    "days": null,
+    "dates": null,
+    "moods": [
+      "outdoors",
+      "hidden",
+      "photo"
+    ],
+    "price": 0,
+    "indoor": false,
+    "mins": 75,
+    "audience": "local",
+    "blurb": "The wildest corner of Central Park, where the Loch runs through the Ravine under stone arches and the woods go gold and red in early November.",
+    "tip": "Take the B/C to 103 St and enter at West 100th, then follow the stream east under Glen Span Arch. There are no restrooms in the North Woods, and it's dark by 4:45.",
+    "source": "https://www.centralparknyc.org/locations/north-woods",
+    "confidence": "high",
+    "note": "Location and features verified. Peak is weather-dependent; the Old Farmer's Almanac puts NYC peak around Nov 1, with color into early November. Park is open 6am-1am; hours here are daylight."
+  },
+  {
+    "id": "conservatory-garden-fall",
+    "name": "Conservatory Garden Chrysanthemums",
+    "collection": "fall",
+    "moment": "fall-foliage",
+    "kind": "spot",
+    "hood": "East Harlem / Central Park",
+    "lat": 40.793,
+    "lon": -73.952,
+    "from": "2026-11-02",
+    "to": "2026-11-14",
+    "hours": [
+      8,
+      17
+    ],
+    "days": null,
+    "dates": null,
+    "moods": [
+      "outdoors",
+      "photo",
+      "architecture"
+    ],
+    "price": 0,
+    "indoor": false,
+    "mins": 45,
+    "audience": "both",
+    "blurb": "Central Park's only formal garden: Korean chrysanthemums ring the Untermyer Fountain in the North Garden, and the crabapple allées turn color overhead.",
+    "tip": "Take the 6 to 103 St and walk to Fifth Ave and 105th; you go in through the Vanderbilt Gate. Go in the morning when it's quiet, then walk west into the North Woods.",
+    "source": "https://www.centralparknyc.org/locations/conservatory-garden",
+    "confidence": "high",
+    "note": "Nov-Dec hours 8am-5pm and autumn Korean chrysanthemums verified on Conservancy page; exact bloom timing not stated."
+  },
+  {
+    "id": "fort-tryon-park-cloisters",
+    "name": "Fort Tryon Park & The Met Cloisters",
+    "collection": "fall",
+    "moment": "fall-foliage",
+    "kind": "spot",
+    "hood": "Hudson Heights / Inwood",
+    "lat": 40.86,
+    "lon": -73.933,
+    "from": "2026-11-02",
+    "to": "2026-11-14",
+    "hours": [
+      6,
+      17
+    ],
+    "days": null,
+    "dates": null,
+    "moods": [
+      "outdoors",
+      "art",
+      "architecture",
+      "photo"
+    ],
+    "price": 0,
+    "indoor": false,
+    "mins": 150,
+    "audience": "both",
+    "blurb": "The Heather Garden and the Hudson cliffs turn orange, with views of the Palisades, and a path leads up to a medieval monastery museum at the top.",
+    "tip": "Take the A to 190 St (use the elevator) and walk into the park at Margaret Corbin Circle. The Cloisters is open 10-5 and closed Wednesday; it's pay-what-you-wish for New York residents.",
+    "source": "https://www.metmuseum.org/plan-your-visit/met-cloisters",
+    "confidence": "medium",
+    "note": "Cloisters hours Thu-Tue 10-5, closed Wed, verified via search of the Met's page. Path repairs: the Met suggests the M4 from 190th St to the last stop. Peak color timing estimated."
+  },
+  {
+    "id": "prospect-park-fall",
+    "name": "Prospect Park Lullwater & Ravine",
+    "collection": "fall",
+    "moment": "fall-foliage",
+    "kind": "spot",
+    "hood": "Prospect Park",
+    "lat": 40.6608,
+    "lon": -73.9652,
+    "from": "2026-11-02",
+    "to": "2026-11-14",
+    "hours": [
+      6,
+      17
+    ],
+    "days": null,
+    "dates": null,
+    "moods": [
+      "outdoors",
+      "photo",
+      "kids"
+    ],
+    "price": 0,
+    "indoor": false,
+    "mins": 90,
+    "audience": "local",
+    "blurb": "The Ravine, one of Brooklyn's last forests, plus the Lullwater past the Boathouse, where the trees turn and reflect in the still water.",
+    "tip": "Take the B/Q to Prospect Park, enter at Lincoln Road and Ocean Ave, and walk to the Boathouse, then up into the Ravine. On Saturdays, pair it with the Grand Army Plaza Greenmarket.",
+    "source": "https://www.prospectpark.org/fall-foliage/",
+    "confidence": "medium",
+    "note": "Prospect Park Alliance's fall foliage walk (Lullwater Bridge, Nethermead Arches, Ravine) verified; peak timing is weather-dependent and estimated. Daylight hours used."
+  },
+  {
+    "id": "brooklyn-botanic-garden-fall",
+    "name": "Brooklyn Botanic Garden in Fall",
+    "collection": "fall",
+    "moment": "fall-foliage",
+    "kind": "spot",
+    "hood": "Prospect Heights",
+    "lat": 40.6713,
+    "lon": -73.9625,
+    "from": "2026-11-03",
+    "to": "2026-11-14",
+    "hours": [
+      10,
+      15.5
+    ],
+    "days": [
+      0,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "dates": null,
+    "moods": [
+      "outdoors",
+      "photo",
+      "architecture"
+    ],
+    "price": 2,
+    "indoor": false,
+    "mins": 90,
+    "audience": "both",
+    "blurb": "Japanese maples flare red around the Hill-and-Pond Garden, and the ginkgos and Cherry Esplanade trees go gold.",
+    "tip": "Take the 2/3 to Eastern Pkwy-Brooklyn Museum and use the Eastern Parkway entrance. November closing is early (3:30) and last entry is 30 minutes before, so go in the morning.",
+    "source": "https://www.bbg.org/visit/hours",
+    "confidence": "high",
+    "note": "November hours Tue-Sun 10am-3:30pm, closed Mondays, adults $22, verified on BBG hours page."
+  },
+  {
+    "id": "nybg-fall-forest",
+    "name": "NYBG Thain Family Forest",
+    "collection": "fall",
+    "moment": "fall-foliage",
+    "kind": "spot",
+    "hood": "Bronx Park",
+    "lat": 40.866,
+    "lon": -73.8815,
+    "from": "2026-11-03",
+    "to": "2026-11-14",
+    "hours": [
+      10,
+      18
+    ],
+    "days": [
+      0,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "dates": null,
+    "moods": [
+      "outdoors",
+      "photo",
+      "kids"
+    ],
+    "price": 2,
+    "indoor": false,
+    "mins": 150,
+    "audience": "both",
+    "blurb": "The garden's 50-acre old-growth forest along the Bronx River is the best fall walk in the city, and the oaks and tupelos peak in early November.",
+    "tip": "Metro-North's Harlem line to Botanical Garden station drops you at the Mosholu Gate; by subway, take the B/D/4 to Bedford Park Blvd and walk 20 minutes east. Book timed tickets online.",
+    "source": "https://www.nybg.org/visit/",
+    "confidence": "medium",
+    "note": "Hours Tue-Sun 10am-6pm verified on NYBG visit page; November closing may move earlier as the Holiday Train Show setup begins (opens Nov 14). Ticket price not listed on the page."
+  },
+  {
+    "id": "wave-hill-fall",
+    "name": "Wave Hill",
+    "collection": "fall",
+    "moment": "fall-foliage",
+    "kind": "spot",
+    "hood": "Riverdale",
+    "lat": 40.8984,
+    "lon": -73.9118,
+    "from": "2026-11-03",
+    "to": "2026-11-14",
+    "hours": [
+      10,
+      17.5
+    ],
+    "days": [
+      0,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "dates": null,
+    "moods": [
+      "outdoors",
+      "photo",
+      "art",
+      "hidden"
+    ],
+    "price": 1,
+    "indoor": false,
+    "mins": 120,
+    "audience": "local",
+    "blurb": "A public garden on an old Riverdale estate with the Hudson and the Palisades in full fall color below its lawns and pergola.",
+    "tip": "Thursdays are free. Take the 1 to 242 St, then the Bx7 or Bx10 to West 252nd St and walk west; the Metro-North Hudson line to Riverdale is closer.",
+    "source": "https://www.wavehill.org/visit",
+    "confidence": "high",
+    "note": "Tue-Sun, grounds 10am-5:30pm, adults $10, free Thursdays verified on Wave Hill's visit page; hours may shorten for the season, so confirm."
+  },
+  {
+    "id": "green-wood-cemetery-fall",
+    "name": "Green-Wood Cemetery",
+    "collection": "fall",
+    "moment": "fall-foliage",
+    "kind": "spot",
+    "hood": "Greenwood Heights",
+    "lat": 40.6585,
+    "lon": -73.995,
+    "from": "2026-11-02",
+    "to": "2026-11-14",
+    "hours": [
+      7,
+      19
+    ],
+    "days": null,
+    "dates": null,
+    "moods": [
+      "outdoors",
+      "architecture",
+      "hidden",
+      "photo"
+    ],
+    "price": 0,
+    "indoor": false,
+    "mins": 90,
+    "audience": "local",
+    "blurb": "478 acres of hills, mausoleums and old trees, with Battle Hill looking out over the harbor to the Statue of Liberty.",
+    "tip": "Take the R to 25 St and walk one block uphill to the Gothic main gate at Fifth Ave. Grab a map at the gate; Battle Hill and the Valley Water are where the color is.",
+    "source": "https://www.green-wood.com/visit/",
+    "confidence": "high",
+    "note": "Main entrance (Fifth Ave & 25th St) 7am-7pm daily, free, R to 25 St verified. Gate hours may shift for late fall; sunset is around 4:40pm."
+  },
+  {
+    "id": "inwood-hill-park-fall",
+    "name": "Inwood Hill Park",
+    "collection": "fall",
+    "moment": "fall-foliage",
+    "kind": "spot",
+    "hood": "Inwood",
+    "lat": 40.8689,
+    "lon": -73.9216,
+    "from": "2026-11-02",
+    "to": "2026-11-14",
+    "hours": [
+      6,
+      17
+    ],
+    "days": null,
+    "dates": null,
+    "moods": [
+      "outdoors",
+      "hidden",
+      "photo"
+    ],
+    "price": 0,
+    "indoor": false,
+    "mins": 90,
+    "audience": "local",
+    "blurb": "Manhattan's last natural forest: tulip trees and oaks on a ridge above the Hudson, with a salt marsh on the Spuyten Duyvil side.",
+    "tip": "Take the A to Inwood-207 St and enter at Isham St and Seaman Ave. Walk up the trails to the Hudson overlook, then get coffee on Broadway on the way back.",
+    "source": "https://www.fox5ny.com/news/when-will-leaves-change-nyc-where-find-peak-fall-color",
+    "confidence": "medium",
+    "note": "Fox 5 lists it as a peak-color spot and Manhattan's last natural forest; timing is weather-dependent."
+  },
+  {
+    "id": "union-square-greenmarket-apples",
+    "name": "Union Square Greenmarket in Apple Season",
+    "collection": "fall",
+    "moment": "fall-harvest",
+    "kind": "spot",
+    "hood": "Union Square",
+    "lat": 40.7365,
+    "lon": -73.9904,
+    "from": "2026-11-02",
+    "to": "2026-11-14",
+    "hours": [
+      8,
+      18
+    ],
+    "days": [
+      1,
+      3,
+      5,
+      6
+    ],
+    "dates": null,
+    "moods": [
+      "food",
+      "shopping",
+      "outdoors"
+    ],
+    "price": 1,
+    "indoor": false,
+    "mins": 45,
+    "audience": "both",
+    "blurb": "Hudson Valley orchards bring dozens of apple varieties, fresh cider, cider doughnuts and squash to the city's biggest farmers market.",
+    "tip": "Take the 4/5/6/L/N/Q/R/W to 14 St-Union Sq. Saturday is busiest; go Monday or Wednesday morning for the full selection and shorter lines.",
+    "source": "https://www.grownyc.org/greenmarket/manhattan-union-square-sa",
+    "confidence": "high",
+    "note": "Mon/Wed/Fri/Sat 8am-6pm year-round verified with GrowNYC. The apple and cider lineup is seasonal and not itemized by GrowNYC."
+  }
+]

@@ -6,6 +6,7 @@ import { addDays, fmtDate, fmtMin, nycNow } from "@/lib/time";
 import { Chip, Label, Segmented } from "@/components/ui";
 import { LocationPicker } from "@/components/LocationPicker";
 import { EventPicker, ScenePicker, SeasonPicker, TrendingPicker } from "@/components/PlanScenes";
+import { NycCalendar } from "@/components/NycCalendar";
 
 /**
  * Picked in setup and fitted into the plan: mustSee = curated places (seasonal, trending, scene spots),
@@ -35,7 +36,11 @@ export function TripSetup({
   const toggleMood = (m: Mood) =>
     setPrefs({ moods: v.prefs.moods.includes(m) ? v.prefs.moods.filter((x) => x !== m) : [...v.prefs.moods, m] });
 
-  const dates = [0, 1, 2, 3, 4, 5, 6].map((n) => addDays(today, n));
+  const week = [0, 1, 2, 3, 4, 5, 6].map((n) => addDays(today, n));
+  // a day picked from the calendar can be weeks away: show it as its own chip
+  const dates = week.includes(v.date) ? week : [v.date, ...week];
+  const [calOpen, setCalOpen] = useState(false);
+  const curated = (ids: string[] = []) => ids.filter((id) => !id.startsWith("tm-") && !id.startsWith("parks-") && !id.startsWith("permit-"));
   const pick = {
     origin: v.origin,
     date: v.date,
@@ -60,12 +65,54 @@ export function TripSetup({
       <section>
         <Label>When</Label>
         <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4">
-          {dates.map((d, i) => (
-            <Chip key={d} active={v.date === d} onClick={() => set(d === v.date ? {} : { date: d, events: [], mustSee: (v.mustSee ?? []).filter((id) => !id.startsWith("tm-") && !id.startsWith("parks-")) })}>
-              {i === 0 ? "Today" : i === 1 ? "Tomorrow" : fmtDate(d).split(",")[0] + " " + fmtDate(d).split(" ").pop()}
+          {dates.map((d) => (
+            <Chip key={d} active={v.date === d} onClick={() => set(d === v.date ? {} : { date: d, events: [], mustSee: curated(v.mustSee) })}>
+              {d === today ? "Today" : d === week[1] ? "Tomorrow" : week.includes(d) ? fmtDate(d).split(",")[0] + " " + fmtDate(d).split(" ").pop() : fmtDate(d).replace(",", "")}
             </Chip>
           ))}
         </div>
+        <button
+          type="button"
+          onClick={() => setCalOpen(true)}
+          className="mt-3 flex w-full items-center gap-3 rounded-2xl bg-white px-3.5 py-3 text-left ring-1 ring-line"
+        >
+          <span className="text-[22px]" aria-hidden>
+            📅
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[14px] font-bold">NYC calendar</span>
+            <span className="block truncate text-[12px] text-muted">Parades, holidays and festivals all year — and where to go</span>
+          </span>
+          <span className="text-muted" aria-hidden>
+            →
+          </span>
+        </button>
+        {calOpen && (
+          <NycCalendar
+            date={v.date}
+            picked={v.mustSee ?? []}
+            onClose={() => setCalOpen(false)}
+            onPlan={(date, ids, start, end) => {
+              setV((x) => ({
+                ...x,
+                date,
+                // stretch the day to cover the picks (e.g. an evening parade), on the half hour
+                start: start != null ? Math.min(x.start, Math.floor(start / 30) * 30) : x.start,
+                end: end != null ? Math.min(Math.max(x.end, Math.ceil(end / 30) * 30), 24 * 60 + 30) : x.end,
+                events: date === x.date ? x.events : [],
+                mustSee: [...new Set([...(date === x.date ? curated(x.mustSee) : []), ...ids])],
+              }));
+              setCalOpen(false);
+            }}
+            onAdd={(p, date) =>
+              setV((x) =>
+                date !== x.date
+                  ? { ...x, date, events: [], mustSee: [p.id] }
+                  : { ...x, mustSee: x.mustSee?.includes(p.id) ? x.mustSee.filter((m) => m !== p.id) : [...(x.mustSee ?? []), p.id] },
+              )
+            }
+          />
+        )}
         <div className="mt-3 flex items-center gap-2 text-[15px]">
           <select
             value={v.start}
@@ -73,7 +120,7 @@ export function TripSetup({
               const start = +e.target.value;
               set({ start, end: Math.max(v.end, start + 60) });
             }}
-            className="flex-1 rounded-xl bg-white px-3 py-2.5 ring-1 ring-line"
+            className="select flex-1 rounded-xl bg-white py-2.5 pr-9 pl-3 ring-1 ring-line"
             aria-label="Start time"
           >
             {HOURS.map((h) => (
@@ -86,7 +133,7 @@ export function TripSetup({
           <select
             value={v.end}
             onChange={(e) => set({ end: +e.target.value })}
-            className="flex-1 rounded-xl bg-white px-3 py-2.5 ring-1 ring-line"
+            className="select flex-1 rounded-xl bg-white py-2.5 pr-9 pl-3 ring-1 ring-line"
             aria-label="End time"
           >
             {HOURS.filter((h) => h > v.start).map((h) => (
