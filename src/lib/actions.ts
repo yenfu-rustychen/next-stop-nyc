@@ -119,6 +119,8 @@ export function extendDay(deltaMin: number) {
  * rest of the day is regenerated; otherwise flexible stops are re-timed after it.
  */
 export function commitLive(sug: Suggestion, origin: { lat: number; lon: number; label: string }, rebuild: boolean) {
+  // live events aren't in the curated list — save them with the plan so PLAN and the recap can find them
+  if (sug.place.url && !getTrip().extras.some((e) => e.id === sug.place.id)) setTrip({ extras: [...getTrip().extras, sug.place] });
   const s = getTrip();
   const today = nycNow();
   const newStop: Stop = { uid: uid(), placeId: sug.place.id, start: sug.arrive, mins: sug.leave - sug.arrive, locked: false, spontaneous: true };
@@ -159,9 +161,13 @@ export function commitLive(sug: Suggestion, origin: { lat: number; lon: number; 
     const flexible = future.filter((x) => !x.locked && x.placeId !== sug.place.id);
     rest = [...flexible, ...locked].sort((a, b) => a.start - b.start);
   }
-  const { stops } = reflow([...past, newStop, ...rest], s.origin, s.start, s.prefs.walk);
+  // re-time from right now and where you are — past stops keep their times (re-timing the whole day from its
+  // start could drop the detour into the past, and LIVE would think you were already there)
+  const { stops: ahead } = reflow([newStop, ...rest], origin, today.min, s.prefs.walk);
+  const stops = [...past, ...ahead];
   const trimmed = stops.filter((x) => x.locked || x.spontaneous || x.start + x.mins <= s.end + 15 || x.start <= today.min);
-  setTrip({ stops: trimmed, narration: null, changed: message });
+  const end = Math.max(s.end, ...trimmed.filter((x) => x.spontaneous).map((x) => x.start + x.mins));
+  setTrip({ stops: trimmed, end, narration: null, changed: message });
   narrate();
 }
 

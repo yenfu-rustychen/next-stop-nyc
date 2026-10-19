@@ -4,20 +4,17 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { BottomSheet, type Snap } from "@/components/BottomSheet";
 import { legsRouteLines, stationPt, tripRouteLines } from "@/lib/routeLines";
 import type { MapHandle, RouteLine } from "@/components/MapView";
-import { MOODS, type CollectionId, type Mood, type Place } from "@/data/places";
-import { CollectionSheet, SeasonCard } from "@/components/Season";
-import { TrendingCard, TrendingSheet } from "@/components/Trending";
-import { styleLine, hoursLabel, isNew, isOpen, isTrending, isTemporarilyClosed, nearStation, oneMoreStop, placeById, stopsRidden, suggest, travel, type Mindset, type Suggestion, type Where } from "@/lib/engine";
+import { MOODS, type Mood, type Place } from "@/data/places";
+import { styleLine, hoursLabel, isNew, isTrending, nearStation, oneMoreStop, placeById, stopsRidden, suggest, travel, type Mindset, type Suggestion, type Where } from "@/lib/engine";
 import { commitLive, currentStop, isToday, markDone, nextCommitment, nextStopAfter, splitByNow, wrapUpReady } from "@/lib/actions";
 import { arrivalsAt, requestLocation, useClock, useLiveTrains, useWeather, type LiveTrain } from "@/lib/hooks";
 import { getTrip, setTrip, useTrip } from "@/lib/store";
 import { useOfflineStatus } from "@/lib/offline";
-import { eventArt, eventPlace, eventsNear, useEvents } from "@/lib/events";
 import { LINE_CHIPS, directionLabel, legStations, nearestStations, routeLabel, stationById, type Leg } from "@/lib/subway";
-import { fmtDate, fmtDur, fmtMin, nycNow, sunsetMin } from "@/lib/time";
-import { AlertCard, Bullet, Chip, HotBadge, NewBadge, PlaceArt, ScreenCredits, priceLabel, stationName } from "@/components/ui";
-import { PLACES } from "@/data/places";
+import { fmtDur, fmtMin, nycNow, sunsetMin } from "@/lib/time";
+import { AlertCard, Bullet, HotBadge, NewBadge, PlaceArt, ScreenCredits, priceLabel, stationName } from "@/components/ui";
 import { RideSheet } from "@/components/RideSheet";
+import { LiveHome } from "@/components/LiveHome";
 import { LiveCam, NearbyCam } from "@/components/LiveCam";
 import { useCams } from "@/lib/cams";
 import { askNotifyPermission, nextTrainAt, rideLegs, startRide } from "@/lib/ride";
@@ -34,26 +31,6 @@ type Sheet =
   | { kind: "alerts" }
   | { kind: "cam"; id: string }
   | { kind: "onemore" };
-
-const LIVE_MOODS: { id: string; label: string; moods?: Mood[]; free?: boolean }[] = [
-  { id: "eat", label: "🍜 Eat", moods: ["food"] },
-  { id: "coffee", label: "☕ Coffee", moods: ["coffee"] },
-  { id: "art", label: "🎨 Art", moods: ["art"] },
-  { id: "outside", label: "🌳 Outside", moods: ["outdoors", "photo"] },
-  { id: "shop", label: "🛍 Shop", moods: ["shopping"] },
-  { id: "explore", label: "🗝 Explore", moods: ["hidden", "weird", "architecture"] },
-  { id: "film", label: "🎬 Film & TV", moods: ["film"] },
-  { id: "free", label: "🆓 Free", free: true },
-];
-
-const MIND: { id: Mindset; label: string }[] = [
-  { id: "tired", label: "😮‍💨 I'm tired" },
-  { id: "hungry", label: "🍜 I'm hungry" },
-  { id: "indoors", label: "🏠 Something indoors" },
-  { id: "closer", label: "📍 Something closer" },
-  { id: "weird", label: "🌀 Something weird" },
-  { id: "surprise", label: "🎲 Surprise me" },
-];
 
 const SUNSET_SPOTS = ["gantry", "pier1", "little-island", "sunset-park", "domino", "ferry"];
 
@@ -189,17 +166,22 @@ export function LiveView() {
   }, [wrapUp, ride, trip.recapOffered, trip.date]);
 
   const offline = useOfflineStatus();
-  const [season, setSeason] = useState<CollectionId | null>(null);
-  const [trendOpen, setTrendOpen] = useState(false);
-  const liveEvents = useEvents(now.date);
-  const seasonEvents = useMemo(() => liveEvents.filter((e) => e.halloween).map(eventPlace), [liveEvents]);
   const takeMeTo = (place: Place, label: string) => {
     const t = travel(origin, place);
     const arrive = now.min + t.min;
     setSheet({ kind: "results", list: [{ place, trip: t, arrive, leave: arrive + place.mins }], idx: 0, rebuild: false, label });
     setSnap("half");
   };
+  /** Head to a stop that's already in the plan: straight to directions, no "add to plan" step. */
+  const goTo = (place: Place) => {
+    const t = travel(origin, place);
+    const arrive = now.min + t.min;
+    setSheet({ kind: "going", sug: { place, trip: t, arrive, leave: arrive + place.mins } });
+    setSnap("half");
+  };
   const here = currentStop(trip);
+  const nextStop = isToday(trip) ? nextStopAfter(trip, here?.uid ?? null) : null;
+  const nextPlanned = nextStop && placeById.get(nextStop.placeId) ? { stop: nextStop, place: placeById.get(nextStop.placeId)! } : null;
 
   return (
     <div className="relative flex-1 overflow-hidden">
@@ -348,37 +330,6 @@ export function LiveView() {
         </div>
       )}
 
-      {trendOpen && (
-        <TrendingSheet
-          dark
-          date={now.date}
-          onClose={() => setTrendOpen(false)}
-          action={{
-            label: (p) => (isOpen(p, now.dow, now.min, now.min + 30) ? "Take me there" : `Today: ${hoursLabel(p, now.dow)}`),
-            enabled: (p) => isOpen(p, now.dow, now.min, now.min + 30),
-            run: (p) => {
-              setTrendOpen(false);
-              takeMeTo(p, "Trending now");
-            },
-          }}
-        />
-      )}
-      {season && (
-        <CollectionSheet
-          id={season}
-          dark
-          extra={season === "halloween" ? seasonEvents : []}
-          onClose={() => setSeason(null)}
-          action={{
-            label: (_p, next) => (next === now.date ? "Take me there" : `On ${fmtDate(next)}`),
-            enabled: (_p, next) => next === now.date,
-            run: (p) => {
-              setSeason(null);
-              takeMeTo(p, "In season");
-            },
-          }}
-        />
-      )}
       <BottomSheet snap={snap} onSnap={setSnap} onHeight={setSheetPx} resetKey={ride ? "ride" : `${sheet.kind}:${"idx" in sheet ? sheet.idx : ""}:${"id" in sheet ? sheet.id : ""}`}>
             {ride && <RideSheet ride={ride} trains={trains} nowSec={nowSec} />}
             {!ride && sheet.kind === "alerts" && <AlertsSheet focus={focusRoute} onBack={() => setSheet({ kind: "home" })} />}
@@ -403,22 +354,37 @@ export function LiveView() {
               />
             )}
             {!ride && sheet.kind === "home" && (
-              <Home
-                here={here}
-                onDone={(uid) => markDone(uid)}
+              <LiveHome
                 origin={origin}
-                onPlace={(place) => takeMeTo(place, "Scene spot")}
-                onEvent={(place) => takeMeTo(place, "Happening now")}
-                onSeason={setSeason}
-                onTrending={() => setTrendOpen(true)}
-                board={board}
-                station={homeStation?.id}
+                nowMin={now.min}
+                dow={now.dow}
+                date={now.date}
+                prefs={trip.prefs}
+                raining={raining}
+                plannedIds={isToday(trip) ? trip.stops.map((x) => x.placeId) : []}
+                here={here}
+                hereName={here ? placeById.get(here.placeId)?.name ?? null : null}
+                onDone={(uid) => markDone(uid)}
+                next={nextPlanned}
+                onGoPlanned={goTo}
                 hasPlan={isToday(trip) && trip.stops.length > 0}
                 wrapUp={wrapUp}
+                onRecap={() => setTrip({ recapOpen: true })}
+                trainsBoard={
+                  homeStation ? (
+                    <button type="button" onClick={() => open({ kind: "station", id: homeStation.id })} className="block w-full rounded-3xl bg-night-2 p-3.5 text-left ring-1 ring-night-line">
+                      <div className="mb-2 flex items-center justify-between gap-2">
+                        <div className="truncate text-[15px] font-bold">🚇 {stationName(homeStation.id)}</div>
+                        <div className="shrink-0 text-[11px] font-bold tracking-[0.14em] text-white/50 uppercase">Trains near you · live</div>
+                      </div>
+                      <Board rows={board.slice(0, 3)} />
+                    </button>
+                  ) : null
+                }
                 mystery={mystery}
                 setMystery={setMystery}
                 onAsk={ask}
-                onStation={(id) => open({ kind: "station", id })}
+                onPlace={takeMeTo}
               />
             )}
             {!ride && sheet.kind === "results" && (
@@ -525,121 +491,6 @@ function ContextLine({ raining, rainAt, toSunset, origin, nowMs }: { raining: bo
   return null;
 }
 
-function Home({
-  here,
-  onDone,
-  origin,
-  onPlace,
-  board,
-  station,
-  hasPlan,
-  wrapUp,
-  onSeason,
-  onTrending,
-  onEvent,
-  mystery,
-  setMystery,
-  onAsk,
-  onStation,
-}: {
-  here: ReturnType<typeof currentStop>;
-  onDone: (uid: string) => void;
-  origin: Where;
-  onPlace: (p: Place) => void;
-  board: ReturnType<typeof arrivalsAt>;
-  station?: string;
-  hasPlan: boolean;
-  wrapUp: boolean;
-  onSeason: (id: CollectionId) => void;
-  onTrending: () => void;
-  onEvent: (p: Place) => void;
-  mystery: boolean;
-  setMystery: (b: boolean) => void;
-  onAsk: (label: string, o: { moods?: Mood[]; free?: boolean; mindset?: Mindset; rebuild?: boolean }) => void;
-  onStation: (id: string) => void;
-}) {
-  const herePlace = here ? placeById.get(here.placeId) : null;
-  return (
-    <div className="space-y-4 pb-2">
-      {wrapUp && (
-        <button type="button" onClick={() => setTrip({ recapOpen: true })} className="rise flex w-full items-center justify-between rounded-3xl bg-white px-4 py-3.5 text-left text-black">
-          <span>
-            <span className="block text-[11px] font-bold tracking-[0.14em] text-black/50 uppercase">That&apos;s a wrap</span>
-            <span className="block text-[17px] font-bold">📸 Want your NYC Day?</span>
-          </span>
-          <span className="text-xl">→</span>
-        </button>
-      )}
-      <SeasonCard dark onOpen={onSeason} />
-      <TrendingCard dark onOpen={onTrending} />
-      {here && herePlace && (
-        <div className="flex items-center gap-3 rounded-3xl bg-night-2 p-3 ring-1 ring-night-line">
-          <PlaceArt id={herePlace.id} name={herePlace.name} className="h-12 w-14 shrink-0 rounded-xl" />
-          <div className="min-w-0 flex-1">
-            <div className="text-[11px] font-bold tracking-[0.14em] text-white/50 uppercase">You&apos;re at</div>
-            <div className="truncate font-semibold">{herePlace.name}</div>
-          </div>
-          <button type="button" onClick={() => onDone(here.uid)} className="shrink-0 rounded-full bg-white px-3.5 py-2 text-sm font-bold text-black">
-            ✓ Done
-          </button>
-        </div>
-      )}
-      <button
-        type="button"
-        onClick={() => onAsk("Take me somewhere", { mindset: "surprise" })}
-        className="pulse-go w-full rounded-3xl bg-go px-5 py-4 text-left"
-      >
-        <div className="text-[11px] font-bold tracking-[0.14em] text-white/80 uppercase">Surprise me</div>
-        <div className="text-[22px] leading-tight font-bold">TAKE ME SOMEWHERE →</div>
-      </button>
-      <label className="flex items-center justify-between rounded-2xl bg-night-2 px-3.5 py-2.5 text-sm ring-1 ring-night-line">
-        <span>
-          🕵️ <b>Mystery mode</b> <span className="text-white/60">— don&apos;t reveal where</span>
-        </span>
-        <input type="checkbox" checked={mystery} onChange={(e) => setMystery(e.target.checked)} className="h-5 w-5 accent-[#00a65a]" />
-      </label>
-
-      <div>
-        <div className="mb-2 text-[11px] font-bold tracking-[0.14em] text-white/50 uppercase">What do you feel like?</div>
-        <div className="flex flex-wrap gap-2">
-          {LIVE_MOODS.map((m) => (
-            <Chip key={m.id} dark onClick={() => onAsk(m.label, { moods: m.moods, free: m.free })}>
-              {m.label}
-            </Chip>
-          ))}
-        </div>
-      </div>
-
-      <HappeningNow origin={origin} onEvent={onEvent} />
-      <SceneSpots origin={origin} onPlace={onPlace} />
-
-      {hasPlan && (
-        <div className="rounded-3xl bg-night-2 p-3.5 ring-1 ring-night-line">
-          <div className="text-[11px] font-bold tracking-[0.14em] text-warn uppercase">Change my mind</div>
-          <p className="mt-0.5 mb-2.5 text-[13px] text-white/60">Rebuilds only the rest of your day. Must-dos stay protected.</p>
-          <div className="flex flex-wrap gap-2">
-            {MIND.map((m) => (
-              <Chip key={m.id} dark onClick={() => onAsk(m.label, { mindset: m.id, rebuild: true })}>
-                {m.label}
-              </Chip>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {station && (
-        <button type="button" onClick={() => onStation(station)} className="block w-full rounded-3xl bg-night-2 p-3.5 text-left ring-1 ring-night-line">
-          <div className="mb-2 flex items-center justify-between">
-            <div className="text-[15px] font-bold">{stationName(station)}</div>
-            <div className="text-[11px] font-bold tracking-[0.14em] text-white/50 uppercase">Nearest · live</div>
-          </div>
-          <Board rows={board.slice(0, 5)} />
-        </button>
-      )}
-    </div>
-  );
-}
-
 function Board({ rows }: { rows: ReturnType<typeof arrivalsAt> }) {
   if (!rows.length) return <div className="text-sm text-white/50">No live arrivals right now.</div>;
   return (
@@ -740,23 +591,24 @@ function Results({
   }
   const p = sug.place;
   return (
-    <div className="rise space-y-4 pb-3" key={p.id}>
+    <div className="rise space-y-4" key={p.id}>
       <BackRow onBack={onBack} label={sheet.label} extra={sheet.list.length > 1 ? `${sheet.idx + 1}/${sheet.list.length}` : undefined} />
       <div>
-        <div className="text-[11px] font-bold tracking-[0.14em] text-go uppercase">Let&apos;s go</div>
         {mystery ? (
-          <h2 className="text-[26px] leading-tight font-bold">Somewhere {sug.trip.min} min away. 🕵️</h2>
+          <>
+            <div className="text-[11px] font-bold tracking-[0.14em] text-go uppercase">Let&apos;s go</div>
+            <h2 className="text-[26px] leading-tight font-bold">Somewhere {sug.trip.min} min away. 🕵️</h2>
+          </>
         ) : (
           <>
-            <PlaceArt id={p.id} name={p.name} art={p.art} className="mb-3 block aspect-[16/8] w-full rounded-3xl" />
-            <h2 className="text-[26px] leading-tight font-bold">
+            <PlaceArt id={p.id} name={p.name} art={p.art} className="mb-3 block aspect-[16/7] w-full rounded-3xl" />
+            <h2 className="text-[24px] leading-tight font-bold">
               {p.name}
               {isNew(p) && <NewBadge />}
               {isTrending(p) && <HotBadge />}
             </h2>
             <div className="text-sm text-white/60">
-              {p.hood} · {priceLabel(p.price)} · ~{fmtDur(sug.leave - sug.arrive)} there
-              <span className="block text-white/45">🕐 Today {hoursLabel(p, nycNow().dow)}</span>
+              {p.hood} · {priceLabel(p.price)} · ~{fmtDur(sug.leave - sug.arrive)} there · 🕐 {hoursLabel(p, nycNow().dow)}
             </div>
             <p className="mt-2 text-[15px] leading-snug">{pitch ?? p.blurb}</p>
             {p.url && (
@@ -764,37 +616,35 @@ function Results({
                 Details &amp; tickets ↗
               </a>
             )}
-            {p.screen && (
-              <div className="mt-3">
-                <ScreenCredits screen={p.screen} dark />
-              </div>
-            )}
           </>
         )}
       </div>
+      {/* how to get there comes right after what it is */}
       <div className="rounded-3xl bg-night-2 p-3.5 ring-1 ring-night-line">
         <Steps sug={sug} trains={trains} nowSec={nowSec} mystery={mystery} />
       </div>
-      {!mystery && <NearbyCam lat={p.lat} lon={p.lon} dark />}
       {commitment && sug.backBy != null && (
         <div className="rounded-2xl bg-go/15 px-3.5 py-2.5 text-[14px] leading-snug ring-1 ring-go/40">
           🔒 Leave by <b>{fmtMin(sug.backBy)}</b> and you&apos;ll still make {commitment.place.name} at <b>{fmtMin(commitment.stop.start)}</b> ✓
           <span className="text-white/60"> ({travel(p, commitment.place).min} min trip)</span>
         </div>
       )}
+      {!mystery && p.screen && <ScreenCredits screen={p.screen} dark />}
       {!mystery && (
         <p className="text-[13px] leading-snug text-white/60">
           <b className="text-white/85">Local tip:</b> {p.tip}
         </p>
       )}
-      <div className="flex gap-2">
+      {!mystery && <NearbyCam lat={p.lat} lon={p.lon} dark />}
+      {/* GO stays pinned to the bottom of the sheet — never below the fold */}
+      <div className="sticky bottom-0 -mx-4 flex gap-2 bg-gradient-to-t from-night via-night to-transparent px-4 pt-4 pb-1">
         {sheet.list.length > 1 && (
           <button type="button" onClick={onNext} className="flex-1 rounded-full bg-night-2 py-3.5 text-[15px] font-bold ring-1 ring-night-line">
             Another
           </button>
         )}
         <button type="button" onClick={() => onGo(sug)} className="flex-[2] rounded-full bg-go py-3.5 text-[15px] font-bold">
-          GO →
+          GO → {mystery ? "" : `${sug.trip.min} min`}
         </button>
       </div>
     </div>
@@ -805,11 +655,13 @@ function Going({ sug, mystery, trains, nowSec, onDone }: { sug: Suggestion; myst
   const [reveal, setReveal] = useState(!mystery);
   return (
     <div className="rise space-y-4 pb-3">
-      <div>
-        <div className="text-[11px] font-bold tracking-[0.14em] text-go uppercase">You&apos;re going · added to your plan</div>
-        {reveal && <PlaceArt id={sug.place.id} name={sug.place.name} className="rise my-3 block aspect-[16/8] w-full rounded-3xl" />}
-        <h2 className="text-[26px] leading-tight font-bold">{reveal ? sug.place.name : "Destination: classified 🕵️"}</h2>
-        <div className="text-sm text-white/60">Arrive around {fmtMin(sug.arrive)}</div>
+      {/* where you're headed, compact — the map above shows the route */}
+      <div className="flex items-center gap-3">
+        {reveal && <PlaceArt id={sug.place.id} name={sug.place.name} art={sug.place.art} className="h-14 w-16 shrink-0 rounded-xl" />}
+        <div className="min-w-0 flex-1">
+          <div className="text-[11px] font-bold tracking-[0.14em] text-go uppercase">On your way · arrive ~{fmtMin(sug.arrive)}</div>
+          <h2 className="truncate text-[22px] leading-tight font-bold">{reveal ? sug.place.name : "Destination: classified 🕵️"}</h2>
+        </div>
       </div>
       <div className="rounded-3xl bg-night-2 p-3.5 ring-1 ring-night-line">
         <Steps sug={sug} trains={trains} nowSec={nowSec} mystery={!reveal} />
@@ -820,12 +672,12 @@ function Going({ sug, mystery, trains, nowSec, onDone }: { sug: Suggestion; myst
           <b className="text-white/85">When you get there:</b> {sug.place.tip}
         </p>
       ) : null}
-      {reveal && <NearbyCam lat={sug.place.lat} lon={sug.place.lon} dark />}
       {!reveal && (
         <button type="button" onClick={() => setReveal(true)} className="w-full rounded-full bg-night-2 py-3 text-sm font-semibold ring-1 ring-night-line">
           I&apos;m here — reveal it
         </button>
       )}
+      {reveal && <NearbyCam lat={sug.place.lat} lon={sug.place.lon} dark />}
       <button type="button" onClick={onDone} className="w-full rounded-full bg-white py-3.5 text-[15px] font-bold text-black">
         Done
       </button>
@@ -1084,85 +936,6 @@ function CamSheet({ cam, onBack, onPlace }: { cam?: import("@/lib/cams").Cam; on
 }
 
 /** Film & TV locations, closest first — tap one to get there. */
-/** Festivals, shows, park events: on now or starting soon, within ~30 min on foot. */
-function HappeningNow({ origin, onEvent }: { origin: Where; onEvent: (p: Place) => void }) {
-  const now = nycNow();
-  const events = useEvents(now.date);
-  const [all, setAll] = useState(false);
-  const tick = Math.floor(now.min / 5); // re-check every 5 minutes
-  const near = useMemo(() => eventsNear(events, origin, now.date, tick * 5), [events, origin, now.date, tick]);
-  if (!near.length) return null;
-  const list = all ? near : near.slice(0, 4);
-  return (
-    <div>
-      <div className="mb-2 flex items-baseline justify-between">
-        <div className="text-[11px] font-bold tracking-[0.14em] text-white/50 uppercase">⚡ Happening now · near you</div>
-        <div className="text-[11px] text-white/40">{near.length} on</div>
-      </div>
-      <div className="space-y-2">
-        {list.map(({ e, m, status }) => (
-          <button key={e.id} type="button" onClick={() => onEvent(eventPlace(e))} className="flex w-full items-center gap-3 rounded-2xl bg-night-2 p-2.5 text-left ring-1 ring-night-line">
-            <PlaceArt id={e.id} name={e.title} art={eventArt(e)} className="h-14 w-16 shrink-0 rounded-xl" />
-            <div className="min-w-0 flex-1">
-              <div className={`text-[11px] font-bold tracking-[0.1em] uppercase ${status === "now" ? "text-go" : "text-[#ffb46b]"}`}>
-                {e.times && e.times.length > 1
-                  ? status === "now"
-                    ? `On now · last entry ${fmtMin(e.times[e.times.length - 1])}`
-                    : `Opens ${fmtMin(e.times[0])}`
-                  : status === "now"
-                    ? e.start == null
-                      ? "On today"
-                      : `On now${e.end ? ` · until ${fmtMin(e.end)}` : ""}`
-                    : `Starts ${fmtMin(e.start!)}`}
-                {e.halloween ? " · 🎃" : ""}
-              </div>
-              <div className="truncate text-[14px] font-semibold">{e.title}</div>
-              <div className="truncate text-[12px] text-white/50">
-                {e.venue} · {Math.max(1, Math.round((m * 1.3) / 80))} min walk{e.free ? " · Free" : e.priceFrom ? ` · from $${Math.round(e.priceFrom)}` : ""}
-              </div>
-            </div>
-          </button>
-        ))}
-      </div>
-      {near.length > 4 && (
-        <button type="button" onClick={() => setAll(!all)} className="mt-2 w-full rounded-full py-2 text-[13px] font-semibold text-white/70 ring-1 ring-night-line">
-          {all ? "Show less" : `Show all ${near.length}`}
-        </button>
-      )}
-    </div>
-  );
-}
-
-function SceneSpots({ origin, onPlace }: { origin: Where; onPlace: (p: Place) => void }) {
-  const spots = useMemo(
-    () =>
-      PLACES.filter((p) => p.screen && !isTemporarilyClosed(p))
-        .map((p) => ({ p, min: travel(origin, p).min }))
-        .sort((a, b) => a.min - b.min),
-    [origin],
-  );
-  return (
-    <div>
-      <div className="mb-2 flex items-baseline justify-between">
-        <div className="text-[11px] font-bold tracking-[0.14em] text-white/50 uppercase">🎬 Scene spots · as seen in</div>
-        <div className="text-[11px] text-white/40">closest first</div>
-      </div>
-      <div className="no-scrollbar -mx-4 flex gap-2.5 overflow-x-auto px-4 pb-1">
-        {spots.map(({ p, min }) => (
-          <button key={p.id} type="button" onClick={() => onPlace(p)} className="w-40 shrink-0 overflow-hidden rounded-2xl bg-night-2 text-left ring-1 ring-night-line">
-            <PlaceArt id={p.id} name={p.name} className="block h-24 w-full" />
-            <div className="p-2.5">
-              <div className="truncate text-[13px] font-bold text-[#ffd9a8]">{p.screen![0].title}</div>
-              <div className="truncate text-[12px] text-white/80">{p.name}</div>
-              <div className="mt-0.5 text-[11px] text-white/45">{min} min away</div>
-            </div>
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 /** Done already? Offer a short hop that still gets you to your next plan on time. */
 function OneMoreSheet({ nowMin, dow, raining, onBack, onPick }: { nowMin: number; dow: number; raining: boolean; onBack: () => void; onPick: (list: Suggestion[], idx: number) => void }) {
   const trip = useTrip();
