@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
-import { MOODS, type Mood, type Place } from "@/data/places";
+import { MOODS, PLACES, type Mood, type Place } from "@/data/places";
+import { MOOD_OF, SUBTYPES } from "@/data/tags";
 import { STYLE_VIBE, dayStyle, type DayStyle, type Prefs, type Where } from "@/lib/engine";
 import { addDays, fmtDate, fmtMin, nycNow } from "@/lib/time";
 import { Chip, Label, Segmented } from "@/components/ui";
@@ -15,6 +16,25 @@ import { NycCalendar } from "@/components/NycCalendar";
 export type SetupValue = { prefs: Prefs; origin: Where; date: string; start: number; end: number; mustSee?: string[]; events?: Place[] };
 
 const INTERESTS: Mood[] = ["food", "art", "shopping", "outdoors", "architecture", "hidden", "film", "kids", "night", "coffee", "photo", "iconic", "weird"];
+/** Kinds worth offering: only those with at least 3 places, so a pick never comes up empty. */
+const KINDS = Object.fromEntries(
+  Object.entries(SUBTYPES).map(([mood, list]) => [mood, list!.filter((k) => PLACES.filter((p) => !p.collection && p.tags?.includes(k.id)).length >= 3)]),
+) as Partial<Record<Mood, { id: string; label: string }[]>>;
+
+/** A smaller, quieter chip for the second level. */
+function SubChip({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      onClick={onClick}
+      className={`shrink-0 rounded-full px-3 py-1.5 text-[13px] font-semibold whitespace-nowrap transition-colors ${active ? "bg-[#ff6319] text-white" : "bg-white text-ink ring-1 ring-line"}`}
+    >
+      {children}
+    </button>
+  );
+}
+
 const HOURS = Array.from({ length: 36 }, (_, i) => 7 * 60 + i * 30); // 7:00 → 0:30
 
 /** Trip context: asked once, editable any time. */
@@ -33,8 +53,12 @@ export function TripSetup({
   const [v, setV] = useState<SetupValue>({ ...initial, date: initial.date && initial.date >= today ? initial.date : today });
   const set = (p: Partial<SetupValue>) => setV((x) => ({ ...x, ...p }));
   const setPrefs = (p: Partial<Prefs>) => setV((x) => ({ ...x, prefs: { ...x.prefs, ...p } }));
+  // turning an interest off drops its kinds too (no "Chinese" left over without Food)
   const toggleMood = (m: Mood) =>
-    setPrefs({ moods: v.prefs.moods.includes(m) ? v.prefs.moods.filter((x) => x !== m) : [...v.prefs.moods, m] });
+    v.prefs.moods.includes(m)
+      ? setPrefs({ moods: v.prefs.moods.filter((x) => x !== m), tags: (v.prefs.tags ?? []).filter((t) => MOOD_OF[t] !== m) })
+      : setPrefs({ moods: [...v.prefs.moods, m] });
+  const toggleTag = (t: string) => setPrefs({ tags: v.prefs.tags?.includes(t) ? v.prefs.tags.filter((x) => x !== t) : [...(v.prefs.tags ?? []), t] });
 
   const week = [0, 1, 2, 3, 4, 5, 6].map((n) => addDays(today, n));
   // a day picked from the calendar can be weeks away: show it as its own chip
@@ -176,6 +200,28 @@ export function TripSetup({
             );
           })}
         </div>
+        {/* second level: what kind of food / shop / art / park / night out — tap an interest to see its kinds */}
+        {INTERESTS.filter((id) => v.prefs.moods.includes(id) && KINDS[id]?.length).map((id) => {
+          const m = MOODS.find((x) => x.id === id)!;
+          const mine = (v.prefs.tags ?? []).filter((t) => MOOD_OF[t] === id);
+          return (
+            <div key={id} className="mt-3">
+              <div className="mb-1.5 text-[12px] font-semibold text-muted">
+                {m.emoji} What kind of {m.label.toLowerCase()}?
+              </div>
+              <div className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4">
+                <SubChip active={!mine.length} onClick={() => setPrefs({ tags: (v.prefs.tags ?? []).filter((t) => MOOD_OF[t] !== id) })}>
+                  Any
+                </SubChip>
+                {KINDS[id]!.map((k) => (
+                  <SubChip key={k.id} active={mine.includes(k.id)} onClick={() => toggleTag(k.id)}>
+                    {k.label}
+                  </SubChip>
+                ))}
+              </div>
+            </div>
+          );
+        })}
       </section>
 
       <section className="grid gap-5 sm:grid-cols-2">

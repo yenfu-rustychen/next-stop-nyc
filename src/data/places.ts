@@ -2,6 +2,9 @@ import verified from "@/data/verified-hours.json";
 import { RESEARCHED } from "@/data/places-researched";
 import { SEASONAL } from "@/data/seasonal";
 import { TRENDING } from "@/data/trending";
+import { PLACE_TAGS } from "@/data/tags";
+import moreA from "@/data/places-more-a.json";
+import moreB from "@/data/places-more-b.json";
 
 // Curated NYC places — the personality layer. Hours are approximate local-time
 // windows (24h, close may exceed 24 for after-midnight); always worth a quick check.
@@ -46,6 +49,8 @@ export type Place = {
   on?: { from: string; to: string; days?: number[]; dates?: string[] };
   /** seasonal collection it belongs to (Halloween, holidays, …) */
   collection?: CollectionId;
+  /** what kind of food, shop, art, park or night out (src/data/tags.ts) — the second level of "Into" */
+  tags?: string[];
   /** the celebration it's part of, in the NYC calendar (src/data/moments.json) */
   moment?: string;
   /** "event" happens at a set time (parade, lighting); "spot" is somewhere to wander while it's on */
@@ -439,7 +444,16 @@ const SINCE: Record<string, string> = {
 };
 
 /** Curated places with verified hours/coordinates applied (see verified-hours.json); permanently closed ones dropped. */
-export const PLACES: Place[] = [...RAW, ...RESEARCHED, ...TRENDING, ...SEASONAL].map((p) => (SINCE[p.id] ? { ...p, since: SINCE[p.id] } : p)).flatMap((p) => {
+/** Researched for the "Into" sub-types (vintage, records, cocktail bars, tacos…), Oct 2026. */
+type MoreRaw = Place & { source?: string };
+const MORE: Place[] = [...(moreA as unknown as MoreRaw[]), ...(moreB as unknown as MoreRaw[])].map(({ source, ...p }) =>
+  source ? { ...p, checked: { on: "2026-10-18", confidence: "medium" as const, source } } : p,
+);
+
+export const PLACES: Place[] = [...RAW, ...RESEARCHED, ...TRENDING, ...MORE, ...SEASONAL]
+  .map((p) => (SINCE[p.id] ? { ...p, since: SINCE[p.id] } : p))
+  .map((p) => (PLACE_TAGS[p.id] ? { ...p, tags: [...new Set([...(p.tags ?? []), ...PLACE_TAGS[p.id]])] } : p))
+  .flatMap((p) => {
   const v = (verified as unknown as Record<string, Verified>)[p.id];
   if (!v) return [p];
   if (v.gone) return [];

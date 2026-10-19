@@ -108,7 +108,7 @@ export function LiveView() {
       mindset: opts.mindset,
     });
     setSheet({ kind: "results", list, idx: 0, rebuild: !!opts.rebuild, label });
-    setSnap("half");
+    setSnap("full"); // a pick is the answer: show all of it, not half
   };
 
   const ride = trip.ride;
@@ -179,7 +179,7 @@ export function LiveView() {
     const t = travel(origin, place);
     const arrive = now.min + t.min;
     setSheet({ kind: "results", list: [{ place, trip: t, arrive, leave: arrive + place.mins }], idx: 0, rebuild: false, label });
-    setSnap("half");
+    setSnap("full");
   };
   /** Head to a stop that's already in the plan: straight to directions, no "add to plan" step. */
   const goTo = (place: Place) => {
@@ -357,7 +357,10 @@ export function LiveView() {
                 dow={now.dow}
                 raining={raining}
                 onBack={() => setSheet({ kind: "home" })}
-                onPick={(list, idx) => setSheet({ kind: "results", list, idx, rebuild: false, label: "One more stop" })}
+                onPick={(list, idx) => {
+                  setSheet({ kind: "results", list, idx, rebuild: false, label: "One more stop" });
+                  setSnap("full");
+                }}
               />
             )}
             {!ride && sheet.kind === "cam" && (
@@ -368,6 +371,7 @@ export function LiveView() {
                   const t = travel(origin, place);
                   const arrive = now.min + t.min;
                   setSheet({ kind: "results", list: [{ place, trip: t, arrive, leave: arrive + place.mins }], idx: 0, rebuild: false, label: "Take me there" });
+                  setSnap("full");
                 }}
               />
             )}
@@ -441,6 +445,7 @@ export function LiveView() {
                   const t = travel(origin, place);
                   const arrive = now.min + t.min;
                   setSheet({ kind: "results", list: [{ place, trip: t, arrive, leave: arrive + place.mins }], idx: 0, rebuild: false, label: "Take me there" });
+                  setSnap("full");
                 }}
               />
             )}

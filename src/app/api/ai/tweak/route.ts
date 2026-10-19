@@ -1,9 +1,10 @@
 import { askJSON, overLimit } from "@/lib/claude";
 import { MOODS } from "@/data/places";
+import { MOOD_OF } from "@/data/tags";
 
 type Body = {
   text: string;
-  prefs: { moods: string[]; budget: number; walk: string; who: string; vibe: number };
+  prefs: { moods: string[]; budget: number; walk: string; who: string; vibe: number; tags?: string[] };
   stops: { id: string; name: string; locked: boolean }[];
 };
 export type Tweak = {
@@ -13,6 +14,7 @@ export type Tweak = {
   vibe: number;
   who: "solo" | "couple" | "friends" | "family";
   removeIds: string[];
+  tags: string[];
   reply: string;
 };
 
@@ -25,9 +27,14 @@ const schema = {
     vibe: { type: "number", description: "0 = tourist classics, 1 = local discoveries" },
     who: { type: "string", enum: ["solo", "couple", "friends", "family"] },
     removeIds: { type: "array", items: { type: "string" }, description: "ids of unlocked stops the user wants gone" },
+    tags: {
+      type: "array",
+      items: { type: "string", enum: Object.keys(MOOD_OF) },
+      description: "kinds within an interest (e.g. tacos → mexican, thrift → vintage, jazz → live-music); include the parent interest in moods",
+    },
     reply: { type: "string", description: "one short sentence confirming what changed" },
   },
-  required: ["moods", "budget", "walk", "vibe", "who", "removeIds", "reply"],
+  required: ["moods", "budget", "walk", "vibe", "who", "removeIds", "tags", "reply"],
   additionalProperties: false,
 };
 
@@ -38,7 +45,7 @@ export async function POST(request: Request) {
   const prompt = `Translate the user's request into updated trip preferences.
 Current prefs: ${JSON.stringify(body.prefs)}
 Current stops: ${JSON.stringify(body.stops)}
-Rules: never remove locked stops. "cheaper" lowers budget; "less walking" → walk less; "more local" → raise vibe toward 1; "classics" → lower vibe; kids → who family + kids mood; "skip X" → removeIds.
+Rules: never remove locked stops. "cheaper" lowers budget; "less walking" → walk less; "more local" → raise vibe toward 1; "classics" → lower vibe; kids → who family + kids mood; "skip X" → removeIds; a specific kind ("tacos", "vintage shops", "a jazz bar") → add it to tags and its interest to moods; keep existing tags unless the user changes them.
 User says: "${body.text}"`;
   try {
     return Response.json(await askJSON<Tweak>(prompt, schema, 800));

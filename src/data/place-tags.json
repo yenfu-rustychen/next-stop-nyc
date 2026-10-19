@@ -1,0 +1,788 @@
+{
+ "african-burial-ground": [
+  "small-museum"
+ ],
+ "alice-austen": [
+  "small-museum",
+  "waterfront"
+ ],
+ "amnh": [
+  "museum"
+ ],
+ "apollo": [
+  "live-music"
+ ],
+ "armstrong-house": [
+  "small-museum"
+ ],
+ "arte-museum": [
+  "small-museum"
+ ],
+ "arthur": [
+  "italian"
+ ],
+ "astoria-park": [
+  "park",
+  "waterfront"
+ ],
+ "atlantic-antic": [
+  "middle-eastern",
+  "food-hall",
+  "market"
+ ],
+ "baekjeong-black": [
+  "korean",
+  "cocktail"
+ ],
+ "bar-etienne": [
+  "cocktail"
+ ],
+ "bark-barbecue-bushwick": [
+  "mexican"
+ ],
+ "bay-ridge-fifth-avenue-eid": [
+  "middle-eastern",
+  "sweets"
+ ],
+ "bbg": [
+  "garden"
+ ],
+ "bbg-cherry-esplanade": [
+  "garden"
+ ],
+ "bbg-fall-harvest-festival": [
+  "garden"
+ ],
+ "bbg-hanami-nights": [
+  "garden"
+ ],
+ "bbg-magnolias-early-cherries": [
+  "garden"
+ ],
+ "bemelmans": [
+  "cocktail",
+  "live-music"
+ ],
+ "bergdorf-goodman-windows": [
+  "design"
+ ],
+ "bethesda": [
+  "park"
+ ],
+ "bk-bridge": [
+  "view"
+ ],
+ "bk-childrens-museum": [
+  "small-museum"
+ ],
+ "bk-promenade": [
+  "view",
+  "waterfront"
+ ],
+ "bric-celebrate-brooklyn": [
+  "live-music",
+  "park"
+ ],
+ "brighton-beach-summer": [
+  "beach",
+  "waterfront"
+ ],
+ "bronx-childrens-museum": [
+  "small-museum"
+ ],
+ "bronx-museum": [
+  "small-museum"
+ ],
+ "brooklyn-book-festival": [
+  "books"
+ ],
+ "brooklyn-botanic-garden-fall": [
+  "garden"
+ ],
+ "brooklyn-museum": [
+  "museum"
+ ],
+ "bryant": [
+  "park"
+ ],
+ "bryant-park-holiday-shops": [
+  "market"
+ ],
+ "bryant-park-movie-nights": [
+  "park"
+ ],
+ "bryant-park-movie-nights-june": [
+  "park"
+ ],
+ "bushwick": [
+  "street-art"
+ ],
+ "bushwick-inlet-park-motiva": [
+  "park",
+  "beach",
+  "waterfront"
+ ],
+ "carnegie-deli-2026": [
+  "deli"
+ ],
+ "central-park-bow-bridge": [
+  "park"
+ ],
+ "central-park-cherry-hill": [
+  "park"
+ ],
+ "central-park-magnolias-met": [
+  "park"
+ ],
+ "central-park-north-woods": [
+  "park"
+ ],
+ "central-park-reservoir-kwanzans": [
+  "park"
+ ],
+ "central-park-summerstage": [
+  "live-music",
+  "park"
+ ],
+ "chelsea-galleries": [
+  "gallery"
+ ],
+ "chelsea-market": [
+  "food-hall"
+ ],
+ "chelsea-market-halloween": [
+  "food-hall"
+ ],
+ "christmas-historic-richmond-town": [
+  "small-museum"
+ ],
+ "ciaf": [
+  "sweets"
+ ],
+ "cinco-de-mayo-corona": [
+  "mexican"
+ ],
+ "city-lore-sense-and-the-city": [
+  "gallery"
+ ],
+ "city-reliquary": [
+  "small-museum"
+ ],
+ "cloisters": [
+  "museum",
+  "garden"
+ ],
+ "columbus-circle-holiday-market": [
+  "market"
+ ],
+ "columbus-park": [
+  "park"
+ ],
+ "comedy-cellar": [
+  "comedy"
+ ],
+ "coney": [
+  "beach",
+  "waterfront"
+ ],
+ "coney-island-beach": [
+  "beach",
+  "waterfront"
+ ],
+ "conference-house": [
+  "park",
+  "waterfront"
+ ],
+ "conservatory-garden": [
+  "garden",
+  "park"
+ ],
+ "conservatory-garden-fall": [
+  "garden"
+ ],
+ "davis-center-gottesman-rink": [
+  "park"
+ ],
+ "dekalb-market": [
+  "food-hall",
+  "deli"
+ ],
+ "di-fara": [
+  "pizza"
+ ],
+ "domino": [
+  "park",
+  "waterfront"
+ ],
+ "dumbo": [
+  "view"
+ ],
+ "earth-room": [
+  "gallery"
+ ],
+ "economy-candy": [
+  "sweets"
+ ],
+ "eid-festival-steinway-street": [
+  "middle-eastern",
+  "food-hall"
+ ],
+ "el-camaron-peludo": [
+  "mexican"
+ ],
+ "el-museo-del-barrio-hispanic-heritage": [
+  "small-museum"
+ ],
+ "elevated-acre": [
+  "park",
+  "view"
+ ],
+ "empire-state": [
+  "view"
+ ],
+ "essex-market": [
+  "food-hall"
+ ],
+ "feast-of-san-gennaro": [
+  "italian",
+  "food-hall"
+ ],
+ "ferry": [
+  "waterfront",
+  "view"
+ ],
+ "fleet-week-parade-of-ships-2027": [
+  "waterfront"
+ ],
+ "fleet-week-ship-tours-2027": [
+  "waterfront"
+ ],
+ "flushing": [
+  "chinese",
+  "food-hall"
+ ],
+ "fort-greene": [
+  "park"
+ ],
+ "fort-tryon-park-cloisters": [
+  "park",
+  "museum",
+  "view"
+ ],
+ "four-freedoms": [
+  "park",
+  "waterfront",
+  "view"
+ ],
+ "frick": [
+  "museum"
+ ],
+ "ganesh-temple-flushing-diwali": [
+  "indian"
+ ],
+ "gantry": [
+  "park",
+  "waterfront",
+  "view"
+ ],
+ "gottscheer-hall": [
+  "dive"
+ ],
+ "governors-island-summer": [
+  "park",
+  "waterfront",
+  "view"
+ ],
+ "grand-central-holiday-fair": [
+  "market"
+ ],
+ "green-wood-cemetery-fall": [
+  "park",
+  "view"
+ ],
+ "greenmarket": [
+  "market"
+ ],
+ "greenwood": [
+  "park",
+  "view"
+ ],
+ "guggenheim": [
+  "museum"
+ ],
+ "highline": [
+  "park",
+  "garden"
+ ],
+ "housing-works": [
+  "books"
+ ],
+ "hungarian": [
+  "sweets"
+ ],
+ "hunters-point-south": [
+  "park",
+  "waterfront",
+  "view"
+ ],
+ "india-day-parade": [
+  "indian"
+ ],
+ "industry-city": [
+  "food-hall",
+  "boutique"
+ ],
+ "intrepid": [
+  "museum"
+ ],
+ "inwood-hill-park-fall": [
+  "park"
+ ],
+ "irish-hunger-memorial": [
+  "park",
+  "waterfront"
+ ],
+ "jackson-heights": [
+  "indian",
+  "mexican",
+  "food-hall"
+ ],
+ "jackson-heights-74th-street-diwali": [
+  "indian",
+  "sweets"
+ ],
+ "jackson-heights-eid-74th-street": [
+  "indian",
+  "sweets"
+ ],
+ "jamaica-bay": [
+  "park",
+  "waterfront"
+ ],
+ "janes": [
+  "waterfront"
+ ],
+ "japan-parade-street-fair-2027": [
+  "japanese",
+  "food-hall"
+ ],
+ "joes": [
+  "pizza"
+ ],
+ "julianas": [
+  "pizza"
+ ],
+ "juneteenth-weeksville-food-festival": [
+  "food-hall"
+ ],
+ "juniors": [
+  "sweets"
+ ],
+ "katz": [
+  "deli"
+ ],
+ "kossars": [
+  "deli"
+ ],
+ "ktown": [
+  "korean"
+ ],
+ "kyclades": [
+  "middle-eastern"
+ ],
+ "latimer-house": [
+  "small-museum"
+ ],
+ "lefrak-center-lakeside": [
+  "park"
+ ],
+ "lemon-ice-king": [
+  "sweets"
+ ],
+ "liberty-avenue-diwali": [
+  "caribbean",
+  "sweets"
+ ],
+ "lighthouse-museum": [
+  "small-museum"
+ ],
+ "lincoln-center": [
+  "live-music"
+ ],
+ "lincoln-center-summer-for-the-city": [
+  "live-music"
+ ],
+ "little-island": [
+  "park",
+  "waterfront"
+ ],
+ "little-red-lighthouse": [
+  "park",
+  "waterfront"
+ ],
+ "lloyds-carrot-cake": [
+  "sweets"
+ ],
+ "lucali": [
+  "pizza"
+ ],
+ "macys-fireworks-brooklyn-bridge-park": [
+  "waterfront",
+  "view",
+  "park"
+ ],
+ "macys-fireworks-fdr": [
+  "waterfront",
+  "view"
+ ],
+ "macys-flower-show-2027": [
+  "design"
+ ],
+ "macys-herald-square-windows": [
+  "design"
+ ],
+ "madsq": [
+  "park"
+ ],
+ "manhattanhenge-42nd-street": [
+  "view"
+ ],
+ "manhattanhenge-may-2027": [
+  "view"
+ ],
+ "masani-pizza": [
+  "pizza"
+ ],
+ "mcsorleys": [
+  "dive"
+ ],
+ "mcsorleys-st-patricks": [
+  "dive"
+ ],
+ "merchants-house": [
+  "small-museum"
+ ],
+ "merchants-house-ghost-tours": [
+  "small-museum"
+ ],
+ "met": [
+  "museum"
+ ],
+ "million-goods-fort-greene": [
+  "boutique"
+ ],
+ "mmuseumm": [
+  "small-museum"
+ ],
+ "moma": [
+  "museum"
+ ],
+ "momath-escher": [
+  "small-museum"
+ ],
+ "momi": [
+  "small-museum"
+ ],
+ "morgan": [
+  "small-museum"
+ ],
+ "morris-jumel": [
+  "small-museum"
+ ],
+ "museum-mile-festival": [
+  "museum"
+ ],
+ "nan-xiang": [
+  "chinese"
+ ],
+ "neirs": [
+  "dive"
+ ],
+ "neue-galerie": [
+  "small-museum"
+ ],
+ "new-asha": [
+  "indian"
+ ],
+ "new-museum": [
+  "museum"
+ ],
+ "ninth-avenue-food-festival-2027": [
+  "food-hall"
+ ],
+ "noguchi": [
+  "small-museum",
+  "garden"
+ ],
+ "nomwah": [
+  "chinese"
+ ],
+ "ny-historical": [
+  "museum"
+ ],
+ "nybg": [
+  "garden"
+ ],
+ "nybg-azaleas-cherries": [
+  "garden"
+ ],
+ "nybg-dia-de-los-muertos": [
+  "garden"
+ ],
+ "nybg-fall-forest": [
+  "garden"
+ ],
+ "nybg-holiday-train-show": [
+  "garden"
+ ],
+ "nybg-orchid-show": [
+  "garden"
+ ],
+ "nyc-pridefest": [
+  "market"
+ ],
+ "nysci": [
+  "small-museum"
+ ],
+ "panorama": [
+  "small-museum"
+ ],
+ "peter-pan": [
+  "sweets"
+ ],
+ "philippine-independence-day-parade": [
+  "food-hall"
+ ],
+ "pier-57": [
+  "food-hall",
+  "waterfront",
+  "view"
+ ],
+ "pier1": [
+  "park",
+  "waterfront",
+  "view"
+ ],
+ "pilgrim-hill-sledding": [
+  "park"
+ ],
+ "poe-cottage": [
+  "small-museum"
+ ],
+ "postcards": [
+  "waterfront",
+  "view"
+ ],
+ "prospect": [
+  "park"
+ ],
+ "prospect-park-fall": [
+  "park"
+ ],
+ "ps1": [
+  "museum"
+ ],
+ "pumpkin-point-governors-island": [
+  "park"
+ ],
+ "qns-botanical": [
+  "garden"
+ ],
+ "queens-botanical-garden-halloween": [
+  "garden"
+ ],
+ "queensboro-bench": [
+  "view",
+  "waterfront"
+ ],
+ "radio-bakery": [
+  "sweets"
+ ],
+ "ridgewood-reservoir": [
+  "park"
+ ],
+ "rink-at-brookfield-place": [
+  "waterfront"
+ ],
+ "riverbank-state-park-rink": [
+  "park",
+  "waterfront"
+ ],
+ "riverside-park-cherry-walk": [
+  "park",
+  "waterfront"
+ ],
+ "robertas": [
+  "pizza"
+ ],
+ "rockaway": [
+  "beach"
+ ],
+ "rockaway-beach": [
+  "beach"
+ ],
+ "rooftop-cinema-club-midtown": [
+  "rooftop"
+ ],
+ "roosevelt-island-cherry-blossoms": [
+  "waterfront",
+  "view"
+ ],
+ "rooseveltt": [
+  "view"
+ ],
+ "russ": [
+  "deli"
+ ],
+ "sahadis": [
+  "middle-eastern"
+ ],
+ "saks-holiday-light-show": [
+  "design"
+ ],
+ "sakura-park": [
+  "park"
+ ],
+ "sams-restaurant-cobble-hill": [
+  "italian",
+  "pizza"
+ ],
+ "schomburg-center": [
+  "small-museum"
+ ],
+ "sculpturecenter": [
+  "gallery"
+ ],
+ "shakespeare-in-the-park": [
+  "park"
+ ],
+ "shaver-hall": [
+  "food-hall"
+ ],
+ "smalls": [
+  "live-music"
+ ],
+ "smorgasburg-prospect-park": [
+  "food-hall",
+  "park"
+ ],
+ "smorgasburg-williamsburg": [
+  "food-hall",
+  "waterfront"
+ ],
+ "smorgasburg-williamsburg-opening": [
+  "food-hall",
+  "waterfront"
+ ],
+ "snug-harbor": [
+  "garden",
+  "park"
+ ],
+ "socrates": [
+  "park",
+  "waterfront"
+ ],
+ "socrates-halloween-harvest-festival": [
+  "park",
+  "waterfront"
+ ],
+ "spumoni-gardens": [
+  "pizza",
+  "sweets"
+ ],
+ "stone-street": [
+  "dive"
+ ],
+ "stonewall-national-monument": [
+  "small-museum"
+ ],
+ "stonewall-vc": [
+  "small-museum"
+ ],
+ "strand": [
+  "books"
+ ],
+ "studio-museum": [
+  "small-museum"
+ ],
+ "studio-museum-harlem": [
+  "small-museum"
+ ],
+ "summit": [
+  "view"
+ ],
+ "sunset-park": [
+  "park",
+  "view"
+ ],
+ "tenement": [
+  "small-museum"
+ ],
+ "tiffany": [
+  "boutique"
+ ],
+ "tompkins": [
+  "park"
+ ],
+ "top-of-the-rock": [
+  "view"
+ ],
+ "transit-museum": [
+  "small-museum"
+ ],
+ "transit-museum-holiday-train-show": [
+  "small-museum"
+ ],
+ "transmitter-park": [
+  "park",
+  "waterfront",
+  "view"
+ ],
+ "union-square-greenmarket-apples": [
+  "market"
+ ],
+ "union-square-holiday-market": [
+  "market"
+ ],
+ "unisphere": [
+  "park"
+ ],
+ "van-cortlandt": [
+  "park"
+ ],
+ "vanguard": [
+  "live-music"
+ ],
+ "vessel": [
+  "view"
+ ],
+ "washsq": [
+  "park"
+ ],
+ "wave-hill": [
+  "garden",
+  "view"
+ ],
+ "wave-hill-fall": [
+  "garden",
+  "view"
+ ],
+ "weeksville": [
+  "small-museum"
+ ],
+ "west-indian-day-parade": [
+  "caribbean"
+ ],
+ "whitney": [
+  "museum"
+ ],
+ "wollman-rink": [
+  "park"
+ ],
+ "woodlawn": [
+  "park"
+ ],
+ "wus-dynasty": [
+  "chinese"
+ ]
+}

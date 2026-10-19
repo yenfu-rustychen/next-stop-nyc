@@ -1,3 +1,4 @@
+import { MOOD_OF } from "@/data/tags";
 import { PLACES, type CollectionId, type Mood, type Place } from "@/data/places";
 import { COLLECTIONS } from "@/data/seasonal";
 import { planTrip, setNetworkConditions, type NetworkConditions, type Trip } from "@/lib/subway";
@@ -9,7 +10,8 @@ export type Walk = "less" | "some" | "lots";
 export type Who = "solo" | "couple" | "friends" | "family";
 
 /** vibe: 0 = tourist classics … 1 = local discoveries (setup shows it as "What kind of day?") */
-export type Prefs = { moods: Mood[]; budget: 0 | 1 | 2 | 3; walk: Walk; who: Who; vibe: number };
+/** tags: sub-types picked under an interest ("chinese" under Food, "vintage" under Shop) — see src/data/tags.ts */
+export type Prefs = { moods: Mood[]; budget: 0 | 1 | 2 | 3; walk: Walk; who: Who; vibe: number; tags?: string[] };
 
 export const DEFAULT_PREFS: Prefs = { moods: ["food", "art", "hidden"], budget: 2, walk: "some", who: "solo", vibe: 0.5 };
 
@@ -160,6 +162,13 @@ function score(p: Place, t: number, travelMin: number, c: Ctx) {
   const { prefs } = c;
   const hits = p.moods.filter((m) => prefs.moods.includes(m)).length;
   let s = prefs.moods.length ? hits * 4 - (hits === 0 ? 3 : 0) : 2;
+  // sub-types: "Food → Chinese" means Chinese food, not just any food — a strong pull toward a match,
+  // a push away from other places of that interest (other food), and nothing for unrelated stops
+  if (prefs.tags?.length) {
+    const wanted = prefs.tags.filter((t) => prefs.moods.includes(MOOD_OF[t]));
+    if (p.tags?.some((t) => wanted.includes(t))) s += 7;
+    else if (wanted.some((t) => p.moods.includes(MOOD_OF[t]))) s -= 5;
+  }
   if (prefs.who === "family") s += p.moods.includes("kids") ? 3 : p.moods.includes("night") ? -6 : 0;
   if (prefs.who === "couple" && p.moods.includes("night") && t >= 18 * 60) s += 2;
   if (c.raining) s += p.indoor ? 3 : -4;

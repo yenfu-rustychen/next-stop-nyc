@@ -215,7 +215,7 @@ function Tweaks() {
       if (!res.ok) throw new Error();
       const t = (await res.json()) as Tweak;
       regenerate(
-        { moods: t.moods as typeof p.moods, budget: Math.min(3, Math.max(0, t.budget)) as 0 | 1 | 2 | 3, walk: t.walk, who: t.who, vibe: Math.min(1, Math.max(0, t.vibe)) },
+        { moods: t.moods as typeof p.moods, budget: Math.min(3, Math.max(0, t.budget)) as 0 | 1 | 2 | 3, walk: t.walk, who: t.who, vibe: Math.min(1, Math.max(0, t.vibe)), tags: t.tags },
         { exclude: t.removeIds },
       );
       setReply(t.reply);
