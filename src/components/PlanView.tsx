@@ -46,12 +46,12 @@ export function PlanView({ onGoLive }: { onGoLive: () => void }) {
               className="rise mb-5 aspect-[16/10] w-full rounded-3xl object-cover shadow-[0_10px_30px_rgba(0,0,0,0.15)]"
             />
             <h1 className="text-[34px] leading-[1.05] font-bold tracking-tight">
-              Don&apos;t plan NYC.
+              NYC,
               <br />
-              <span className="text-muted">Just go.</span>
+              <span className="text-muted">right now.</span>
             </h1>
             <p className="mt-3 text-[15px] text-muted">
-              Build a day around the subway in PLAN, then switch to LIVE when you&apos;re out. Change your mind — we&apos;ll change the plan.
+              What&apos;s good, what&apos;s on and which train gets you there. Plan a day here, then switch to LIVE when you&apos;re out — change your mind and the plan changes with you.
             </p>
           </div>
         )}
