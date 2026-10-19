@@ -24,9 +24,10 @@ export function momentDay(m: Moment, places: Place[], today = nycNow().date) {
   const count = new Map<string, number>();
   for (const p of places) {
     if (p.kind !== "event" || !p.on) continue;
-    // one-off days count; something on every day for weeks says nothing about which day to pick
+    // dated nights count; something on every day for weeks says nothing about which day to pick
     const days = p.on.dates ?? (p.on.from === p.on.to ? [p.on.from] : []);
-    for (const d of days) if (d >= today) count.set(d, (count.get(d) ?? 0) + 1);
+    // a one-night event (the tree lighting) outweighs one night of a 40-night light show
+    for (const d of days) if (d >= today) count.set(d, (count.get(d) ?? 0) + 1 / days.length);
   }
   const best = [...count.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]?.[0];
   if (best) return best;

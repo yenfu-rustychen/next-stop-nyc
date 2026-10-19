@@ -1,1 +1,619 @@
-[]
+[
+ {
+  "id": "bbg-cherry-esplanade",
+  "name": "Cherry Esplanade at Brooklyn Botanic Garden",
+  "collection": "blossoms",
+  "moment": "cherry-blossoms",
+  "kind": "spot",
+  "hood": "Prospect Heights",
+  "lat": 40.6687,
+  "lon": -73.9646,
+  "from": "2027-04-21",
+  "to": "2027-05-09",
+  "hours": [
+   10,
+   18
+  ],
+  "days": [
+   0,
+   2,
+   3,
+   4,
+   5,
+   6
+  ],
+  "dates": null,
+  "moods": [
+   "outdoors",
+   "photo",
+   "iconic",
+   "kids"
+  ],
+  "price": 2,
+  "indoor": false,
+  "mins": 120,
+  "audience": "both",
+  "blurb": "Two rows of Kwanzan cherries frame a long lawn, and the double pink blooms come in late April, after the Yoshinos are done. This is the city's best cherry show.",
+  "tip": "Weekday mornings are calm; weekends need a timed ticket. Enter at Washington Ave or the Flatbush Ave gate (B/Q to Prospect Park, 2/3 to Eastern Pkwy). No picnics on the Esplanade lawn.",
+  "source": "https://www.bbg.org/visit/spring_at_brooklyn_botanic_garden",
+  "confidence": "medium",
+  "note": "BBG spring hours were Tue-Thu 10am-8:30pm and Fri-Sun 10am-6pm in 2026, closed Mondays except Memorial Day. The Kwanzan peak is typical, not forecast. Sakura Matsuri hasn't run in recent years; BBG now does Hanami Nights and Weekends in Bloom."
+ },
+ {
+  "id": "bbg-hanami-nights",
+  "name": "Hanami Nights at Brooklyn Botanic Garden",
+  "collection": "blossoms",
+  "moment": "cherry-blossoms",
+  "kind": "event",
+  "hood": "Prospect Heights",
+  "lat": 40.6687,
+  "lon": -73.9646,
+  "from": "2027-04-20",
+  "to": "2027-04-23",
+  "hours": [
+   17,
+   20.5
+  ],
+  "days": null,
+  "dates": null,
+  "moods": [
+   "night",
+   "photo",
+   "food"
+  ],
+  "price": 3,
+  "indoor": false,
+  "mins": 120,
+  "audience": "both",
+  "blurb": "After-hours evenings under the uplit cherries on Cherry Esplanade, with live music, food and drinks.",
+  "tip": "These sold out in 2026, so buy as soon as BBG posts dates. The garden closes at 4pm on event days; 2/3 to Eastern Pkwy-Brooklyn Museum.",
+  "source": "https://pix11.com/things-to-do/cherry-blossom-hanami-nights-return-to-nyc-for-a-limited-time/amp/",
+  "confidence": "low",
+  "note": "2026 ran Tue April 21-Fri April 24, 5-8:30pm, ticketed. The 2027 dates are my estimate for the matching week; not announced."
+ },
+ {
+  "id": "roosevelt-island-cherry-blossoms",
+  "name": "Roosevelt Island Cherry Blossoms",
+  "collection": "blossoms",
+  "moment": "cherry-blossoms",
+  "kind": "spot",
+  "hood": "Roosevelt Island",
+  "lat": 40.76,
+  "lon": -73.952,
+  "from": "2027-04-10",
+  "to": "2027-05-03",
+  "hours": [
+   7,
+   20
+  ],
+  "days": null,
+  "dates": null,
+  "moods": [
+   "outdoors",
+   "photo",
+   "iconic"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 75,
+  "audience": "both",
+  "blurb": "More than 100 cherry trees line the island's riverside promenades, with the Queensboro Bridge and Midtown across the water.",
+  "tip": "Ride the tram over (tap OMNY, same fare as the subway) and walk north on the West Promenade; come back on the F from Roosevelt Island. Don't pull branches for photos; volunteers will ask you to stop.",
+  "source": "https://www.rioc.ny.gov/news-and-events/news/-join-the-cherry-blossom-petal-protectors--volunteer-this-spring",
+  "confidence": "medium",
+  "note": "RIOC runs volunteer 'Petal Protectors' on the West and East Promenades through peak bloom, 'throughout April and early May.' ABC7 reported the trees in bloom on April 22, 2026. Lat/lon is the West Promenade north of the tram."
+ },
+ {
+  "id": "central-park-reservoir-kwanzans",
+  "name": "Kwanzan Cherries at the Central Park Reservoir",
+  "collection": "blossoms",
+  "moment": "cherry-blossoms",
+  "kind": "spot",
+  "hood": "Central Park",
+  "lat": 40.785,
+  "lon": -73.9588,
+  "from": "2027-04-21",
+  "to": "2027-05-05",
+  "hours": [
+   7,
+   20
+  ],
+  "days": null,
+  "dates": null,
+  "moods": [
+   "outdoors",
+   "photo",
+   "iconic"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 60,
+  "audience": "both",
+  "blurb": "The bridle paths on both sides of the Reservoir are lined with Kwanzan cherries, the park's densest late-April bloom, with the skyline reflected in the water.",
+  "tip": "Enter at E 90th St (4/5/6 to 86 St, or Q to 86 St-2 Av) and walk the 1.6-mile loop counterclockwise. Runners have the inner track, so stroll the bridle path below it.",
+  "source": "https://www.fox5ny.com/news/list-cherry-blossoms-central-park",
+  "confidence": "medium",
+  "note": "Locations verified. Kwanzans usually peak late April to early May; the 2027 window is an estimate. The Glade (E 74th-77th) has more Kwanzans."
+ },
+ {
+  "id": "nybg-azaleas-cherries",
+  "name": "Azalea Garden & Cherry Collection at NYBG",
+  "collection": "blossoms",
+  "moment": "cherry-blossoms",
+  "kind": "spot",
+  "hood": "Bronx Park",
+  "lat": 40.8606,
+  "lon": -73.8779,
+  "from": "2027-04-21",
+  "to": "2027-05-23",
+  "hours": [
+   10,
+   18
+  ],
+  "days": [
+   0,
+   2,
+   3,
+   4,
+   5,
+   6
+  ],
+  "dates": null,
+  "moods": [
+   "outdoors",
+   "photo",
+   "kids"
+  ],
+  "price": 2,
+  "indoor": false,
+  "mins": 150,
+  "audience": "both",
+  "blurb": "Eleven acres of azaleas and rhododendrons around a wooded slope, plus the cherry collection by the Conservatory, at their peak through May.",
+  "tip": "Take Metro-North Harlem Line to Botanical Garden, or the B/D or 4 to Bedford Park Blvd and walk east. Weekday mornings are calm; closed Mondays.",
+  "source": "https://www.nybg.org/whats-on/month-view/by-month/2027-04",
+  "confidence": "low",
+  "note": "NYBG is open Tue-Sun 10am-6pm (per its calendar). Azalea and cherry peak windows are typical for late April-May, not announced; I found no 2027 azalea-specific event. Lat/lon is the Azalea Garden (OpenStreetMap)."
+ },
+ {
+  "id": "macys-flower-show-2027",
+  "name": "Macy's Flower Show",
+  "collection": "blossoms",
+  "moment": "cherry-blossoms",
+  "kind": "event",
+  "hood": "Herald Square",
+  "lat": 40.7509,
+  "lon": -73.9893,
+  "from": "2027-04-25",
+  "to": "2027-05-09",
+  "hours": [
+   10,
+   21
+  ],
+  "days": null,
+  "dates": null,
+  "moods": [
+   "iconic",
+   "photo",
+   "shopping",
+   "kids"
+  ],
+  "price": 0,
+  "indoor": true,
+  "mins": 45,
+  "audience": "visitor",
+  "blurb": "Macy's flagship turns its main floor into a themed floral installation for a few weeks each spring.",
+  "tip": "Weekday mornings right at opening are best; the main floor jams up after work. B/D/F/M/N/Q/R/W to 34 St-Herald Sq.",
+  "source": "https://secure.businesswire.com/news/home/20260414818547/en/Macys-Flower-Show-Presents-Homegrown",
+  "confidence": "low",
+  "note": "The show has moved later in recent years: April 27-May 18 in 2025 and April 23-May 10 in 2026 (Macy's press release), timed to end on or after Mother's Day. 2027 dates are estimated around Mother's Day (May 9). That puts it in this collection, not 'spring.' Free during store hours; Sunday hours are shorter."
+ },
+ {
+  "id": "td-five-boro-bike-tour-2027",
+  "name": "TD Five Boro Bike Tour",
+  "collection": "blossoms",
+  "moment": "five-boro-bike-tour",
+  "kind": "event",
+  "hood": "Lower Manhattan to Staten Island",
+  "lat": 40.7186,
+  "lon": -74.0058,
+  "from": "2027-05-02",
+  "to": "2027-05-02",
+  "hours": [
+   7.5,
+   15
+  ],
+  "days": null,
+  "dates": [
+   "2027-05-02"
+  ],
+  "moods": [
+   "outdoors",
+   "iconic",
+   "photo"
+  ],
+  "price": 3,
+  "indoor": false,
+  "mins": 360,
+  "audience": "both",
+  "blurb": "Some 32,000 riders cover 40 car-free miles through all five boroughs, ending with a climb over the Verrazzano Bridge.",
+  "tip": "Riders need a registration bought months ahead. To watch for free, stand on the Queensboro Bridge approach in Long Island City or in Astoria Park. Expect closures on FDR Drive, the BQE and the Verrazzano all morning.",
+  "source": "https://www.carnifest.com/td-new-york-five-boro-bike-tour-2027/",
+  "confidence": "low",
+  "note": "Always the first Sunday in May (May 3, 2026; May 4, 2025). May 2, 2027 is listed only as an estimate and not confirmed by Bike New York. Lat/lon is the Lower Manhattan start area near Church & Franklin St."
+ },
+ {
+  "id": "cinco-de-mayo-corona",
+  "name": "Cinco de Mayo on Roosevelt Avenue",
+  "collection": "blossoms",
+  "moment": "cinco-de-mayo",
+  "kind": "spot",
+  "hood": "Corona / Jackson Heights",
+  "lat": 40.7496,
+  "lon": -73.8625,
+  "from": "2027-05-01",
+  "to": "2027-05-05",
+  "hours": [
+   11,
+   23
+  ],
+  "days": null,
+  "dates": null,
+  "moods": [
+   "food",
+   "night",
+   "outdoors"
+  ],
+  "price": 1,
+  "indoor": false,
+  "mins": 90,
+  "audience": "local",
+  "blurb": "Cinco de Mayo is a Puebla holiday, and Corona is home to many of the city's Poblanos; Roosevelt Avenue under the 7 has tacos al pastor, cemitas and street vendors all week.",
+  "tip": "Start at Corona Plaza (7 to 103 St-Corona Plaza) and walk west along Roosevelt toward Junction Blvd. Bring cash for the carts, and skip the FiDi bar crawls.",
+  "source": "https://ny1.com/nyc/queens/news/2016/05/9/thousands-celebrate-cinco-de-mayo-in-flushing-meadows-corona-park",
+  "confidence": "low",
+  "note": "The Puebla community's Cinco de Mayo festival in nearby Flushing Meadows Corona Park drew thousands in past years (NY1, 2016). I found no listing for 2025-2027, so this is framed as a neighborhood food spot, not an event. Cinco de Mayo 2027 is a Wednesday."
+ },
+ {
+  "id": "japan-parade-street-fair-2027",
+  "name": "Japan Parade & Street Fair",
+  "collection": "blossoms",
+  "moment": "japan-day",
+  "kind": "event",
+  "hood": "Upper West Side",
+  "lat": 40.7761,
+  "lon": -73.9762,
+  "from": "2027-05-08",
+  "to": "2027-05-08",
+  "hours": [
+   11,
+   17
+  ],
+  "days": null,
+  "dates": [
+   "2027-05-08"
+  ],
+  "moods": [
+   "food",
+   "photo",
+   "kids",
+   "weird"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 120,
+  "audience": "both",
+  "blurb": "Taiko drummers, mikoshi shrines and a lot of anime cosplay march down Central Park West, with a Japanese food fair on 72nd St.",
+  "tip": "Eat at the 72nd St fair (11am) before the 1pm parade, then watch from Central Park West in the 70s. B/C to 72 St.",
+  "source": "https://ny.jpf.go.jp/?p=26136",
+  "confidence": "low",
+  "note": "2026 ran Saturday May 9: street fair 11am-5pm on W 72nd St (CPW to Columbus), parade 1pm down Central Park West from 81st to 67th St. Recent editions fall on the second Saturday in May, so May 8, 2027 is my estimate."
+ },
+ {
+  "id": "dance-parade-2027",
+  "name": "Dance Parade & DanceFest",
+  "collection": "blossoms",
+  "moment": "dance-parade",
+  "kind": "event",
+  "hood": "Greenwich Village / East Village",
+  "lat": 40.7298,
+  "lon": -73.9914,
+  "from": "2027-05-15",
+  "to": "2027-05-15",
+  "hours": [
+   12,
+   19
+  ],
+  "days": null,
+  "dates": [
+   "2027-05-15"
+  ],
+  "moods": [
+   "weird",
+   "photo",
+   "outdoors",
+   "art"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 150,
+  "audience": "both",
+  "blurb": "Dozens of dance styles, from salsa and bhangra to vogue and breaking, parade down Sixth Ave and across 8th St/St. Marks, then keep going at DanceFest in Tompkins Square Park.",
+  "tip": "Watch the groups perform at the Astor Place grandstand (6 to Astor Pl, R/W to 8 St-NYU), then follow them east to Tompkins for free lessons from 3pm.",
+  "source": "https://danceparade.org/frequently-asked-questions/",
+  "confidence": "low",
+  "note": "2026 ran Saturday May 16: noon parade from W 17th & Sixth Ave, then DanceFest 3-7pm in Tompkins Square Park. It's usually the third Saturday in May, so May 15, 2027 is my estimate. Lat/lon is the Astor Place grandstand."
+ },
+ {
+  "id": "ninth-avenue-food-festival-2027",
+  "name": "Ninth Avenue International Food Festival",
+  "collection": "blossoms",
+  "moment": "street-food-season",
+  "kind": "event",
+  "hood": "Hell's Kitchen",
+  "lat": 40.7637,
+  "lon": -73.9893,
+  "from": "2027-05-15",
+  "to": "2027-05-16",
+  "hours": [
+   10,
+   18
+  ],
+  "days": null,
+  "dates": [
+   "2027-05-15",
+   "2027-05-16"
+  ],
+  "moods": [
+   "food",
+   "outdoors",
+   "iconic"
+  ],
+  "price": 1,
+  "indoor": false,
+  "mins": 120,
+  "audience": "both",
+  "blurb": "One of the city's oldest street fairs: 15 blocks of Ninth Avenue, 42nd to 57th St, given over to food stalls, many run by the avenue's own restaurants.",
+  "tip": "Skip the generic fair stands and look for the tents of actual Hell's Kitchen restaurants. Take the C/E to 50 St and work north; the 50s are less packed than the 40s.",
+  "source": "https://pix11.com/news/local-news/ninth-avenue-international-food-festival-street-closures/amp/",
+  "confidence": "low",
+  "note": "2026 ran Saturday-Sunday May 16-17, 10am-6pm, on Ninth Ave from 42nd to 57th St. It's held in mid-May; May 15-16, 2027 is my estimate."
+ },
+ {
+  "id": "smorgasburg-prospect-park",
+  "name": "Smorgasburg Prospect Park",
+  "collection": "blossoms",
+  "moment": "street-food-season",
+  "kind": "event",
+  "hood": "Prospect Park",
+  "lat": 40.6602,
+  "lon": -73.9632,
+  "from": "2027-04-21",
+  "to": "2027-05-31",
+  "hours": [
+   11,
+   18
+  ],
+  "days": [
+   0
+  ],
+  "dates": null,
+  "moods": [
+   "food",
+   "outdoors",
+   "kids"
+  ],
+  "price": 1,
+  "indoor": false,
+  "mins": 90,
+  "audience": "local",
+  "blurb": "Sunday edition of the open-air food market on Breeze Hill, by the park's lakeside, with more room and more strollers than Williamsburg.",
+  "tip": "Take the B/Q to Prospect Park or the Q to Parkside Av and enter at Lincoln Rd/Ocean Ave. Bring a blanket and eat on the hill.",
+  "source": "https://brooklyn.news12.com/smorgasburg-returns-to-prospect-park",
+  "confidence": "medium",
+  "note": "Sundays 11am-6pm at Breeze Hill per News12 (2026 season, April through October). 2027 hours and location are assumed to stay the same."
+ },
+ {
+  "id": "manhattanhenge-may-2027",
+  "name": "Manhattanhenge",
+  "collection": "blossoms",
+  "moment": "manhattanhenge",
+  "kind": "event",
+  "hood": "Midtown East (42nd St)",
+  "lat": 40.749,
+  "lon": -73.9705,
+  "from": "2027-05-29",
+  "to": "2027-05-30",
+  "hours": [
+   19.75,
+   20.5
+  ],
+  "days": null,
+  "dates": [
+   "2027-05-29",
+   "2027-05-30"
+  ],
+  "moods": [
+   "photo",
+   "iconic",
+   "outdoors",
+   "night"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 60,
+  "audience": "both",
+  "blurb": "Twice a year the setting sun lines up with Manhattan's street grid and sits in the slot between buildings at the end of the cross streets.",
+  "tip": "Get on the Tudor City Place bridge over 42nd St an hour early; 14th, 23rd, 34th and 57th St work too, and are less crowded. 4/5/6/7/S to Grand Central-42 St. Watch the clouds on the day.",
+  "source": "https://www.space.com/stargazing/manhattanhenge-2026-is-coming-this-month-heres-when-and-where-to-see-the-sunset-spectacle",
+  "confidence": "low",
+  "note": "2025 and 2026 May dates were May 28-29, around 8:12pm. AMNH hasn't published 2027 dates. On the four-year cycle 2027 should match 2023 (May 29-30), so those dates are my estimate, with sunset around 8:13pm."
+ },
+ {
+  "id": "fleet-week-ship-tours-2027",
+  "name": "Fleet Week Ship Tours",
+  "collection": "blossoms",
+  "moment": "fleet-week",
+  "kind": "event",
+  "hood": "Hell's Kitchen (Piers 88-90)",
+  "lat": 40.7665,
+  "lon": -73.9999,
+  "from": "2027-05-26",
+  "to": "2027-06-01",
+  "hours": [
+   9,
+   16
+  ],
+  "days": null,
+  "dates": null,
+  "moods": [
+   "iconic",
+   "kids",
+   "photo"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 120,
+  "audience": "both",
+  "blurb": "Navy, Marine and Coast Guard ships dock on the West Side and open their decks for free tours, with sailors in dress whites all over town.",
+  "tip": "Lines build by 10am; go on the first weekday. Take the C/E to 50 St and walk west to 12th Ave; the Intrepid Museum next door runs Fleet Week events too.",
+  "source": "https://abc7ny.com/post/37th-annual-fleet-week-kicks-off-parade-ships-wednesday-new-york-city/16486620/",
+  "confidence": "low",
+  "note": "Fleet Week normally runs Wednesday before Memorial Day through Tuesday after (May 21-27, 2025), with free ship tours 9am-4pm at Piers 88/90. 2026 was moved to July 3-8 for Sail4th 250, so 2027 is unannounced. May 26-June 1, 2027 assumes a return to the May pattern; days ships are open vary."
+ },
+ {
+  "id": "fleet-week-parade-of-ships-2027",
+  "name": "Fleet Week Parade of Ships",
+  "collection": "blossoms",
+  "moment": "fleet-week",
+  "kind": "event",
+  "hood": "Hudson River Park",
+  "lat": 40.7334,
+  "lon": -74.0115,
+  "from": "2027-05-26",
+  "to": "2027-05-26",
+  "hours": [
+   8,
+   12
+  ],
+  "days": null,
+  "dates": [
+   "2027-05-26"
+  ],
+  "moods": [
+   "iconic",
+   "outdoors",
+   "photo"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 90,
+  "audience": "local",
+  "blurb": "Fleet Week opens with the ships sailing past the Statue of Liberty and up the Hudson to their piers, often with a flyover.",
+  "tip": "Pier 45 at Christopher St (1 to Christopher St-Stonewall) has open river views without the Midtown crowds; bring coffee, it's a morning thing.",
+  "source": "https://abc7ny.com/post/37th-annual-fleet-week-kicks-off-parade-ships-wednesday-new-york-city/16486620/",
+  "confidence": "low",
+  "note": "The Parade of Ships is on Fleet Week's opening Wednesday morning. The 2027 date assumes Fleet Week returns to the May pattern (Memorial Day is May 31); not announced. Lat/lon is Pier 45."
+ },
+ {
+  "id": "brooklyn-memorial-day-parade-2027",
+  "name": "Brooklyn Memorial Day Parade",
+  "collection": "blossoms",
+  "moment": "memorial-day",
+  "kind": "event",
+  "hood": "Bay Ridge",
+  "lat": 40.6296,
+  "lon": -74.0285,
+  "from": "2027-05-31",
+  "to": "2027-05-31",
+  "hours": [
+   11,
+   14
+  ],
+  "days": null,
+  "dates": [
+   "2027-05-31"
+  ],
+  "moods": [
+   "kids",
+   "iconic",
+   "outdoors"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 120,
+  "audience": "local",
+  "blurb": "Billed as the nation's oldest continuously held Memorial Day parade, it marches down Third Avenue to a ceremony with a 21-gun salute at John Paul Jones Park.",
+  "tip": "Watch on Third Ave in the 80s, then walk to Cannonball Park (Fourth Ave & 101st St) for Taps. R to 77 St or 86 St. No alcohol anywhere on the route.",
+  "source": "https://secretnyc.co/brooklyn-memorial-day-parade-route-guide/",
+  "confidence": "medium",
+  "note": "Steps off 11am at Third Ave & 78th St every Memorial Day (159th edition was May 25, 2026). Memorial Day 2027 is May 31; the date follows the fixed pattern but isn't announced yet."
+ },
+ {
+  "id": "little-neck-douglaston-memorial-day-parade-2027",
+  "name": "Little Neck-Douglaston Memorial Day Parade",
+  "collection": "blossoms",
+  "moment": "memorial-day",
+  "kind": "event",
+  "hood": "Little Neck / Douglaston",
+  "lat": 40.7707,
+  "lon": -73.736,
+  "from": "2027-05-31",
+  "to": "2027-05-31",
+  "hours": [
+   14,
+   17
+  ],
+  "days": null,
+  "dates": [
+   "2027-05-31"
+  ],
+  "moods": [
+   "kids",
+   "outdoors",
+   "iconic"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 120,
+  "audience": "local",
+  "blurb": "One of the country's biggest Memorial Day parades: marching bands, scout troops and veterans' groups on a 1.5-mile stretch of Northern Boulevard.",
+  "tip": "It's a trip: take the LIRR Port Washington branch to Little Neck or Douglaston, or the 7 to Flushing-Main St and the Q12 or N20/N21 bus out Northern Blvd. Bring folding chairs like the locals.",
+  "source": "https://qns.com/2026/05/little-neck-douglaston-memorial-day-parade-service-members-2026/",
+  "confidence": "medium",
+  "note": "Steps off 2pm from Jayson Ave and runs east on Northern Blvd to 245th St (2026 ran May 25). Memorial Day 2027 is May 31; date follows the pattern but isn't announced. Lat/lon is Northern Blvd & Little Neck Pkwy, mid-route."
+ },
+ {
+  "id": "israel-day-on-fifth-2027",
+  "name": "Israel Day on Fifth Parade",
+  "collection": "blossoms",
+  "moment": "israel-day",
+  "kind": "event",
+  "hood": "Upper East Side",
+  "lat": 40.7695,
+  "lon": -73.968,
+  "from": "2027-05-30",
+  "to": "2027-05-30",
+  "hours": [
+   11.5,
+   16
+  ],
+  "days": null,
+  "dates": [
+   "2027-05-30"
+  ],
+  "moods": [
+   "iconic",
+   "photo",
+   "kids"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 90,
+  "audience": "local",
+  "blurb": "Schools, synagogues and community groups march up Fifth Avenue in blue and white in one of the city's largest single-day parades.",
+  "tip": "Expect bag checks and barricades; enter the viewing area from Madison Ave. 6 to 68 St-Hunter College or F to Lexington Av/63 St.",
+  "source": "https://www.fox5ny.com/news/israel-day-parade-2026",
+  "confidence": "low",
+  "note": "2026 ran Sunday May 31, 11:30am-4pm, Fifth Ave from 62nd to 74th St. The date moves between mid-May and early June; May 30, 2027 is my guess and could fall outside this window."
+ }
+]

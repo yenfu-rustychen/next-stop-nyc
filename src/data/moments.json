@@ -79,5 +79,509 @@
   "from": "2026-12-31",
   "to": "2026-12-31",
   "blurb": "The ball drop in Times Square. Locals watch the Prospect Park fireworks instead."
+ },
+ {
+  "id": "nyc-marathon",
+  "name": "NYC Marathon",
+  "emoji": "🏃",
+  "collection": "fall",
+  "from": "2026-11-01",
+  "to": "2026-11-01",
+  "blurb": "Two million people line all five boroughs to scream for 50,000 runners on the 50th anniversary of the five-borough course."
+ },
+ {
+  "id": "diwali",
+  "name": "Diwali",
+  "emoji": "🪔",
+  "collection": "fall",
+  "from": "2026-11-06",
+  "to": "2026-11-10",
+  "blurb": "Jackson Heights, Richmond Hill and the Flushing temples light diyas, stock up on mithai and hold Lakshmi Puja on Nov 8."
+ },
+ {
+  "id": "veterans-day",
+  "name": "Veterans Day",
+  "emoji": "🇺🇸",
+  "collection": "fall",
+  "from": "2026-11-11",
+  "to": "2026-11-11",
+  "blurb": "The country's largest Veterans Day parade marches up Fifth Avenue from Madison Square Park."
+ },
+ {
+  "id": "fall-foliage",
+  "name": "Peak Fall Foliage",
+  "emoji": "🍁",
+  "collection": "fall",
+  "from": "2026-11-02",
+  "to": "2026-11-14",
+  "blurb": "Early November is peak color in the city's old woods, gardens and cemeteries, from Inwood down to Green-Wood."
+ },
+ {
+  "id": "fall-harvest",
+  "name": "Apple & Harvest Season",
+  "emoji": "🍎",
+  "collection": "fall",
+  "from": "2026-11-02",
+  "to": "2026-11-14",
+  "blurb": "Hudson Valley farms bring apples, cider and squash to the Greenmarkets at their late-fall peak."
+ },
+ {
+  "id": "lunar-new-year",
+  "name": "Lunar New Year",
+  "emoji": "🧧",
+  "collection": "winter",
+  "from": "2027-02-06",
+  "to": "2027-02-21",
+  "blurb": "Manhattan's Chinatown, Flushing and Sunset Park welcome the Year of the Goat with firecrackers, lion dances and parades."
+ },
+ {
+  "id": "restaurant-week",
+  "name": "NYC Restaurant Week",
+  "emoji": "🍽️",
+  "collection": "winter",
+  "from": "2027-01-19",
+  "to": "2027-02-11",
+  "blurb": "Hundreds of restaurants offer prix-fixe lunches and dinners to fill seats in the slowest weeks of the year."
+ },
+ {
+  "id": "westminster-dog-show",
+  "name": "Westminster Dog Show",
+  "emoji": "🐕",
+  "collection": "winter",
+  "from": "2027-01-30",
+  "to": "2027-02-02",
+  "blurb": "Thousands of show dogs take over the Javits Center by day and Madison Square Garden by night for Best in Show."
+ },
+ {
+  "id": "winter-skating",
+  "name": "Skating & Snow Days",
+  "emoji": "⛸️",
+  "collection": "winter",
+  "from": "2027-01-07",
+  "to": "2027-03-10",
+  "blurb": "Neighborhood rinks from Harlem to Prospect Park, plus the sledding hills when it actually snows."
+ },
+ {
+  "id": "black-history-month",
+  "name": "Black History Month",
+  "emoji": "✊🏾",
+  "collection": "winter",
+  "from": "2027-02-01",
+  "to": "2027-02-28",
+  "blurb": "Harlem's Schomburg Center and Studio Museum and downtown's African Burial Ground run talks, exhibitions and programs all month."
+ },
+ {
+  "id": "valentines-day",
+  "name": "Valentine's Day",
+  "emoji": "💘",
+  "collection": "winter",
+  "from": "2027-02-14",
+  "to": "2027-02-14",
+  "blurb": "New Yorkers skip the prix-fixe crush for free classics like a whisper across Grand Central and sunset on Bow Bridge."
+ },
+ {
+  "id": "orchid-show",
+  "name": "The Orchid Show",
+  "emoji": "🌸",
+  "collection": "winter",
+  "from": "2027-02-06",
+  "to": "2027-04-25",
+  "blurb": "NYBG's glasshouse fills with orchids, the city's warmest escape from February."
+ },
+ {
+  "id": "st-patricks-day",
+  "name": "St. Patrick's Day",
+  "emoji": "☘️",
+  "collection": "spring",
+  "from": "2027-03-11",
+  "to": "2027-03-21",
+  "blurb": "Fifth Avenue goes green for the oldest parade in town, and the Irish bars open their doors at breakfast."
+ },
+ {
+  "id": "eid-al-fitr",
+  "name": "Eid al-Fitr",
+  "emoji": "🌙",
+  "collection": "spring",
+  "from": "2027-03-08",
+  "to": "2027-03-14",
+  "blurb": "Ramadan ends with crowded Eid prayers, henna on 74th Street in Jackson Heights and sweet-shop lines on Steinway Street and in Bay Ridge."
+ },
+ {
+  "id": "holi",
+  "name": "Holi (Phagwah)",
+  "emoji": "🎨",
+  "collection": "spring",
+  "from": "2027-03-21",
+  "to": "2027-03-22",
+  "blurb": "Richmond Hill's Indo-Caribbean community runs a parade down Liberty Avenue and soaks everyone in colored powder and water."
+ },
+ {
+  "id": "easter",
+  "name": "Easter",
+  "emoji": "🐣",
+  "collection": "spring",
+  "from": "2027-03-28",
+  "to": "2027-03-28",
+  "blurb": "Fifth Avenue closes outside St. Patrick's Cathedral so New Yorkers can show off the most absurd bonnets they can make."
+ },
+ {
+  "id": "tartan-day",
+  "name": "Tartan Day",
+  "emoji": "🥁",
+  "collection": "spring",
+  "from": "2027-04-10",
+  "to": "2027-04-10",
+  "blurb": "Massed pipe bands and kilts march up Sixth Avenue for Tartan Week."
+ },
+ {
+  "id": "greek-independence-day",
+  "name": "Greek Independence Day",
+  "emoji": "🇬🇷",
+  "collection": "spring",
+  "from": "2027-04-11",
+  "to": "2027-04-11",
+  "blurb": "Evzones and Greek school kids march up Fifth Avenue, and Astoria's tavernas fill up afterward."
+ },
+ {
+  "id": "first-blooms",
+  "name": "First Blooms",
+  "emoji": "🌷",
+  "collection": "spring",
+  "from": "2027-03-11",
+  "to": "2027-04-25",
+  "blurb": "Magnolias behind the Met, early cherries along the Hudson and NYBG's orchid show come before the big pink peak."
+ },
+ {
+  "id": "outdoor-markets-open",
+  "name": "Outdoor Markets Open",
+  "emoji": "🧺",
+  "collection": "spring",
+  "from": "2027-04-03",
+  "to": "2027-04-20",
+  "blurb": "Smorgasburg and the weekend markets come back outdoors after the winter."
+ },
+ {
+  "id": "cherry-blossoms",
+  "name": "Cherry Blossoms",
+  "emoji": "🌸",
+  "collection": "blossoms",
+  "from": "2027-04-21",
+  "to": "2027-05-15",
+  "blurb": "The Kwanzan cherries peak in late April at Brooklyn Botanic Garden, Roosevelt Island and around the Central Park Reservoir."
+ },
+ {
+  "id": "five-boro-bike-tour",
+  "name": "Five Boro Bike Tour",
+  "emoji": "🚲",
+  "collection": "blossoms",
+  "from": "2027-05-02",
+  "to": "2027-05-02",
+  "blurb": "Tens of thousands of cyclists get the highways and the Verrazzano to themselves for one Sunday morning."
+ },
+ {
+  "id": "cinco-de-mayo",
+  "name": "Cinco de Mayo",
+  "emoji": "🇲🇽",
+  "collection": "blossoms",
+  "from": "2027-05-01",
+  "to": "2027-05-05",
+  "blurb": "Corona's Poblano community celebrates the holiday that is actually theirs, with cemitas and tacos on Roosevelt Avenue."
+ },
+ {
+  "id": "japan-day",
+  "name": "Japan Day",
+  "emoji": "🎌",
+  "collection": "blossoms",
+  "from": "2027-05-08",
+  "to": "2027-05-08",
+  "blurb": "Taiko, mikoshi and cosplay march down Central Park West next to a Japanese food fair."
+ },
+ {
+  "id": "dance-parade",
+  "name": "Dance Parade",
+  "emoji": "💃",
+  "collection": "blossoms",
+  "from": "2027-05-15",
+  "to": "2027-05-15",
+  "blurb": "Dozens of dance styles go down Sixth Avenue to a free all-afternoon dance party in Tompkins Square Park."
+ },
+ {
+  "id": "street-food-season",
+  "name": "Street Food Season",
+  "emoji": "🌮",
+  "collection": "blossoms",
+  "from": "2027-04-21",
+  "to": "2027-05-31",
+  "blurb": "Street fairs and open-air food markets take over the weekends."
+ },
+ {
+  "id": "manhattanhenge",
+  "name": "Manhattanhenge",
+  "emoji": "🌇",
+  "collection": "blossoms",
+  "from": "2027-05-29",
+  "to": "2027-05-30",
+  "blurb": "The sunset lines up with the street grid, and half the city stands in the middle of 42nd Street to photograph it."
+ },
+ {
+  "id": "fleet-week",
+  "name": "Fleet Week",
+  "emoji": "⚓",
+  "collection": "blossoms",
+  "from": "2027-05-26",
+  "to": "2027-06-01",
+  "blurb": "Navy ships sail up the Hudson, open their decks for free tours, and sailors in dress whites turn up all over town."
+ },
+ {
+  "id": "memorial-day",
+  "name": "Memorial Day",
+  "emoji": "🇺🇸",
+  "collection": "blossoms",
+  "from": "2027-05-31",
+  "to": "2027-05-31",
+  "blurb": "Neighborhood parades in Bay Ridge and Little Neck honor the fallen, and everyone else takes the first beach day."
+ },
+ {
+  "id": "israel-day",
+  "name": "Israel Day on Fifth",
+  "emoji": "🇮🇱",
+  "collection": "blossoms",
+  "from": "2027-05-30",
+  "to": "2027-05-30",
+  "blurb": "Schools and community groups march up Fifth Avenue in blue and white."
+ },
+ {
+  "id": "pride",
+  "name": "Pride",
+  "emoji": "🏳️‍🌈",
+  "collection": "june",
+  "from": "2027-06-01",
+  "to": "2027-06-30",
+  "blurb": "NYC spends June honoring the birthplace of the modern LGBTQ+ movement, finishing with the march down Fifth Ave and a party outside the Stonewall Inn."
+ },
+ {
+  "id": "mermaid-parade",
+  "name": "Mermaid Parade",
+  "emoji": "🧜",
+  "collection": "june",
+  "from": "2027-06-19",
+  "to": "2027-06-19",
+  "blurb": "Coney Island kicks off summer with glitter, sea creatures and homemade floats on Surf Ave."
+ },
+ {
+  "id": "puerto-rican-day",
+  "name": "Puerto Rican Day",
+  "emoji": "🇵🇷",
+  "collection": "june",
+  "from": "2027-06-13",
+  "to": "2027-06-13",
+  "blurb": "Fifth Avenue turns into a sea of Puerto Rican flags for one of the city's biggest parades."
+ },
+ {
+  "id": "philippine-independence-day",
+  "name": "Philippine Independence Day",
+  "emoji": "🇵🇭",
+  "collection": "june",
+  "from": "2027-06-06",
+  "to": "2027-06-06",
+  "blurb": "Filipino New York parades down Madison Ave and then eats lechon and halo-halo at the street fair."
+ },
+ {
+  "id": "juneteenth",
+  "name": "Juneteenth",
+  "emoji": "✊🏿",
+  "collection": "june",
+  "from": "2027-06-19",
+  "to": "2027-06-19",
+  "blurb": "Brooklyn marks the end of slavery with food festivals and block parties, centered on historic Weeksville."
+ },
+ {
+  "id": "tribeca-festival",
+  "name": "Tribeca Festival",
+  "emoji": "🎬",
+  "collection": "june",
+  "from": "2027-06-03",
+  "to": "2027-06-12",
+  "blurb": "Downtown fills up with premieres, talks and free outdoor screenings for ten days."
+ },
+ {
+  "id": "summer-arts-kickoff",
+  "name": "Summer Arts Kickoff",
+  "emoji": "🎭",
+  "collection": "june",
+  "from": "2027-06-01",
+  "to": "2027-06-30",
+  "blurb": "June is when the free outdoor culture starts: Shakespeare in Central Park, concerts at the Prospect Park bandshell and museum doors open on Fifth Ave."
+ },
+ {
+  "id": "fourth-of-july",
+  "name": "Fourth of July",
+  "emoji": "🎆",
+  "collection": "summer",
+  "from": "2027-07-04",
+  "to": "2027-07-04",
+  "blurb": "Hot dogs in Coney Island at noon and Macy's fireworks over the river after dark."
+ },
+ {
+  "id": "summer-streets",
+  "name": "Summer Streets",
+  "emoji": "🚲",
+  "collection": "summer",
+  "from": "2027-07-24",
+  "to": "2027-08-21",
+  "blurb": "The city closes miles of avenues to cars on summer Saturday mornings so you can walk and bike them."
+ },
+ {
+  "id": "beach-days",
+  "name": "Beach Days",
+  "emoji": "🏖️",
+  "collection": "summer",
+  "from": "2027-07-01",
+  "to": "2027-08-31",
+  "blurb": "The subway goes to the ocean: Rockaway for surf, Coney and Brighton for the boardwalk, Governors Island for hammocks."
+ },
+ {
+  "id": "outdoor-stages",
+  "name": "Outdoor Stages & Screens",
+  "emoji": "🎶",
+  "collection": "summer",
+  "from": "2027-07-01",
+  "to": "2027-08-31",
+  "blurb": "Free concerts, dance nights and movies on lawns and rooftops almost every night of the summer."
+ },
+ {
+  "id": "harlem-week",
+  "name": "Harlem Week",
+  "emoji": "🎷",
+  "collection": "summer",
+  "from": "2027-07-31",
+  "to": "2027-08-15",
+  "blurb": "Harlem's two-plus weeks of music, food and culture, ending in a street fair on 135th St."
+ },
+ {
+  "id": "summer-eats",
+  "name": "Summer Eats",
+  "emoji": "🍽️",
+  "collection": "summer",
+  "from": "2027-07-01",
+  "to": "2027-08-31",
+  "blurb": "Prix-fixe deals during Restaurant Week and outdoor food markets on the waterfront."
+ },
+ {
+  "id": "dominican-day",
+  "name": "Dominican Day",
+  "emoji": "🇩🇴",
+  "collection": "summer",
+  "from": "2027-08-08",
+  "to": "2027-08-08",
+  "blurb": "Merengue and Dominican flags take over Sixth Ave in Midtown."
+ },
+ {
+  "id": "india-day",
+  "name": "India Day",
+  "emoji": "🇮🇳",
+  "collection": "summer",
+  "from": "2027-08-15",
+  "to": "2027-08-15",
+  "blurb": "Indian Independence Day brings floats, Bollywood guests and a food fest to Madison Ave."
+ },
+ {
+  "id": "us-open-fan-week",
+  "name": "US Open Fan Week",
+  "emoji": "🎾",
+  "collection": "summer",
+  "from": "2027-08-22",
+  "to": "2027-08-28",
+  "blurb": "Free tennis in Queens the week before the Open, with qualifiers and stars practicing on the show courts."
+ },
+ {
+  "id": "labor-day-carnival",
+  "name": "Labor Day Carnival",
+  "emoji": "🥁",
+  "collection": "september",
+  "from": "2027-09-06",
+  "to": "2027-09-06",
+  "blurb": "Brooklyn's Caribbean carnival runs from the pre-dawn J'Ouvert to the mas bands on Eastern Parkway."
+ },
+ {
+  "id": "us-open",
+  "name": "US Open",
+  "emoji": "🎾",
+  "collection": "september",
+  "from": "2027-08-29",
+  "to": "2027-09-12",
+  "blurb": "Two weeks of Grand Slam tennis and night matches in Flushing Meadows."
+ },
+ {
+  "id": "san-gennaro",
+  "name": "Feast of San Gennaro",
+  "emoji": "🇮🇹",
+  "collection": "september",
+  "from": "2027-09-16",
+  "to": "2027-09-26",
+  "blurb": "Little Italy's eleven-day feast for Naples' patron saint, with zeppole, sausage and a procession on Mulberry St."
+ },
+ {
+  "id": "brooklyn-weekend",
+  "name": "Brooklyn Fall Fairs",
+  "emoji": "📚",
+  "collection": "september",
+  "from": "2027-09-25",
+  "to": "2027-09-26",
+  "blurb": "Late September brings Brooklyn's biggest street fair on Atlantic Ave and its book festival at Borough Hall."
+ },
+ {
+  "id": "african-american-day",
+  "name": "African American Day Parade",
+  "emoji": "✊🏾",
+  "collection": "september",
+  "from": "2027-09-19",
+  "to": "2027-09-19",
+  "blurb": "Harlem's parade of bands, drill teams and churches up Adam Clayton Powell Jr. Blvd."
+ },
+ {
+  "id": "steuben-parade",
+  "name": "Steuben Parade",
+  "emoji": "🇩🇪",
+  "collection": "september",
+  "from": "2027-09-18",
+  "to": "2027-09-18",
+  "blurb": "German-American New York marches up Fifth Ave in lederhosen, then heads to Yorkville for beer."
+ },
+ {
+  "id": "hispanic-heritage-month",
+  "name": "Hispanic Heritage Month",
+  "emoji": "💃",
+  "collection": "september",
+  "from": "2027-09-15",
+  "to": "2027-10-15",
+  "blurb": "From Mexican Independence on Madison Ave to programs at El Museo del Barrio, the city celebrates its Latino communities."
+ },
+ {
+  "id": "nyff",
+  "name": "New York Film Festival",
+  "emoji": "🎞️",
+  "collection": "september",
+  "from": "2027-09-24",
+  "to": "2027-10-10",
+  "blurb": "Lincoln Center premieres the year's major films, with directors there for Q&As."
+ },
+ {
+  "id": "climate-week",
+  "name": "Climate Week NYC",
+  "emoji": "🌍",
+  "collection": "september",
+  "from": "2027-09-19",
+  "to": "2027-09-26",
+  "blurb": "Alongside the UN General Assembly, the city hosts hundreds of climate talks, screenings and public events."
+ },
+ {
+  "id": "manhattanhenge-july",
+  "name": "Manhattanhenge",
+  "emoji": "🌇",
+  "collection": "summer",
+  "from": "2027-07-11",
+  "to": "2027-07-12",
+  "blurb": "Twice a summer the sunset lines up with the street grid, and half the city stops in the middle of the crosstown streets to photograph it."
  }
 ]

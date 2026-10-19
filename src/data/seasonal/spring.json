@@ -1,1 +1,606 @@
-[]
+[
+ {
+  "id": "st-patricks-day-parade-2027",
+  "name": "NYC St. Patrick's Day Parade",
+  "collection": "spring",
+  "moment": "st-patricks-day",
+  "kind": "event",
+  "hood": "Fifth Avenue / Upper East Side",
+  "lat": 40.768,
+  "lon": -73.969,
+  "from": "2027-03-17",
+  "to": "2027-03-17",
+  "hours": [
+   11,
+   17
+  ],
+  "days": null,
+  "dates": [
+   "2027-03-17"
+  ],
+  "moods": [
+   "iconic",
+   "photo",
+   "outdoors"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 120,
+  "audience": "both",
+  "blurb": "The world's oldest and biggest St. Patrick's parade: pipe bands, county societies and the 69th Regiment march up Fifth Avenue from 44th St to 79th St for most of the day.",
+  "tip": "Skip the Midtown crush and stand on the park side of Fifth Ave in the 60s, where the sidewalk is wider; take the 6 to 68 St-Hunter College or the N/R/W to 5 Av-59 St, and don't try to cross Fifth once it starts.",
+  "source": "https://www.nyctourism.com/events/st-patricks-day-parade",
+  "confidence": "medium",
+  "note": "Route (Fifth Ave, 44th to 79th St) and 11am step-off are from NYC Tourism and 2026 coverage. The parade runs on March 17 unless that falls on a Sunday, so Wednesday March 17, 2027 is expected, but the committee hadn't announced 2027 when I checked. The end time is approximate; it usually winds down around 4-5pm. Lat/lon is Fifth Ave & E 66th St."
+ },
+ {
+  "id": "st-patricks-cathedral-parade-day",
+  "name": "St. Patrick's Cathedral on Parade Morning",
+  "collection": "spring",
+  "moment": "st-patricks-day",
+  "kind": "spot",
+  "hood": "Midtown",
+  "lat": 40.7585,
+  "lon": -73.976,
+  "from": "2027-03-17",
+  "to": "2027-03-17",
+  "hours": [
+   8,
+   17
+  ],
+  "days": null,
+  "dates": [
+   "2027-03-17"
+  ],
+  "moods": [
+   "iconic",
+   "architecture",
+   "photo"
+  ],
+  "price": 0,
+  "indoor": true,
+  "mins": 45,
+  "audience": "visitor",
+  "blurb": "The parade's first big stop: marchers salute the Cardinal on the cathedral steps at Fifth Ave and 50th St, and the morning Mass beforehand fills the pews.",
+  "tip": "Get inside before the 11am step-off if you want to see the church; after that the Fifth Ave side is wall-to-wall. E/M to 5 Av/53 St or B/D/F/M to 47-50 Sts-Rockefeller Ctr.",
+  "source": "https://www.nyctourism.com/events/st-patricks-day-parade",
+  "confidence": "medium",
+  "note": "The parade route past the cathedral is verified. The cathedral's 2027 parade-day Mass schedule isn't published yet; hours here are a rough guide."
+ },
+ {
+  "id": "irish-hunger-memorial",
+  "name": "Irish Hunger Memorial",
+  "collection": "spring",
+  "moment": "st-patricks-day",
+  "kind": "spot",
+  "hood": "Battery Park City",
+  "lat": 40.7151,
+  "lon": -74.0165,
+  "from": "2027-03-11",
+  "to": "2027-03-21",
+  "hours": [
+   8,
+   19
+  ],
+  "days": null,
+  "dates": null,
+  "moods": [
+   "hidden",
+   "outdoors",
+   "photo",
+   "art"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 25,
+  "audience": "both",
+  "blurb": "A quarter-acre slice of the west of Ireland, with a stone cottage shipped from County Mayo and native plants, raised over a passage about the Great Famine.",
+  "tip": "A quiet counterweight to parade day; walk up through the cottage to the top for a Hudson view. Take the 1 to WTC Cortlandt or the E to World Trade Center and walk west on Vesey St.",
+  "source": "https://bpca.ny.gov/places/irish-hunger-memorial/",
+  "confidence": "medium",
+  "note": "Hours (Nov-Apr 8am-7pm) come from the Battery Park City Authority page, which dates from 2017; check for closures before going."
+ },
+ {
+  "id": "mcsorleys-st-patricks",
+  "name": "McSorley's Old Ale House",
+  "collection": "spring",
+  "moment": "st-patricks-day",
+  "kind": "spot",
+  "hood": "East Village",
+  "lat": 40.7288,
+  "lon": -73.9897,
+  "from": "2027-03-11",
+  "to": "2027-03-21",
+  "hours": [
+   11,
+   25
+  ],
+  "days": null,
+  "dates": null,
+  "moods": [
+   "food",
+   "iconic",
+   "night"
+  ],
+  "price": 1,
+  "indoor": true,
+  "mins": 60,
+  "audience": "both",
+  "blurb": "Open since 1854, sawdust on the floor, and only two choices: light or dark ale, served two mugs at a time.",
+  "tip": "On the 17th it opens around 8am and the line forms before that; for a seat, go the weekend before or after. Cash only. 6 to Astor Pl.",
+  "source": "https://timeout.com/newyork/bars/mcsorleys-old-ale-house",
+  "confidence": "medium",
+  "note": "Time Out lists Mon-Sat 11am-1am, Sun noon-1am, cash only (other listings say Sun from 1pm). Several St. Patrick's Day reports (EV Grieve 2025, Village Voice) say it opens at 8am on the 17th. 2027 hours not confirmed."
+ },
+ {
+  "id": "bay-ridge-st-patricks-parade",
+  "name": "Bay Ridge St. Patrick's Day Parade",
+  "collection": "spring",
+  "moment": "st-patricks-day",
+  "kind": "event",
+  "hood": "Bay Ridge",
+  "lat": 40.6288,
+  "lon": -74.029,
+  "from": "2027-03-21",
+  "to": "2027-03-21",
+  "hours": [
+   13,
+   16
+  ],
+  "days": null,
+  "dates": [
+   "2027-03-21"
+  ],
+  "moods": [
+   "kids",
+   "outdoors",
+   "photo"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 90,
+  "audience": "local",
+  "blurb": "Brooklyn's own St. Patrick's parade, with local schools, bagpipers and firefighters marching along Third Avenue.",
+  "tip": "Stand near the grandstand by the Greenhouse Cafe (7717 Third Ave), then eat on Third Ave's run of Irish bars; take the R to 77 St.",
+  "source": "https://brooklynnw.macaronikid.com/events/65c3c99c0c07804d40a6e941/%E2%98%98%EF%B8%8F-29th-annual-bay-ridge-st.-patricks-day-parade",
+  "confidence": "low",
+  "note": "Route (Third Ave from Marine Ave to 67th St) and grandstand come from a 2024 listing, when it ran on the Sunday after St. Patrick's Day. Sunday March 21, 2027 and the 1pm start are my estimates from that pattern; check brparade.com."
+ },
+ {
+  "id": "eid-festival-steinway-street",
+  "name": "NYC Eid Festival & Market on Steinway Street",
+  "collection": "spring",
+  "moment": "eid-al-fitr",
+  "kind": "event",
+  "hood": "Astoria (Little Egypt)",
+  "lat": 40.7653,
+  "lon": -73.914,
+  "from": "2027-03-13",
+  "to": "2027-03-13",
+  "hours": [
+   13,
+   18
+  ],
+  "days": null,
+  "dates": [
+   "2027-03-13"
+  ],
+  "moods": [
+   "food",
+   "shopping",
+   "kids"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 120,
+  "audience": "local",
+  "blurb": "Halal food stalls, modest fashion and Muslim-owned small businesses take over Steinway Street, the heart of Astoria's Arab and North African strip.",
+  "tip": "Come hungry and stay after for mint tea and shisha at the cafes between 28th Ave and Astoria Blvd; take the M/R to Steinway St or the N/W to Astoria Blvd.",
+  "source": "https://epicenter-nyc.com/how-to-celebrate-the-end-of-ramadan-in-new-york-or-be-an-ally/",
+  "confidence": "low",
+  "note": "In 2026 Malikah held this on Steinway St the Saturday after Eid (March 21, 1-6pm) and again on May 30. Eid al-Fitr 2027 is expected Tuesday March 9 or Wednesday March 10, depending on the moon sighting, so Saturday March 13 is my guess. Nothing for 2027 is announced. Lat/lon is Steinway St & 28th Ave."
+ },
+ {
+  "id": "jackson-heights-eid-74th-street",
+  "name": "Eid on 74th Street",
+  "collection": "spring",
+  "moment": "eid-al-fitr",
+  "kind": "spot",
+  "hood": "Jackson Heights",
+  "lat": 40.7467,
+  "lon": -73.8926,
+  "from": "2027-03-08",
+  "to": "2027-03-14",
+  "hours": [
+   11,
+   23
+  ],
+  "days": null,
+  "dates": null,
+  "moods": [
+   "food",
+   "shopping",
+   "night",
+   "photo"
+  ],
+  "price": 1,
+  "indoor": false,
+  "mins": 90,
+  "audience": "both",
+  "blurb": "On Chand Raat, the night before Eid, 74th Street and Diversity Plaza fill with henna artists, bangle sellers and families buying sweets; Eid week keeps the sweet shops and biryani counters busy.",
+  "tip": "Go the evening Eid is announced for the henna-and-bangles rush, or Eid afternoon for mithai boxes from the sweet shops on 74th St. Take the 7 or E/F/M/R to 74 St-Broadway / Jackson Hts-Roosevelt Av.",
+  "source": "https://documentedny.com/2026/03/20/eid-celebrations-muslims-queens-nyc/",
+  "confidence": "medium",
+  "note": "The scene is verified from Documented's 2026 coverage. The 2027 dates depend on the moon: Eid is expected March 9 or 10, so Chand Raat would be March 8 or 9, just before this collection opens on March 11. The window here covers Eid week."
+ },
+ {
+  "id": "bay-ridge-fifth-avenue-eid",
+  "name": "Eid on Bay Ridge's Fifth Avenue",
+  "collection": "spring",
+  "moment": "eid-al-fitr",
+  "kind": "spot",
+  "hood": "Bay Ridge",
+  "lat": 40.6338,
+  "lon": -74.0206,
+  "from": "2027-03-08",
+  "to": "2027-03-14",
+  "hours": [
+   10,
+   23
+  ],
+  "days": null,
+  "dates": null,
+  "moods": [
+   "food",
+   "shopping"
+  ],
+  "price": 1,
+  "indoor": false,
+  "mins": 90,
+  "audience": "local",
+  "blurb": "Fifth Avenue in the 60s and 70s is Brooklyn's main Arab-American strip; on Eid morning crowds spill out of the Islamic Society of Bay Ridge, and the bakeries sell out of ka'ak and maamoul.",
+  "tip": "Walk Fifth Ave from Bay Ridge Ave (69th St) south into the 70s for Palestinian, Yemeni and Egyptian bakeries and grills. R to Bay Ridge Av.",
+  "source": "https://documentedny.com/2026/03/20/eid-celebrations-muslims-queens-nyc/",
+  "confidence": "low",
+  "note": "Lat/lon is the Islamic Society of Bay Ridge, 6807 Fifth Ave (OpenStreetMap). The source covers Eid in Queens, not this strip; Bay Ridge's Eid scene is general knowledge, not checked for 2027. Eid is expected March 9 or 10, 2027."
+ },
+ {
+  "id": "phagwah-parade-richmond-hill",
+  "name": "Phagwah (Holi) Parade",
+  "collection": "spring",
+  "moment": "holi",
+  "kind": "event",
+  "hood": "Richmond Hill",
+  "lat": 40.6887,
+  "lon": -73.818,
+  "from": "2027-03-21",
+  "to": "2027-03-21",
+  "hours": [
+   12,
+   17
+  ],
+  "days": null,
+  "dates": [
+   "2027-03-21"
+  ],
+  "moods": [
+   "photo",
+   "outdoors",
+   "kids",
+   "iconic"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 150,
+  "audience": "both",
+  "blurb": "Little Guyana's Holi: floats and chowtal singers roll down Liberty Avenue, then everyone gets doused in abeer (colored water) and powder.",
+  "tip": "Wear clothes you'll throw out and bag your phone. Take the A to 111 St or 104 St and walk east on Liberty Ave; after, eat doubles and pholourie at the roti shops on Liberty.",
+  "source": "https://qns.com/2026/03/mamdani-queens-phagwah-parade-richmond-hill/",
+  "confidence": "low",
+  "note": "The 2026 parade (38th) ran Sunday March 29 from Liberty Ave & 133rd St west on Liberty, north on 124th St, east on 97th Ave and south to 125th St. It is always a late-March Sunday; Holi 2027 is Monday March 22, so I'm guessing Sunday March 21. March 28 is the other candidate, but that's Easter. Lat/lon is Liberty Ave & 127th St."
+ },
+ {
+  "id": "easter-parade-bonnet-festival",
+  "name": "Easter Parade & Bonnet Festival",
+  "collection": "spring",
+  "moment": "easter",
+  "kind": "event",
+  "hood": "Midtown",
+  "lat": 40.7585,
+  "lon": -73.976,
+  "from": "2027-03-28",
+  "to": "2027-03-28",
+  "hours": [
+   10,
+   16
+  ],
+  "days": null,
+  "dates": [
+   "2027-03-28"
+  ],
+  "moods": [
+   "iconic",
+   "weird",
+   "photo",
+   "kids"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 90,
+  "audience": "both",
+  "blurb": "Not really a parade: Fifth Avenue closes from 49th to 57th St and people stroll in homemade bonnets, some of them small gardens, some with live pets.",
+  "tip": "Peak hats are around noon outside St. Patrick's Cathedral (50th St). Take the E/M to 5 Av/53 St or B/D/F/M to 47-50 Sts-Rockefeller Ctr, and wear a hat; nobody needs a ticket.",
+  "source": "https://timeout.com/newyork/things-to-do/events-festivals/easter-parade-and-bonnet-festival",
+  "confidence": "high",
+  "note": "Easter Sunday 2027 is March 28. The 10am-4pm window and Fifth Ave 49th-57th St are the long-running format (confirmed for 2026). Street closures are at NYPD discretion."
+ },
+ {
+  "id": "tartan-day-parade-2027",
+  "name": "NYC Tartan Day Parade",
+  "collection": "spring",
+  "moment": "tartan-day",
+  "kind": "event",
+  "hood": "Midtown",
+  "lat": 40.7598,
+  "lon": -73.9805,
+  "from": "2027-04-10",
+  "to": "2027-04-10",
+  "hours": [
+   14,
+   16.5
+  ],
+  "days": null,
+  "dates": [
+   "2027-04-10"
+  ],
+  "moods": [
+   "iconic",
+   "photo",
+   "weird"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 90,
+  "audience": "both",
+  "blurb": "Hundreds of pipers and drummers, kilted marchers and a pack of Scottish terriers parade up Sixth Avenue for Tartan Week.",
+  "tip": "Stand near Radio City around 50th St to catch the massed pipe bands; B/D/F/M to 47-50 Sts-Rockefeller Ctr. It's a short parade, so be there by 2pm.",
+  "source": "https://www.newyork.co.uk/tartan-week-in-new-york/",
+  "confidence": "medium",
+  "note": "A Tartan Week guide lists the 2027 parade for April 10 at 2pm starting at 45th St. That is a single source, not confirmed by the official organizer. 2026 ran April 11, Sixth Ave from 44th/45th to 55th St."
+ },
+ {
+  "id": "greek-independence-day-parade-2027",
+  "name": "Greek Independence Day Parade",
+  "collection": "spring",
+  "moment": "greek-independence-day",
+  "kind": "event",
+  "hood": "Upper East Side",
+  "lat": 40.7701,
+  "lon": -73.9671,
+  "from": "2027-04-11",
+  "to": "2027-04-11",
+  "hours": [
+   13,
+   17
+  ],
+  "days": null,
+  "dates": [
+   "2027-04-11"
+  ],
+  "moods": [
+   "iconic",
+   "photo",
+   "kids"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 90,
+  "audience": "both",
+  "blurb": "Blue-and-white Fifth Avenue: evzones in pleated kilts, Greek school kids in island dress, and church groups marching up from 64th St to 79th St.",
+  "tip": "Watch from the park side of Fifth in the low 70s (6 to 68 St-Hunter College), then ride the N/W to Astoria-Ditmars Blvd for grilled octopus on 31st St.",
+  "source": "https://www.thenationalherald.com/2027-new-york-greek-parade-expected-to-be-set-for-april-11/",
+  "confidence": "medium",
+  "note": "The National Herald reports Sunday April 11, 2027 is expected, not yet officially confirmed. The Fifth Ave 64th-79th St route matches 2025 coverage. The start time is estimated from past years (early afternoon)."
+ },
+ {
+  "id": "central-park-cherry-hill",
+  "name": "Cherry Hill Blossoms, Central Park",
+  "collection": "spring",
+  "moment": "first-blooms",
+  "kind": "spot",
+  "hood": "Central Park",
+  "lat": 40.7746,
+  "lon": -73.9712,
+  "from": "2027-04-01",
+  "to": "2027-04-20",
+  "hours": [
+   7,
+   19.5
+  ],
+  "days": null,
+  "dates": null,
+  "moods": [
+   "outdoors",
+   "photo",
+   "iconic"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 45,
+  "audience": "both",
+  "blurb": "Yoshino cherries ring the hill above the Lake by Bow Bridge, and nearby Pilgrim Hill at 72nd and Fifth gets its own pale-pink canopy.",
+  "tip": "Go before 9am for photos without a crowd; walk in at W 72nd St (B/C to 72 St) to Cherry Hill, then cross Bow Bridge and the Ramble to Pilgrim Hill on the east side.",
+  "source": "https://www.fox5ny.com/news/list-cherry-blossoms-central-park",
+  "confidence": "medium",
+  "note": "Locations are verified. Bloom dates move with the weather: Yoshinos peaked around April 12-14 in 2025. This window is an estimate; check the Central Park Conservancy bloom tracker."
+ },
+ {
+  "id": "central-park-magnolias-met",
+  "name": "Magnolias Behind the Met",
+  "collection": "spring",
+  "moment": "first-blooms",
+  "kind": "spot",
+  "hood": "Central Park",
+  "lat": 40.7796,
+  "lon": -73.9654,
+  "from": "2027-03-20",
+  "to": "2027-04-15",
+  "hours": [
+   7,
+   19.5
+  ],
+  "days": null,
+  "dates": null,
+  "moods": [
+   "outdoors",
+   "photo",
+   "hidden"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 30,
+  "audience": "both",
+  "blurb": "A grove of saucer and star magnolias between the Met's back wall and the Obelisk, usually the first big flowering in the park.",
+  "tip": "Enter at E 79th or 81st St and walk behind the museum toward Cleopatra's Needle; 6 to 77 St or 86 St. A cold snap can brown the petals overnight, so go early in the bloom.",
+  "source": "https://centralparknyc.org/plants/saucer-magnolia",
+  "confidence": "medium",
+  "note": "The Central Park Conservancy confirms the saucer and star magnolias behind the Met and near the Obelisk, blooming in March-April. The 2027 window is estimated."
+ },
+ {
+  "id": "riverside-park-cherry-walk",
+  "name": "Riverside Park Cherry Walk",
+  "collection": "spring",
+  "moment": "first-blooms",
+  "kind": "spot",
+  "hood": "Morningside Heights / UWS",
+  "lat": 40.8075,
+  "lon": -73.9705,
+  "from": "2027-04-01",
+  "to": "2027-04-25",
+  "hours": [
+   7,
+   19.5
+  ],
+  "days": null,
+  "dates": null,
+  "moods": [
+   "outdoors",
+   "photo",
+   "hidden"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 60,
+  "audience": "local",
+  "blurb": "A 25-block riverside path from 100th to 125th St lined with Yoshino and Kwanzan cherries, with the Hudson on the other side.",
+  "tip": "Take the 1 to 103 St, walk to the river and head north, so you finish near Sakura Park and the 1 at 125 St. It's a shared bike path, so stay right.",
+  "source": "https://riversideparknyc.org/cherry-blossoms-riverside-park/",
+  "confidence": "medium",
+  "note": "Location and varieties are from Riverside Park Conservancy. The path reopened after reconstruction in 2025. Bloom dates are estimated: Okame in late March, Yoshino in early-mid April, Kwanzan late April."
+ },
+ {
+  "id": "sakura-park",
+  "name": "Sakura Park",
+  "collection": "spring",
+  "moment": "first-blooms",
+  "kind": "spot",
+  "hood": "Morningside Heights",
+  "lat": 40.813,
+  "lon": -73.9622,
+  "from": "2027-04-01",
+  "to": "2027-04-20",
+  "hours": [
+   7,
+   19.5
+  ],
+  "days": null,
+  "dates": null,
+  "moods": [
+   "outdoors",
+   "hidden",
+   "photo"
+  ],
+  "price": 0,
+  "indoor": false,
+  "mins": 30,
+  "audience": "local",
+  "blurb": "A small park between Riverside Church and Grant's Tomb, named for the 2,000 cherry trees Japan gave the city in 1912; its Yoshinos bloom in early April.",
+  "tip": "Pair it with Grant's Tomb across Riverside Drive and the Cherry Walk below. Take the 1 to 116 St or 125 St.",
+  "source": "https://www.westsiderag.com/2025/04/17/morningside-heights-park-famed-for-its-cherry-blossoms-closed-during-cherry-blossom-season",
+  "confidence": "low",
+  "note": "NYC Parks says the Yoshinos usually bloom in early April. The park was closed mid-March to mid-May 2025 for path repaving; I couldn't confirm it's open for spring 2027."
+ },
+ {
+  "id": "bbg-magnolias-early-cherries",
+  "name": "Magnolia Plaza at Brooklyn Botanic Garden",
+  "collection": "spring",
+  "moment": "first-blooms",
+  "kind": "spot",
+  "hood": "Prospect Heights",
+  "lat": 40.6705,
+  "lon": -73.963,
+  "from": "2027-03-25",
+  "to": "2027-04-20",
+  "hours": [
+   10,
+   18
+  ],
+  "days": [
+   0,
+   2,
+   3,
+   4,
+   5,
+   6
+  ],
+  "dates": null,
+  "moods": [
+   "outdoors",
+   "photo",
+   "kids"
+  ],
+  "price": 2,
+  "indoor": false,
+  "mins": 90,
+  "audience": "both",
+  "blurb": "BBG's magnolia grove peaks before the cherries, and the early Okame and Yoshino cherries around the Japanese Hill-and-Pond Garden follow close behind.",
+  "tip": "Use the Eastern Parkway entrance by the Brooklyn Museum (2/3 to Eastern Pkwy-Brooklyn Museum) and buy a timed ticket online, especially for weekends.",
+  "source": "https://www.bbg.org/visit/spring_at_brooklyn_botanic_garden",
+  "confidence": "medium",
+  "note": "BBG spring hours in 2026 were Tue-Thu 10am-8:30pm and Fri-Sun 10am-6pm, closed Mondays; this uses 10-6. Bloom windows are typical, not forecast. Admission is paid and advance tickets are recommended."
+ },
+ {
+  "id": "smorgasburg-williamsburg-opening",
+  "name": "Smorgasburg Season Opening (Williamsburg)",
+  "collection": "spring",
+  "moment": "outdoor-markets-open",
+  "kind": "event",
+  "hood": "Williamsburg",
+  "lat": 40.7218,
+  "lon": -73.9622,
+  "from": "2027-04-03",
+  "to": "2027-04-20",
+  "hours": [
+   11,
+   18
+  ],
+  "days": [
+   6
+  ],
+  "dates": null,
+  "moods": [
+   "food",
+   "outdoors",
+   "iconic"
+  ],
+  "price": 1,
+  "indoor": false,
+  "mins": 90,
+  "audience": "both",
+  "blurb": "The weekly open-air food market comes back for the season with about 70 vendors on the East River waterfront, with the Manhattan skyline behind them.",
+  "tip": "Get there at 11am, before the lines; do a lap first, then pick three things. Take the L to Bedford Av and walk to the river at N 7th St, or ride the NYC Ferry to North Williamsburg.",
+  "source": "https://www.smorgasburg.com/new-york",
+  "confidence": "medium",
+  "note": "2026 opened the first weekend of April (Sat April 4 at Marsha P. Johnson State Park, Sun April 5 in Prospect Park). The Saturday April 3, 2027 opening is my estimate."
+ }
+]
