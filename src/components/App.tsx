@@ -6,6 +6,7 @@ import { LiveView } from "@/components/LiveView";
 import { startAlerts } from "@/lib/alertsClient";
 import { LogoLockup } from "@/components/Logo";
 import { RecapModal } from "@/components/RecapModal";
+import { Splash } from "@/components/Splash";
 import { isToday } from "@/lib/actions";
 import { prepareOffline } from "@/lib/offline";
 import { screenInfo, trackAppHeight } from "@/lib/viewport";
@@ -87,6 +88,7 @@ export function App() {
         {mode === "plan" ? <PlanView onGoLive={() => go("live")} /> : <LiveView />}
       </main>
       {trip.recapOpen && <RecapModal />}
+      <Splash />
       {info && (
         <button
           type="button"

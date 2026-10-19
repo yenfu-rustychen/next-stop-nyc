@@ -14,6 +14,7 @@ import { TripSetup } from "@/components/TripSetup";
 import { CollectionSheet, SeasonCard } from "@/components/Season";
 import { EventsCard, EventsSheet } from "@/components/PlanEvents";
 import { TrendingCard, TrendingSheet } from "@/components/Trending";
+import { PlanScenes } from "@/components/PlanScenes";
 import type { CollectionId } from "@/data/places";
 import type { Tweak } from "@/app/api/ai/tweak/route";
 
@@ -112,6 +113,7 @@ export function PlanView({ onGoLive }: { onGoLive: () => void }) {
         <SeasonCard onOpen={setSeason} />
         <EventsCard onOpen={() => setEventsOpen(true)} />
         <TrendingCard onOpen={() => setTrendOpen(true)} />
+        <PlanScenes />
       </div>
       {seasonSheet}
       {eventsOpen && <EventsSheet onClose={() => setEventsOpen(false)} />}
