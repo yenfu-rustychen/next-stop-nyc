@@ -19,6 +19,8 @@ export type NycEvent = {
   priceFrom: number | null;
   kids: boolean;
   halloween: boolean;
+  /** when it runs several times that day (timed-entry exhibits, repeated shows): every start time, in minutes */
+  times?: number[];
 };
 
 const PARKS = "https://www.nycgovparks.org/xml/events_300_rss.json";
@@ -112,7 +114,7 @@ function nycMidnightUtc(date: string) {
 }
 
 /** One day of Ticketmaster listings (max 200 per request, so the week is fetched day by day). */
-async function ticketmasterDay(key: string, day: string): Promise<TmRaw[]> {
+async function ticketmasterDay(key: string, day: string, page = 0): Promise<TmRaw[]> {
   const q = new URLSearchParams({
     apikey: key,
     latlong: "40.7306,-73.9866",
@@ -121,12 +123,19 @@ async function ticketmasterDay(key: string, day: string): Promise<TmRaw[]> {
     startDateTime: nycMidnightUtc(day),
     endDateTime: nycMidnightUtc(addDays(day, 1)),
     size: "200",
+    page: String(page),
     sort: "date,asc",
   });
   const res = await fetch(`${TM}?${q}`, { cache: "no-store", signal: AbortSignal.timeout(10_000) });
   if (!res.ok) throw new Error(`ticketmaster ${res.status}`);
-  const json = (await res.json()) as { _embedded?: { events?: TmRaw[] } };
-  return json._embedded?.events ?? [];
+  const json = (await res.json()) as { _embedded?: { events?: TmRaw[] }; page?: { totalPages: number } };
+  const events = json._embedded?.events ?? [];
+  // busy days (timed-entry slots) overflow one page — take a second so real events aren't crowded out
+  if (page === 0 && (json.page?.totalPages ?? 1) > 1) {
+    await new Promise((r) => setTimeout(r, 250));
+    return [...events, ...(await ticketmasterDay(key, day, 1).catch(() => []))];
+  }
+  return events;
 }
 
 async function ticketmaster(from: string, to: string): Promise<NycEvent[]> {
@@ -135,11 +144,11 @@ async function ticketmaster(from: string, to: string): Promise<NycEvent[]> {
   const days: string[] = [];
   for (let d = from; d <= to; d = addDays(d, 1)) days.push(d);
   const raw: TmRaw[] = [];
-  for (let i = 0; i < days.length; i += 4) {
-    // 4 at a time keeps us under Ticketmaster's 5 requests/second
-    const got = await Promise.allSettled(days.slice(i, i + 4).map((d) => ticketmasterDay(key, d)));
+  for (let i = 0; i < days.length; i += 2) {
+    // 2 days at a time (up to 2 pages each) keeps us under Ticketmaster's 5 requests/second
+    const got = await Promise.allSettled(days.slice(i, i + 2).map((d) => ticketmasterDay(key, d)));
     for (const g of got) if (g.status === "fulfilled") raw.push(...g.value);
-    if (i + 4 < days.length) await new Promise((r) => setTimeout(r, 1100));
+    if (i + 2 < days.length) await new Promise((r) => setTimeout(r, 1100));
   }
   if (!raw.length) throw new Error("ticketmaster: no results");
   const json = { _embedded: { events: raw } };
@@ -176,6 +185,38 @@ async function ticketmaster(from: string, to: string): Promise<NycEvent[]> {
   });
 }
 
+/**
+ * One item per event, venue and day. Timed-entry exhibits list every slot (the Balloon Museum has ~40 a day)
+ * and some shows are sold under two listings ("Hamilton" / "Hamilton (NY)") — merge them, keeping the times.
+ */
+function mergeSlots(list: NycEvent[]): NycEvent[] {
+  const norm = (x: string) => x.toLowerCase().replace(/\(.*?\)|[^a-z0-9]/g, "");
+  const firstWord = (v: string) => v.toLowerCase().match(/[a-z0-9]+/)?.[0] ?? "";
+  const km = (a: NycEvent, b: NycEvent) => Math.hypot((a.lat - b.lat) * 111, (a.lon - b.lon) * 84);
+  // Ticketmaster spells some venues two ways, with pins up to ~600 m apart ("Belasco Theatre" / "Belasco Theatre - NY"):
+  // same venue = same first word or within 300 m, and always within 1.5 km
+  const sameVenue = (a: NycEvent, b: NycEvent) => km(a, b) < 1.5 && (firstWord(a.venue) === firstWord(b.venue) || km(a, b) < 0.3);
+  const byTitle = new Map<string, NycEvent[][]>();
+  for (const e of list) {
+    const k = `${norm(e.title)}|${e.date}`;
+    const groups = byTitle.get(k) ?? [];
+    const g = groups.find((x) => sameVenue(x[0], e));
+    if (g) g.push(e);
+    else groups.push([e]);
+    byTitle.set(k, groups);
+  }
+  const groups = [...byTitle.values()].flat();
+  return groups.map((g) => {
+    if (g.length === 1) return g[0];
+    const times = [...new Set(g.map((e) => e.start).filter((t): t is number => t != null))].sort((a, b) => a - b);
+    const first = [...g].sort((a, b) => (a.start ?? 9999) - (b.start ?? 9999))[0];
+    if (times.length < 2) return first;
+    const last = times[times.length - 1];
+    const prices = g.map((e) => e.priceFrom).filter((x): x is number => x != null);
+    return { ...first, start: times[0], end: Math.max(last + 60, ...g.map((e) => e.end ?? 0)), times, priceFrom: prices.length ? Math.min(...prices) : first.priceFrom };
+  });
+}
+
 let cache: { at: number; data: { events: NycEvent[]; sources: Record<string, number | string> } } | null = null;
 
 /** ?date=YYYY-MM-DD returns just that day (what the app asks for); no date returns the whole week. */
@@ -185,13 +226,7 @@ export async function GET(request: Request) {
   if (cache && Date.now() - cache.at < 30 * 60_000) return Response.json(pick(cache.data));
   const from = nycDate(), to = addDays(from, 7);
   const [p, t] = await Promise.allSettled([parks(from, to), ticketmaster(from, to)]);
-  // the same show is often sold under two listings ("Hamilton" / "Hamilton (NY)"): keep one per name, day and time
-  const seen = new Set<string>();
-  const unique = (e: NycEvent) => {
-    const k = `${e.title.toLowerCase().replace(/\(.*?\)|[^a-z0-9]/g, "")}|${e.date}|${e.start}`;
-    return seen.has(k) ? false : (seen.add(k), true);
-  };
-  const events = [...(p.status === "fulfilled" ? p.value : []), ...(t.status === "fulfilled" ? t.value : [])].filter(unique).sort(
+  const events = mergeSlots([...(p.status === "fulfilled" ? p.value : []), ...(t.status === "fulfilled" ? t.value : [])]).sort(
     (a, b) => a.date.localeCompare(b.date) || (a.start ?? 0) - (b.start ?? 0),
   );
   const sources = {

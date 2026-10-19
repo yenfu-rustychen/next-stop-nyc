@@ -1,7 +1,8 @@
 "use client";
-import { styleLine, buildPlan, placeById, reflow, uid, type Prefs, type Stop, type Suggestion } from "@/lib/engine";
+import { styleLine, buildPlan, isOpen, placeById, reflow, uid, type Prefs, type Stop, type Suggestion } from "@/lib/engine";
 import { getTrip, setTrip, type TripState } from "@/lib/store";
 import type { Place } from "@/data/places";
+import { meters } from "@/lib/subway";
 import { dowOf, fmtMin, nycNow } from "@/lib/time";
 import type { SetupValue } from "@/components/TripSetup";
 
@@ -201,14 +202,14 @@ export function markPlaceDone(placeId: string) {
  * Add a seasonal event/spot to the day as a Must-Do at its start time, then rebuild the flexible
  * stops around it. If it's on another day, switch the plan to that day (keeping prefs and start point).
  */
-export function addSeasonal(place: Place, date: string) {
+export function addSeasonal(place: Place, date: string, startAt?: number) {
   const s = getTrip();
   // no published hours: evening things go at 7 PM, the rest at the start of the day
   const opens = place.week?.[dowOf(date)]?.[0] ?? (place.moods.includes("night") ? 19 : undefined);
   const sameDay = s.date === date && s.stops.length > 0;
   let start = sameDay ? s.start : 11 * 60;
   let end = sameDay ? s.end : 19 * 60;
-  const at = Math.max(opens != null ? Math.round(opens * 60) : start, date === nycNow().date ? Math.ceil(nycNow().min / 15) * 15 : 0);
+  const at = startAt ?? Math.max(opens != null ? Math.round(opens * 60) : start, date === nycNow().date ? Math.ceil(nycNow().min / 15) * 15 : 0);
   start = Math.min(start, at);
   end = Math.max(end, at + place.mins);
   const stop: Stop = { uid: uid(), placeId: place.id, start: at, mins: place.mins, locked: true };
@@ -218,9 +219,33 @@ export function addSeasonal(place: Place, date: string) {
 }
 
 /** Add a live event (Ticketmaster / NYC Parks) to the day: save it with the plan, then lock it at its time. */
-export function addEvent(place: Place, date: string) {
+export function addEvent(place: Place, date: string, flexible = false) {
   const s = getTrip();
   const inPlan = new Set(s.stops.map((x) => x.placeId));
   setTrip({ extras: [...s.extras.filter((e) => inPlan.has(e.id) && e.id !== place.id), place] });
+  if (flexible && addToDay(place)) return;
   addSeasonal(place, date);
+}
+
+/**
+ * Add a place with no set time (e.g. a trending spot) to the day: slot it next to the planned stop that's
+ * closest on the map, at a time it's open, then lock it and rebuild around it. Returns false if it's
+ * closed for the whole day.
+ */
+export function addToDay(place: Place) {
+  const s = getTrip();
+  const dow = dowOf(s.date);
+  const from = isToday(s) ? Math.max(s.start, Math.ceil(nycNow().min / 15) * 15) : s.start;
+  const flex = s.stops.filter((x) => !x.locked && !s.done.includes(x.uid) && x.start >= from);
+  const dist = (id: string) => {
+    const p = placeById.get(id);
+    return p ? meters(p.lat, p.lon, place.lat, place.lon) : Infinity;
+  };
+  const aim = [...flex].sort((a, b) => dist(a.placeId) - dist(b.placeId))[0]?.start ?? from;
+  let best: number | null = null;
+  for (let t = from; t + place.mins <= Math.max(s.end, from + place.mins); t += 15)
+    if (isOpen(place, dow, t, t + place.mins, s.date) && (best == null || Math.abs(t - aim) < Math.abs(best - aim))) best = t;
+  if (best == null) return false;
+  addSeasonal(place, s.date, best);
+  return true;
 }

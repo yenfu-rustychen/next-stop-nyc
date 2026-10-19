@@ -117,8 +117,10 @@ export function EventsSheet({ onClose }: { onClose: () => void }) {
                 <div className="min-w-0 flex-1">
                   <div className="text-[11px] font-bold tracking-[0.1em] text-[#e8762b] uppercase">
                     {e.start != null && e.start >= trip.end ? "After your plan · " : ""}
-                    {e.start == null ? "All day" : fmtMin(e.start)}
-                    {e.end && e.start != null ? `–${fmtMin(e.end)}` : ""} · {e.category}
+                    {e.times && e.times.length > 1
+                      ? `${fmtMin(e.times[0])}–${fmtMin(e.times[e.times.length - 1])} · ${e.times.length} entry times`
+                      : `${e.start == null ? "All day" : fmtMin(e.start)}${e.end && e.start != null ? `–${fmtMin(e.end)}` : ""}`}{" "}
+                    · {e.category}
                   </div>
                   <div className="text-[15px] leading-tight font-bold">{e.title}</div>
                   <div className="mt-0.5 truncate text-[12px] text-muted">
@@ -130,7 +132,8 @@ export function EventsSheet({ onClose }: { onClose: () => void }) {
                       type="button"
                       disabled={added}
                       onClick={() => {
-                        addEvent(eventPlace(e), trip.date);
+                        // a fixed show locks at its time; timed-entry exhibits go wherever they fit the day
+                        addEvent(eventPlace(e), trip.date, !!e.times && e.times.length > 1);
                         onClose();
                       }}
                       className={`rounded-full px-3.5 py-1.5 text-[13px] font-bold ${added ? "bg-line text-muted" : "bg-go text-white"}`}

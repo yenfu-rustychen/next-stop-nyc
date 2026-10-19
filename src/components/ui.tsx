@@ -184,6 +184,11 @@ export function NewBadge() {
 
 export const FALLBACK_ART = "/art/events/generic.webp";
 
+/** Small "🔥 HOT" tag for places in the Trending now list. */
+export function HotBadge() {
+  return <span className="ml-1.5 inline-block translate-y-[-2px] rounded bg-[#d6336c] px-1.5 py-px align-middle text-[10px] font-extrabold tracking-[0.12em] text-white">🔥 HOT</span>;
+}
+
 export function PlaceArt({ id, name, art, className = "" }: { id: string; name: string; art?: string; className?: string }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element

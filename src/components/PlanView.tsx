@@ -2,17 +2,18 @@
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useState } from "react";
 import { MOODS } from "@/data/places";
-import { alternatives, hoursLabel, isNew, placeById, reflow, travel, uid, type Stop } from "@/lib/engine";
-import { addSeasonal, currentStop, editStops, extendDay, generatePlan, isToday, markDone, regenerate, wrapUpReady } from "@/lib/actions";
+import { alternatives, hoursLabel, isNew, isTrending, placeById, reflow, travel, uid, type Stop } from "@/lib/engine";
+import { addSeasonal, addToDay, currentStop, editStops, extendDay, generatePlan, isToday, markDone, regenerate, wrapUpReady } from "@/lib/actions";
 import { setTrip, useTrip } from "@/lib/store";
 import { dowOf, fmtDate, fmtDur, fmtMin, nycNow } from "@/lib/time";
-import { Chip, NewBadge, PlaceArt, ScreenCredits, TripLine, priceLabel } from "@/components/ui";
+import { Chip, HotBadge, NewBadge, PlaceArt, ScreenCredits, TripLine, priceLabel } from "@/components/ui";
 import { legStations, routeLabel, stationById } from "@/lib/subway";
 import { NearbyCam } from "@/components/LiveCam";
 import { tripRouteLines } from "@/lib/routeLines";
 import { TripSetup } from "@/components/TripSetup";
 import { CollectionSheet, SeasonCard } from "@/components/Season";
 import { EventsCard, EventsSheet } from "@/components/PlanEvents";
+import { TrendingCard, TrendingSheet } from "@/components/Trending";
 import type { CollectionId } from "@/data/places";
 import type { Tweak } from "@/app/api/ai/tweak/route";
 
@@ -25,6 +26,7 @@ export function PlanView({ onGoLive }: { onGoLive: () => void }) {
   const [focusUid, setFocusUid] = useState<string | null>(null);
   const [season, setSeason] = useState<CollectionId | null>(null);
   const [eventsOpen, setEventsOpen] = useState(false);
+  const [trendOpen, setTrendOpen] = useState(false);
 
   // seasonal list (Halloween, holidays): add an item to the day, or plan its day around it
   const seasonSheet = season && (
@@ -109,9 +111,23 @@ export function PlanView({ onGoLive }: { onGoLive: () => void }) {
       <div className="space-y-3 px-4 pt-4 empty:hidden">
         <SeasonCard onOpen={setSeason} />
         <EventsCard onOpen={() => setEventsOpen(true)} />
+        <TrendingCard onOpen={() => setTrendOpen(true)} />
       </div>
       {seasonSheet}
       {eventsOpen && <EventsSheet onClose={() => setEventsOpen(false)} />}
+      {trendOpen && (
+        <TrendingSheet
+          date={trip.date}
+          onClose={() => setTrendOpen(false)}
+          action={{
+            label: (p) => (trip.stops.some((x) => x.placeId === p.id) ? "In your plan ✓" : p.week && !p.week[dowOf(trip.date)] ? `Closed on ${fmtDate(trip.date).split(",")[0]}` : "Add to my day"),
+            enabled: (p) => !trip.stops.some((x) => x.placeId === p.id) && !(p.week && !p.week[dowOf(trip.date)]),
+            run: (p) => {
+              if (addToDay(p)) setTrendOpen(false);
+            },
+          }}
+        />
+      )}
       {view === "timeline" ? (
         <Timeline focusUid={focusUid} />
       ) : (
@@ -346,6 +362,7 @@ function Timeline({ focusUid }: { focusUid: string | null }) {
                         {past && "✓ "}
                         {p.name}
                         {isNew(p) && <NewBadge />}
+                        {isTrending(p) && <HotBadge />}
                       </div>
                       <div className="mt-0.5 text-[13px] text-muted">
                         {p.hood} · {fmtDur(s.mins)} · {priceLabel(p.price)} · {p.moods.slice(0, 3).map((m) => MOODS.find((x) => x.id === m)?.emoji).join(" ")}

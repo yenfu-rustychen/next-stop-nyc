@@ -26,6 +26,10 @@ export const styleLine = (prefs: Prefs) =>
     local: "They want local finds, not the postcard spots: skip the basics, talk like a friend who knows the city.",
   })[dayStyle(prefs.vibe)];
 
+/** In the 🔥 Trending now list: the buzz started within the last 4 months (stale trends stop being promoted). */
+export const isTrending = (p: Place, date = nycToday()) => !!p.trend && p.trend.since >= addDaysISO(date, -120) && p.trend.since <= date;
+const addDaysISO = (date: string, n: number) => new Date(Date.parse(`${date}T12:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
+
 /** Opened within the last year (places carry `since: "YYYY-MM"`). */
 export const isNew = (p: Place) => !!p.since && p.since >= addMonths(nycToday().slice(0, 7), -12);
 function addMonths(ym: string, n: number) {
@@ -168,6 +172,8 @@ function score(p: Place, t: number, travelMin: number, c: Ctx) {
   if (style === "local") s += (p.moods.includes("iconic") && !prefs.moods.includes("iconic") ? -4 : 0) + (isNew(p) ? 4 : 0);
   else if (style === "classics") s += p.moods.includes("iconic") ? 2 : 0;
   else s += isNew(p) ? 2 : 0;
+  // what everyone's talking about: a big pull for local-finds days, a nudge for the rest
+  if (isTrending(p, c.date)) s += style === "local" ? 4 : style === "mix" ? 3 : 1;
   switch (c.mindset) {
     case "tired": s += (p.indoor ? 2 : 0) + (p.moods.includes("coffee") || p.moods.includes("food") ? 3 : 0) - p.mins / 40; break;
     case "hungry": s += p.moods.includes("food") ? 10 : -6; break;

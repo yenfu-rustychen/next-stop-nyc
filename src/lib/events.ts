@@ -71,7 +71,7 @@ export function eventPlace(e: NycEvent): Place {
     moods: [...(e.kids ? (["kids"] as const) : []), ...(/music|concert|show|comedy|theat/i.test(e.category) ? (["night"] as const) : [])],
     price: e.free ? 0 : e.priceFrom == null ? 2 : e.priceFrom < 15 ? 1 : e.priceFrom < 40 ? 2 : 3,
     indoor: e.source === "ticketmaster",
-    mins: Math.min(150, Math.max(30, end - start)),
+    mins: e.times && e.times.length > 1 ? 75 : Math.min(150, Math.max(30, end - start)),
     week,
     on: { from: e.date, to: e.date },
     blurb: e.blurb || `${e.category} at ${e.venue}.`,

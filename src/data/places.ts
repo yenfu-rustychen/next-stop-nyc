@@ -1,6 +1,7 @@
 import verified from "@/data/verified-hours.json";
 import { RESEARCHED } from "@/data/places-researched";
 import { SEASONAL } from "@/data/seasonal";
+import { TRENDING } from "@/data/trending";
 
 // Curated NYC places — the personality layer. Hours are approximate local-time
 // windows (24h, close may exceed 24 for after-midnight); always worth a quick check.
@@ -49,6 +50,8 @@ export type Place = {
   kind?: "event" | "spot";
   /** who it's best for, when it leans one way */
   audience?: "visitor" | "local" | "both";
+  /** why people are talking about it, and since when (YYYY-MM-DD) — the 🔥 Trending now list */
+  trend?: { since: string; why: string };
   /** where to learn more / get tickets (live events) */
   url?: string;
   /** art to show instead of /art/places/{id}.webp (live events use category art) */
@@ -434,7 +437,7 @@ const SINCE: Record<string, string> = {
 };
 
 /** Curated places with verified hours/coordinates applied (see verified-hours.json); permanently closed ones dropped. */
-export const PLACES: Place[] = [...RAW, ...RESEARCHED, ...SEASONAL].map((p) => (SINCE[p.id] ? { ...p, since: SINCE[p.id] } : p)).flatMap((p) => {
+export const PLACES: Place[] = [...RAW, ...RESEARCHED, ...TRENDING, ...SEASONAL].map((p) => (SINCE[p.id] ? { ...p, since: SINCE[p.id] } : p)).flatMap((p) => {
   const v = (verified as unknown as Record<string, Verified>)[p.id];
   if (!v) return [p];
   if (v.gone) return [];

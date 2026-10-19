@@ -6,7 +6,8 @@ import { legsRouteLines, stationPt, tripRouteLines } from "@/lib/routeLines";
 import type { MapHandle, RouteLine } from "@/components/MapView";
 import { MOODS, type CollectionId, type Mood, type Place } from "@/data/places";
 import { CollectionSheet, SeasonCard } from "@/components/Season";
-import { styleLine, hoursLabel, isNew, isTemporarilyClosed, nearStation, oneMoreStop, placeById, stopsRidden, suggest, travel, type Mindset, type Suggestion, type Where } from "@/lib/engine";
+import { TrendingCard, TrendingSheet } from "@/components/Trending";
+import { styleLine, hoursLabel, isNew, isOpen, isTrending, isTemporarilyClosed, nearStation, oneMoreStop, placeById, stopsRidden, suggest, travel, type Mindset, type Suggestion, type Where } from "@/lib/engine";
 import { commitLive, currentStop, isToday, markDone, nextCommitment, nextStopAfter, splitByNow, wrapUpReady } from "@/lib/actions";
 import { arrivalsAt, requestLocation, useClock, useLiveTrains, useWeather, type LiveTrain } from "@/lib/hooks";
 import { getTrip, setTrip, useTrip } from "@/lib/store";
@@ -14,7 +15,7 @@ import { useOfflineStatus } from "@/lib/offline";
 import { eventArt, eventPlace, eventsNear, useEvents } from "@/lib/events";
 import { LINE_CHIPS, directionLabel, legStations, nearestStations, routeLabel, stationById, type Leg } from "@/lib/subway";
 import { fmtDate, fmtDur, fmtMin, nycNow, sunsetMin } from "@/lib/time";
-import { AlertCard, Bullet, Chip, NewBadge, PlaceArt, ScreenCredits, priceLabel, stationName } from "@/components/ui";
+import { AlertCard, Bullet, Chip, HotBadge, NewBadge, PlaceArt, ScreenCredits, priceLabel, stationName } from "@/components/ui";
 import { PLACES } from "@/data/places";
 import { RideSheet } from "@/components/RideSheet";
 import { LiveCam, NearbyCam } from "@/components/LiveCam";
@@ -189,6 +190,7 @@ export function LiveView() {
 
   const offline = useOfflineStatus();
   const [season, setSeason] = useState<CollectionId | null>(null);
+  const [trendOpen, setTrendOpen] = useState(false);
   const liveEvents = useEvents(now.date);
   const seasonEvents = useMemo(() => liveEvents.filter((e) => e.halloween).map(eventPlace), [liveEvents]);
   const takeMeTo = (place: Place, label: string) => {
@@ -346,6 +348,21 @@ export function LiveView() {
         </div>
       )}
 
+      {trendOpen && (
+        <TrendingSheet
+          dark
+          date={now.date}
+          onClose={() => setTrendOpen(false)}
+          action={{
+            label: (p) => (isOpen(p, now.dow, now.min, now.min + 30) ? "Take me there" : `Today: ${hoursLabel(p, now.dow)}`),
+            enabled: (p) => isOpen(p, now.dow, now.min, now.min + 30),
+            run: (p) => {
+              setTrendOpen(false);
+              takeMeTo(p, "Trending now");
+            },
+          }}
+        />
+      )}
       {season && (
         <CollectionSheet
           id={season}
@@ -393,6 +410,7 @@ export function LiveView() {
                 onPlace={(place) => takeMeTo(place, "Scene spot")}
                 onEvent={(place) => takeMeTo(place, "Happening now")}
                 onSeason={setSeason}
+                onTrending={() => setTrendOpen(true)}
                 board={board}
                 station={homeStation?.id}
                 hasPlan={isToday(trip) && trip.stops.length > 0}
@@ -517,6 +535,7 @@ function Home({
   hasPlan,
   wrapUp,
   onSeason,
+  onTrending,
   onEvent,
   mystery,
   setMystery,
@@ -532,6 +551,7 @@ function Home({
   hasPlan: boolean;
   wrapUp: boolean;
   onSeason: (id: CollectionId) => void;
+  onTrending: () => void;
   onEvent: (p: Place) => void;
   mystery: boolean;
   setMystery: (b: boolean) => void;
@@ -551,6 +571,7 @@ function Home({
         </button>
       )}
       <SeasonCard dark onOpen={onSeason} />
+      <TrendingCard dark onOpen={onTrending} />
       {here && herePlace && (
         <div className="flex items-center gap-3 rounded-3xl bg-night-2 p-3 ring-1 ring-night-line">
           <PlaceArt id={herePlace.id} name={herePlace.name} className="h-12 w-14 shrink-0 rounded-xl" />
@@ -731,6 +752,7 @@ function Results({
             <h2 className="text-[26px] leading-tight font-bold">
               {p.name}
               {isNew(p) && <NewBadge />}
+              {isTrending(p) && <HotBadge />}
             </h2>
             <div className="text-sm text-white/60">
               {p.hood} · {priceLabel(p.price)} · ~{fmtDur(sug.leave - sug.arrive)} there
@@ -1083,7 +1105,15 @@ function HappeningNow({ origin, onEvent }: { origin: Where; onEvent: (p: Place) 
             <PlaceArt id={e.id} name={e.title} art={eventArt(e)} className="h-14 w-16 shrink-0 rounded-xl" />
             <div className="min-w-0 flex-1">
               <div className={`text-[11px] font-bold tracking-[0.1em] uppercase ${status === "now" ? "text-go" : "text-[#ffb46b]"}`}>
-                {status === "now" ? (e.start == null ? "On today" : `On now${e.end ? ` · until ${fmtMin(e.end)}` : ""}`) : `Starts ${fmtMin(e.start!)}`}
+                {e.times && e.times.length > 1
+                  ? status === "now"
+                    ? `On now · last entry ${fmtMin(e.times[e.times.length - 1])}`
+                    : `Opens ${fmtMin(e.times[0])}`
+                  : status === "now"
+                    ? e.start == null
+                      ? "On today"
+                      : `On now${e.end ? ` · until ${fmtMin(e.end)}` : ""}`
+                    : `Starts ${fmtMin(e.start!)}`}
                 {e.halloween ? " · 🎃" : ""}
               </div>
               <div className="truncate text-[14px] font-semibold">{e.title}</div>
