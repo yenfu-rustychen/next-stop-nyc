@@ -162,13 +162,17 @@ export function LiveHome({
     <div className="space-y-5 pb-2">
       {/* 1 · NOW */}
       {wrapUp ? (
-        <button type="button" onClick={onRecap} className="rise flex w-full items-center justify-between rounded-3xl bg-white px-4 py-3.5 text-left text-black">
-          <span>
-            <span className="block text-[11px] font-bold tracking-[0.14em] text-black/50 uppercase">That&apos;s a wrap</span>
-            <span className="block text-[17px] font-bold">📸 See your NYC Day</span>
-          </span>
-          <span className="text-xl">→</span>
-        </button>
+        <div className="rise flex items-center gap-3 rounded-3xl bg-night-2 p-3 ring-1 ring-night-line">
+          <span className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-white/10 text-[30px]">📸</span>
+          <div className="min-w-0 flex-1">
+            <div className="text-[11px] font-bold tracking-[0.14em] text-go uppercase">That&apos;s a wrap</div>
+            <div className="truncate text-[17px] leading-tight font-bold">Your NYC Day</div>
+            <div className="truncate text-[13px] text-white/60">Your stops and rides, as a poster to share</div>
+          </div>
+          <button type="button" onClick={onRecap} className="shrink-0 rounded-full bg-go px-4 py-2.5 text-sm font-bold">
+            See it
+          </button>
+        </div>
       ) : here && hereName ? (
         <div className="rounded-3xl bg-night-2 p-3.5 ring-1 ring-night-line">
           <div className="flex items-center gap-3">

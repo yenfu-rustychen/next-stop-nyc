@@ -81,8 +81,11 @@ export function LiveView() {
   const sunset = sunsetMin(now.date);
   const toSunset = sunset - now.min;
 
-  const homeStation = nearestStations(origin.lat, origin.lon, 1)[0]?.s;
-  const board = homeStation ? arrivalsAt(trains, homeStation.id, nowSec) : [];
+  // nearest station with trains coming (a closer one may be closed at night or between services)
+  const nearHome = nearestStations(origin.lat, origin.lon, 3).map(({ s }) => ({ s, rows: arrivalsAt(trains, s.id, nowSec) }));
+  const home = nearHome.find((x) => x.rows.length) ?? nearHome[0];
+  const homeStation = home?.s;
+  const board = home?.rows ?? [];
 
   const ask = (label: string, opts: { moods?: Mood[]; free?: boolean; mindset?: Mindset; rebuild?: boolean }) => {
     const list = suggest({
@@ -373,11 +376,13 @@ export function LiveView() {
                 trainsBoard={
                   homeStation ? (
                     <button type="button" onClick={() => open({ kind: "station", id: homeStation.id })} className="block w-full rounded-3xl bg-night-2 p-3.5 text-left ring-1 ring-night-line">
-                      <div className="mb-2 flex items-center justify-between gap-2">
-                        <div className="truncate text-[15px] font-bold">🚇 {stationName(homeStation.id)}</div>
-                        <div className="shrink-0 text-[11px] font-bold tracking-[0.14em] text-white/50 uppercase">Trains near you · live</div>
+                      <div className="mb-2.5 flex items-baseline justify-between gap-2">
+                        <div className="text-[15px] font-bold">🚇 Trains near you</div>
+                        <div className="truncate text-[13px] text-white/55">
+                          {stationName(homeStation.id)} · <span className="text-go">● live</span>
+                        </div>
                       </div>
-                      <Board rows={board.slice(0, 3)} />
+                      {board.length ? <Board rows={board.slice(0, 3)} /> : <div className="text-sm text-white/50">No trains due in the next 20 min — tap for the full board.</div>}
                     </button>
                   ) : null
                 }

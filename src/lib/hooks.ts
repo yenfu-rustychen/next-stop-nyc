@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import type { TrainsPayload, LiveTrain } from "@/lib/feeds";
 import type { WeatherPayload } from "@/app/api/weather/route";
-import { meters } from "@/lib/subway";
+import { complexOf, meters } from "@/lib/subway";
 
 export type { LiveTrain };
 
@@ -73,11 +73,13 @@ export function requestLocation(): Promise<Geo> {
   });
 }
 
-/** Arrivals at a station from the live feed, grouped by route+direction. */
+/** Arrivals at a station from the live feed, grouped by route+direction. Counts every platform in the
+ *  complex (Canal St is 4 separate stops in the data — looking at one showed "no trains" at night). */
 export function arrivalsAt(trains: LiveTrain[], station: string, nowSec: number) {
+  const ids = new Set(complexOf(station));
   const groups = new Map<string, { route: string; dir: "N" | "S"; mins: number[] }>();
   for (const t of trains) {
-    const u = t.upcoming.find((u) => u.stop === station);
+    const u = t.upcoming.find((u) => ids.has(u.stop));
     if (!u || u.t < nowSec - 20) continue;
     const k = `${t.route}|${t.dir}`;
     let g = groups.get(k);
