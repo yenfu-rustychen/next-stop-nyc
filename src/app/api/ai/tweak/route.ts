@@ -1,4 +1,4 @@
-import { askJSON } from "@/lib/claude";
+import { askJSON, overLimit } from "@/lib/claude";
 import { MOODS } from "@/data/places";
 
 type Body = {
@@ -32,6 +32,7 @@ const schema = {
 };
 
 export async function POST(request: Request) {
+  if (overLimit(request)) return Response.json({ error: "limit" }, { status: 429 });
   const body = (await request.json()) as Body;
   if (!body?.text || body.text.length > 300) return Response.json({ error: "bad request" }, { status: 400 });
   const prompt = `Translate the user's request into updated trip preferences.

@@ -1,4 +1,4 @@
-import { askJSON } from "@/lib/claude";
+import { askJSON, overLimit } from "@/lib/claude";
 
 type Body = {
   kind: "plan" | "live" | "recap";
@@ -19,6 +19,7 @@ const schema = {
 };
 
 export async function POST(request: Request) {
+  if (overLimit(request)) return Response.json({ error: "limit" }, { status: 429 });
   const body = (await request.json()) as Body;
   if (!body?.stops?.length || body.stops.length > 10) return Response.json({ error: "bad request" }, { status: 400 });
   const stops = body.stops
@@ -31,7 +32,8 @@ export async function POST(request: Request) {
       ? `The user is in NYC right now and tapped "Take me somewhere". Context: ${body.context}\nThe app picked:\n${stops}\nWrite a title, an intro that sells going right now (reference the train if given), and one line for the stop that makes them want to go.`
       : `The user planned a day in NYC. Context: ${body.context}\nItinerary:\n${stops}\nWrite a title for the day, a short intro, and one line per stop (why it's good at that moment / what to do there).`;
   try {
-    const out = await askJSON<Narration>(prompt.slice(0, 6000), schema, 1500);
+    // the plan write-up is the showpiece (Sonnet); LIVE pitches and the recap line are short and frequent (Haiku)
+    const out = await askJSON<Narration>(prompt.slice(0, 6000), schema, 1500, body.kind === "plan" ? "smart" : "fast");
     return Response.json(out);
   } catch {
     return Response.json({ error: "ai unavailable" }, { status: 503 });

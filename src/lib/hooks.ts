@@ -57,15 +57,63 @@ export function useClock(ms = 1000) {
 
 const MIDTOWN = { lat: 40.754, lon: -73.984 };
 
-export type Geo = { lat: number; lon: number; inNYC: boolean } | null;
+export type Geo = { lat: number; lon: number; inNYC: boolean; acc: number } | null;
 
-/** Your location while LIVE is open: followed as you move. status says why there's no fix, if there isn't one. */
-export type LocState = { status: "pending" | "ok" | "outside" | "denied" | "unavailable"; lat?: number; lon?: number; acc?: number };
+export type LocState = {
+  status: "pending" | "ok" | "outside" | "denied" | "unavailable";
+  lat?: number;
+  lon?: number;
+  /** meters; iPhones with Precise Location off report ~1–9 km */
+  acc?: number;
+  /** when the phone took this fix */
+  at?: number;
+};
+
+/** Precise Location off (or a coarse cell/Wi-Fi guess): the dot can be blocks or miles off. */
+export const ROUGH_FIX_M = 800;
 
 const toLoc = (p: GeolocationPosition): LocState => {
   const { latitude: lat, longitude: lon, accuracy: acc } = p.coords;
-  return { status: meters(lat, lon, MIDTOWN.lat, MIDTOWN.lon) < 40_000 ? "ok" : "outside", lat, lon, acc };
+  return { status: meters(lat, lon, MIDTOWN.lat, MIDTOWN.lon) < 40_000 ? "ok" : "outside", lat, lon, acc, at: p.timestamp };
 };
+
+/** What the phone last said about location — shown in the hidden diagnostics panel (triple-tap NEXT STOP). */
+export const locDebug: { tries: string[] } = { tries: [] };
+const note = (s: string) => {
+  locDebug.tries = [...locDebug.tries.slice(-5), `${new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" })} ${s}`];
+};
+const ERR = ["", "denied", "unavailable", "timeout"];
+
+function attempt(high: boolean, maxAge: number, timeout: number) {
+  return new Promise<GeolocationPosition | GeolocationPositionError>((resolve) =>
+    navigator.geolocation.getCurrentPosition(resolve, resolve, { enableHighAccuracy: high, maximumAge: maxAge, timeout }),
+  );
+}
+const isFix = (r: GeolocationPosition | GeolocationPositionError): r is GeolocationPosition => "coords" in r;
+
+/**
+ * One fix, the way Maps does it: GPS first (precise, but slow indoors), and if that can't answer in time,
+ * whatever the phone already knows from Wi-Fi/cell — a rough dot beats no dot.
+ */
+async function getFix(fresh: boolean): Promise<LocState> {
+  if (!("geolocation" in navigator)) return { status: "unavailable" };
+  let r = await attempt(true, fresh ? 0 : 15_000, 8000);
+  if (!isFix(r) && r.code !== r.PERMISSION_DENIED) {
+    note(`gps ${ERR[r.code]} → trying wifi/cell`);
+    r = await attempt(false, 5 * 60_000, 10_000);
+  }
+  if (!isFix(r)) {
+    note(`fix failed: ${ERR[r.code]} (${r.message})`);
+    return { status: r.code === r.PERMISSION_DENIED ? "denied" : "unavailable" };
+  }
+  const l = toLoc(r);
+  note(`fix ±${Math.round(l.acc!)} m${l.status === "outside" ? " (outside NYC)" : ""}`);
+  return l;
+}
+
+/** Keep the better of two fixes: a fresh rough guess shouldn't replace a precise fix from a few seconds ago. */
+const better = (prev: LocState, next: LocState) =>
+  prev.status !== "ok" || next.status !== "ok" || (next.acc ?? 1e9) <= (prev.acc ?? 1e9) * 1.5 || (next.at ?? 0) - (prev.at ?? 0) > 30_000 ? next : prev;
 
 export function useLocation() {
   const [loc, setLoc] = useState<LocState>({ status: "pending" });
@@ -74,47 +122,37 @@ export function useLocation() {
       setTimeout(() => setLoc({ status: "unavailable" }), 0);
       return;
     }
+    let alive = true;
+    // a quick first answer (cached or Wi-Fi) while GPS warms up
+    getFix(false).then((l) => alive && setLoc((prev) => (prev.status === "pending" || l.status === "denied" ? l : better(prev, l))));
     const id = navigator.geolocation.watchPosition(
-      (p) => setLoc(toLoc(p)),
+      (p) => setLoc((prev) => better(prev, toLoc(p))),
       // keep the last good fix through a brief signal drop (underground); only "denied" replaces it
-      (e) => setLoc((l) => (e.code === e.PERMISSION_DENIED ? { status: "denied" } : l.status === "ok" ? l : { status: "unavailable" })),
-      { enableHighAccuracy: true, maximumAge: 10_000, timeout: 20_000 },
+      (e) => {
+        note(`watch ${ERR[e.code]}`);
+        setLoc((l) => (e.code === e.PERMISSION_DENIED ? { status: "denied" } : l.status === "pending" || l.status === "unavailable" ? { status: "unavailable" } : l));
+      },
+      { enableHighAccuracy: true, maximumAge: 10_000, timeout: 30_000 },
     );
-    return () => navigator.geolocation.clearWatch(id);
+    return () => {
+      alive = false;
+      navigator.geolocation.clearWatch(id);
+    };
   }, []);
   /** A fresh fix right now (the ◎ button), not a cached one. */
-  const refresh = () =>
-    new Promise<LocState>((resolve) => {
-      if (!("geolocation" in navigator)) return resolve({ status: "unavailable" });
-      navigator.geolocation.getCurrentPosition(
-        (p) => {
-          const l = toLoc(p);
-          setLoc(l);
-          resolve(l);
-        },
-        (e) => {
-          const l: LocState = { status: e.code === e.PERMISSION_DENIED ? "denied" : "unavailable" };
-          setLoc((prev) => (l.status === "unavailable" && prev.status === "ok" ? prev : l));
-          resolve(l);
-        },
-        { enableHighAccuracy: true, maximumAge: 0, timeout: 10_000 },
-      );
-    });
+  const refresh = async () => {
+    const l = await getFix(true);
+    setLoc((prev) => (l.status === "unavailable" && prev.status === "ok" ? prev : l));
+    return l;
+  };
   return { loc, refresh };
 }
 
-export function requestLocation(): Promise<Geo> {
-  return new Promise((resolve) => {
-    if (!("geolocation" in navigator)) return resolve(null);
-    navigator.geolocation.getCurrentPosition(
-      (p) => {
-        const { latitude: lat, longitude: lon } = p.coords;
-        resolve({ lat, lon, inNYC: meters(lat, lon, MIDTOWN.lat, MIDTOWN.lon) < 40_000 });
-      },
-      () => resolve(null),
-      { enableHighAccuracy: true, timeout: 8000, maximumAge: 60_000 },
-    );
-  });
+/** "Use mine" in setup: a fix, or why there isn't one. */
+export async function requestLocation(): Promise<Geo | { error: "denied" | "unavailable" }> {
+  const l = await getFix(false);
+  if (l.status === "denied" || l.status === "unavailable" || l.status === "pending") return { error: l.status === "denied" ? "denied" : "unavailable" };
+  return { lat: l.lat!, lon: l.lon!, inNYC: l.status === "ok", acc: l.acc! };
 }
 
 /** Arrivals at a station from the live feed, grouped by route+direction. Counts every platform in the

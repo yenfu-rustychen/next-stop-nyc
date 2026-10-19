@@ -39,6 +39,8 @@ type Props = {
   me?: { lat: number; lon: number } | null;
   /** the "me" dot is a stand-in (no location fix): draw it hollow */
   meApprox?: boolean;
+  /** how sure the phone is of `me`, in meters — drawn as a soft circle like Maps */
+  meAcc?: number;
   /** change this to re-fit the view to `fit` */
   fitKey?: string;
   fit?: [number, number][];
@@ -297,6 +299,8 @@ export default function MapView(props: Props) {
       });
     }
     if (me) {
+      const acc = latest.current.meAcc;
+      if (acc && acc > 25) Lf.circle([me.lat, me.lon], { radius: acc, color: "#2f80ff", weight: 1, opacity: 0.4, fillOpacity: 0.1, interactive: false }).addTo(g);
       Lf.marker([me.lat, me.lon], {
         icon: Lf.divIcon({ className: "me-icon", iconSize: [16, 16], html: `<div class="me-dot${latest.current.meApprox ? " approx" : ""}"></div>` }),
         zIndexOffset: 2000,
@@ -335,7 +339,7 @@ export default function MapView(props: Props) {
   useEffect(() => {
     if (ready.current) drawOverlay();
      
-  }, [props.pins, props.path, props.me, props.meApprox, props.routeLines]);
+  }, [props.pins, props.path, props.me, props.meApprox, props.meAcc, props.routeLines]);
 
   useEffect(() => {
     if (ready.current) drawCams();

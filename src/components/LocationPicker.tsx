@@ -2,7 +2,7 @@
 import { useMemo, useState } from "react";
 import { STATIONS } from "@/lib/subway";
 import type { Where } from "@/lib/engine";
-import { requestLocation } from "@/lib/hooks";
+import { requestLocation, ROUGH_FIX_M } from "@/lib/hooks";
 import { Bullet } from "@/components/ui";
 
 const HOODS: Where[] = [
@@ -45,9 +45,15 @@ export function LocationPicker({ value, onChange, dark }: { value: Where; onChan
     setLocating(true);
     const g = await requestLocation();
     setLocating(false);
-    if (!g) return setNote("Couldn't get your location — pick a spot instead.");
+    if (!g || "error" in g)
+      return setNote(
+        g?.error === "denied"
+          ? "Location is off for this app. iPhone: Settings → Privacy & Security → Location Services → Safari Websites → While Using the App, then reopen the app. Or pick a spot."
+          : "Couldn't get your location (weak signal?) — try again or pick a spot.",
+      );
     if (!g.inNYC) return setNote("You're not in NYC right now — pick where you'll start.");
     pick({ lat: g.lat, lon: g.lon, label: "My location" });
+    setNote(g.acc > ROUGH_FIX_M ? `Your phone only shared an approximate spot (±${g.acc >= 1000 ? `${(g.acc / 1609).toFixed(1)} mi` : `${Math.round(g.acc)} m`}). Turn on Precise Location for an exact one, or pick a station.` : null);
   };
 
   const box = dark ? "bg-night-2 ring-night-line text-white" : "bg-white ring-line";

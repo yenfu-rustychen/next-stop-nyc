@@ -7,7 +7,7 @@ import type { MapHandle, RouteLine } from "@/components/MapView";
 import { MOODS, type Mood, type Place } from "@/data/places";
 import { styleLine, hoursLabel, isNew, isTrending, nearStation, oneMoreStop, placeById, stopsRidden, suggest, travel, type Mindset, type Suggestion, type Where } from "@/lib/engine";
 import { commitLive, currentStop, isToday, markDone, nextCommitment, nextStopAfter, splitByNow, wrapUpReady } from "@/lib/actions";
-import { arrivalsAt, useClock, useLocation, useLiveTrains, useWeather, type LiveTrain } from "@/lib/hooks";
+import { arrivalsAt, ROUGH_FIX_M, useClock, useLocation, useLiveTrains, useWeather, type LiveTrain } from "@/lib/hooks";
 import { getTrip, setTrip, useTrip } from "@/lib/store";
 import { useOfflineStatus } from "@/lib/offline";
 import { LINE_CHIPS, directionLabel, legStations, nearestStations, routeLabel, stationById, type Leg } from "@/lib/subway";
@@ -57,14 +57,17 @@ export function LiveView() {
   // your location, followed as you move; when there's no fix, say why
   const { loc, refresh: refreshLoc } = useLocation();
   const geo = useMemo<Where | null>(() => (loc.status === "ok" ? { lat: loc.lat!, lon: loc.lon!, label: "You" } : null), [loc.status, loc.lat, loc.lon]);
+  const rough = geo && loc.acc && loc.acc > ROUGH_FIX_M ? (loc.acc >= 1000 ? `${(loc.acc / 1609).toFixed(1)} mi` : `${Math.round(loc.acc / 10) * 10} m`) : null;
   const geoNote =
     loc.status === "denied"
-      ? "📍 Location is off for this app, so the dot is your plan's area. iPhone: Settings → Privacy & Security → Location Services → Safari Websites → While Using the App."
+      ? "📍 Location is off for this app, so the dot is your plan's area. iPhone: Settings → Privacy & Security → Location Services → Safari Websites → While Using the App, then reopen the app."
       : loc.status === "outside"
         ? "📍 You're outside NYC, so the dot is your plan's area."
         : loc.status === "unavailable"
-          ? "📍 Couldn't get your location, so the dot is your plan's area."
-          : null;
+          ? "📍 No GPS fix yet (indoors or underground?), so the dot is your plan's area. Tap ◎ to try again."
+          : rough
+            ? `📍 Your phone is only sharing an approximate location (±${rough}). For your exact spot: Settings → Privacy & Security → Location Services → Safari Websites → Precise Location on.`
+            : null;
 
   // Where am I? Real location, else the last place in today's plan, else the trip's start.
   const origin: Where = useMemo(() => {
@@ -203,6 +206,7 @@ export function LiveView() {
           onCam={(id) => open({ kind: "cam", id })}
           me={origin}
           meApprox={!geo}
+          meAcc={geo ? loc.acc : undefined}
           pins={pins}
           routeLines={routeLines}
           onlyRoutes={tripFocus?.routes}
@@ -327,8 +331,9 @@ export function LiveView() {
               mapRef.current?.frame([[origin.lat, origin.lon]]);
               // ask for a fresh fix, re-center on it — or open the info panel to say why there isn't one
               refreshLoc().then((l) => {
-                if (l.status === "ok") mapRef.current?.frame([[l.lat!, l.lon!]]);
-                else setInfoOpen(true);
+                const rough = (l.acc ?? 0) > ROUGH_FIX_M;
+                if (l.status === "ok") mapRef.current?.frame([[l.lat!, l.lon!]], rough ? 14 : 16);
+                if (l.status !== "ok" || rough) setInfoOpen(true);
               });
             }}
           >

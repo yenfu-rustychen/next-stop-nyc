@@ -10,6 +10,7 @@ import { Splash } from "@/components/Splash";
 import { isToday } from "@/lib/actions";
 import { prepareOffline } from "@/lib/offline";
 import { screenInfo, trackAppHeight } from "@/lib/viewport";
+import { locDebug } from "@/lib/hooks";
 
 export function App() {
   const trip = useTrip();
@@ -47,7 +48,7 @@ export function App() {
     taps.current = [...taps.current.filter((t) => now - t < 800), now];
     if (taps.current.length >= 3) {
       taps.current = [];
-      setInfo(screenInfo(root.current));
+      setInfo({ ...screenInfo(root.current), location: locDebug.tries.join(" · ") || "no tries yet" });
     }
   };
 
