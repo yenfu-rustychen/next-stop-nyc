@@ -45,13 +45,13 @@ export const LANDMARKS: Landmark[] = [
   L("manhattan", "wtc", "One World Trade", -0.05, 2.75, 3.1, 1.0, 40.7127, -74.0134,
     "The tallest building in the Western Hemisphere, rising over the 9/11 Memorial pools.",
     ["The memorial pools are free and open daily; go early or at dusk when the names are lit.", "The Oculus next door is the white winged hall — walk through it even if you're not catching a train.", "One World Observatory on 102: book sunset, and look south to the Statue."]),
-  L("manhattan", "empire", "Empire State Building", -0.1, 0.6, 3.2, 0.9, 40.7484, -73.9857,
+  L("manhattan", "empire", "Empire State Building", -0.1, 0.6, 3.4, 0.9, 40.7484, -73.9857,
     "The Art Deco classic on 34th Street, lit a different colour most nights.",
     ["The 86th-floor deck is open-air; the 102nd is glassed in. Go for the 86th, late evening, when the lines fade.", "Its lights change for holidays and causes — check tonight's colours on the way.", "The best photo of it isn't from it: try the Top of the Rock, or 5th Ave around 20th St."]),
   L("manhattan", "grandcentral", "Grand Central", 0.55, -0.45, 3.0, 1.0, 40.7527, -73.9772,
     "The most beautiful room in New York, with the Chrysler Building's crown right behind it.",
     ["Look up: the ceiling is a backwards zodiac, 2,500 stars, with one dark patch left uncleaned on purpose.", "The Whispering Gallery is outside the Oyster Bar — talk into a corner and a friend hears you across the arch.", "The Chrysler lobby on Lexington is open weekdays: marble, murals, and those elevator doors."]),
-  L("manhattan", "times", "Times Square", -0.35, -1.25, 2.1, 1.0, 40.758, -73.9855,
+  L("manhattan", "times", "Times Square", -0.35, -1.25, 1.5, 1.0, 40.758, -73.9855,
     "Billboards, the red steps, and more people than anywhere else in the city.",
     ["Climb the red TKTS steps for the view, then buy same-day Broadway tickets at the booth underneath.", "Come back at 1 AM: just as bright, half as crowded.", "Costumed characters work for tips — a photo isn't free."]),
   L("manhattan", "central", "Central Park", 0.05, -2.75, 1.5, 1.6, 40.7745, -73.9718,
@@ -97,6 +97,8 @@ export const LANDMARKS: Landmark[] = [
 ];
 // Central Park is seen from the north, so the Midtown towers stand behind it instead of in front
 LANDMARKS.find((l) => l.id === "central")!.view = [0.35, 1.05, -0.95];
+// Times Square too, so the Empire State stands behind the square instead of in front of it
+LANDMARKS.find((l) => l.id === "times")!.view = [0.3, 1.1, -0.95];
 export const byBorough = (id: string) => LANDMARKS.filter((l) => l.borough === id);
 export const landmarkById = new Map(LANDMARKS.map((l) => [l.id, l]));
 
@@ -354,6 +356,8 @@ export function buildScenes(kit: Kit, scene: THREE.Scene): Built {
     f.put("box", [wx, 0.38 + 1.05, wz], [0.44, 2.1, 0.44], GL);
     f.put("box", [wx, 0.38 + 1.05, wz], [0.44, 2.1, 0.44], 0xaccbd6, Math.PI / 4);
     bands(f, wx, 0.38, wz, 0.44, 2.1, 0.44, 0, 0.7, true);
+    for (let i = 0; i < 10; i++) for (const side of [-1, 1]) f.put("box", [wx - 0.225 + i * 0.05, 0.19, wz + side * 0.255], [0.008, 0.36, 0.01], 0xe6eef0); // the podium's glass fins
+    f.put("glow", [wx, 2.44, wz], [0.33, 0.03, 0.33], 0xeaf6ff, Math.PI / 4); // the lit parapet
     f.put("oct", [wx, 2.5, wz], [0.3, 0.08, 0.3], 0xcdd3d3);
     f.put("cyl", [wx, 2.76, wz], [0.035, 0.46, 0.035], PAL.steel);
     f.put("cyl", [wx, 3.06, wz], [0.012, 0.18, 0.012], PAL.steel);
@@ -378,8 +382,9 @@ export function buildScenes(kit: Kit, scene: THREE.Scene): Built {
       }
       f.put("box", [ox, 0.03, oz], [0.66, 0.06, 0.2], 0xf1f1ee);
     }
-    tower(f, 0.72, -0.75, 0.26, 1.2, 0.26, 0xc9d6d4);
+    tower(f, 0.72, -0.75, 0.26, 1.2, 0.26, 0xc9d6d4, true); // 7 WTC
     tower(f, -0.75, -0.6, 0.3, 0.9, 0.24, 0xd9cbbb);
+    tower(f, -0.72, 0.6, 0.22, 0.7, 0.22, 0xb9cfcc, true);
     for (const [x, z] of [[-0.85, 0.75], [0.85, 0.75], [-0.85, -0.1], [0.85, 0.2]]) lamp(f, x, z);
     for (const [x, z] of [[0.45, 0.6], [0.6, 0.3]]) planter(f, x, z);
     loop(f, 0.72, 0.62, 1.3, -0.1, 0.1);
@@ -389,19 +394,39 @@ export function buildScenes(kit: Kit, scene: THREE.Scene): Built {
   {
     const f = at("empire", 0.15);
     pad(f, 1.6, 1.5, PLAZA);
-    const S = PAL.limestone;
-    f.put("rbox", [0, 0.3, 0], [0.92, 0.6, 0.64], S);
-    bands(f, 0, 0, 0, 0.92, 0.6, 0.64, 0.1, 0.8);
-    f.put("rbox", [0, 0.72, 0], [0.7, 0.26, 0.5], S);
-    f.put("rbox", [0, 1.55, 0], [0.46, 1.45, 0.34], S);
-    bands(f, 0, 0.85, 0, 0.46, 1.4, 0.34, 0, 0.8, true);
-    f.put("rbox", [0, 2.34, 0], [0.34, 0.16, 0.26], S);
-    f.put("rbox", [0, 2.46, 0], [0.24, 0.1, 0.18], S);
-    f.put("cyl", [0, 2.56, 0], [0.16, 0.1, 0.16], S);
-    f.put("glow", [0, 2.62, 0], [0.13, 0.04, 0.13], 0xfff0c2);
-    f.put("cyl", [0, 2.78, 0], [0.06, 0.3, 0.06], PAL.steel);
-    f.put("cyl", [0, 3.05, 0], [0.016, 0.3, 0.016], PAL.steel);
-    f.put("glowsphere", [0, 3.2, 0], [0.025, 0.025, 0.025], 0xff8a7a);
+    const S = PAL.limestone, S2 = 0xdfd2ba, MULL = 0x9a8f80;
+    // five-storey base with the storefront band, then the wide lower block with its corner wings
+    f.put("rbox", [0, 0.11, 0], [1.0, 0.22, 0.72], S);
+    f.put("win", [0, 0.07, 0.362], [0.9, 0.06, 0.006], 0xffffff);
+    for (const dx of [-0.42, 0.42]) f.put("rbox", [dx, 0.42, 0], [0.16, 0.4, 0.6], S2);
+    f.put("rbox", [0, 0.44, 0], [0.76, 0.44, 0.66], S);
+    bands(f, 0, 0.22, 0, 0.76, 0.44, 0.66, 0.09, 0.8);
+    f.put("box", [0, 0.665, 0], [0.8, 0.02, 0.7], S2);
+    f.put("rbox", [0, 0.78, 0], [0.62, 0.22, 0.48], S);
+    f.put("box", [0, 0.895, 0], [0.66, 0.02, 0.52], S2);
+    // the shaft: limestone piers with continuous window strips between them (the Art Deco verticals)
+    f.put("rbox", [0, 1.62, 0], [0.46, 1.46, 0.34], S);
+    for (const side of [1, -1])
+      for (let i = 0; i < 5; i++) {
+        const u = (i - 2) * 0.078;
+        f.put("win", [u, 1.62, side * 0.172], [0.04, 1.36, 0.006], 0xffffff);
+        f.put("box", [u + 0.039 * side, 1.62, side * 0.1735], [0.012, 1.4, 0.004], MULL);
+      }
+    for (const side of [1, -1])
+      for (let i = 0; i < 4; i++) {
+        const u = (i - 1.5) * 0.072;
+        f.put("win", [side * 0.232, 1.62, u], [0.006, 1.36, 0.04], 0xffffff);
+      }
+    // setbacks with the lit observation deck ring, then the crown
+    f.put("rbox", [0, 2.41, 0], [0.36, 0.14, 0.26], S);
+    f.put("glow", [0, 2.49, 0], [0.38, 0.025, 0.28], 0xfff0c2); // the 86th floor, lit
+    f.put("rbox", [0, 2.56, 0], [0.26, 0.12, 0.2], S);
+    f.put("cyl", [0, 2.66, 0], [0.18, 0.1, 0.18], S2);
+    for (let i = 0; i < 3; i++) f.put("cyl", [0, 2.73 + i * 0.05, 0], [0.15 - i * 0.03, 0.05, 0.15 - i * 0.03], i % 2 ? S : S2);
+    f.put("glow", [0, 2.86, 0], [0.09, 0.05, 0.09], 0xfff0c2); // the crown lights
+    f.put("cyl", [0, 3.0, 0], [0.05, 0.24, 0.05], PAL.steel);
+    f.put("cyl", [0, 3.24, 0], [0.014, 0.26, 0.014], PAL.steel);
+    f.put("glowsphere", [0, 3.38, 0], [0.025, 0.025, 0.025], 0xff8a7a);
     // 34th Street: neighbours, street trees, lamps, benches
     block(f, -0.65, -0.45, 0.25, 0.5, 0.4, 0xd9cbbb, 0xa34e34);
     block(f, 0.62, -0.5, 0.28, 0.42, 0.34, 0xe7c8b4, 0xa34e34);
@@ -426,22 +451,47 @@ export function buildScenes(kit: Kit, scene: THREE.Scene): Built {
     for (const x of [-0.3, 0, 0.3]) {
       f.put("win", [x, 0.22, 0.562], [0.17, 0.3, 0.006], 0xffffff);
       f.put("dome", [x, 0.37, 0.56], [0.17, 0.085, 0.012], 0xffffff, 0, Math.PI / 2, 0);
+      for (const u of [-0.055, 0, 0.055]) f.put("box", [x + u, 0.22, 0.566], [0.008, 0.3, 0.004], 0xb9ad9c); // mullions
+      f.put("box", [x, 0.2, 0.566], [0.17, 0.008, 0.004], 0xb9ad9c);
     }
     for (const x of [-0.45, -0.15, 0.15, 0.45]) f.put("cyl", [x, 0.22, 0.57], [0.055, 0.44, 0.055], 0xf1e7d6);
+    // the clock, with Mercury flanked by Minerva and Hercules above it
     f.put("cyl", [0, 0.64, 0.5], [0.13, 0.02, 0.13], 0xfff8f4, 0, Math.PI / 2, 0);
-    f.put("sphere", [0, 0.64, 0.515], [0.02, 0.02, 0.02], PAL.ink);
-    f.put("sphere", [0, 0.72, 0.44], [0.07, 0.07, 0.07], PAL.copper);
-    f.put("cone", [-0.12, 0.69, 0.44], [0.06, 0.1, 0.06], PAL.copper);
-    f.put("cone", [0.12, 0.69, 0.44], [0.06, 0.1, 0.06], PAL.copper);
-    // the Chrysler behind it: a stone shaft, then the stacked steel crown and spire
+    f.put("ring", [0, 0.64, 0.51], [0.14, 0.14, 0.14], 0xd9a441, 0, 0, 0);
+    f.put("box", [0, 0.655, 0.512], [0.008, 0.045, 0.006], PAL.ink);
+    f.put("box", [0.02, 0.64, 0.512], [0.04, 0.008, 0.006], PAL.ink);
+    f.put("capsule", [0, 0.78, 0.44], [0.07, 0.08, 0.06], PAL.copper);
+    f.put("sphere", [0, 0.86, 0.44], [0.05, 0.05, 0.05], PAL.copper);
+    for (const dx of [-0.2, 0.2]) {
+      f.put("capsule", [dx, 0.69, 0.44], [0.06, 0.06, 0.055], PAL.copper);
+      f.put("sphere", [dx, 0.76, 0.44], [0.042, 0.042, 0.042], PAL.copper);
+    }
+    // the Park Avenue viaduct wrapping the terminal
+    for (const side of [-1, 1]) {
+      f.put("box", [side * 0.62, 0.14, 0.2], [0.09, 0.03, 0.9], 0xd4c6b2, 0, 0, side * 0.08);
+      for (const z of [-0.2, 0.1, 0.4]) f.put("box", [side * 0.62, 0.065, z], [0.07, 0.13, 0.06], 0xcfc0ab);
+      f.put("box", [side * 0.66, 0.18, 0.2], [0.008, 0.04, 0.9], 0xb9ad9c);
+    }
+    // the Chrysler behind it: a two-tone brick shaft with dark verticals, then the stacked steel crown and spire
     const cx = 0.3, cz = -0.42;
     f.put("rbox", [cx, 0.9, cz], [0.36, 1.8, 0.36], 0xe9dccb);
-    bands(f, cx, 0, cz, 0.36, 1.8, 0.36, 0.12, 0.72);
+    for (const side of [1, -1])
+      for (let i = 0; i < 4; i++) {
+        const u = (i - 1.5) * 0.08;
+        f.put("win", [cx + u, 0.95, cz + side * 0.182], [0.03, 1.6, 0.006], 0xffffff);
+        f.put("win", [cx + side * 0.182, 0.95, cz + u], [0.006, 1.6, 0.03], 0xffffff);
+        f.put("box", [cx + u + 0.038, 0.95, cz + side * 0.183], [0.01, 1.62, 0.004], 0x8a7f73);
+      }
+    f.put("box", [cx, 0.34, cz], [0.4, 0.03, 0.4], 0xd4c6b2);
     f.put("rbox", [cx, 1.96, cz], [0.28, 0.32, 0.28], 0xe9dccb);
     for (let i = 0; i < 7; i++) f.put("dome", [cx, 2.12 + i * 0.08, cz], [0.28 - i * 0.034, 0.1, 0.28 - i * 0.034], 0xd6dadd);
     for (let i = 0; i < 7; i++) f.put("cone", [cx, 2.17 + i * 0.08, cz], [0.3 - i * 0.036, 0.04, 0.3 - i * 0.036], 0xc0c6cb);
+    for (let i = 0; i < 5; i++) for (const a of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) f.put("glow", [cx + Math.sin(a) * (0.13 - i * 0.017), 2.14 + i * 0.08, cz + Math.cos(a) * (0.13 - i * 0.017)], [0.05 - i * 0.006, 0.03, 0.006], 0xfff0c2, a); // the lit triangles
     f.put("cyl", [cx, 2.78, cz], [0.02, 0.36, 0.02], 0xd6dadd);
-    for (const [dx, dz] of [[-0.19, -0.19], [0.19, -0.19], [-0.19, 0.19], [0.19, 0.19]]) f.put("cone", [cx + dx, 1.9, cz + dz], [0.04, 0.08, 0.04], 0xd6dadd, 0, 0.8 * Math.sign(dz), -0.8 * Math.sign(dx));
+    for (const [dx, dz] of [[-0.19, -0.19], [0.19, -0.19], [-0.19, 0.19], [0.19, 0.19]]) {
+      f.put("cone", [cx + dx * 1.1, 1.86, cz + dz * 1.1], [0.05, 0.1, 0.05], 0xd6dadd, 0, 0.9 * Math.sign(dz), -0.9 * Math.sign(dx)); // the eagles
+      f.put("sphere", [cx + dx * 1.22, 1.9, cz + dz * 1.22], [0.03, 0.03, 0.03], 0xd6dadd);
+    }
     // MetLife, the slab behind the terminal
     f.put("rbox", [-0.38, 0.7, -0.5], [0.46, 1.4, 0.22], 0xc9cfcf);
     bands(f, -0.38, 0, -0.5, 0.46, 1.4, 0.22, 0, 0.8, true);
@@ -458,9 +508,15 @@ export function buildScenes(kit: Kit, scene: THREE.Scene): Built {
     pad(f, 1.8, 1.8, 0xd6cbbb);
     const SIGN = [0xe8443a, 0x3aa3e8, 0xf7c948, 0x9b5de5, 0x2ec27e, 0xff7eb6, 0xffffff];
     const bill = (x: number, y: number, z: number, w: number, h: number, c: number, face: "n" | "s" | "e" | "w") => {
-      const d = 0.012;
-      if (face === "s" || face === "n") f.put("glow", [x, y, z], [w, h, d], c);
-      else f.put("glow", [x, y, z], [d, h, w], c);
+      const d = 0.012, out = face === "s" || face === "e" ? 1 : -1;
+      // a white frame behind every screen, so each reads as a billboard and not a painted wall
+      if (face === "s" || face === "n") {
+        f.put("box", [x, y, z - out * 0.004], [w + 0.03, h + 0.03, 0.008], 0xf6f3ee);
+        f.put("glow", [x, y, z], [w, h, d], c);
+      } else {
+        f.put("box", [x - out * 0.004, y, z], [0.008, h + 0.03, w + 0.03], 0xf6f3ee);
+        f.put("glow", [x, y, z], [d, h, w], c);
+      }
     };
     // One Times Square: slim, wrapped in screens, the ball on its pole
     tower(f, 0, -0.35, 0.3, 1.7, 0.3, 0xcfc3b8);
@@ -471,6 +527,13 @@ export function buildScenes(kit: Kit, scene: THREE.Scene): Built {
     bill(-0.16, 1.0, -0.35, 0.27, 0.5, SIGN[5], "w");
     f.put("cyl", [0, 1.85, -0.35], [0.016, 0.3, 0.016], PAL.steel);
     f.put("glowsphere", [0, 2.02, -0.35], [0.09, 0.09, 0.09], 0xfff6d5);
+    // the round tower with the wraparound screen (the one with the curved ticker)
+    f.put("cyl", [-0.72, 0.5, -0.75], [0.3, 1.0, 0.3], 0xd9cbbb);
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      f.put("glow", [-0.72 + Math.sin(a) * 0.152, 0.55, -0.75 + Math.cos(a) * 0.152], [0.08, 0.3, 0.008], SIGN[(i * 3) % 7], a);
+      f.put("glow", [-0.72 + Math.sin(a) * 0.152, 0.86, -0.75 + Math.cos(a) * 0.152], [0.08, 0.08, 0.008], i % 2 ? 0xffffff : SIGN[1], a);
+    }
     // the bowl of towers around the square, screens at every height
     // the tall ones stand at the back and sides so the square itself stays open to the camera
     const T: [number, number, number, number, number][] = [[-0.62, -0.35, 0.36, 1.15, 0xe9dccb], [0.62, -0.3, 0.32, 1.35, 0xd9cbbb], [-0.66, 0.35, 0.28, 0.6, 0xf2e8da], [0.66, 0.4, 0.28, 0.7, 0xe9dccb], [-0.3, -0.85, 0.34, 0.9, 0xd4c6b6], [0.35, -0.85, 0.3, 0.75, 0xc9d6d4]];
