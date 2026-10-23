@@ -39,7 +39,7 @@ const L = (borough: string, id: string, name: string, lx: number, lz: number, h:
 
 export const LANDMARKS: Landmark[] = [
   // ── Manhattan (south → north) ──
-  L("manhattan", "liberty", "Statue of Liberty", 0, 0, 2.0, 0.9, 40.6892, -74.0445,
+  L("manhattan", "liberty", "Statue of Liberty", 0, 0, 2.1, 0.9, 40.6892, -74.0445,
     "Lady Liberty on her island, a 15-minute ferry from the Battery.",
     ["Crown tickets sell out months ahead; pedestal tickets a few weeks. Both are worth it for the view back at Manhattan.", "The free Staten Island Ferry passes close enough for photos — no ticket, no line.", "Stay on for Ellis Island: the immigration museum is the better half of the trip."], "liberty"),
   L("manhattan", "wtc", "One World Trade", -0.05, 2.75, 3.1, 1.0, 40.7127, -74.0134,
@@ -314,35 +314,61 @@ export function buildScenes(kit: Kit, scene: THREE.Scene): Built {
     // the dock faces Manhattan, where the ferry comes from
     const f = at("liberty", 2.5);
     pad(f, 1.3, 1.1, LAWN);
-    // Fort Wood's star base: two offset octagons
+    // Fort Wood's star base: two offset octagons with a raised wall and a walkway inside it
     f.put("oct", [0, 0.045, 0], [0.86, 0.09, 0.86], 0xcfc3b3);
     f.put("oct", [0, 0.045, 0], [0.86, 0.09, 0.86], 0xcfc3b3, Math.PI / 8);
-    f.put("oct", [0, 0.1, 0], [0.6, 0.03, 0.6], 0xd9cfc0);
-    // pedestal
-    f.put("rbox", [0, 0.3, 0], [0.4, 0.4, 0.4], 0xd8ccb8);
-    f.put("box", [0, 0.51, 0], [0.44, 0.03, 0.44], 0xcfc3b3);
-    f.put("rbox", [0, 0.64, 0], [0.3, 0.22, 0.3], 0xd8ccb8);
-    f.put("box", [0, 0.76, 0], [0.34, 0.025, 0.34], 0xcfc3b3);
-    // Liberty herself, in copper green
-    const C = PAL.copper;
-    f.put("cone", [0, 1.08, 0], [0.3, 0.62, 0.3], C);
-    f.put("capsule", [0, 1.4, 0], [0.17, 0.2, 0.15], C);
-    f.put("box", [-0.1, 1.38, 0.03], [0.06, 0.12, 0.035], C, 0, 0, 0.1); // the tablet
-    f.put("sphere", [0, 1.6, 0], [0.12, 0.12, 0.12], C);
+    f.put("oct", [0, 0.115, 0], [0.74, 0.05, 0.74], 0xc4b7a6);
+    f.put("oct", [0, 0.115, 0], [0.74, 0.05, 0.74], 0xc4b7a6, Math.PI / 8);
+    f.put("oct", [0, 0.14, 0], [0.6, 0.02, 0.6], 0xd9cfc0);
+    // the pedestal: a base, the loggia of dark arches, a cornice, the upper block
+    f.put("rbox", [0, 0.26, 0], [0.42, 0.26, 0.42], 0xd8ccb8);
+    f.put("box", [0, 0.4, 0], [0.46, 0.03, 0.46], 0xcfc3b3);
+    f.put("rbox", [0, 0.55, 0], [0.34, 0.28, 0.34], 0xd8ccb8);
+    for (const a of [0, Math.PI / 2, Math.PI, -Math.PI / 2])
+      for (const u of [-0.08, 0.08]) {
+        const x = Math.cos(a) * 0.172 + Math.sin(a) * u, z = -Math.sin(a) * 0.172 + Math.cos(a) * u;
+        f.put("box", [x, 0.56, z], [0.006, 0.14, 0.05], 0x7d6e62, a);
+        f.put("dome", [x, 0.63, z], [0.05, 0.025, 0.012], 0x7d6e62, a + Math.PI / 2, Math.PI / 2, 0);
+      }
+    f.put("box", [0, 0.7, 0], [0.38, 0.03, 0.38], 0xcfc3b3);
+    f.put("rbox", [0, 0.78, 0], [0.26, 0.14, 0.26], 0xd8ccb8);
+    f.put("box", [0, 0.86, 0], [0.3, 0.02, 0.3], 0xcfc3b3);
+    // Liberty herself, in copper green: the robe in folds, the raised torch arm, the tablet, the crown
+    const C = PAL.copper, C2 = 0x7fbba3;
+    f.put("cone", [0, 1.17, 0], [0.32, 0.6, 0.3], C);
+    f.put("cone", [0.03, 1.12, 0.03], [0.26, 0.5, 0.24], C2, 0.4); // a second fold
+    f.put("cone", [-0.03, 1.2, -0.02], [0.22, 0.62, 0.2], C, -0.3);
+    f.put("capsule", [0, 1.5, 0], [0.18, 0.2, 0.16], C);
+    f.put("box", [-0.14, 1.46, 0.05], [0.06, 0.13, 0.03], C, 0.2, 0, 0.15); // the tablet
+    f.put("cyl", [-0.1, 1.5, 0.02], [0.035, 0.18, 0.035], C, 0, 0, 0.5); // the left arm, holding it
+    f.put("cyl", [0, 1.63, 0], [0.06, 0.06, 0.06], C); // neck
+    f.put("sphere", [0, 1.71, 0], [0.13, 0.14, 0.13], C);
+    f.put("ring", [0, 1.75, 0], [0.14, 0.14, 0.14], C2, 0, Math.PI / 2, 0); // the crown's band
     for (let i = 0; i < 7; i++) {
       const a = (i / 7) * Math.PI * 2;
-      f.put("cone", [Math.cos(a) * 0.055, 1.69, Math.sin(a) * 0.055], [0.02, 0.07, 0.02], C, 0, Math.sin(a) * 0.5, -Math.cos(a) * 0.5);
+      f.put("cone", [Math.cos(a) * 0.075, 1.82, Math.sin(a) * 0.075], [0.022, 0.09, 0.022], C2, 0, Math.sin(a) * 0.55, -Math.cos(a) * 0.55);
     }
-    f.put("cyl", [0.1, 1.62, 0], [0.04, 0.46, 0.04], C, 0, 0, -0.18); // the torch arm
-    f.put("cyl", [0.14, 1.86, 0], [0.05, 0.05, 0.05], 0xd9a441);
-    f.put("glowsphere", [0.14, 1.92, 0], [0.09, 0.09, 0.09], 0xffd37a);
-    // the island: trees, a flagpole, the ferry dock
-    for (const [x, z, s] of [[-0.5, -0.35, 0.22], [0.5, -0.3, 0.2], [-0.52, 0.25, 0.18], [0.48, 0.3, 0.22], [0, -0.48, 0.16], [0.25, 0.46, 0.16]]) tree(f, x, z, s);
-    f.put("cyl", [0.36, 0.2, -0.42], [0.012, 0.4, 0.012], 0xffffff);
-    f.put("box", [0.4, 0.37, -0.42], [0.07, 0.04, 0.006], PAL.coral);
-    f.put("box", [-0.2, 0.01, 0.62], [0.5, 0.025, 0.14], 0xc9a27c);
-    for (const x of [-0.42, -0.2, 0.02]) f.put("cyl", [x, 0.0, 0.69], [0.025, 0.1, 0.025], 0x5a4a3c);
+    f.put("cyl", [0.11, 1.74, 0], [0.045, 0.5, 0.045], C, 0, 0, -0.2); // the torch arm, raised
+    f.put("sphere", [0.1, 1.52, 0], [0.07, 0.07, 0.07], C); // the shoulder
+    f.put("cyl", [0.16, 1.99, 0], [0.06, 0.06, 0.06], 0xd9a441);
+    f.put("glowsphere", [0.16, 2.06, 0], [0.1, 0.1, 0.1], 0xffd37a);
+    // the island: paths radiating from the fort, the museum, a flag, lamps, the dock with a ferry alongside
+    for (const a of [0.5, 2.1, 3.7, 5.3]) f.put("box", [Math.cos(a) * 0.45, 0.012, Math.sin(a) * 0.4], [0.05, 0.006, 0.26], PAL.path, -a + Math.PI / 2);
+    f.put("rbox", [-0.48, 0.07, -0.3], [0.28, 0.14, 0.18], 0xf1ece4); // the museum
+    f.put("box", [-0.48, 0.145, -0.3], [0.3, 0.012, 0.2], 0x8fb3ad);
+    f.put("win", [-0.48, 0.07, -0.21], [0.22, 0.08, 0.006], 0xffffff);
+    for (const [x, z, sz] of [[0.5, -0.3, 0.2], [-0.52, 0.25, 0.18], [0.5, 0.3, 0.2], [0.05, -0.5, 0.16], [0.3, 0.48, 0.14], [-0.2, 0.48, 0.15]]) tree(f, x, z, sz);
+    f.put("cyl", [0.36, 0.2, -0.46], [0.012, 0.4, 0.012], 0xffffff);
+    f.put("box", [0.4, 0.37, -0.46], [0.07, 0.04, 0.006], PAL.coral);
+    f.put("box", [-0.15, 0.01, 0.62], [0.5, 0.025, 0.14], 0xc9a27c);
+    for (const x of [-0.37, -0.15, 0.07]) f.put("cyl", [x, 0.0, 0.69], [0.025, 0.1, 0.025], 0x5a4a3c);
+    f.put("rbox", [-0.15, 0.0, 0.8], [0.44, 0.05, 0.14], 0xfbf4e8); // the Statue Cruises boat
+    f.put("box", [-0.15, 0.03, 0.8], [0.45, 0.012, 0.15], 0x2a6fb5);
+    f.put("rbox", [-0.15, 0.06, 0.8], [0.36, 0.05, 0.11], 0xfbf4e8);
+    for (let i = 0; i < 6; i++) f.put("win", [-0.3 + i * 0.06, 0.06, 0.857], [0.04, 0.025, 0.006], 0xffffff);
     for (const [x, z] of [[-0.3, 0.42], [0.3, 0.42], [-0.3, -0.42], [0.3, -0.42]]) lamp(f, x, z, 0.18);
+    bench(f, 0.3, 0.1, Math.PI / 2);
+    bench(f, -0.32, 0.05, -Math.PI / 2);
     loop(f, 0.46, 0.4, 1.2);
   }
 
@@ -582,6 +608,24 @@ export function buildScenes(kit: Kit, scene: THREE.Scene): Built {
     // the Mall's straight allée and a winding path
     f.put("box", [-0.1, 0.014, 0.96], [0.09, 0.008, 0.26], PAL.path);
     f.put("ring", [0.05, 0.012, -0.2], [1.1, 0.012, 1.4], PAL.path, 0, Math.PI / 2, 0);
+    // the Reservoir up north, Sheep Meadow's open lawn, Wollman Rink by 59th
+    f.put("cyl", [0.05, 0.012, -0.72], [0.9, 0.02, 0.5], PAL.water);
+    f.put("ring", [0.05, 0.016, -0.72], [0.94, 0.016, 0.54], PAL.path, 0, Math.PI / 2, 0);
+    f.put("cyl", [-0.3, 0.014, 0.25], [0.5, 0.012, 0.4], 0xb7cf96);
+    f.put("cyl", [0.35, 0.014, 0.88], [0.3, 0.014, 0.2], 0xe9f1f2);
+    f.put("ring", [0.35, 0.02, 0.88], [0.32, 0.02, 0.22], 0xc9c2b8, 0, Math.PI / 2, 0);
+    // Belvedere Castle on its rock
+    f.put("ico", [-0.48, 0.04, -0.36], [0.26, 0.09, 0.22], 0x9a9088);
+    f.put("rbox", [-0.48, 0.14, -0.36], [0.14, 0.14, 0.12], 0xb4a89a);
+    f.put("cyl", [-0.42, 0.24, -0.33], [0.06, 0.22, 0.06], 0xb4a89a);
+    f.put("cone", [-0.42, 0.38, -0.33], [0.08, 0.08, 0.08], 0x6b5a4a);
+    f.put("box", [-0.42, 0.46, -0.33], [0.03, 0.02, 0.004], PAL.coral);
+    // a horse carriage waiting at the south end
+    f.put("rbox", [0.05, 0.05, 1.08], [0.1, 0.06, 0.07], 0xfbf4e8);
+    f.put("box", [0.05, 0.1, 1.08], [0.11, 0.008, 0.08], PAL.coral);
+    for (const dx of [-0.04, 0.04]) f.put("cyl", [0.05 + dx, 0.03, 1.08], [0.05, 0.008, 0.05], 0x3b3a42, 0, 0, Math.PI / 2);
+    f.put("capsule", [0.16, 0.05, 1.08], [0.04, 0.05, 0.035], 0x6b4a33, 0, 0, Math.PI / 2);
+    f.put("sphere", [0.21, 0.08, 1.08], [0.035, 0.03, 0.03], 0x6b4a33);
     // trees, lots of them, a few in blossom
     const rnd = mulberry(5);
     for (let i = 0; i < 46; i++) {
@@ -590,6 +634,8 @@ export function buildScenes(kit: Kit, scene: THREE.Scene): Built {
       const x = Math.cos(a) * r * 1.0, z = -0.15 + Math.sin(a) * r * 1.75;
       if (Math.abs(x) > 0.68 || z > 0.95 || z < -1.05) continue;
       if (Math.hypot(x - 0.15, (z - 0.15) / 0.7) < 0.45) continue;
+      if (Math.hypot((x - 0.05) / 0.9, (z + 0.72) / 0.5) < 0.58) continue;
+      if (Math.hypot(x + 0.3, (z - 0.25) / 0.8) < 0.24) continue;
       tree(f, x, z, 0.16 + rnd() * 0.12, i % 5, i % 9 === 0 ? "blossom" : "round");
     }
     for (const x of [-0.26, 0.06]) for (const z of [0.92, 1.02]) tree(f, x, z, 0.18, 2);
@@ -612,6 +658,12 @@ export function buildScenes(kit: Kit, scene: THREE.Scene): Built {
       towerH: 0.9, towerW: 0.2, towerD: 0.32, towerColor: 0xc9b7a4, arch: 0.08, deckW: 0.26, deckColor: 0xb8ad9c, cable: 0x8a7a6c, gothic: true, promenade: true,
     });
     walkPaths.push({ closed: false, weight: 2.2, pts });
+    // the Manhattan Bridge right next to it: blue steel towers, a flatter deck
+    const landing2 = islandAt(bk, -1.5, -2.2);
+    const A2 = edgeToward(man, landing2, 0.1), B2 = edgeToward(bk, A2, 0.1);
+    suspension(kit, new THREE.Vector3(A2[0], TOP + 0.07, A2[1]), new THREE.Vector3(B2[0], TOP + 0.07, B2[1]), {
+      towerH: 0.8, towerW: 0.22, towerD: 0.06, towerColor: 0x4a6fa5, arch: 0.05, deckW: 0.22, deckColor: 0x9aa6b4, cable: 0x3f5a8a,
+    });
     // DUMBO at the foot: cobbles, brick warehouses, Jane's Carousel in its glass box, the park on the water
     // the warehouses inland (south-east), the park, the pier and the carousel on the river side (north-west)
     const f = at("brooklynbridge", -2.4);
@@ -622,6 +674,11 @@ export function buildScenes(kit: Kit, scene: THREE.Scene): Built {
       f.put("box", [x, h + 0.01, z], [w * 0.3, 0.05, d * 0.3], 0x6b5a4a);
     }
     f.put("box", [0.25, 0.012, 0.08], [1.0, 0.012, 0.1], 0xb9ad9c); // Washington St
+    for (let i = 0; i < 14; i++) f.put("box", [-0.2 + i * 0.07, 0.02, 0.08], [0.03, 0.004, 0.1], 0xa39889); // its cobbles
+    f.put("rbox", [-0.45, 0.14, -0.05], [0.5, 0.28, 0.22], 0xb86a50); // Empire Stores
+    bands(f, -0.45, 0, -0.05, 0.5, 0.28, 0.22, 0.09, 0.8);
+    for (const dx of [-0.17, 0, 0.17]) f.put("dome", [-0.45 + dx, 0.1, 0.062], [0.08, 0.06, 0.012], 0x6b4a3a, 0, Math.PI / 2, 0); // its arches
+    f.put("box", [-0.1, 0.004, 0.72], [0.5, 0.012, 0.12], PAL.sand); // the pebble beach
     // the carousel in its glass pavilion
     f.put("box", [0.45, 0.12, 0.55], [0.38, 0.24, 0.38], 0xd8ecee);
     for (const u of [-0.19, 0.19]) { f.put("box", [0.45 + u, 0.12, 0.55], [0.012, 0.24, 0.38], 0xffffff); f.put("box", [0.45, 0.12, 0.55 + u], [0.38, 0.24, 0.012], 0xffffff); }
@@ -670,7 +727,17 @@ export function buildScenes(kit: Kit, scene: THREE.Scene): Built {
       if (Math.abs(x) > 0.78 || Math.abs(z) > 0.68 || Math.hypot(x - 0.25, z - 0.35) < 0.35 || Math.hypot(x, z - az) < 0.3) continue;
       tree(f, x, z, 0.17 + rnd() * 0.12, i % 5, i % 11 === 0 ? "blossom" : "round");
     }
-    for (const [x, z] of [[-0.45, 0.55], [0.6, -0.3]]) bench(f, x, z);
+    // the carousel at the east edge, LeFrak's rink, ball fields on the Parade Ground, rowboats, the Picnic House
+    f.put("cyl", [0.62, 0.02, -0.2], [0.2, 0.03, 0.2], 0xefe3cf);
+    f.put("cone", [0.62, 0.14, -0.2], [0.22, 0.08, 0.22], PAL.coral);
+    for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; f.put("box", [0.62 + Math.cos(a) * 0.07, 0.07, -0.2 + Math.sin(a) * 0.07], [0.03, 0.02, 0.015], [0xffffff, PAL.yellow, PAL.pink][i % 3], -a); f.put("cyl", [0.62 + Math.cos(a) * 0.07, 0.07, -0.2 + Math.sin(a) * 0.07], [0.004, 0.08, 0.004], 0xd9a441); }
+    f.put("cyl", [0.55, 0.014, 0.52], [0.26, 0.014, 0.18], 0xe9f1f2);
+    f.put("ring", [0.55, 0.02, 0.52], [0.28, 0.02, 0.2], 0xc9c2b8, 0, Math.PI / 2, 0);
+    for (const x of [-0.45, -0.2]) f.put("box", [x, 0.016, 0.62], [0.14, 0.004, 0.14], 0xd8b88a, Math.PI / 4);
+    for (const [x, z] of [[0.2, 0.3], [0.35, 0.45], [0.1, 0.48]]) f.put("box", [x, 0.03, z], [0.06, 0.02, 0.03], [0xf7c948, 0xdb6a41, 0x58a6a6][Math.round(x * 10) % 3]);
+    f.put("rbox", [-0.55, 0.07, 0.05], [0.22, 0.14, 0.14], 0xfbf4e8);
+    f.put("hip", [-0.55, 0.18, 0.05], [0.26, 0.07, 0.18], 0x6b5a4a);
+    for (const [x, z] of [[-0.45, 0.55], [0.6, -0.3], [0.35, 0.7]]) bench(f, x, z);
     for (const [x, z] of [[-0.3, -0.62], [0.3, -0.62], [0.65, 0.6]]) lamp(f, x, z, 0.16);
     loop(f, 0.62, 0.52, 1.6, 0, 0.05);
   }
@@ -744,7 +811,20 @@ export function buildScenes(kit: Kit, scene: THREE.Scene): Built {
     }
     f.put("box", [0.3, 0.09, 0.6], [0.05, 0.18, 0.05], 0xffffff);
     f.put("box", [0.3, 0.2, 0.6], [0.09, 0.04, 0.08], 0xffffff);
+    // Luna Park's striped spire, the Thunderbolt's loop, Steeplechase Pier out over the water, the Cyclone's sign
+    f.put("cyl", [-0.05, 0.3, -0.65], [0.05, 0.6, 0.05], 0xfbf4e8);
+    for (let i = 0; i < 4; i++) f.put("ring", [-0.05, 0.12 + i * 0.14, -0.65], [0.07, 0.07, 0.07], [PAL.coral, PAL.sea][i % 2], 0, Math.PI / 2, 0);
+    f.put("cone", [-0.05, 0.66, -0.65], [0.1, 0.14, 0.1], PAL.coral);
+    f.put("glowsphere", [-0.05, 0.75, -0.65], [0.04, 0.04, 0.04], PAL.yellow);
+    f.put("ring", [0.8, 0.26, -0.7], [0.4, 0.4, 0.4], PAL.coral, 0, 0, 0); // the Thunderbolt's vertical loop
+    for (const x of [0.6, 1.0]) f.put("box", [x, 0.1, -0.7], [0.012, 0.2, 0.012], 0xfbf4e8);
+    f.put("box", [-0.45, 0.02, 0.85], [0.1, 0.02, 0.6], 0xc9a27c); // Steeplechase Pier
+    for (const z of [0.7, 0.9, 1.1]) for (const dx of [-0.04, 0.04]) f.put("cyl", [-0.45 + dx, -0.02, z], [0.015, 0.1, 0.015], 0x5a4a3c);
+    lamp(f, -0.45, 1.12, 0.14);
+    f.put("box", [-0.55, 0.52, -0.4], [0.3, 0.07, 0.012], 0xfbf4e8);
+    f.put("glow", [-0.55, 0.52, -0.393], [0.26, 0.04, 0.006], 0xe8443a); // CYCLONE
     for (const [x, z] of [[-0.8, 0.26], [-0.2, 0.26], [0.4, 0.26], [1.0, 0.26]]) lamp(f, x, z, 0.16);
+    line(f, [[-0.45, 0.04, 0.6], [-0.45, 0.04, 1.12]], 0.5);
     line(f, [[-1.1, 0.03, 0.12], [-0.4, 0.03, 0.12], [0.4, 0.03, 0.12], [1.1, 0.03, 0.12]], 2.4);
     loop(f, 0.5, 0.3, 1.4, 0.2, -0.3);
   }
@@ -773,9 +853,16 @@ export function buildScenes(kit: Kit, scene: THREE.Scene): Built {
     tower(f, -0.5, -0.55, 0.26, 1.3, 0.26, 0xc9d6d4, true);
     tower(f, 0.55, -0.55, 0.24, 1.0, 0.24, 0xe9dccb);
     tower(f, 0.1, -0.65, 0.2, 0.8, 0.2, 0xd9cbbb);
+    for (const x of [-0.55, 0.3]) f.put("glow", [x, 0.46, 0.3], [0.16, 0.025, 0.006], 0xfbf4e8); // "LONG ISLAND" in white letters on the gantries
+    // the ferry landing with its blue gangway, the lounge chairs on the pier, a rail to fish from
+    f.put("box", [0.72, 0.02, 0.5], [0.12, 0.03, 0.26], 0x2a6fb5);
+    f.put("box", [0.72, 0.09, 0.62], [0.1, 0.1, 0.012], 0x2a6fb5);
+    for (let i = 0; i < 4; i++) f.put("box", [-0.62 + i * 0.05, 0.03, 0.72], [0.035, 0.012, 0.08], [PAL.coral, PAL.yellow][i % 2], 0, -0.3, 0);
+    f.put("box", [0.3, 0.05, 0.84], [0.16, 0.006, 0.006], PAL.ink);
+    f.put("rbox", [0.0, 0.012, 0.45], [0.5, 0.02, 0.3], LAWN); // the lawn by the water
     for (const [x, z] of [[-0.7, 0.2], [0.7, 0.2], [-0.2, 0.45]]) bench(f, x, z, Math.PI);
     for (const [x, z] of [[-0.72, 0.0], [0.72, 0.05], [0.0, 0.15]]) lamp(f, x, z);
-    for (const [x, z] of [[-0.72, -0.3], [0.72, -0.25], [0.0, -0.1]]) tree(f, x, z, 0.14, 1);
+    for (const [x, z] of [[-0.72, -0.3], [0.72, -0.25], [0.0, -0.1], [0.15, 0.55]]) tree(f, x, z, 0.14, 1);
     loop(f, 0.55, 0.3, 1.3, 0, 0.25);
     line(f, [[-0.55, 0.03, 0.3], [-0.55, 0.03, 0.82]], 0.5);
   }
@@ -790,6 +877,15 @@ export function buildScenes(kit: Kit, scene: THREE.Scene): Built {
     for (const a of [-0.3, 0, 0.3]) f.put("dome", [Math.sin(a) * 0.15, 0.22, 0.56 + Math.cos(a) * 0.15], [0.09, 0.1, 0.012], 0xffffff, -a, Math.PI / 2, 0);
     f.put("glowsphere", [0.02, 0.26, -0.5], [0.14, 0.14, 0.14], 0xe8443a); // the Home Run Apple
     f.put("box", [0.02, 0.33, -0.5], [0.02, 0.05, 0.02], 0x3b7a3e);
+    // the Mets–Willets Point platform on its stilts, with a canopy and stairs down to the gate
+    f.put("box", [0.0, 0.2, 0.75], [1.1, 0.025, 0.14], 0xcfc3b2);
+    for (let i = 0; i < 6; i++) f.put("cyl", [-0.5 + i * 0.2, 0.1, 0.75], [0.025, 0.2, 0.025], 0x8a8580);
+    f.put("box", [0.0, 0.3, 0.75], [1.0, 0.012, 0.12], 0x5f6a74);
+    for (const x of [-0.45, 0.45]) f.put("box", [x, 0.26, 0.75], [0.012, 0.12, 0.1], 0x5f6a74);
+    f.put("box", [-0.2, 0.1, 0.66], [0.06, 0.012, 0.22], 0xcfc3b2, 0, 0.9, 0); // the stairs
+    f.put("glow", [0.0, 0.33, 0.82], [0.18, 0.03, 0.008], 0xb933ad); // the 7's purple
+    // the pennant flags along the top of the stands
+    for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2 + 0.2; if (i > 2 && i < 6) continue; f.put("cyl", [Math.cos(a) * 0.6, 0.38, Math.sin(a) * 0.48], [0.006, 0.12, 0.006], 0xfbf4e8); f.put("box", [Math.cos(a) * 0.6 + 0.02, 0.42, Math.sin(a) * 0.48], [0.04, 0.025, 0.004], [0x3e6db0, PAL.coral][i % 2]); }
     for (const [x, z] of [[-0.8, 0.6], [0.8, 0.6], [-0.8, -0.6], [0.8, -0.6]]) tree(f, x, z, 0.13, 3);
     for (const [x, z] of [[-0.5, 0.7], [0.5, 0.7]]) lamp(f, x, z);
     loop(f, 0.76, 0.64, 1.5);
@@ -829,10 +925,24 @@ export function buildScenes(kit: Kit, scene: THREE.Scene): Built {
       f.put("cyl", [x, h + 0.03, z], [0.12, 0.03, 0.12], 0xc7b9a6);
     }
     f.put("ring", [0.62, 0.3, -0.45], [0.36, 0.4, 0.36], 0xc9775a, 0, Math.PI / 2, 0);
+    // the Hall of Science's two white rockets, the Queens Museum, the Rocket Thrower on his plinth
+    for (const [x, z, h] of [[-0.62, -0.5, 0.7], [-0.5, -0.6, 0.5]]) {
+      f.put("cyl", [x, h / 2, z], [0.05, h, 0.05], 0xfbfbf7);
+      f.put("cone", [x, h + 0.06, z], [0.05, 0.12, 0.05], PAL.coral);
+      for (let i = 0; i < 4; i++) { const a = (i / 4) * Math.PI * 2; f.put("box", [x + Math.cos(a) * 0.035, 0.05, z + Math.sin(a) * 0.035], [0.02, 0.1, 0.006], 0xfbfbf7, -a); }
+    }
+    f.put("rbox", [-0.6, 0.09, 0.4], [0.4, 0.18, 0.26], 0xf1ece4); // the Queens Museum
+    f.put("win", [-0.6, 0.09, 0.532], [0.34, 0.1, 0.006], 0xffffff);
+    f.put("box", [-0.6, 0.185, 0.4], [0.42, 0.012, 0.28], 0x8fb3ad);
+    f.put("cyl", [0.0, 0.08, 0.7], [0.08, 0.16, 0.08], 0xd9cbb4); // the Rocket Thrower
+    f.put("capsule", [0.0, 0.24, 0.7], [0.05, 0.07, 0.045], 0x8a6a4e, 0, 0, 0.3);
+    f.put("sphere", [0.0, 0.32, 0.7], [0.04, 0.04, 0.04], 0x8a6a4e);
+    f.put("cyl", [0.05, 0.34, 0.7], [0.012, 0.14, 0.012], 0x8a6a4e, 0, 0, -0.9);
+    f.put("ring", [0.12, 0.4, 0.7], [0.06, 0.06, 0.06], 0xd9a441, 0, 0, 0.4);
     for (let i = 0; i < 14; i++) {
       const a = (i / 14) * Math.PI * 2;
       const x = Math.cos(a) * 0.76, z = Math.sin(a) * 0.76;
-      if (Math.hypot(x - 0.6, z + 0.45) < 0.35) continue;
+      if (Math.hypot(x - 0.6, z + 0.45) < 0.35 || Math.hypot(x + 0.6, z + 0.5) < 0.3 || Math.hypot(x + 0.6, z - 0.4) < 0.3) continue;
       tree(f, x, z, 0.15, i % 5);
     }
     loop(f, 0.64, 0.64, 1.6);
@@ -852,7 +962,15 @@ export function buildScenes(kit: Kit, scene: THREE.Scene): Built {
     f.put("cyl", [0.0, 0.3, 0.72], [0.035, 0.6, 0.035], 0xd9b78a); // the giant bat
     f.put("cyl", [0.0, 0.58, 0.72], [0.05, 0.06, 0.05], 0xd9b78a);
     f.put("glow", [0, 0.36, 0.56], [0.3, 0.06, 0.012], 0xfbfbf7);
-    for (const [x, z] of [[-0.8, 0.6], [0.8, 0.62], [0.82, -0.55]]) tree(f, x, z, 0.14, 2);
+    // the 161 St–Yankee Stadium elevated platform right outside, the Macombs Dam ball fields across the way
+    f.put("box", [0.75, 0.22, 0.1], [0.14, 0.025, 1.0], 0xcfc3b2);
+    for (let i = 0; i < 5; i++) f.put("cyl", [0.75, 0.11, -0.3 + i * 0.2], [0.025, 0.22, 0.025], 0x8a8580);
+    f.put("box", [0.75, 0.32, 0.1], [0.12, 0.012, 0.9], 0x5f6a74);
+    f.put("box", [0.66, 0.11, 0.55], [0.22, 0.012, 0.06], 0xcfc3b2, 0, 0, -0.9); // the stairs
+    for (const [c, z] of [[0x00933c, -0.25], [0xff6319, 0.45]] as const) f.put("glow", [0.68, 0.35, z], [0.008, 0.03, 0.14], c); // the 4 and the B/D
+    for (const [x, z] of [[-0.75, 0.55], [-0.75, -0.5]]) { f.put("cyl", [x, 0.012, z], [0.3, 0.02, 0.3], 0x9cc27a); f.put("box", [x, 0.024, z], [0.12, 0.004, 0.12], 0xd8b88a, Math.PI / 4); }
+    f.put("box", [0, 0.01, 0.78], [1.8, 0.008, 0.08], 0xd4c6b2); // the Grand Concourse
+    for (const [x, z] of [[-0.8, 0.0], [0.82, -0.55]]) tree(f, x, z, 0.14, 2);
     for (const [x, z] of [[-0.45, 0.7], [0.45, 0.7]]) lamp(f, x, z);
     loop(f, 0.78, 0.66, 1.5);
   }
@@ -890,7 +1008,35 @@ export function buildScenes(kit: Kit, scene: THREE.Scene): Built {
     f.put("cyl", [-0.35, 0.012, 0.35], [0.4, 0.024, 0.32], PAL.water);
     f.put("capsule", [-0.3, 0.03, 0.35], [0.05, 0.06, 0.05], 0x4a4a52, 0, 0, Math.PI / 2);
     f.put("cyl", [-0.45, 0.03, 0.42], [0.06, 0.04, 0.06], 0x8f8172);
-    for (const [x, z] of [[-0.7, -0.6], [0.7, -0.6], [-0.7, 0.6], [0.7, 0.6], [0.0, -0.65], [-0.7, 0.0]]) tree(f, x, z, 0.16, Math.abs(Math.round(x * 3 + 7)));
+    // more of the residents: a zebra, a tiger, a gorilla, a camel, penguins by their pool
+    const animal = (x: number, z: number, body: number, len: number, h: number, c: number, rot = 0, head = true) => {
+      f.put("rbox", [x, h, z], [len, body, body * 0.8], c, rot);
+      for (const [dx, dz] of [[-len * 0.35, -body * 0.25], [len * 0.35, -body * 0.25], [-len * 0.35, body * 0.25], [len * 0.35, body * 0.25]]) f.put("cyl", [x + dx * Math.cos(rot) + dz * Math.sin(rot), h / 2, z - dx * Math.sin(rot) + dz * Math.cos(rot)], [body * 0.18, h, body * 0.18], c);
+      if (head) f.put("sphere", [x + len * 0.55 * Math.cos(rot), h + body * 0.35, z - len * 0.55 * Math.sin(rot)], [body * 0.7, body * 0.65, body * 0.6], c);
+    };
+    animal(-0.1, -0.6, 0.1, 0.2, 0.1, 0xf4f1ec, 0.3);
+    for (let i = 0; i < 4; i++) f.put("box", [-0.17 + i * 0.045, 0.11, -0.6], [0.012, 0.09, 0.09], 0x2a2524, 0.3); // the zebra's stripes
+    animal(0.55, -0.1, 0.11, 0.22, 0.1, 0xe08a3c, -0.4);
+    for (let i = 0; i < 4; i++) f.put("box", [0.47 + i * 0.05, 0.12, -0.1 - (i - 1.5) * 0.02], [0.012, 0.1, 0.1], 0x2a2524, -0.4); // the tiger's stripes
+    f.put("capsule", [-0.65, 0.09, -0.35], [0.14, 0.1, 0.12], 0x3b3a42); // the gorilla, sitting
+    f.put("sphere", [-0.65, 0.2, -0.35], [0.1, 0.09, 0.09], 0x3b3a42);
+    f.put("sphere", [-0.65, 0.19, -0.3], [0.06, 0.05, 0.04], 0x6b6b70);
+    animal(0.1, 0.1, 0.1, 0.22, 0.11, 0xd9b36b, 1.2);
+    f.put("sphere", [0.1, 0.19, 0.1], [0.07, 0.06, 0.07], 0xd9b36b); // the camel's hump
+    for (let i = 0; i < 5; i++) { const x = -0.2 + i * 0.06, z = 0.45; f.put("capsule", [x, 0.04, z], [0.035, 0.05, 0.03], 0x2a2524); f.put("box", [x, 0.04, z + 0.014], [0.02, 0.04, 0.006], 0xffffff); }
+    // low fences round the habitats
+    for (const [cx, cz, r] of [[-0.1, -0.6, 0.2], [0.55, -0.1, 0.2], [-0.65, -0.35, 0.16], [0.1, 0.1, 0.2]])
+      for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2; f.put("box", [cx + Math.cos(a) * r, 0.03, cz + Math.sin(a) * r], [0.008, 0.06, 0.008], 0xfbf4e8); }
+    // the Bug Carousel, and the Wild Asia monorail on its stilts
+    spin(f, [0.45, 0.0, 0.4], "y", 0.8, (g) => {
+      g.add(mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.012, 16), 0xefe3cf, [0, 0, 0]));
+      g.add(mesh(new THREE.ConeGeometry(0.11, 0.05, 16), 0x8db86f, [0, 0.13, 0]));
+      for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; g.add(mesh(new THREE.SphereGeometry(0.018, 8, 6), [0xf7c948, 0xdb6a41, 0x2f3437][i % 3], [Math.cos(a) * 0.07, 0.05, Math.sin(a) * 0.07])); }
+    });
+    f.put("ring", [0.0, 0.22, -0.25], [0.9, 0.22, 0.6], 0x8fb3ad, 0, Math.PI / 2, 0);
+    for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; f.put("cyl", [Math.cos(a) * 0.45, 0.11, -0.25 + Math.sin(a) * 0.3], [0.012, 0.22, 0.012], 0x8fb3ad); }
+    f.put("rbox", [0.45, 0.25, -0.25], [0.12, 0.05, 0.05], 0x3e7c8c); // the monorail car
+    for (const [x, z] of [[-0.7, -0.6], [0.7, -0.6], [-0.7, 0.6], [0.7, 0.6], [0.0, -0.65], [-0.7, 0.0], [0.3, -0.45], [-0.35, 0.25]]) tree(f, x, z, 0.16, Math.abs(Math.round(x * 3 + 7)));
     bench(f, 0.0, 0.42);
     lamp(f, -0.35, 0.62);
     lamp(f, 0.35, 0.62);
@@ -928,6 +1074,20 @@ export function buildScenes(kit: Kit, scene: THREE.Scene): Built {
     for (const x of [-0.72, 0.72]) for (let i = 0; i < 4; i++) tree(f, x, -0.55 + i * 0.35, 0.14, 0, "blossom");
     f.put("box", [0, 0.014, 0.35], [0.06, 0.006, 0.7], PAL.path);
     f.put("box", [0, 0.014, 0.35], [1.3, 0.006, 0.06], PAL.path);
+    // the Bronx River cutting through, with its little waterfall; the old-growth forest beside it
+    f.put("box", [0.55, 0.01, -0.1], [0.12, 0.012, 1.2], PAL.water, 0.15);
+    f.put("box", [0.5, 0.03, -0.45], [0.12, 0.03, 0.03], 0xf6fbfa, 0.15);
+    for (let i = 0; i < 7; i++) tree(f, 0.38 + (i % 2) * 0.28, -0.7 + i * 0.1, 0.17, i % 5, i % 3 ? "round" : "pine");
+    // the rock garden, the lily pond, the stone library with its dome
+    for (const [x, z, sz] of [[-0.5, 0.55, 0.08], [-0.42, 0.62, 0.06], [-0.56, 0.64, 0.05]]) f.put("ico", [x, sz / 2, z], [sz * 1.4, sz, sz * 1.2], 0x9a9088);
+    f.put("cyl", [0.42, 0.012, 0.55], [0.26, 0.02, 0.2], PAL.water);
+    for (let i = 0; i < 5; i++) f.put("cyl", [0.42 + Math.cos(i * 1.3) * 0.08, 0.025, 0.55 + Math.sin(i * 1.3) * 0.06], [0.03, 0.006, 0.03], i % 2 ? PAL.pink : 0x8db86f);
+    f.put("rbox", [-0.45, 0.1, -0.68], [0.34, 0.2, 0.16], 0xd9cbb4);
+    f.put("dome", [-0.45, 0.2, -0.68], [0.16, 0.12, 0.16], PAL.copper);
+    for (const dx of [-0.1, 0, 0.1]) f.put("win", [-0.45 + dx, 0.1, -0.598], [0.05, 0.1, 0.006], 0xffffff);
+    // the garden tram
+    f.put("rbox", [-0.2, 0.04, 0.35], [0.16, 0.06, 0.06], 0x2f5a46);
+    f.put("box", [-0.2, 0.08, 0.35], [0.17, 0.012, 0.07], 0xfbf4e8);
     for (const [x, z] of [[-0.4, 0.68], [0.4, 0.68]]) bench(f, x, z);
     lamp(f, 0.0, 0.7, 0.16);
     loop(f, 0.6, 0.5, 1.3, 0, 0.1);
@@ -960,8 +1120,25 @@ export function buildScenes(kit: Kit, scene: THREE.Scene): Built {
       f.put("hip", [x, 0.2, z], [0.16, 0.08, 0.16], [PAL.coral, 0xa34e34, 0x6f7fb5][i % 3]);
       f.put("win", [x, 0.08, z + 0.072], [0.05, 0.06, 0.006], 0xffffff);
     }
-    for (const [x, z] of [[-0.72, -0.2], [0.72, -0.25], [0.68, 0.1], [-0.65, 0.12]]) tree(f, x, z, 0.14, 1);
-    for (const [x, z] of [[-0.6, 0.3], [0.6, 0.3]]) lamp(f, x, z);
+    // Postcards, the 9/11 memorial: two tall white wings on the waterfront
+    for (const side of [-1, 1]) f.put("box", [0.62 + side * 0.07, 0.2, 0.32], [0.035, 0.4, 0.12], 0xfbfbf7, side * 0.5, 0, side * -0.25);
+    // the ballpark by the water, the bus loop, the clock tower
+    f.put("cyl", [-0.62, 0.06, 0.2], [0.42, 0.12, 0.34], 0xd9cbb4);
+    f.put("cyl", [-0.62, 0.1, 0.2], [0.3, 0.1, 0.24], 0x8db86f);
+    f.put("box", [-0.62, 0.11, 0.12], [0.1, 0.004, 0.08], 0xd8b88a, Math.PI / 4);
+    for (const x of [-0.78, -0.46]) { f.put("cyl", [x, 0.22, 0.05], [0.014, 0.44, 0.014], PAL.steel); f.put("glow", [x, 0.45, 0.05], [0.1, 0.04, 0.02], 0xfff4cc); }
+    f.put("ring", [0.1, 0.012, -0.05], [0.5, 0.012, 0.3], 0xcfc3b2, 0, Math.PI / 2, 0); // the bus loop
+    for (let i = 0; i < 3; i++) f.put("rbox", [-0.15 + i * 0.16, 0.035, -0.2], [0.13, 0.06, 0.05], [0x2a6fb5, 0xfbf4e8, 0x2a6fb5][i]); // buses waiting
+    f.put("box", [0.42, 0.25, -0.3], [0.06, 0.5, 0.06], 0xd9cbb4); // the clock tower
+    f.put("cyl", [0.42, 0.44, -0.265], [0.05, 0.01, 0.05], 0xfff8f4, 0, Math.PI / 2, 0);
+    f.put("hip", [0.42, 0.53, -0.3], [0.08, 0.06, 0.08], PAL.coral);
+    for (let i = 0; i < 5; i++) {
+      const x = -0.75 + i * 0.36, z = -0.68;
+      f.put("rbox", [x, 0.08, z], [0.14, 0.16, 0.14], [0xf4ebdd, 0xf2e2cc, 0xe8d8c4][i % 3]);
+      f.put("hip", [x, 0.2, z], [0.16, 0.08, 0.16], [0x6f7fb5, PAL.coral, 0xa34e34][i % 3]);
+    }
+    for (const [x, z] of [[-0.72, -0.2], [0.72, -0.25], [0.68, 0.1], [-0.35, 0.4], [0.25, -0.45]]) tree(f, x, z, 0.14, 1);
+    for (const [x, z] of [[-0.6, 0.3], [0.6, 0.55], [0.0, -0.4]]) lamp(f, x, z);
     loop(f, 0.5, 0.3, 1.2, 0, 0.1);
     line(f, [[0, 0.03, 0.2], [0, 0.03, 0.72]], 0.6);
   }
@@ -976,9 +1153,17 @@ export function buildScenes(kit: Kit, scene: THREE.Scene): Built {
     });
     // Fort Wadsworth under the Staten Island end
     const f = at("verrazzano", 0.3);
-    f.put("oct", [-0.2, 0.04, 0.1], [0.4, 0.08, 0.4], 0xc7b9a6);
-    f.put("oct", [-0.2, 0.1, 0.1], [0.3, 0.04, 0.3], 0xd9cbb4);
-    for (const [x, z] of [[-0.5, 0.35], [-0.45, -0.3], [0.0, 0.4]]) tree(f, x, z, 0.14, 2);
+    f.put("oct", [-0.2, 0.05, 0.1], [0.48, 0.1, 0.48], 0xc7b9a6);
+    f.put("oct", [-0.2, 0.13, 0.1], [0.36, 0.06, 0.36], 0xd9cbb4);
+    for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; f.put("box", [-0.2 + Math.cos(a) * 0.17, 0.19, 0.1 + Math.sin(a) * 0.17], [0.05, 0.05, 0.03], 0xc7b9a6, -a); } // the battlements
+    f.put("cyl", [-0.2, 0.3, 0.1], [0.06, 0.28, 0.06], 0xfbf4e8); // the lighthouse
+    f.put("glowsphere", [-0.2, 0.46, 0.1], [0.05, 0.05, 0.05], 0xfff0c2);
+    f.put("cone", [-0.2, 0.52, 0.1], [0.08, 0.06, 0.08], PAL.coral);
+    f.put("box", [0.1, 0.004, 0.55], [0.9, 0.012, 0.16], PAL.sand); // South Beach
+    f.put("box", [0.1, 0.012, 0.44], [0.9, 0.014, 0.08], 0xc9a27c);
+    for (let i = 0; i < 4; i++) { const x = -0.25 + i * 0.22; f.put("cyl", [x, 0.05, 0.58], [0.008, 0.1, 0.008], 0xffffff); f.put("cone", [x, 0.11, 0.58], [0.11, 0.035, 0.11], [PAL.coral, PAL.sea, PAL.yellow, PAL.pink][i]); }
+    for (const [x, z] of [[-0.55, 0.35], [-0.5, -0.3], [0.1, -0.3], [0.45, 0.1]]) tree(f, x, z, 0.14, 2);
+    line(f, [[-0.3, 0.03, 0.44], [0.5, 0.03, 0.44]], 0.6);
   }
 
   // ═════════ island furniture: a paved walk around every borough, lamps and trees between the scenes ═════════
