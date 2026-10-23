@@ -177,3 +177,23 @@ body[data-mode="live"] {
   background-position: right 20px center;
   background-size: 12px 8px;
 }
+
+/* 3D tab: names floating over the clay city */
+.city-pill {
+  pointer-events: auto;
+  border-radius: 999px;
+  background: rgba(255, 248, 244, 0.92);
+  color: #211d1d;
+  font: 700 13px/1 ui-sans-serif, system-ui, sans-serif;
+  padding: 7px 12px;
+  box-shadow: 0 2px 8px #4a2a1426;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.city-pill.small {
+  font-size: 11px;
+  padding: 5px 9px;
+  background: rgba(33, 29, 29, 0.82);
+  color: #fff8f4;
+}

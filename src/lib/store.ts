@@ -5,7 +5,7 @@ import type { Place } from "@/data/places";
 import type { Narration } from "@/app/api/ai/narrate/route";
 import type { Ride } from "@/lib/ride";
 
-export type Mode = "plan" | "live";
+export type Mode = "plan" | "live" | "3d";
 
 export type TripState = {
   onboarded: boolean;

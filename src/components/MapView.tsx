@@ -2,7 +2,7 @@
 import "leaflet/dist/leaflet.css";
 import { useEffect, useImperativeHandle, useRef, type Ref } from "react";
 import type * as Leaflet from "leaflet";
-import { ROUTES, SHAPES, alongTrack, STATIONS, routeById, routeLabel, stationById } from "@/lib/subway";
+import { ROUTES, SHAPES, STATIONS, routeById, routeLabel, trainLatLon } from "@/lib/subway";
 import type { LiveTrain } from "@/lib/hooks";
 
 export type Pin = { id: string; lat: number; lon: number; label: string; tone?: "stop" | "done" | "next" | "place"; title?: string };
@@ -68,14 +68,7 @@ const ATTR = "Tiles &copy; Esri — Esri, HERE, Garmin, &copy; OpenStreetMap con
 const TILE_OPTS = { attribution: ATTR, maxNativeZoom: 16, maxZoom: 19, crossOrigin: true };
 
 /** Interpolated position of a live train at `nowSec`. */
-export function trainLatLon(t: LiveTrain, nowSec: number): [number, number] | null {
-  const next = stationById.get(t.next);
-  if (!next) return null;
-  const prev = t.prev ? stationById.get(t.prev) : null;
-  if (t.status === "at" || !prev) return [next.lat, next.lon];
-  const progress = Math.min(1, Math.max(0, 1 - (t.eta - nowSec) / Math.max(30, t.run)));
-  return alongTrack(t.route, prev, next, progress) ?? [prev.lat + (next.lat - prev.lat) * progress, prev.lon + (next.lon - prev.lon) * progress];
-}
+export { trainLatLon };
 
 export default function MapView(props: Props) {
   const el = useRef<HTMLDivElement>(null);

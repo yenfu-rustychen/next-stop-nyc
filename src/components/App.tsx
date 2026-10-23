@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { setTrip, useTrip, type Mode } from "@/lib/store";
 import { PlanView } from "@/components/PlanView";
 import { LiveView } from "@/components/LiveView";
+import CityView from "@/components/CityView";
 import { startAlerts } from "@/lib/alertsClient";
 import { LogoLockup } from "@/components/Logo";
 import { RecapModal } from "@/components/RecapModal";
@@ -86,7 +87,7 @@ export function App() {
         </div>
       </header>
       <main className={`flex min-h-0 flex-1 flex-col ${mode === "plan" ? "overflow-y-auto" : ""}`}>
-        {mode === "plan" ? <PlanView onGoLive={() => go("live")} /> : <LiveView />}
+        {mode === "plan" ? <PlanView onGoLive={() => go("live")} /> : mode === "3d" ? <CityView /> : <LiveView />}
       </main>
       {trip.recapOpen && <RecapModal />}
       <Splash />
@@ -109,20 +110,18 @@ export function App() {
 }
 
 function ModeSwitch({ mode, onChange }: { mode: Mode; onChange: (m: Mode) => void }) {
+  const at = { plan: "left-1 bg-white", live: "left-[calc(33.333%+1px)] bg-go", "3d": "left-[calc(66.666%-1px)] bg-[#db6a41]" }[mode];
   return (
-    <div className="relative flex rounded-full bg-white/10 p-1 text-xs font-bold tracking-[0.14em]" role="tablist" aria-label="Mode">
-      <span
-        className={`absolute top-1 bottom-1 w-[calc(50%-4px)] rounded-full transition-all duration-300 ${mode === "plan" ? "left-1 bg-white" : "left-1/2 bg-go"}`}
-        aria-hidden
-      />
-      {(["plan", "live"] as const).map((m) => (
+    <div className="relative flex rounded-full bg-white/10 p-1 text-xs font-bold tracking-[0.12em]" role="tablist" aria-label="Mode">
+      <span className={`absolute top-1 bottom-1 w-[calc(33.333%-2px)] rounded-full transition-all duration-300 ${at}`} aria-hidden />
+      {(["plan", "live", "3d"] as const).map((m) => (
         <button
           key={m}
           type="button"
           role="tab"
           aria-selected={mode === m}
           onClick={() => onChange(m)}
-          className={`relative z-10 flex w-[72px] items-center justify-center gap-1.5 rounded-full py-2 uppercase transition-colors ${mode === m ? (m === "plan" ? "text-black" : "text-white") : "text-white/70"}`}
+          className={`relative z-10 flex w-[58px] items-center justify-center gap-1 rounded-full py-2 uppercase transition-colors ${mode === m ? (m === "plan" ? "text-black" : "text-white") : "text-white/70"}`}
         >
           {m === "live" && <span className={`h-1.5 w-1.5 rounded-full ${mode === "live" ? "bg-white" : "bg-go"} animate-pulse`} />}
           {m}

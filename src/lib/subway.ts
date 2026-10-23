@@ -429,3 +429,13 @@ export function alongTrack(route: string, a: Station, b: Station, progress: numb
   const [p, q] = [s.pts[i - 1], s.pts[i]];
   return [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f];
 }
+
+/** Where a live train is right now: at its station, or partway along the track to the next one. */
+export function trainLatLon(t: { status: "at" | "moving"; prev: string | null; next: string; eta: number; run: number; route: string }, nowSec: number): [number, number] | null {
+  const next = stationById.get(t.next);
+  if (!next) return null;
+  const prev = t.prev ? stationById.get(t.prev) : null;
+  if (t.status === "at" || !prev) return [next.lat, next.lon];
+  const progress = Math.min(1, Math.max(0, 1 - (t.eta - nowSec) / Math.max(30, t.run)));
+  return alongTrack(t.route, prev, next, progress) ?? [prev.lat + (next.lat - prev.lat) * progress, prev.lon + (next.lon - prev.lon) * progress];
+}
