@@ -4,7 +4,7 @@
  */
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { PAL, mulberry32 } from "@/lib/city3d-kit";
+import { PAL, WATER_Y, mulberry32 } from "@/lib/city3d-kit";
 import type { WalkPath } from "@/lib/city3d-scenes";
 
 /** A polyline you can sample by distance. */
@@ -245,7 +245,7 @@ export class Life {
       const { d, back } = pingPong(b.off + t * b.speed, b.path.len);
       let ang = b.path.at(d, v);
       if (back) ang += Math.PI;
-      o.position.set(v.x, 0.02 + Math.sin(t * 2 + i) * 0.004, v.z);
+      o.position.set(v.x, WATER_Y + 0.2 + Math.sin(t * 2 + i) * 0.004, v.z);
       o.rotation.set(Math.sin(t * 1.3 + i) * 0.03, -ang, 0);
       o.scale.setScalar(b.size);
       o.updateMatrix();
@@ -264,7 +264,7 @@ export class Life {
       const a = s.phase + t * s.speed;
       const x = s.x + Math.cos(a) * s.r, z = s.z + Math.sin(a) * s.r * 0.7;
       const ang = Math.atan2(Math.cos(a) * s.r * 0.7, -Math.sin(a) * s.r);
-      o.position.set(x, 0.015 + Math.sin(t * 2 + i) * 0.003, z);
+      o.position.set(x, WATER_Y + 0.195 + Math.sin(t * 2 + i) * 0.003, z);
       o.rotation.set(0.12, -ang, 0);
       o.scale.setScalar(1);
       o.updateMatrix();
