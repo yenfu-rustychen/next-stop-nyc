@@ -157,6 +157,12 @@ function planter(f: Frame, x: number, z: number, c = PAL.leaf[1]) {
   f.put("rbox", [x, 0.03, z], [0.1, 0.06, 0.1], 0xd9c7b3);
   f.put("leaf", [x, 0.095, z], [0.11, 0.09, 0.11], c);
 }
+/** A rooftop water tower: a wooden tank on legs with a conical cap. */
+function waterTower(f: Frame, x: number, y: number, z: number, s = 1) {
+  for (const [dx, dz] of [[-0.02, -0.02], [0.02, -0.02], [-0.02, 0.02], [0.02, 0.02]]) f.put("box", [x + dx * s, y + 0.025 * s, z + dz * s], [0.006 * s, 0.05 * s, 0.006 * s], 0x5a4a3c);
+  f.put("cyl", [x, y + 0.085 * s, z], [0.06 * s, 0.07 * s, 0.06 * s], 0x8a6a4e);
+  f.put("cone", [x, y + 0.14 * s, z], [0.066 * s, 0.04 * s, 0.066 * s], 0x6b5a4a);
+}
 /** A flat pad the scene sits on: paving or lawn, slightly proud of the island. */
 function pad(f: Frame, w: number, d: number, color: number, x = 0, z = 0) {
   f.put("rbox", [x, 0.006, z], [w, 0.03, d], color);
@@ -1305,8 +1311,16 @@ export function buildScenes(kit: Kit, scene: THREE.Scene): Built {
     f.put("cyl", [-0.1, 0.012, 0.25], [0.3, 0.02, 0.18], LAWN);
     for (const x of [-0.16, -0.04]) f.put("cyl", [x, 0.06, 0.25], [0.012, 0.12, 0.012], 0x8a5a2b);
     f.put("hip", [-0.1, 0.14, 0.25], [0.2, 0.05, 0.14], 0x2f8f6a);
+    // the Kimlau arch at Chatham Square, its lions, Doyers Street's bend, the tea parlor's sign
+    for (const dx of [-0.1, 0.1]) f.put("box", [0.22 + dx, 0.09, 0.3], [0.025, 0.18, 0.025], 0xd9443a);
+    f.put("box", [0.22, 0.18, 0.3], [0.28, 0.03, 0.04], 0xd9443a);
+    f.put("hip", [0.22, 0.22, 0.3], [0.32, 0.05, 0.08], 0x2f8f6a);
+    for (const dx of [-0.16, 0.16]) { f.put("box", [0.22 + dx, 0.02, 0.3], [0.035, 0.03, 0.035], 0xd9cbb4); f.put("sphere", [0.22 + dx, 0.055, 0.3], [0.03, 0.03, 0.03], 0xd9a441); } // the lions
+    f.put("box", [-0.2, 0.014, 0.02], [0.04, 0.006, 0.14], 0xd9d4cc, 0.3); // Doyers Street, bending
+    f.put("box", [-0.26, 0.014, -0.06], [0.04, 0.006, 0.1], 0xd9d4cc, -0.6);
+    f.put("glow", [-0.34, 0.16, -0.092], [0.08, 0.025, 0.008], 0x2ec27e); // Nom Wah's green sign
     for (const [x, z] of [[-0.42, 0.3], [0.42, 0.3]]) lamp(f, x, z, 0.14);
-    loop(f, 0.36, 0.24, 1.6, 0, 0.1);
+    loop(f, 0.36, 0.24, 2.0, 0, 0.1);
   }
 
   // ═════════ Harlem & the Apollo ═════════
@@ -1333,9 +1347,23 @@ export function buildScenes(kit: Kit, scene: THREE.Scene): Built {
     f.put("box", [0.24, 0.32, 0.17], [0.05, 0.3, 0.05], 0xd9cbb4);
     f.put("cone", [0.24, 0.52, 0.17], [0.06, 0.12, 0.06], 0x6b5a4a);
     f.put("glow", [-0.42, 0.14, 0.1], [0.008, 0.08, 0.1], 0x3aa3e8); // a jazz club's blue sign
-    for (const [x, z] of [[-0.42, 0.3], [-0.1, 0.3], [0.1, 0.3]]) tree(f, x, z, 0.12, 2);
-    for (const [x, z] of [[-0.3, 0.32], [0.42, 0.32]]) lamp(f, x, z, 0.14);
-    loop(f, 0.4, 0.22, 1.3, 0, 0.1);
+    // the Hotel Theresa's white tower, Sylvia's with its red awning, the 125th St subway entrance, vendors, the statue
+    f.put("rbox", [-0.42, 0.3, -0.2], [0.14, 0.6, 0.14], 0xf1ece4);
+    bands(f, -0.42, 0, -0.2, 0.14, 0.6, 0.14, 0.08, 0.7);
+    waterTower(f, -0.4, 0.6, -0.22, 0.8);
+    f.put("rbox", [0.1, 0.09, 0.2], [0.18, 0.18, 0.12], 0xc9775a); // Sylvia's
+    f.put("box", [0.1, 0.1, 0.27], [0.18, 0.006, 0.05], 0xd9443a, 0, 0.4, 0);
+    f.put("glow", [0.1, 0.14, 0.262], [0.14, 0.03, 0.008], 0xfff0c2);
+    f.put("box", [-0.15, 0.03, 0.22], [0.06, 0.06, 0.012], 0x2f5a46); // the subway stair rail
+    f.put("box", [-0.15, 0.0, 0.25], [0.06, 0.012, 0.08], 0x3b3a42);
+    for (const dx of [-0.03, 0.03]) { f.put("cyl", [-0.15 + dx, 0.08, 0.2], [0.008, 0.12, 0.008], 0x2f5a46); f.put("glowsphere", [-0.15 + dx, 0.15, 0.2], [0.025, 0.025, 0.025], 0x2ec27e); }
+    for (const x of [-0.3, 0.32]) { f.put("box", [x, 0.04, 0.3], [0.08, 0.03, 0.05], PAL.wood); f.put("cyl", [x, 0.09, 0.3], [0.006, 0.1, 0.006], 0xffffff); f.put("cone", [x, 0.15, 0.3], [0.1, 0.03, 0.1], [PAL.coral, PAL.yellow][x > 0 ? 1 : 0]); }
+    f.put("cyl", [0.42, 0.03, 0.1], [0.05, 0.06, 0.05], 0xd9cbb4); // Adam Clayton Powell on his plinth
+    f.put("capsule", [0.42, 0.09, 0.1], [0.03, 0.04, 0.025], 0x3b3a42);
+    f.put("sphere", [0.42, 0.13, 0.1], [0.025, 0.025, 0.025], 0x3b3a42);
+    for (const [x, z] of [[-0.42, 0.3], [-0.05, 0.3], [0.2, 0.3], [0.45, 0.3]]) tree(f, x, z, 0.12, 2);
+    for (const [x, z] of [[-0.3, 0.32], [0.42, 0.32], [0.0, -0.02]]) lamp(f, x, z, 0.14);
+    loop(f, 0.4, 0.22, 1.6, 0, 0.1);
   }
 
   // ═════════ Williamsburg ═════════
@@ -1375,7 +1403,15 @@ export function buildScenes(kit: Kit, scene: THREE.Scene): Built {
     f.put("box", [0.45, 0.35, -0.2], [0.15, 0.012, 0.13], 0x3b3a42);
     for (let i = 0; i < 4; i++) f.put("glowsphere", [0.4 + (i % 2) * 0.1, 0.37, -0.25 + Math.floor(i / 2) * 0.1], [0.012, 0.012, 0.012], 0xffe2a8);
     f.put("box", [0.3, 0.01, 0.4], [0.12, 0.02, 0.2], 0x2a6fb5); // the ferry landing
-    for (const [x, z] of [[-0.5, 0.3], [0.5, 0.25]]) tree(f, x, z, 0.13, 1);
+    // water towers on the roofs, a mural wall, bikes locked up along Bedford
+    waterTower(f, -0.42, 0.42, -0.14, 0.9);
+    waterTower(f, 0.47, 0.35, -0.22, 0.7);
+    waterTower(f, 0.22, 0.2, -0.17, 0.6);
+    f.put("box", [-0.35, 0.12, 0.03], [0.3, 0.2, 0.012], 0xf4ebdd); // the mural wall
+    for (let i = 0; i < 12; i++) f.put("box", [-0.47 + (i % 6) * 0.05, 0.08 + Math.floor(i / 6) * 0.08, 0.037], [0.04, 0.06, 0.004], [PAL.coral, PAL.sea, PAL.yellow, PAL.pink, PAL.lilac, 0x2ec27e][i % 6]);
+    for (let i = 0; i < 5; i++) f.put("ring", [0.16 + i * 0.1, 0.02, -0.03], [0.03, 0.03, 0.03], 0x3b3a42, 0.3);
+    f.put("glow", [0.28, 0.17, -0.08], [0.06, 0.02, 0.008], 0xff7eb6); // a vintage shop's neon
+    for (const [x, z] of [[-0.5, 0.3], [0.5, 0.25], [0.05, -0.02]]) tree(f, x, z, 0.13, 1);
     for (const [x, z] of [[-0.45, 0.0], [0.0, 0.38], [0.55, 0.0]]) lamp(f, x, z, 0.14);
     loop(f, 0.5, 0.3, 1.5, 0, 0.05);
   }
@@ -1404,9 +1440,22 @@ export function buildScenes(kit: Kit, scene: THREE.Scene): Built {
     f.put("cyl", [0.38, 0.2, 0.2], [0.2, 0.02, 0.2], 0x8db86f);
     f.put("ring", [0.38, 0.21, 0.2], [0.27, 0.27, 0.27], 0xfbfbf7, 0, Math.PI / 2, 0);
     f.put("box", [0.38, 0.205, 0.2], [0.06, 0.004, 0.11], 0x5a9bd4);
-    for (const [x, z] of [[-0.45, 0.35], [0.5, -0.35]]) tree(f, x, z, 0.12, 3);
+    // the LIRR viaduct crossing Main St with a train on it, a dumpling stall steaming, a bubble tea shop, the library's glass front
+    f.put("box", [0, 0.12, 0.02], [1.0, 0.02, 0.06], 0x8a8580);
+    for (const x of [-0.42, -0.14, 0.14, 0.42]) f.put("box", [x, 0.06, 0.02], [0.03, 0.12, 0.05], 0x8a8580);
+    f.put("rbox", [0.1, 0.16, 0.02], [0.4, 0.05, 0.045], 0xd9d9d9); // the LIRR car
+    f.put("box", [0.1, 0.16, 0.02], [0.41, 0.012, 0.047], 0x2a6fb5);
+    for (let i = 0; i < 6; i++) f.put("win", [-0.05 + i * 0.06, 0.165, 0.044], [0.04, 0.02, 0.006], 0xffffff);
+    f.put("rbox", [-0.45, 0.04, 0.05], [0.1, 0.06, 0.06], 0xd9443a); // the dumpling stall
+    for (let i = 0; i < 3; i++) f.put("cyl", [-0.45, 0.08 + i * 0.012, 0.05], [0.05, 0.01, 0.05], 0xd9c7b3);
+    f.put("ico", [-0.45, 0.15, 0.05], [0.06, 0.05, 0.06], 0xffffff); // the steam
+    f.put("rbox", [0.4, 0.06, 0.05], [0.12, 0.12, 0.08], 0xf4ebdd); // bubble tea
+    f.put("glow", [0.4, 0.1, 0.092], [0.09, 0.03, 0.008], 0xff7eb6);
+    f.put("rbox", [-0.45, 0.1, 0.22], [0.3, 0.2, 0.14], 0xd9cbb4); // the library
+    f.put("win", [-0.45, 0.1, 0.292], [0.26, 0.14, 0.006], 0xffffff);
+    for (const [x, z] of [[-0.6, 0.35], [0.55, -0.35], [0.6, 0.35]]) tree(f, x, z, 0.12, 3);
     for (const [x, z] of [[-0.2, 0.0], [0.2, 0.0]]) lamp(f, x, z, 0.14);
-    loop(f, 0.42, 0.14, 1.4, 0, 0.0);
+    loop(f, 0.42, 0.14, 1.8, 0, 0.0);
   }
 
   // ═════════ Rockaway Beach ═════════
@@ -1458,6 +1507,15 @@ export function buildScenes(kit: Kit, scene: THREE.Scene): Built {
     f.put("cyl", [0, 0.1, -0.78], [0.05, 0.2, 0.05], 0xcfc3b3); // the lighthouse
     f.put("glowsphere", [0, 0.22, -0.78], [0.035, 0.035, 0.035], 0xfff0c2);
     f.put("cone", [0, 0.26, -0.78], [0.06, 0.04, 0.06], PAL.coral);
+    // the Octagon's tower, the smallpox hospital ruin, red island buses, cherry trees along the promenade
+    f.put("oct", [0.0, 0.14, -0.62], [0.1, 0.28, 0.1], 0xb9ad9c);
+    f.put("dome", [0.0, 0.28, -0.62], [0.11, 0.06, 0.11], 0x6b5a4a);
+    f.put("rbox", [0.0, 0.07, 0.55], [0.14, 0.14, 0.1], 0x8f8172); // the ruin
+    for (const dx of [-0.04, 0.04]) f.put("box", [dx, 0.07, 0.602], [0.03, 0.08, 0.006], 0x3b3a42);
+    f.put("box", [-0.05, 0.16, 0.55], [0.04, 0.05, 0.1], 0x8f8172);
+    for (const z of [-0.2, 0.15]) f.put("rbox", [0.1, 0.03, z], [0.05, 0.05, 0.1], 0xd9443a); // the buses
+    for (let i = 0; i < 8; i++) tree(f, -0.14, -0.6 + i * 0.16, 0.07, 0, i % 2 ? "blossom" : "round");
+    f.put("box", [-0.17, 0.008, 0.0], [0.03, 0.006, 1.4], PAL.path); // the west promenade
     // the tram: two red steel towers, the cables, and the cabins sliding between Manhattan and the island
     const Aw = edgeToward(man, [ri.x, ri.z], 0.25), Bw: [number, number] = [ri.x, ri.z + 0.05];
     const A = new THREE.Vector3(Aw[0], TOP + 0.5, Aw[1]), B = new THREE.Vector3(Bw[0], TOP + 0.5, Bw[1]);
@@ -1465,6 +1523,9 @@ export function buildScenes(kit: Kit, scene: THREE.Scene): Built {
     for (const P of [A, B]) {
       kit.add("box", [P.x, TOP + 0.26, P.z], [0.05, 0.52, 0.05], 0xd9443a);
       kit.add("box", [P.x, TOP + 0.52, P.z], [0.16, 0.03, 0.08], 0xd9443a, -ang);
+      kit.add("box", [P.x, TOP + 0.4, P.z], [0.14, 0.02, 0.12], 0xcfc3b2, -ang); // the station platform
+      kit.add("box", [P.x, TOP + 0.47, P.z], [0.14, 0.008, 0.12], 0x5f6a74, -ang);
+      for (const u of [-0.06, 0.06]) kit.add("box", [P.x + Math.cos(ang) * u, TOP + 0.2, P.z + Math.sin(ang) * u], [0.014, 0.4, 0.014], 0x8a8580);
     }
     const len = A.distanceTo(B), mid = A.clone().lerp(B, 0.5);
     for (const side of [-1, 1]) {
