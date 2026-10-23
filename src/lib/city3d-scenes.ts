@@ -39,7 +39,7 @@ const L = (borough: string, id: string, name: string, lx: number, lz: number, h:
 
 export const LANDMARKS: Landmark[] = [
   // ── Manhattan (south → north) ──
-  L("manhattan", "liberty", "Statue of Liberty", 0, 0, 2.7, 0.9, 40.6892, -74.0445,
+  L("manhattan", "liberty", "Statue of Liberty", 0, 0, 2.2, 0.9, 40.6892, -74.0445,
     "Lady Liberty on her island, a 15-minute ferry from the Battery.",
     ["Crown tickets sell out months ahead; pedestal tickets a few weeks. Both are worth it for the view back at Manhattan.", "The free Staten Island Ferry passes close enough for photos — no ticket, no line.", "Stay on for Ellis Island: the immigration museum is the better half of the trip."], "liberty"),
   L("manhattan", "wtc", "One World Trade", -0.05, 2.75, 3.1, 1.0, 40.7127, -74.0134,
@@ -409,41 +409,39 @@ export function buildScenes(kit: Kit, scene: THREE.Scene): Built {
     f.put("box", [0, 0.7, 0], [0.38, 0.03, 0.38], 0xcfc3b3);
     f.put("rbox", [0, 0.78, 0], [0.26, 0.14, 0.26], 0xd8ccb8);
     f.put("box", [0, 0.86, 0], [0.3, 0.02, 0.3], 0xcfc3b3);
-    // Liberty herself, in weathered copper. Proportions follow the real figure: the robe is two thirds of her,
-    // the head a ninth, the torch arm reaches a quarter of her height above the crown.
+    // Liberty herself, in weathered copper — chibi style: a big head, a short robe, the torch held high
     const C = 0x74b098, C2 = 0x92c6ae, C3 = 0x5f9a84, y0 = 0.87;
-    f.put("taper", [0, y0 + 0.42, 0], [0.4, 0.84, 0.36], C); // the robe, tapering up to the waist
+    f.put("taper", [0, y0 + 0.24, 0], [0.42, 0.48, 0.38], C); // the robe, short and wide
     for (let i = 0; i < 8; i++) {
-      // the pleats: dark lines down the robe, following its taper
       const a = (i / 8) * Math.PI * 2 + 0.2;
-      f.put("box", [Math.cos(a) * 0.168, y0 + 0.4, Math.sin(a) * 0.15], [0.012, 0.78, 0.012], C3, -a, 0, 0, );
+      f.put("box", [Math.cos(a) * 0.178, y0 + 0.22, Math.sin(a) * 0.16], [0.012, 0.42, 0.012], C3, -a, 0, 0);
     }
-    f.put("box", [0.08, y0 + 0.02, 0.16], [0.09, 0.04, 0.09], C); // the left foot, stepping out from the hem
-    f.put("capsule", [0, y0 + 0.9, 0], [0.22, 0.16, 0.18], C); // the torso
-    f.put("box", [-0.02, y0 + 0.9, 0.04], [0.26, 0.05, 0.2], C3, 0, 0, 0.3); // the sash across it
-    for (const dx of [-0.11, 0.11]) f.put("sphere", [dx, y0 + 0.98, 0], [0.065, 0.055, 0.065], C); // shoulders
-    // the left arm bends at the elbow to hold the tablet in front of her
-    f.put("cyl", [-0.16, y0 + 0.88, 0.04], [0.045, 0.24, 0.045], C, 0, 0, 0.2);
-    f.put("cyl", [-0.14, y0 + 0.76, 0.12], [0.04, 0.2, 0.04], C, 0, -1.2, 0);
-    f.put("box", [-0.1, y0 + 0.74, 0.18], [0.1, 0.17, 0.03], C3, 0.3, -0.2, 0.1); // the tablet
-    f.put("box", [-0.1, y0 + 0.74, 0.197], [0.08, 0.15, 0.004], C2, 0.3, -0.2, 0.1);
+    f.put("box", [0.08, y0 + 0.02, 0.17], [0.09, 0.04, 0.09], C); // a foot peeking out
+    f.put("capsule", [0, y0 + 0.52, 0], [0.24, 0.1, 0.2], C); // the torso
+    f.put("box", [-0.02, y0 + 0.53, 0.05], [0.27, 0.05, 0.2], C3, 0, 0, 0.3); // the sash
+    for (const dx of [-0.12, 0.12]) f.put("sphere", [dx, y0 + 0.58, 0], [0.07, 0.06, 0.07], C); // shoulders
+    // the left arm bends to hold the tablet in front of her
+    f.put("cyl", [-0.16, y0 + 0.5, 0.05], [0.05, 0.16, 0.05], C, 0, 0, 0.25);
+    f.put("cyl", [-0.13, y0 + 0.43, 0.13], [0.045, 0.16, 0.045], C, 0, -1.2, 0);
+    f.put("box", [-0.09, y0 + 0.42, 0.19], [0.11, 0.16, 0.03], C3, 0.3, -0.2, 0.1); // the tablet
+    f.put("box", [-0.09, y0 + 0.42, 0.207], [0.09, 0.14, 0.004], C2, 0.3, -0.2, 0.1);
     // the right arm straight up with the torch
-    f.put("cyl", [0.14, y0 + 1.22, 0], [0.05, 0.46, 0.05], C, 0, 0, -0.06);
-    f.put("sphere", [0.155, y0 + 1.46, 0], [0.065, 0.065, 0.065], C); // the hand
-    f.put("cyl", [0.155, y0 + 1.53, 0], [0.035, 0.1, 0.035], C3);
-    f.put("ring", [0.155, y0 + 1.58, 0], [0.085, 0.085, 0.085], 0xd9a441, 0, Math.PI / 2, 0); // the balcony under the flame
-    f.put("glowsphere", [0.155, y0 + 1.66, 0], [0.09, 0.15, 0.09], 0xffc95c);
-    f.put("glowsphere", [0.155, y0 + 1.74, 0], [0.05, 0.08, 0.05], 0xfff0b0);
-    // the head and the crown
-    f.put("cyl", [0, y0 + 1.08, 0], [0.07, 0.08, 0.07], C); // neck
-    f.put("sphere", [0, y0 + 1.18, 0], [0.15, 0.16, 0.14], C2);
-    f.put("dome", [0, y0 + 1.2, -0.01], [0.16, 0.1, 0.155], C3, 0, 0, 0); // the hair
-    f.put("cyl", [0, y0 + 1.26, 0], [0.14, 0.035, 0.14], C3); // the crown's band
+    f.put("cyl", [0.15, y0 + 0.78, 0], [0.055, 0.4, 0.055], C, 0, 0, -0.06);
+    f.put("sphere", [0.165, y0 + 0.99, 0], [0.075, 0.075, 0.075], C); // the hand
+    f.put("cyl", [0.165, y0 + 1.06, 0], [0.04, 0.1, 0.04], C3);
+    f.put("ring", [0.165, y0 + 1.11, 0], [0.095, 0.095, 0.095], 0xd9a441, 0, Math.PI / 2, 0);
+    f.put("glowsphere", [0.165, y0 + 1.2, 0], [0.1, 0.17, 0.1], 0xffc95c);
+    f.put("glowsphere", [0.165, y0 + 1.29, 0], [0.055, 0.09, 0.055], 0xfff0b0);
+    // the head: big, with blush, hair under the crown band and seven rays over the front
+    f.put("sphere", [0, y0 + 0.78, 0], [0.26, 0.26, 0.25], C2);
+    for (const dx of [-0.06, 0.06]) f.put("sphere", [dx, y0 + 0.75, 0.12], [0.035, 0.022, 0.015], 0xf2a1a1); // blush
+    for (const dx of [-0.045, 0.045]) f.put("sphere", [dx, y0 + 0.8, 0.122], [0.022, 0.03, 0.012], 0x2e3d38); // eyes
+    f.put("dome", [0, y0 + 0.8, -0.015], [0.275, 0.17, 0.265], C3); // the hair
+    f.put("cyl", [0, y0 + 0.92, 0], [0.22, 0.045, 0.22], C3); // the crown's band
     for (let i = 0; i < 7; i++) {
-      // seven rays in a fan over the front of the crown, each leaning out from the band
       const a = -Math.PI * 0.45 + (i / 6) * Math.PI * 0.9;
       const dx = Math.sin(a), dz = Math.cos(a) * 0.5;
-      f.put("cone", [dx * 0.11, y0 + 1.36, 0.02 + dz * 0.11], [0.024, 0.18, 0.024], C2, 0, 0.5 * dz, -0.9 * dx);
+      f.put("cone", [dx * 0.14, y0 + 1.04, 0.03 + dz * 0.14], [0.03, 0.2, 0.03], C2, 0, 0.5 * dz, -0.9 * dx);
     }
     // the island: paths radiating from the fort, the museum, a flag, lamps, the dock with a ferry alongside
     for (const a of [0.5, 2.1, 3.7, 5.3]) f.put("box", [Math.cos(a) * 0.45, 0.012, Math.sin(a) * 0.4], [0.05, 0.006, 0.26], PAL.path, -a + Math.PI / 2);
