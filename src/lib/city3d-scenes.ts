@@ -309,7 +309,8 @@ export function buildScenes(kit: Kit, scene: THREE.Scene): Built {
 
   // ═════════ Statue of Liberty ═════════
   {
-    const f = at("liberty", 0.2);
+    // the dock faces Manhattan, where the ferry comes from
+    const f = at("liberty", 2.5);
     pad(f, 1.3, 1.1, LAWN);
     // Fort Wood's star base: two offset octagons
     f.put("oct", [0, 0.045, 0], [0.86, 0.09, 0.86], 0xcfc3b3);
@@ -549,7 +550,8 @@ export function buildScenes(kit: Kit, scene: THREE.Scene): Built {
     });
     walkPaths.push({ closed: false, weight: 2.2, pts });
     // DUMBO at the foot: cobbles, brick warehouses, Jane's Carousel in its glass box, the park on the water
-    const f = at("brooklynbridge", -0.25);
+    // the warehouses inland (south-east), the park, the pier and the carousel on the river side (north-west)
+    const f = at("brooklynbridge", -2.4);
     pad(f, 1.5, 1.4, 0xcfc3b2, 0.15, 0.15);
     for (const [x, z, w, h, d] of [[-0.15, -0.45, 0.34, 0.42, 0.3], [0.3, -0.5, 0.3, 0.52, 0.28], [0.68, -0.3, 0.26, 0.36, 0.3]]) {
       f.put("rbox", [x, h / 2, z], [w, h, d], PAL.brick);
@@ -870,7 +872,8 @@ export function buildScenes(kit: Kit, scene: THREE.Scene): Built {
 
   // ═════════ Staten Island Ferry ═════════
   {
-    const f = at("stgeorge", Math.PI * 0.55);
+    // the slips point north-east across the harbor toward Manhattan
+    const f = at("stgeorge", 2.6);
     pad(f, 1.6, 1.5, 0xcfc3b2);
     // the terminal on the water, with its slips
     f.put("rbox", [0, 0.15, -0.1], [1.0, 0.3, 0.5], 0xeef3f1);
