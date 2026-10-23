@@ -372,6 +372,13 @@ export class City3D {
     const f = this.frame(pts, dir, { top: 0.2, bottom: p ? 0.8 : 0.5, side: 0.06 }, 2.4);
     this.flyTo(f.pos, f.target);
   }
+  /** Close the landmark card: drop the selection but leave the camera where it is. */
+  unpick() {
+    if (!this.landmark) return;
+    this.landmark = null;
+    this.syncPills();
+    this.opts.onPick(null);
+  }
   private flyTo(pos: THREE.Vector3, target: THREE.Vector3, animate = true) {
     this.touch();
     if (!animate || this.opts.reducedMotion) {

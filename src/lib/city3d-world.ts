@@ -28,7 +28,7 @@ export type Island = {
 export const ISLANDS: Island[] = [
   // Manhattan is the roomiest island: seven scenes need breathing room between them
   { id: "manhattan", name: "Manhattan", x: 0, z: 0, rx: 2.4, rz: 5.6, rot: -0.3, ground: "granite", dist: 12.5, wob: [[3, 0.06, 0.4], [5, 0.04, 2.1]] },
-  { id: "brooklyn", name: "Brooklyn", x: 4.0, z: 5.7, rx: 3.5, rz: 2.6, rot: -0.35, ground: "lawn", dist: 10.5, wob: [[3, 0.07, 1.3], [4, 0.05, 0.2], [7, 0.02, 2.8]] },
+  { id: "brooklyn", name: "Brooklyn", x: 4.2, z: 5.7, rx: 3.5, rz: 2.6, rot: -0.35, ground: "lawn", dist: 10.5, wob: [[3, 0.07, 1.3], [4, 0.05, 0.2], [7, 0.02, 2.8]] },
   { id: "queens", name: "Queens", x: 6.9, z: -1.3, rx: 3.3, rz: 2.5, rot: 0.15, ground: "lawn", dist: 10.5, wob: [[3, 0.06, 2.3], [5, 0.04, 1.1]] },
   { id: "bronx", name: "The Bronx", x: 1.7, z: -8.2, rx: 2.8, rz: 2.1, rot: -0.1, ground: "lawn", dist: 9.5, wob: [[3, 0.07, 0.8], [4, 0.04, 2.5]] },
   { id: "staten", name: "Staten Island", x: -3.3, z: 8.7, rx: 2.9, rz: 2.1, rot: 0.2, ground: "lawn", dist: 9.5, wob: [[3, 0.08, 1.9], [5, 0.03, 0.6]] },

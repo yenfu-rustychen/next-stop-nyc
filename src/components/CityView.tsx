@@ -113,7 +113,7 @@ export default function CityView() {
       {/* bottom: what you tapped, the borough's landmarks, the time of day */}
       {state === "ready" && (
         <div className="absolute inset-x-0 bottom-[max(12px,env(safe-area-inset-bottom))] z-10 mx-auto max-w-xl space-y-2 px-3">
-          {pick && <LandmarkCard l={pick} onClose={() => { setPick(null); if (borough) city.current?.flyToBorough(borough); }} />}
+          {pick && <LandmarkCard l={pick} onClose={() => { setPick(null); city.current?.unpick(); }} />}
           {stop && !pick && <StopCard s={stop} n={planStops.findIndex((x) => x.uid === stop.uid) + 1} onClose={() => setStop(null)} />}
           {borough && !pick && !stop && mine.length > 0 && (
             <div className="no-scrollbar -mx-3 flex gap-1.5 overflow-x-auto px-3 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
