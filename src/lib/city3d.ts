@@ -141,6 +141,8 @@ export class City3D {
   private planPins: { stop: PlanStop; obj: CSS2DObject; el: HTMLElement; mesh: THREE.Mesh }[] = [];
   private planMat = new THREE.MeshStandardMaterial({ color: 0xdb6a41, emissive: 0xdb6a41, emissiveIntensity: 0.35, roughness: 0.5 });
   private doneMat = new THREE.MeshStandardMaterial({ color: 0x00a65a, emissive: 0x00a65a, emissiveIntensity: 0.25, roughness: 0.5 });
+  /** legs still ahead: pale, so the leg you're on stands out */
+  private laterMat = new THREE.MeshStandardMaterial({ color: 0xefc9b8, roughness: 0.7 });
   /** the little "you" walking the route: the path, where the stops are along it, and the figure's parts */
   private you: { group: THREE.Group; legL: THREE.Mesh; legR: THREE.Mesh; path: THREE.Vector3[]; cum: number[]; stopsAt: number[]; d: number } | null = null;
   borough: string | null = null;
@@ -445,31 +447,37 @@ export class City3D {
       this.plan.add(obj);
       this.planPins.push({ stop: st, obj, el, mesh: head });
     });
-    // the route: a glowing tube hopping between stops, arcing higher over longer gaps (water between islands)
+    // the route, leg by leg: green where you've been, coral for the leg you're on, pale for what's ahead;
+    // each arc hops a little higher over a longer gap (water between islands)
     if (pts.length > 1) {
       const path: THREE.Vector3[] = [];
+      const nextIdx = stops.findIndex((st) => !st.done);
       for (let i = 0; i < pts.length - 1; i++) {
         const a = pts[i], b = pts[i + 1], d = a.distanceTo(b);
+        const to = i + 1 - first; // the stop this leg arrives at
+        const state = stops[to].done ? "done" : to === nextIdx ? "now" : "later";
+        const leg: THREE.Vector3[] = [];
         for (let k = 0; k <= 12; k++) {
           const t = k / 12;
           const p = a.clone().lerp(b, t);
-          p.y = TOP + 0.08 + Math.sin(t * Math.PI) * Math.min(1.6, 0.15 + d * 0.22);
+          p.y = TOP + 0.08 + Math.sin(t * Math.PI) * Math.min(1.0, 0.12 + d * 0.16);
+          leg.push(p);
           if (k < 12 || i === pts.length - 2) path.push(p);
-          // a small tag at the top of the arc: this is leg 1, leg 2… of the day
+          // a small tag at the top of the arc, "Start → 1", "1 → 2"…
           if (k === 6) {
             const el = document.createElement("span");
-            const walked = !!stops[i + 1 - first]?.done;
-            el.className = `city-pill route${walked ? " done" : ""}`;
-            el.innerHTML = `<b>${i + 1}</b>Route ${i + 1}`;
+            el.className = `city-pill route ${state}`;
+            el.textContent = `${to === 0 ? "Start" : to} → ${to + 1}`;
             const obj = new CSS2DObject(el);
             obj.position.set(p.x, p.y + 0.1, p.z);
             this.plan.add(obj);
             this.routeTags.push({ obj, el });
           }
         }
+        const mat = state === "done" ? this.doneMat : state === "now" ? this.planMat : this.laterMat;
+        const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(leg, false, "catmullrom", 0.2), 26, state === "now" ? 0.03 : 0.02, 6, false), mat);
+        this.plan.add(tube);
       }
-      const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(path, false, "catmullrom", 0.2), path.length * 2, 0.024, 6, false), this.planMat);
-      this.plan.add(tube);
       this.buildYou(path, pts);
     } else this.you = null;
   }
