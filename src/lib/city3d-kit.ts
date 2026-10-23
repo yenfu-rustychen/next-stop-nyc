@@ -157,7 +157,7 @@ export class Kit {
 export const geoFor = (k: Kind) => GEOS[k]();
 
 export const TOP = 0.65;
-export const WATER_Y = 0.24; // the plinths show 0.41 above the water: thick enough to read as clay, not a slab
+export const WATER_Y = 0.42; // the plinths show 0.23 above the water: a thin clay tile, not a slab
 
 export function mulberry32(a: number) {
   return () => {
