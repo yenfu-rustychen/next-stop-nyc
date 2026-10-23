@@ -5,7 +5,7 @@ import { placeById } from "@/lib/engine";
 import { PLACES, type Place } from "@/data/places";
 import { meters } from "@/lib/subway";
 import { getTrip, setTrip, useTrip } from "@/lib/store";
-import { addToDay } from "@/lib/actions";
+import { addToDay, regenerate } from "@/lib/actions";
 import { fmtMin, nycNow } from "@/lib/time";
 import { useClock } from "@/lib/hooks";
 
@@ -201,7 +201,12 @@ function LandmarkCard({ l, onClose }: { l: Landmark; onClose: () => void }) {
       </ul>
       <button
         type="button"
-        onClick={() => setTrip({ origin: { lat: l.lat, lon: l.lon, label: l.name }, mode: "plan" })}
+        onClick={() => {
+          // a planned day is rebuilt from here; otherwise setup opens with this as the start
+          const t = getTrip();
+          setTrip({ origin: { lat: l.lat, lon: l.lon, label: l.name }, mode: "plan" });
+          if (t.onboarded && t.stops.length) regenerate(t.prefs, { message: `Starting from ${l.name}` });
+        }}
         className="mt-3 rounded-full bg-ink px-3.5 py-1.5 text-[12px] font-bold text-white"
       >
         Start my day here →
