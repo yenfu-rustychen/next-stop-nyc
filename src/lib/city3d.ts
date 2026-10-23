@@ -54,7 +54,7 @@ const SCREEN_COLORS = [0xe8443a, 0x3aa3e8, 0xf7c948, 0x9b5de5, 0x2ec27e, 0xff7eb
 
 
 // where the open water is, for the sailboats
-const SAIL_SPOTS: [number, number][] = [[-0.6, 7.0], [-6.0, 5.0], [3.0, 1.9], [9.2, 3.4], [-3.2, -3.8], [5.4, -5.0]];
+const SAIL_SPOTS: [number, number][] = [[0.5, 8.4], [-6.0, 5.0], [3.8, 2.6], [9.2, 3.4], [-3.4, -3.8], [5.4, -5.2]];
 const CENTER = new THREE.Vector3(1.2, 0, 1.2);
 
 export class City3D {

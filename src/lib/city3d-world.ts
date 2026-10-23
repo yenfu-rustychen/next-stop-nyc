@@ -26,17 +26,19 @@ export type Island = {
 };
 
 export const ISLANDS: Island[] = [
-  { id: "manhattan", name: "Manhattan", x: 0, z: 0, rx: 1.9, rz: 4.7, rot: -0.3, ground: "granite", dist: 12.5, wob: [[3, 0.06, 0.4], [5, 0.04, 2.1]] },
+  // Manhattan is the roomiest island: seven scenes need breathing room between them
+  { id: "manhattan", name: "Manhattan", x: 0, z: 0, rx: 2.4, rz: 5.6, rot: -0.3, ground: "granite", dist: 12.5, wob: [[3, 0.06, 0.4], [5, 0.04, 2.1]] },
   { id: "brooklyn", name: "Brooklyn", x: 4.0, z: 5.7, rx: 3.5, rz: 2.6, rot: -0.35, ground: "lawn", dist: 10.5, wob: [[3, 0.07, 1.3], [4, 0.05, 0.2], [7, 0.02, 2.8]] },
-  { id: "queens", name: "Queens", x: 6.1, z: -1.3, rx: 3.3, rz: 2.5, rot: 0.15, ground: "lawn", dist: 10.5, wob: [[3, 0.06, 2.3], [5, 0.04, 1.1]] },
-  { id: "bronx", name: "The Bronx", x: 1.7, z: -7.2, rx: 2.8, rz: 2.1, rot: -0.1, ground: "lawn", dist: 9.5, wob: [[3, 0.07, 0.8], [4, 0.04, 2.5]] },
+  { id: "queens", name: "Queens", x: 6.9, z: -1.3, rx: 3.3, rz: 2.5, rot: 0.15, ground: "lawn", dist: 10.5, wob: [[3, 0.06, 2.3], [5, 0.04, 1.1]] },
+  { id: "bronx", name: "The Bronx", x: 1.7, z: -8.2, rx: 2.8, rz: 2.1, rot: -0.1, ground: "lawn", dist: 9.5, wob: [[3, 0.07, 0.8], [4, 0.04, 2.5]] },
   { id: "staten", name: "Staten Island", x: -3.3, z: 8.7, rx: 2.9, rz: 2.1, rot: 0.2, ground: "lawn", dist: 9.5, wob: [[3, 0.08, 1.9], [5, 0.03, 0.6]] },
 ];
 export const ISLETS: Island[] = [
-  { id: "liberty", name: "Liberty Island", x: -3.2, z: 4.9, rx: 0.98, rz: 0.84, rot: 0.2, ground: "lawn", dist: 4, wob: [[3, 0.05, 0.1]] },
-  { id: "ellis", name: "Ellis Island", x: -4.1, z: 3.5, rx: 0.5, rz: 0.4, rot: 0.3, ground: "lawn", dist: 4, wob: [[4, 0.05, 1.1]] },
-  { id: "governors", name: "Governors Island", x: 1.0, z: 5.6, rx: 0.62, rz: 0.5, rot: -0.4, ground: "lawn", dist: 4, wob: [[3, 0.06, 2.2]] },
-  { id: "roosevelt", name: "Roosevelt Island", x: 2.45, z: 0.25, rx: 0.3, rz: 0.95, rot: -0.3, ground: "lawn", dist: 4, wob: [[2, 0.04, 0.5]] },
+  { id: "liberty", name: "Liberty Island", x: -4.0, z: 5.3, rx: 0.98, rz: 0.84, rot: 0.2, ground: "lawn", dist: 4, wob: [[3, 0.05, 0.1]] },
+  { id: "ellis", name: "Ellis Island", x: -4.9, z: 3.9, rx: 0.5, rz: 0.4, rot: 0.3, ground: "lawn", dist: 4, wob: [[4, 0.05, 1.1]] },
+  { id: "governors", name: "Governors Island", x: 0.0, z: 6.4, rx: 0.62, rz: 0.5, rot: -0.4, ground: "lawn", dist: 4, wob: [[3, 0.06, 2.2]] },
+  // level with the top of Midtown: the tram lands at 59th Street
+  { id: "roosevelt", name: "Roosevelt Island", x: 3.2, z: -0.5, rx: 0.3, rz: 0.95, rot: -0.3, ground: "lawn", dist: 4, wob: [[2, 0.04, 0.5]] },
 ];
 
 /** Radius of an island's outline at polar angle a (island-local, before rotation). */

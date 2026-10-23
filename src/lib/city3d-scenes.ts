@@ -43,28 +43,28 @@ export const LANDMARKS: Landmark[] = [
   L("manhattan", "liberty", "Statue of Liberty", 0, 0, 2.2, 0.9, 40.6892, -74.0445,
     "Lady Liberty on her island, a 15-minute ferry from the Battery.",
     ["Crown tickets sell out months ahead; pedestal tickets a few weeks. Both are worth it for the view back at Manhattan.", "The free Staten Island Ferry passes close enough for photos — no ticket, no line.", "Stay on for Ellis Island: the immigration museum is the better half of the trip."], "liberty"),
-  L("manhattan", "wtc", "One World Trade", -0.05, 2.75, 3.1, 1.0, 40.7127, -74.0134,
+  L("manhattan", "wtc", "One World Trade", -0.15, 3.3, 3.1, 1.0, 40.7127, -74.0134,
     "The tallest building in the Western Hemisphere, rising over the 9/11 Memorial pools.",
     ["The memorial pools are free and open daily; go early or at dusk when the names are lit.", "The Oculus next door is the white winged hall — walk through it even if you're not catching a train.", "One World Observatory on 102: book sunset, and look south to the Statue."]),
-  L("manhattan", "empire", "Empire State Building", -0.1, 0.6, 3.4, 0.9, 40.7484, -73.9857,
+  L("manhattan", "empire", "Empire State Building", -0.35, 0.55, 3.4, 0.9, 40.7484, -73.9857,
     "The Art Deco classic on 34th Street, lit a different colour most nights.",
     ["The 86th-floor deck is open-air; the 102nd is glassed in. Go for the 86th, late evening, when the lines fade.", "Its lights change for holidays and causes — check tonight's colours on the way.", "The best photo of it isn't from it: try the Top of the Rock, or 5th Ave around 20th St."]),
-  L("manhattan", "grandcentral", "Grand Central", 0.55, -0.45, 3.0, 1.0, 40.7527, -73.9772,
+  L("manhattan", "grandcentral", "Grand Central", 0.95, -0.7, 3.0, 1.0, 40.7527, -73.9772,
     "The most beautiful room in New York, with the Chrysler Building's crown right behind it.",
     ["Look up: the ceiling is a backwards zodiac, 2,500 stars, with one dark patch left uncleaned on purpose.", "The Whispering Gallery is outside the Oyster Bar — talk into a corner and a friend hears you across the arch.", "The Chrysler lobby on Lexington is open weekdays: marble, murals, and those elevator doors."]),
-  L("manhattan", "times", "Times Square", -0.35, -1.25, 1.5, 1.0, 40.758, -73.9855,
+  L("manhattan", "times", "Times Square", -1.0, -1.45, 1.5, 1.0, 40.758, -73.9855,
     "Billboards, the red steps, and more people than anywhere else in the city.",
     ["Climb the red TKTS steps for the view, then buy same-day Broadway tickets at the booth underneath.", "Come back at 1 AM: just as bright, half as crowded.", "Costumed characters work for tips — a photo isn't free."]),
-  L("manhattan", "chinatown", "Chinatown", 0.85, 1.6, 0.6, 0.6, 40.7158, -73.997,
+  L("manhattan", "chinatown", "Chinatown", 1.05, 1.85, 0.6, 0.6, 40.7158, -73.997,
     "Lanterns over Mott Street, dim sum carts, and the fruit stands on Canal.",
     ["Dim sum at Jing Fong or Golden Unicorn before noon, then an egg tart from Mei Lai Wah on Bayard.", "Columbus Park at 8 AM: tai chi, erhu players, and the best people-watching downtown.", "Doyers Street's crooked bend is the most photographed block; the Nom Wah Tea Parlor on it has been open since 1920."]),
-  L("manhattan", "central", "Central Park", 0.05, -2.5, 1.5, 1.5, 40.7745, -73.9718,
+  L("manhattan", "central", "Central Park", 0.15, -3.1, 1.5, 1.5, 40.7745, -73.9718,
     "843 acres in the middle of it all: the lake, Bow Bridge and Bethesda Terrace.",
     ["Bethesda Terrace to Bow Bridge is the classic 20-minute loop; rent a rowboat from the Loeb Boathouse.", "The Mall's elm canopy is the one straight path in the park — the film shot you recognise.", "Belvedere Castle has the best free view; the Conservatory Garden up at 105th is the quietest corner."]),
   L("manhattan", "roosevelt", "Roosevelt Island Tram", 0, 0.1, 1.2, 0.5, 40.7614, -73.9499,
     "The red cable cars over the East River, and the skinny island they land on.",
     ["It's a subway fare — swipe or tap and ride it over the river in 4 minutes.", "Walk south to Four Freedoms Park, the white granite point looking straight at the UN.", "The lighthouse at the north tip, and the ruin of the smallpox hospital on the way."], "roosevelt"),
-  L("manhattan", "harlem", "Harlem & the Apollo", 0.2, -4.02, 0.7, 0.55, 40.8101, -73.9501,
+  L("manhattan", "harlem", "Harlem & the Apollo", 0.2, -4.75, 0.7, 0.55, 40.8101, -73.9501,
     "125th Street's marquee, the brownstone blocks, and Sunday gospel.",
     ["Amateur Night at the Apollo is Wednesdays — the crowd decides, and they're honest.", "Sylvia's for soul food since 1962; Red Rooster across the street for the newer take.", "Strivers' Row (138th–139th) is the prettiest brownstone block in the city."]),
   // ── Brooklyn ──
@@ -117,7 +117,8 @@ export const LANDMARKS: Landmark[] = [
 // Central Park is seen from the north, so the Midtown towers stand behind it instead of in front
 LANDMARKS.find((l) => l.id === "central")!.view = [0.35, 1.05, -0.95];
 // Times Square too, so the Empire State stands behind the square instead of in front of it
-LANDMARKS.find((l) => l.id === "times")!.view = [0.3, 1.1, -0.95];
+// Times Square from the south, low: the classic look up Broadway at One Times Square, the screens facing you
+LANDMARKS.find((l) => l.id === "times")!.view = [0.25, 0.75, 0.95];
 // Gantry Plaza from over the river, so the Pepsi sign faces you with the towers behind
 LANDMARKS.find((l) => l.id === "lic")!.view = [-0.97, 0.75, 0.2];
 // Liberty from the south-east, so she faces you with the torch arm nearest
@@ -516,15 +517,22 @@ export function buildScenes(kit: Kit, scene: THREE.Scene): Built {
   {
     const f = at("wtc", 0.1);
     pad(f, 1.7, 1.6, PLAZA);
-    const wx = -0.05, wz = -0.3, GL = 0xb9d4dd;
-    f.put("box", [wx, 0.19, wz], [0.5, 0.38, 0.5], 0xcdd3d3);
+    const wx = -0.05, wz = -0.3, GL = 0xa4c8d9;
+    // the podium: a near-cube of pale stone behind a comb of glass fins
+    f.put("box", [wx, 0.19, wz], [0.5, 0.38, 0.5], 0xd3d8d8);
     for (let i = 0; i < 8; i++) f.put("win", [wx - 0.24 + i * 0.068, 0.19, wz + 0.252], [0.03, 0.3, 0.006], 0xffffff);
-    f.put("box", [wx, 0.38 + 1.05, wz], [0.44, 2.1, 0.44], GL);
-    f.put("box", [wx, 0.38 + 1.05, wz], [0.44, 2.1, 0.44], 0xaccbd6, Math.PI / 4);
-    bands(f, wx, 0.38, wz, 0.44, 2.1, 0.44, 0, 0.7, true);
     for (let i = 0; i < 10; i++) for (const side of [-1, 1]) f.put("box", [wx - 0.225 + i * 0.05, 0.19, wz + side * 0.255], [0.008, 0.36, 0.01], 0xe6eef0); // the podium's glass fins
-    f.put("glow", [wx, 2.44, wz], [0.33, 0.03, 0.33], 0xeaf6ff, Math.PI / 4); // the lit parapet
-    f.put("oct", [wx, 2.5, wz], [0.3, 0.08, 0.3], 0xcdd3d3);
+    // the tower: a square footprint whose corners are chamfered away as it rises, so from any side it is an
+    // eight-sided glass spike narrowing to the top — a tapered octagon, its eight edges picked out in white
+    const H = 2.1, R0 = 0.28, R1 = 0.19; // height, circumradius at the foot and at the top
+    f.put("taper", [wx, 0.38 + H / 2, wz], [R0 * 2, H, R0 * 2], GL);
+    for (let m = 0; m < 8; m++) {
+      const a = Math.PI / 8 + (m * Math.PI) / 4, rm = (R0 + R1) / 2;
+      f.put("box", [wx + Math.cos(a) * rm, 0.38 + H / 2, wz - Math.sin(a) * rm], [0.014, H, 0.014], 0xeef5f7, a, 0, Math.atan((R0 - R1) / H));
+    }
+    f.put("glow", [wx, 0.38 + H - 0.04, wz], [0.33, 0.03, 0.33], 0xeaf6ff, Math.PI / 4); // the lit parapet, its corners just proud of the glass
+    f.put("oct", [wx, 0.38 + H + 0.03, wz], [R1 * 2.1, 0.06, R1 * 2.1], 0xd3d8d8);
+    f.put("cone", [wx, 0.38 + H + 0.12, wz], [0.2, 0.14, 0.2], 0xcdd3d3); // the spire's base
     f.put("cyl", [wx, 2.76, wz], [0.035, 0.46, 0.035], PAL.steel);
     f.put("cyl", [wx, 3.06, wz], [0.012, 0.18, 0.012], PAL.steel);
     f.put("glowsphere", [wx, 3.16, wz], [0.03, 0.03, 0.03], 0xff8a7a);
@@ -560,7 +568,7 @@ export function buildScenes(kit: Kit, scene: THREE.Scene): Built {
   {
     const f = at("empire", 0.15);
     pad(f, 1.6, 1.5, PLAZA);
-    const S = PAL.limestone, S2 = 0xdfd2ba, MULL = 0x9a8f80;
+    const S = PAL.limestone, S2 = 0xdfd2ba, MULL = 0x7a6f63;
     // five-storey base with the storefront band, then the wide lower block with its corner wings
     f.put("rbox", [0, 0.11, 0], [1.0, 0.22, 0.72], S);
     f.put("win", [0, 0.07, 0.362], [0.9, 0.06, 0.006], 0xffffff);
@@ -572,11 +580,12 @@ export function buildScenes(kit: Kit, scene: THREE.Scene): Built {
     f.put("box", [0, 0.895, 0], [0.66, 0.02, 0.52], S2);
     // the shaft: limestone piers with continuous window strips between them (the Art Deco verticals)
     f.put("rbox", [0, 1.62, 0], [0.46, 1.46, 0.34], S);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) f.put("box", [sx * 0.215, 1.62, sz * 0.155], [0.04, 1.46, 0.04], S2); // the corner piers, a hair proud
     for (const side of [1, -1])
       for (let i = 0; i < 5; i++) {
         const u = (i - 2) * 0.078;
         f.put("win", [u, 1.62, side * 0.172], [0.04, 1.36, 0.006], 0xffffff);
-        f.put("box", [u + 0.039 * side, 1.62, side * 0.1735], [0.012, 1.4, 0.004], MULL);
+        f.put("box", [u + 0.039 * side, 1.62, side * 0.1735], [0.016, 1.4, 0.004], MULL);
       }
     for (const side of [1, -1])
       for (let i = 0; i < 4; i++) {
@@ -706,15 +715,33 @@ export function buildScenes(kit: Kit, scene: THREE.Scene): Built {
       f.put("glow", [-0.72 + Math.sin(a) * 0.152, 0.55, -0.75 + Math.cos(a) * 0.152], [0.08, 0.3, 0.008], SIGN[(i * 3) % 7], a);
       f.put("glow", [-0.72 + Math.sin(a) * 0.152, 0.86, -0.75 + Math.cos(a) * 0.152], [0.08, 0.08, 0.008], i % 2 ? 0xffffff : SIGN[1], a);
     }
-    // the bowl of towers around the square, screens at every height
-    // the tall ones stand at the back and sides so the square itself stays open to the camera
-    const T: [number, number, number, number, number][] = [[-0.62, -0.35, 0.36, 1.15, 0xe9dccb], [0.62, -0.3, 0.32, 1.35, 0xd9cbbb], [-0.3, -0.85, 0.34, 0.9, 0xd4c6b6], [0.35, -0.85, 0.3, 0.75, 0xc9d6d4]];
-    T.forEach(([x, z, w, h, c], i) => {
-      tower(f, x, z, w, h, w, c);
+    // the bowl of towers around the square, screens at every height; the tall ones stand at the back and sides so
+    // the square itself stays open to the camera. Each has its own shape so the bowl doesn't read as four boxes:
+    // a stepped limestone slab, a dark glass tower with a lit crown, a squat one wrapped in screens, a slim one with a spire
+    const T: [number, number, number, number, number, "step" | "glass" | "wrap" | "spire"][] = [
+      [-0.62, -0.35, 0.36, 1.15, 0xe9dccb, "step"], [0.62, -0.3, 0.32, 1.35, 0x6f8f9c, "glass"], [-0.3, -0.85, 0.34, 0.9, 0xd4c6b6, "wrap"], [0.35, -0.85, 0.3, 0.75, 0xc9d6d4, "spire"],
+    ];
+    T.forEach(([x, z, w, h, c, kind], i) => {
+      let wTop = w; // the width of the face the upper screen hangs on
+      if (kind === "step") {
+        tower(f, x, z, w, h * 0.6, w, c);
+        f.put("box", [x, h * 0.6 + 0.012, z], [w * 1.04, 0.025, w * 1.04], 0xa34e34); // the setback's cornice
+        wTop = w * 0.72;
+        tower(f, x, z, wTop, h, wTop, c);
+      } else if (kind === "glass") {
+        f.put("rbox", [x, h / 2, z], [w, h, w], c);
+        bands(f, x, 0, z, w, h, w, 0, 0.8, true);
+        f.put("glow", [x, h + 0.02, z], [w * 0.9, 0.04, w * 0.9], 0xfff4cc); // the lit crown
+      } else if (kind === "spire") {
+        tower(f, x, z, w, h, w, c);
+        f.put("cone", [x, h + 0.12, z], [w * 0.9, 0.24, w * 0.9], 0xb9ad9c);
+        f.put("cyl", [x, h + 0.32, z], [0.012, 0.18, 0.012], PAL.steel);
+      } else tower(f, x, z, w, h, w, c);
       const inward = x < 0 ? "e" : "w";
-      bill(x + (x < 0 ? w / 2 + 0.006 : -w / 2 - 0.006), h * 0.45, z, w * 0.85, h * 0.4, SIGN[(i * 2) % 7], inward);
-      bill(x + (x < 0 ? w / 2 + 0.006 : -w / 2 - 0.006), h * 0.8, z, w * 0.85, h * 0.2, SIGN[(i * 2 + 3) % 7], inward);
-      bill(x, h * 0.3, z + w / 2 + 0.006, w * 0.85, h * 0.35, SIGN[(i + 4) % 7], "s");
+      bill(x + (x < 0 ? w / 2 + 0.006 : -w / 2 - 0.006), h * 0.3, z, w * 0.88, h * 0.28, SIGN[(i * 2) % 7], inward);
+      bill(x + (x < 0 ? wTop / 2 + 0.006 : -wTop / 2 - 0.006), h * 0.78, z, wTop * 0.88, h * 0.22, SIGN[(i * 2 + 3) % 7], inward);
+      bill(x, h * 0.3, z + w / 2 + 0.006, w * 0.88, h * 0.32, SIGN[(i + 4) % 7], "s");
+      if (kind === "wrap") bill(x, h * 0.72, z + w / 2 + 0.006, w * 0.88, h * 0.26, SIGN[(i + 1) % 7], "s");
     });
     // the red TKTS steps, with the booth under them
     for (let i = 0; i < 8; i++) f.put("box", [0, 0.015 + i * 0.028, 0.12 - i * 0.05], [0.5, 0.028, 0.055], 0xd9443a);
@@ -1626,7 +1653,7 @@ function mulberry(a: number): Rnd {
 /** Water routes between the islands: the orange Staten Island Ferry, the Liberty boat, NYC Ferry up the East River. */
 export function ferryRoutes(): { pts: THREE.Vector3[]; color: number; size: number; speed: number }[] {
   const man = isl("manhattan"), st = isl("staten"), lib = isl("liberty");
-  const tip = islandAt(man, 0, 4.1);
+  const tip = islandAt(man, 0, 5.0); // the Battery, just inside Manhattan's south tip
   const stg = landmarkById.get("stgeorge")!;
   const bb = landmarkById.get("brooklynbridge")!;
   const Y = 0.02;
@@ -1634,12 +1661,13 @@ export function ferryRoutes(): { pts: THREE.Vector3[]; color: number; size: numb
   const slipS = edgeToward(st, tip, -0.55), slipM = edgeToward(man, [stg.x, stg.z], -0.3);
   const libDock = edgeToward(lib, tip, -0.35);
   // the East River boat runs from the Brooklyn Bridge up to Roosevelt Island's east shore: the channel past it to LIC is too tight for a ferry
-  const eastA = edgeToward(man, [bb.x, bb.z], -0.4), eastB = edgeToward(isl("roosevelt"), [3.2, 0.9], -0.3);
+  const eastA = edgeToward(man, [bb.x, bb.z], -0.4), eastB = edgeToward(isl("roosevelt"), [3.9, -0.3], -0.3);
   const mid = (a: [number, number], b: [number, number], k: number, push: [number, number]): [number, number] => [a[0] + (b[0] - a[0]) * k + push[0], a[1] + (b[1] - a[1]) * k + push[1]];
   return [
     { pts: [V(slipM), V(mid(slipM, slipS, 0.5, [0.5, 0])), V(slipS)], color: 0xf28a2e, size: 1.2, speed: 0.35 },
     { pts: [V(slipS), V(mid(slipS, slipM, 0.5, [-0.3, 0.3])), V(slipM)], color: 0xf28a2e, size: 1.2, speed: 0.35 },
-    { pts: [V(edgeToward(man, libDock, -0.3)), V(mid(tip, libDock, 0.5, [0.2, 0.6])), V(libDock)], color: 0xfbf4e8, size: 1.1, speed: 0.28 },
-    { pts: [V(eastA), V([2.6, 1.7]), V(eastB)], color: 0x2a6fb5, size: 1.0, speed: 0.4 },
+    // the Liberty boat: a short straight hop across the channel, the shortest water between the two edges
+    { pts: [V(edgeToward(man, libDock, -0.35)), V(libDock)], color: 0xfbf4e8, size: 1.1, speed: 0.28 },
+    { pts: [V(eastA), V([3.3, 1.9]), V(eastB)], color: 0x2a6fb5, size: 1.0, speed: 0.4 },
   ];
 }
