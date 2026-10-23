@@ -110,7 +110,8 @@ function cliffGeometry(isl: Island, yTop: number, yBot: number) {
   for (let k = 0; k < SEGS; k++)
     for (let v = 0; v < segV; v++) {
       const a = k * (segV + 1) + v, b = a + 1, c = a + segV + 1, d = c + 1;
-      idx.push(a, b, c, b, d, c);
+      // wound so the faces point outward: the other way round the near wall is culled and you see through the island
+      idx.push(a, c, b, b, c, d);
     }
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(posA, 3));
