@@ -68,7 +68,7 @@ export const LANDMARKS: Landmark[] = [
     "The Wonder Wheel, the Cyclone, Nathan's and the boardwalk at the end of the line.",
     ["The Wonder Wheel's swinging cars are the ride; the Cyclone is 1927 and feels it. Both run April–October.", "Nathan's original stand has been on Surf Avenue since 1916 — eat on the boardwalk.", "Friday nights in summer there are fireworks at 9:30; the Mermaid Parade is in June."]),
   // ── Queens ──
-  L("queens", "lic", "Gantry Plaza & the Pepsi sign", -1.75, 0.35, 1.4, 1.0, 40.7465, -73.9585,
+  L("queens", "lic", "Gantry Plaza & the Pepsi sign", -1.75, 0.35, 1.4, 1.1, 40.7465, -73.9585,
     "Long Island City's waterfront: old rail gantries, the 1940 Pepsi-Cola sign and the whole Midtown skyline.",
     ["Best skyline view in the city, and it's a 2-minute walk from the 7 train at Vernon Blvd.", "Come at blue hour: the sign lights up and the UN, Chrysler and Empire State line up across the river.", "NYC Ferry stops right here — take it up to Astoria or down to Wall St."]),
   L("queens", "citi", "Citi Field", 0.3, -1.05, 0.8, 1.1, 40.7571, -73.8458,
@@ -99,6 +99,8 @@ export const LANDMARKS: Landmark[] = [
 LANDMARKS.find((l) => l.id === "central")!.view = [0.35, 1.05, -0.95];
 // Times Square too, so the Empire State stands behind the square instead of in front of it
 LANDMARKS.find((l) => l.id === "times")!.view = [0.3, 1.1, -0.95];
+// Gantry Plaza from over the river, so the Pepsi sign faces you with the towers behind
+LANDMARKS.find((l) => l.id === "lic")!.view = [-0.97, 0.75, 0.2];
 export const byBorough = (id: string) => LANDMARKS.filter((l) => l.borough === id);
 export const landmarkById = new Map(LANDMARKS.map((l) => [l.id, l]));
 
@@ -270,6 +272,72 @@ function suspension(kit: Kit, A: THREE.Vector3, B: THREE.Vector3, o: Susp) {
     }
   }
   return pts;
+}
+
+/** The Pepsi-Cola sign as a neon drawing: red script with a pale tube highlight and a soft glow, the bottle beside it. */
+function pepsiSign() {
+  const c = document.createElement("canvas");
+  c.width = 1024;
+  c.height = 384;
+  const g = c.getContext("2d")!;
+  g.textBaseline = "middle";
+  g.textAlign = "center";
+  g.font = "italic 900 196px 'Snell Roundhand', 'Apple Chancery', 'Brush Script MT', 'Segoe Script', cursive";
+  const text = "Pepsi:Cola";
+  // the glow, laid down twice
+  g.shadowColor = "rgba(255,60,60,0.95)";
+  g.shadowBlur = 42;
+  g.lineJoin = "round";
+  g.strokeStyle = "#ff2e3a";
+  g.lineWidth = 14;
+  g.strokeText(text, 400, 200);
+  g.strokeText(text, 400, 200);
+  g.shadowBlur = 0;
+  // the tube: red, with a thin bright core
+  g.fillStyle = "#ff3b3b";
+  g.fillText(text, 400, 200);
+  g.strokeStyle = "#ffd6d6";
+  g.lineWidth = 3;
+  g.strokeText(text, 400, 200);
+  // the swash under the name
+  g.strokeStyle = "#ff3b3b";
+  g.lineWidth = 12;
+  g.shadowColor = "rgba(255,60,60,0.9)";
+  g.shadowBlur = 30;
+  g.beginPath();
+  g.moveTo(120, 300);
+  g.bezierCurveTo(300, 360, 560, 340, 700, 290);
+  g.stroke();
+  // the bottle, tilted, with its cap and label
+  g.save();
+  g.translate(880, 200);
+  g.rotate(0.28);
+  g.shadowColor = "rgba(255,240,200,0.9)";
+  g.shadowBlur = 24;
+  g.fillStyle = "#fff1c9";
+  g.beginPath();
+  g.roundRect(-38, -100, 76, 240, 30);
+  g.fill();
+  g.fillRect(-18, -150, 36, 60);
+  g.fillStyle = "#ff3b3b";
+  g.fillRect(-20, -158, 40, 14);
+  g.shadowBlur = 0;
+  g.strokeStyle = "#ff2e3a";
+  g.lineWidth = 5;
+  g.stroke();
+  g.fillStyle = "#2a5fb0";
+  g.beginPath();
+  g.arc(0, 0, 22, 0, Math.PI * 2);
+  g.fill();
+  g.fillStyle = "#ff3b3b";
+  g.beginPath();
+  g.arc(0, 0, 22, Math.PI, Math.PI * 2);
+  g.fill();
+  g.restore();
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  return t;
 }
 
 export type WalkPath = { pts: THREE.Vector3[]; closed: boolean; weight: number };
@@ -835,12 +903,15 @@ export function buildScenes(kit: Kit, scene: THREE.Scene): Built {
     const f = at("lic", -Math.PI / 2 + 0.15);
     pad(f, 1.6, 1.6, 0xc9bca9);
     // the sign on its steel frame
-    for (const x of [-0.4, 0.4]) f.put("box", [x, 0.3, -0.1], [0.025, 0.6, 0.025], PAL.ink);
-    f.put("box", [0, 0.58, -0.1], [0.86, 0.025, 0.025], PAL.ink);
-    f.put("box", [0, 0.38, -0.1], [0.86, 0.03, 0.025], PAL.ink);
-    f.put("glow", [0, 0.48, -0.09], [0.78, 0.17, 0.012], 0xe8443a);
-    f.put("glow", [-0.27, 0.48, -0.075], [0.14, 0.14, 0.012], 0xffffff);
-    f.put("glow", [-0.27, 0.48, -0.07], [0.14, 0.05, 0.012], 0x3e6db0);
+    for (const x of [-0.62, -0.2, 0.2, 0.62]) f.put("box", [x, 0.36, -0.1], [0.025, 0.72, 0.025], PAL.ink);
+    f.put("box", [0, 0.72, -0.1], [1.3, 0.025, 0.025], PAL.ink);
+    f.put("box", [0, 0.26, -0.1], [1.3, 0.03, 0.025], PAL.ink);
+    for (const x of [-0.41, 0.41]) f.put("box", [x, 0.49, -0.1], [0.016, 0.46, 0.016], PAL.ink, 0, 0, 0.6); // cross-bracing
+    // the sign itself: red neon script and the bottle, drawn once and hung on the frame
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.49), new THREE.MeshBasicMaterial({ map: pepsiSign(), transparent: true, side: THREE.DoubleSide, toneMapped: false, depthWrite: false }));
+    sign.position.set(...f.at([0, 0.5, -0.09]));
+    sign.rotation.y = f.rot;
+    scene.add(sign);
     // the two black gantries reaching out over the water
     for (const x of [-0.55, 0.3]) {
       for (const dx of [-0.07, 0.07]) f.put("box", [x + dx, 0.22, 0.3], [0.03, 0.44, 0.03], 0x2f3437);
