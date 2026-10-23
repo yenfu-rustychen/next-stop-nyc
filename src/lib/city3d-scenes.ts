@@ -772,12 +772,6 @@ export function buildScenes(kit: Kit, scene: THREE.Scene): Built {
       towerH: 0.9, towerW: 0.2, towerD: 0.32, towerColor: 0xc9b7a4, arch: 0.08, deckW: 0.26, deckColor: 0xb8ad9c, cable: 0x8a7a6c, gothic: true, promenade: true,
     });
     walkPaths.push({ closed: false, weight: 2.2, pts });
-    // the Manhattan Bridge right next to it: blue steel towers, a flatter deck
-    const landing2 = islandAt(bk, -1.5, -2.2);
-    const A2 = edgeToward(man, landing2, 0.1), B2 = edgeToward(bk, A2, 0.1);
-    suspension(kit, new THREE.Vector3(A2[0], TOP + 0.07, A2[1]), new THREE.Vector3(B2[0], TOP + 0.07, B2[1]), {
-      towerH: 0.8, towerW: 0.22, towerD: 0.06, towerColor: 0x4a6fa5, arch: 0.05, deckW: 0.22, deckColor: 0x9aa6b4, cable: 0x3f5a8a,
-    });
     // DUMBO at the foot: cobbles, brick warehouses, Jane's Carousel in its glass box, the park on the water
     // the warehouses inland (south-east), the park, the pier and the carousel on the river side (north-west)
     const f = at("brooklynbridge", -2.4);
