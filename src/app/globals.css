@@ -229,6 +229,14 @@ body[data-mode="live"] {
   padding: 4px 9px;
   pointer-events: none;
 }
+.city-pill.start {
+  background: #211d1d;
+  color: #fff8f4;
+  border-color: #fcea8b;
+  font-size: 11px;
+  padding: 4px 9px;
+  pointer-events: none;
+}
 .city-pill.route {
   background: rgba(255, 253, 250, 0.92);
   color: #211d1d;

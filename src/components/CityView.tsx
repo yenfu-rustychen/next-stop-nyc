@@ -51,8 +51,8 @@ export default function CityView() {
     [trip.stops, trip.done],
   );
   useEffect(() => {
-    if (state === "ready") city.current?.setPlan(planStops);
-  }, [planStops, state]);
+    if (state === "ready") city.current?.setPlan(planStops, trip.origin);
+  }, [planStops, trip.origin, state]);
   // where you are, if the phone knows and it's in the city
   const { loc } = useLocation();
   useEffect(() => {

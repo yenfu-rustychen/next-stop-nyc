@@ -73,6 +73,8 @@ export class City3D {
   private nextPin: THREE.Mesh | null = null;
   /** "Route 1", "Route 2"… riding the top of each arc between stops */
   private routeTags: { obj: CSS2DObject; el: HTMLElement }[] = [];
+  /** the day's start point (home, hotel), where Route 1 begins */
+  private startTag: { obj: CSS2DObject; el: HTMLElement } | null = null;
   private lights: { esb: number[]; screens: number[] } = { esb: [], screens: [] };
   private lastScreenSwap = 0;
   private esbDay = "";
@@ -379,8 +381,8 @@ export class City3D {
     this.fly = { t0: performance.now(), dur: 1000, fromP: this.camera.position.clone(), toP: pos, fromT: this.controls.target.clone(), toT: target };
   }
 
-  /** Your planned day: numbered coral pins on the islands with a glowing route between them. */
-  setPlan(stops: PlanStop[]) {
+  /** Your planned day: numbered coral pins on the islands with a glowing route between them, from where the day starts. */
+  setPlan(stops: PlanStop[], origin?: { lat: number; lon: number; label: string }) {
     for (const p of this.planPins) {
       this.plan.remove(p.obj);
       p.el.remove();
@@ -388,10 +390,36 @@ export class City3D {
     this.planPins = [];
     for (const r of this.routeTags) r.el.remove();
     this.routeTags = [];
+    this.startTag?.el.remove();
+    this.startTag = null;
     this.nextPin = null;
     this.plan.clear();
     if (!this.plan.parent) this.scene.add(this.plan);
     const pts: THREE.Vector3[] = [];
+    // the start: an ink flag where the day begins, so Route 1 is the first leg of PLAN
+    if (origin && stops.length) {
+      const { x, z } = stopToWorld(origin.lat, origin.lon);
+      pts.push(new THREE.Vector3(x, TOP, z));
+      const flag = new THREE.Group();
+      const ink = new THREE.MeshStandardMaterial({ color: 0x211d1d, roughness: 0.6 });
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.014, 0.32, 8), ink);
+      pole.position.y = 0.16;
+      const pennant = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.07, 0.012), new THREE.MeshStandardMaterial({ color: 0xfcea8b, roughness: 0.6 }));
+      pennant.position.set(0.06, 0.28, 0);
+      flag.add(pole, pennant);
+      flag.position.set(x, TOP, z);
+      flag.rotation.y = -Math.PI / 4;
+      flag.traverse((o) => { if (o instanceof THREE.Mesh) o.castShadow = true; });
+      this.plan.add(flag);
+      const el = document.createElement("span");
+      el.className = "city-pill start";
+      el.textContent = `📍 Start · ${origin.label.split(",")[0]}`;
+      const obj = new CSS2DObject(el);
+      obj.position.set(x, TOP + 0.52, z);
+      this.plan.add(obj);
+      this.startTag = { obj, el };
+    }
+    const first = pts.length;
     stops.forEach((st, i) => {
       const { x, z } = stopToWorld(st.lat, st.lon);
       const at = new THREE.Vector3(x, TOP, z);
@@ -430,7 +458,7 @@ export class City3D {
           // a small tag at the top of the arc: this is leg 1, leg 2… of the day
           if (k === 6) {
             const el = document.createElement("span");
-            const walked = !!stops[i + 1].done;
+            const walked = !!stops[i + 1 - first]?.done;
             el.className = `city-pill route${walked ? " done" : ""}`;
             el.innerHTML = `<b>${i + 1}</b>Route ${i + 1}`;
             const obj = new CSS2DObject(el);
@@ -687,7 +715,8 @@ export class City3D {
     const sel = [...this.pills.values()].filter((p) => p.obj.visible && p.landmark === this.landmark);
     const rest = [...this.pills.values()].filter((p) => p.obj.visible && p.landmark !== this.landmark);
     const me = this.me?.group.visible ? [{ el: this.me.obj.element as HTMLElement }] : [];
-    const order = this.borough ? [...sel, ...me, ...rest, ...this.planPins, ...this.routeTags] : [...sel, ...me, ...this.planPins, ...rest, ...this.routeTags];
+    const plan = [...this.planPins, ...(this.startTag ? [this.startTag] : [])];
+    const order = this.borough ? [...sel, ...me, ...rest, ...plan, ...this.routeTags] : [...sel, ...me, ...plan, ...rest, ...this.routeTags];
     for (const p of order) {
       p.el.style.opacity = "1";
       const r = p.el.getBoundingClientRect();
