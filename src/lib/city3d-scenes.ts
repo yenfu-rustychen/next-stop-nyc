@@ -1,395 +1,995 @@
 /**
- * Clay NYC scenes: the places that matter, each a little diorama at its real spot — landmarks with props
- * around them and paths for the people who walk there. Plus the roads the cabs drive and the water routes.
+ * The landmarks: one hand-built clay diorama each, sitting on its borough's plinth. Every scene is a tidy tile —
+ * a pad of paving or lawn, the landmark itself, the small things around it (trees, lamps, benches) and the paths
+ * the people walk. Built in "toy" units: a person is 0.22 tall, the Empire State 2.6.
  */
 import * as THREE from "three";
-import { Kit, PAL, TOP, toXZ, type V3 } from "@/lib/city3d-kit";
+import { Kit, PAL, TOP, type Frame, type V3 } from "@/lib/city3d-kit";
+import { ISLANDS, ISLETS, islandAt, outlineAt, type Island } from "@/lib/city3d-world";
 
-export type LL = [number, number];
-export type Scene = { id: string; name: string; blurb: string; lat: number; lon: number; label: number; crowd: number; radius: number };
+export type Landmark = {
+  id: string;
+  borough: string;
+  name: string;
+  blurb: string;
+  /** the interesting stuff: what to do there, when, what most people miss */
+  tips: string[];
+  /** real spot, for nearby places */
+  lat: number;
+  lon: number;
+  /** world position (computed) */
+  x: number;
+  z: number;
+  /** how high the pill floats */
+  label: number;
+  /** tap radius and framing */
+  radius: number;
+  /** how tall the model is, for framing */
+  h: number;
+  /** camera direction override (unit-ish vector from the scene toward the camera) */
+  view?: [number, number, number];
+};
 
-type F = ReturnType<Kit["frame"]>;
+const isl = (id: string) => [...ISLANDS, ...ISLETS].find((i) => i.id === id)!;
+const L = (borough: string, id: string, name: string, lx: number, lz: number, h: number, radius: number, lat: number, lon: number, blurb: string, tips: string[], on = borough): Landmark => {
+  const [x, z] = islandAt(isl(on), lx, lz);
+  return { id, borough, name, blurb, tips, lat, lon, x, z, label: Math.min(1.0, 0.45 + h * 0.18), radius, h };
+};
 
-// ── little props ──
-export function tree(f: F, x: number, z: number, h = 0.16, color: number = PAL.leaf[0], kind: "round" | "pine" | "blossom" = "round") {
-  f.put("cyl", [x, h * 0.25, z], [0.018, h * 0.5, 0.018], PAL.wood);
-  if (kind === "pine") {
-    f.put("cone", [x, h * 0.6, z], [h * 0.55, h * 0.55, h * 0.55], 0x6f8a62);
-    f.put("cone", [x, h * 0.85, z], [h * 0.4, h * 0.45, h * 0.4], 0x728f5f);
-  } else {
-    f.put("ico", [x, h * 0.75, z], [h * 0.62, h * 0.55, h * 0.62], kind === "blossom" ? PAL.pink : color);
-    f.put("ico", [x + h * 0.12, h * 0.95, z - h * 0.05], [h * 0.4, h * 0.36, h * 0.4], kind === "blossom" ? 0xf6cbd6 : color);
-  }
-}
-function planter(f: F, x: number, z: number) {
-  f.put("rbox", [x, 0.02, z], [0.06, 0.04, 0.06], PAL.coral);
-  f.put("ico", [x, 0.075, z], [0.07, 0.065, 0.07], PAL.leaf[1]);
-}
-function lamp(f: F, x: number, z: number) {
-  f.put("cyl", [x, 0.06, z], [0.008, 0.12, 0.008], PAL.ink);
-  f.put("glowsphere", [x, 0.125, z], [0.022, 0.022, 0.022], 0xffe2a8);
-}
-function bench(f: F, x: number, z: number, r = 0) {
-  f.put("box", [x, 0.018, z], [0.07, 0.008, 0.022], PAL.wood, r);
-  f.put("box", [x, 0.03, z + 0.01], [0.07, 0.02, 0.006], PAL.wood, r);
-}
-export function house(f: F, x: number, z: number, w: number, h: number, d: number, wall: number, roof: number, r = 0) {
-  f.put("rbox", [x, h / 2, z], [w, h, d], wall, r);
-  f.put("hip", [x, h + 0.035, z], [w * 0.8, 0.07, d * 0.9], roof, r);
-  for (const k of [-0.25, 0.25]) f.put("win", [x + k * w, h * 0.55, z + d / 2 + 0.001], [w * 0.18, h * 0.22, 0.004], 0xffffff, r);
-}
-/** A tower with window bands on its faces. */
-function tower(f: F, x: number, z: number, w: number, h: number, d: number, color: number, r = 0) {
-  f.put("rbox", [x, h / 2, z], [w, h, d], color, r);
-  const bands = Math.max(2, Math.round(h / 0.11));
-  for (let i = 0; i < bands; i++) {
-    const y = 0.07 + (i + 0.5) * ((h - 0.1) / bands);
-    f.put("win", [x, y, z + d / 2 + 0.002], [w * 0.78, 0.03, 0.004], 0xffffff, r);
-    f.put("win", [x + w / 2 + 0.002, y, z], [0.004, 0.03, d * 0.78], 0xffffff, r);
-  }
-}
-function plaza(f: F, r: number, color = 0xefe3d0) {
-  f.put("cyl", [0, 0.004, 0], [r * 2, 0.008, r * 2], color);
-}
 
-// ── the scenes ──
-export const SCENES: Scene[] = [
-  { id: "times", name: "Times Square", blurb: "Billboards, the red steps and the TKTS booth — loud, bright, once is plenty.", lat: 40.758, lon: -73.9855, label: 1.3, crowd: 26, radius: 0.32 },
-  { id: "empire", name: "Empire State Building", blurb: "The Art Deco classic on 34th St — the 86th-floor deck is open-air.", lat: 40.7484, lon: -73.9857, label: 2.6, crowd: 8, radius: 0.28 },
-  { id: "chrysler", name: "Chrysler Building", blurb: "The steel sunburst crown on 42nd and Lex.", lat: 40.7516, lon: -73.9755, label: 1.9, crowd: 4, radius: 0.22 },
-  { id: "grandcentral", name: "Grand Central", blurb: "The most beautiful room in New York — look up at the ceiling.", lat: 40.7527, lon: -73.9772, label: 0.7, crowd: 10, radius: 0.25 },
-  { id: "central", name: "Central Park", blurb: "Bethesda Terrace, Bow Bridge and the boathouse, all in the middle of the park.", lat: 40.7812, lon: -73.9665, label: 0.8, crowd: 26, radius: 0.9 },
-  { id: "wtc", name: "One World Trade", blurb: "The tallest building in the Western Hemisphere, over the 9/11 Memorial pools.", lat: 40.7127, lon: -74.0134, label: 3.0, crowd: 12, radius: 0.32 },
-  { id: "flatiron", name: "Flatiron Building", blurb: "The wedge where Broadway crosses Fifth.", lat: 40.7411, lon: -73.9897, label: 1.0, crowd: 6, radius: 0.2 },
-  { id: "vessel", name: "Hudson Yards & the High Line", blurb: "The Vessel's honeycomb stairs and the park on an old rail line.", lat: 40.7538, lon: -74.0022, label: 1.7, crowd: 14, radius: 0.32 },
-  { id: "brooklynbridge", name: "Brooklyn Bridge", blurb: "Walk it from Manhattan toward DUMBO for the skyline behind you.", lat: 40.7061, lon: -73.9969, label: 0.9, crowd: 0, radius: 0.2 },
-  { id: "dumbo", name: "DUMBO", blurb: "Jane's Carousel and the Manhattan Bridge framed down Washington St.", lat: 40.7033, lon: -73.9881, label: 0.8, crowd: 14, radius: 0.28 },
-  { id: "liberty", name: "Statue of Liberty", blurb: "Ferries from the Battery; book pedestal or crown tickets ahead.", lat: 40.6892, lon: -74.0445, label: 1.2, crowd: 6, radius: 0.22 },
-  { id: "coney", name: "Coney Island", blurb: "The Wonder Wheel, the Cyclone, Nathan's and the boardwalk.", lat: 40.5745, lon: -73.9805, label: 1.0, crowd: 24, radius: 0.55 },
-  { id: "unisphere", name: "Flushing Meadows", blurb: "The 1964 World's Fair globe, with Citi Field next door.", lat: 40.7465, lon: -73.8448, label: 1.0, crowd: 12, radius: 0.45 },
-  { id: "yankee", name: "Yankee Stadium", blurb: "The Bronx ballpark — take the 4, B or D to 161 St.", lat: 40.8296, lon: -73.9262, label: 0.8, crowd: 14, radius: 0.4 },
-  { id: "garden", name: "NY Botanical Garden", blurb: "The glass conservatory and 250 acres of gardens in the Bronx.", lat: 40.8634, lon: -73.8795, label: 0.8, crowd: 10, radius: 0.4 },
-  { id: "prospect", name: "Prospect Park", blurb: "Grand Army Plaza's arch, the Long Meadow and the lake.", lat: 40.6702, lon: -73.9697, label: 0.8, crowd: 16, radius: 0.55 },
-  { id: "stgeorge", name: "St. George & the Ferry", blurb: "The free orange ferry: 25 minutes past the Statue, both ways.", lat: 40.6437, lon: -74.0723, label: 0.8, crowd: 10, radius: 0.3 },
-  { id: "lic", name: "Long Island City", blurb: "Gantry Plaza, the Pepsi-Cola sign and the best Midtown view.", lat: 40.7465, lon: -73.9585, label: 0.8, crowd: 10, radius: 0.3 },
+export const LANDMARKS: Landmark[] = [
+  // ── Manhattan (south → north) ──
+  L("manhattan", "liberty", "Statue of Liberty", 0, 0, 2.0, 0.9, 40.6892, -74.0445,
+    "Lady Liberty on her island, a 15-minute ferry from the Battery.",
+    ["Crown tickets sell out months ahead; pedestal tickets a few weeks. Both are worth it for the view back at Manhattan.", "The free Staten Island Ferry passes close enough for photos — no ticket, no line.", "Stay on for Ellis Island: the immigration museum is the better half of the trip."], "liberty"),
+  L("manhattan", "wtc", "One World Trade", -0.05, 2.75, 3.1, 1.0, 40.7127, -74.0134,
+    "The tallest building in the Western Hemisphere, rising over the 9/11 Memorial pools.",
+    ["The memorial pools are free and open daily; go early or at dusk when the names are lit.", "The Oculus next door is the white winged hall — walk through it even if you're not catching a train.", "One World Observatory on 102: book sunset, and look south to the Statue."]),
+  L("manhattan", "empire", "Empire State Building", -0.1, 0.6, 3.2, 0.9, 40.7484, -73.9857,
+    "The Art Deco classic on 34th Street, lit a different colour most nights.",
+    ["The 86th-floor deck is open-air; the 102nd is glassed in. Go for the 86th, late evening, when the lines fade.", "Its lights change for holidays and causes — check tonight's colours on the way.", "The best photo of it isn't from it: try the Top of the Rock, or 5th Ave around 20th St."]),
+  L("manhattan", "grandcentral", "Grand Central", 0.55, -0.45, 3.0, 1.0, 40.7527, -73.9772,
+    "The most beautiful room in New York, with the Chrysler Building's crown right behind it.",
+    ["Look up: the ceiling is a backwards zodiac, 2,500 stars, with one dark patch left uncleaned on purpose.", "The Whispering Gallery is outside the Oyster Bar — talk into a corner and a friend hears you across the arch.", "The Chrysler lobby on Lexington is open weekdays: marble, murals, and those elevator doors."]),
+  L("manhattan", "times", "Times Square", -0.35, -1.25, 2.1, 1.0, 40.758, -73.9855,
+    "Billboards, the red steps, and more people than anywhere else in the city.",
+    ["Climb the red TKTS steps for the view, then buy same-day Broadway tickets at the booth underneath.", "Come back at 1 AM: just as bright, half as crowded.", "Costumed characters work for tips — a photo isn't free."]),
+  L("manhattan", "central", "Central Park", 0.05, -2.75, 1.5, 1.6, 40.7745, -73.9718,
+    "843 acres in the middle of it all: the lake, Bow Bridge and Bethesda Terrace.",
+    ["Bethesda Terrace to Bow Bridge is the classic 20-minute loop; rent a rowboat from the Loeb Boathouse.", "The Mall's elm canopy is the one straight path in the park — the film shot you recognise.", "Belvedere Castle has the best free view; the Conservatory Garden up at 105th is the quietest corner."]),
+  // ── Brooklyn ──
+  L("brooklyn", "brooklynbridge", "Brooklyn Bridge & DUMBO", -2.25, -1.55, 1.0, 1.2, 40.7033, -73.9903,
+    "The 1883 bridge and the cobblestoned neighbourhood under it.",
+    ["Walk it from Brooklyn to Manhattan so the skyline is ahead of you — 25 minutes.", "The Washington Street photo: the Manhattan Bridge framed by brick warehouses. Then Jane's Carousel on the waterfront.", "Brooklyn Bridge Park's Pier 1 lawn at sunset is the best free seat in the city."]),
+  L("brooklyn", "prospect", "Prospect Park", 0.5, -0.25, 0.7, 1.3, 40.6602, -73.969,
+    "Olmsted's other park: the Long Meadow, the lake, and the arch at Grand Army Plaza.",
+    ["Saturdays: the Greenmarket at Grand Army Plaza, then the Long Meadow — a mile of lawn with no buildings in sight.", "The Boathouse and Lullwater are the postcard; the Ravine is the wild part most visitors miss.", "Smorgasburg is at Breeze Hill on Sundays (April–October)."]),
+  L("brooklyn", "coney", "Coney Island", 0.3, 1.45, 1.3, 1.3, 40.5745, -73.9805,
+    "The Wonder Wheel, the Cyclone, Nathan's and the boardwalk at the end of the line.",
+    ["The Wonder Wheel's swinging cars are the ride; the Cyclone is 1927 and feels it. Both run April–October.", "Nathan's original stand has been on Surf Avenue since 1916 — eat on the boardwalk.", "Friday nights in summer there are fireworks at 9:30; the Mermaid Parade is in June."]),
+  // ── Queens ──
+  L("queens", "lic", "Gantry Plaza & the Pepsi sign", -1.75, 0.35, 1.4, 1.0, 40.7465, -73.9585,
+    "Long Island City's waterfront: old rail gantries, the 1940 Pepsi-Cola sign and the whole Midtown skyline.",
+    ["Best skyline view in the city, and it's a 2-minute walk from the 7 train at Vernon Blvd.", "Come at blue hour: the sign lights up and the UN, Chrysler and Empire State line up across the river.", "NYC Ferry stops right here — take it up to Astoria or down to Wall St."]),
+  L("queens", "citi", "Citi Field", 0.3, -1.05, 0.8, 1.1, 40.7571, -73.8458,
+    "Home of the Mets, with the Home Run Apple and the Jackie Robinson Rotunda.",
+    ["Sit in the upper deck behind home plate for the cheapest good seat; the food is the best in baseball.", "Take the 7 to Mets–Willets Point; it drops you at the gate.", "The Apple in centre field rises for every Mets home run."]),
+  L("queens", "unisphere", "Unisphere", 1.4, 0.75, 1.2, 1.2, 40.7462, -73.845,
+    "The 1964 World's Fair globe in Flushing Meadows, 12 storeys of stainless steel.",
+    ["The fountains run spring to fall — walk right up to the rim.", "The three saucer towers next to it are the New York State Pavilion from Men in Black.", "The Queens Museum has the Panorama: every building in New York, at 1:1200."]),
+  // ── The Bronx ──
+  L("bronx", "yankee", "Yankee Stadium", -1.3, 0.45, 0.8, 1.1, 40.8296, -73.9262,
+    "The Bronx ballpark, with the frieze, Monument Park and the pinstripes.",
+    ["Monument Park opens before the game — get there when the gates do.", "The 4, B and D all stop at 161 St right outside.", "Bleacher seats are the Bronx experience; the Bleacher Creatures do roll call in the first inning."]),
+  L("bronx", "zoo", "Bronx Zoo", 0.55, 0.45, 0.6, 1.1, 40.8506, -73.8769,
+    "265 acres and 6,000 animals — the biggest city zoo in America.",
+    ["Wednesdays are pay-what-you-wish. The Congo Gorilla Forest and the Bug Carousel are the ones to see.", "Enter at Asia Gate from the 2/5 at West Farms Sq, and plan half a day.", "Arthur Avenue, the Bronx's Little Italy, is a 15-minute walk for lunch after."]),
+  L("bronx", "garden", "NY Botanical Garden", 1.25, -0.75, 0.7, 1.1, 40.8623, -73.8803,
+    "250 acres: the glass Haupt Conservatory, a cherry allée and the last old-growth forest in the city.",
+    ["The Orchid Show runs February–April; the Holiday Train Show in winter is the one New Yorkers go back for.", "Metro-North from Grand Central to Botanical Garden station is 20 minutes and stops at the gate.", "Grounds are free on Wednesdays."]),
+  // ── Staten Island ──
+  L("staten", "stgeorge", "Staten Island Ferry", 1.75, -0.85, 0.6, 1.0, 40.6437, -74.0723,
+    "The free orange ferry: 25 minutes across the harbor, past the Statue, both ways.",
+    ["Stand on the right side going out for the Statue of Liberty; the left coming back for the skyline.", "Boats run every 30 minutes, every day, all night. Have a drink on the top deck.", "Walk 10 minutes to Snug Harbor's gardens, or just ride back."]),
+  L("staten", "verrazzano", "Verrazzano-Narrows Bridge", 2.2, 0.55, 1.6, 1.2, 40.6066, -74.0447,
+    "The mouth of the harbor: the longest suspension bridge in the Americas when it opened in 1964.",
+    ["The Marathon starts on it every November — the only day you can cross on foot.", "The towers are so far apart they're built out of parallel by 1.6 inches to follow the curve of the Earth.", "See it from Shore Road in Bay Ridge, or from the beach at Fort Wadsworth below."]),
 ];
+// Central Park is seen from the north, so the Midtown towers stand behind it instead of in front
+LANDMARKS.find((l) => l.id === "central")!.view = [0.35, 1.05, -0.95];
+export const byBorough = (id: string) => LANDMARKS.filter((l) => l.borough === id);
+export const landmarkById = new Map(LANDMARKS.map((l) => [l.id, l]));
 
-export type Built = { walkPaths: THREE.Vector3[][]; spinners: { obj: THREE.Object3D; axis: "x" | "y" | "z"; speed: number }[] };
+// ───────────────────────────── props ─────────────────────────────
+type Rnd = () => number;
+/** A lumpy clay tree, Heart-Island style: trunk + five leaf clumps. `size` ≈ height / 1.4. */
+export function tree(f: Frame, x: number, z: number, size = 0.3, tint = 0, kind: "round" | "pine" | "blossom" = "round") {
+  f.put("cyl", [x, size * 0.38, z], [0.09 * size, size * 0.76, 0.09 * size], 0x89705c);
+  if (kind === "pine") {
+    f.put("cone", [x, size * 0.95, z], [size * 0.7, size * 0.9, size * 0.7], 0x6f8a62);
+    f.put("cone", [x, size * 1.3, z], [size * 0.5, size * 0.7, size * 0.5], 0x728f5f);
+    return;
+  }
+  const pink = kind === "blossom";
+  const L: [number, number, number, number, number][] = [
+    [0, 1.02, 0, 0.7, pink ? 0xf2b5c6 : PAL.leaf[(0 + tint) % 5]],
+    [-0.25, 0.84, 0.08, 0.52, pink ? 0xe9a3b8 : PAL.leaf[(1 + tint) % 5]],
+    [0.24, 0.88, -0.1, 0.55, pink ? 0xf6cbd6 : PAL.leaf[(2 + tint) % 5]],
+    [0.05, 0.86, 0.26, 0.5, pink ? 0xf2b5c6 : PAL.leaf[(3 + tint) % 5]],
+    [0.06, 1.2, 0.04, 0.4, pink ? 0xf9d9e2 : PAL.leaf[(4 + tint) % 5]],
+  ];
+  for (const [dx, dy, dz, ss, c] of L) f.put("leaf", [x + dx * size, size * dy, z + dz * size], [ss * size, ss * size * 0.88, ss * size], c, dx * 5, dz * 7, dy);
+}
+function lamp(f: Frame, x: number, z: number, h = 0.22) {
+  f.put("cyl", [x, h / 2, z], [0.014, h, 0.014], PAL.ink);
+  f.put("glowsphere", [x, h + 0.02, z], [0.04, 0.04, 0.04], 0xffe2a8);
+}
+function bench(f: Frame, x: number, z: number, r = 0) {
+  f.put("box", [x, 0.035, z], [0.14, 0.014, 0.05], PAL.wood, r);
+  f.put("box", [x, 0.065, z - 0.022], [0.14, 0.045, 0.012], PAL.wood, r);
+  for (const d of [-0.055, 0.055]) f.put("box", [x + d * Math.cos(r), 0.015, z + d * Math.sin(r)], [0.012, 0.03, 0.04], PAL.ink, r);
+}
+function planter(f: Frame, x: number, z: number, c = PAL.leaf[1]) {
+  f.put("rbox", [x, 0.03, z], [0.1, 0.06, 0.1], 0xd9c7b3);
+  f.put("leaf", [x, 0.095, z], [0.11, 0.09, 0.11], c);
+}
+/** A flat pad the scene sits on: paving or lawn, slightly proud of the island. */
+function pad(f: Frame, w: number, d: number, color: number, x = 0, z = 0) {
+  f.put("rbox", [x, 0.006, z], [w, 0.03, d], color);
+}
+/** Window bands on a tower's four faces. */
+function bands(f: Frame, x: number, y0: number, z: number, w: number, h: number, d: number, step = 0.11, inset = 0.78, vertical = false) {
+  if (vertical) {
+    const n = Math.max(2, Math.round((w * inset) / 0.09));
+    for (let i = 0; i < n; i++) {
+      const u = (i - (n - 1) / 2) * ((w * inset) / n);
+      f.put("win", [x + u, y0 + h / 2, z + d / 2 + 0.002], [0.035, h * 0.86, 0.006], 0xffffff);
+      f.put("win", [x + u, y0 + h / 2, z - d / 2 - 0.002], [0.035, h * 0.86, 0.006], 0xffffff);
+    }
+    const m = Math.max(2, Math.round((d * inset) / 0.09));
+    for (let i = 0; i < m; i++) {
+      const u = (i - (m - 1) / 2) * ((d * inset) / m);
+      f.put("win", [x + w / 2 + 0.002, y0 + h / 2, z + u], [0.006, h * 0.86, 0.035], 0xffffff);
+      f.put("win", [x - w / 2 - 0.002, y0 + h / 2, z + u], [0.006, h * 0.86, 0.035], 0xffffff);
+    }
+    return;
+  }
+  const n = Math.max(2, Math.round(h / step));
+  for (let i = 0; i < n; i++) {
+    const y = y0 + 0.05 + (i + 0.5) * ((h - 0.08) / n);
+    f.put("win", [x, y, z + d / 2 + 0.002], [w * inset, 0.03, 0.006], 0xffffff);
+    f.put("win", [x, y, z - d / 2 - 0.002], [w * inset, 0.03, 0.006], 0xffffff);
+    f.put("win", [x + w / 2 + 0.002, y, z], [0.006, 0.03, d * inset], 0xffffff);
+    f.put("win", [x - w / 2 - 0.002, y, z], [0.006, 0.03, d * inset], 0xffffff);
+  }
+}
+function tower(f: Frame, x: number, z: number, w: number, h: number, d: number, color: number, vertical = false) {
+  f.put("rbox", [x, h / 2, z], [w, h, d], color);
+  bands(f, x, 0, z, w, h, d, 0.11, 0.78, vertical);
+}
+/** A low city block for context at the edge of a scene. */
+function block(f: Frame, x: number, z: number, w: number, h: number, d: number, color: number, roof = 0) {
+  f.put("rbox", [x, h / 2, z], [w, h, d], color);
+  bands(f, x, 0, z, w, h, d, 0.1, 0.7);
+  if (roof) f.put("box", [x, h + 0.015, z], [w * 0.5, 0.03, d * 0.5], roof);
+}
+/** A ballpark: a ring of stands around a lawn, light towers, a diamond. */
+function stadium(f: Frame, rx: number, rz: number, wall: number, trim: number, seats: number) {
+  const n = 22;
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2, a2 = ((i + 1) / n) * Math.PI * 2;
+    const x = Math.cos(a) * rx, z = Math.sin(a) * rz, x2 = Math.cos(a2) * rx, z2 = Math.sin(a2) * rz;
+    const len = Math.hypot(x2 - x, z2 - z) * 1.08, ang = -Math.atan2(z2 - z, x2 - x);
+    const open = i > 3 && i < 8; // the outfield is lower
+    const h = open ? 0.16 : 0.3;
+    f.put("box", [(x + x2) / 2, h / 2, (z + z2) / 2], [len, h, 0.16], wall, ang);
+    f.put("box", [((x + x2) / 2) * 0.93, h * 0.55, ((z + z2) / 2) * 0.93], [len * 0.95, 0.025, 0.1], seats, ang, 0.55);
+    if (!open) f.put("box", [(x + x2) / 2, h + 0.012, (z + z2) / 2], [len, 0.025, 0.17], trim, ang);
+  }
+  f.put("cyl", [0, 0.012, 0], [rx * 1.75, 0.024, rz * 1.75], 0x8db86f);
+  f.put("box", [0.08, 0.026, 0.1], [rx * 0.55, 0.008, rz * 0.55], 0xd8b88a, Math.PI / 4);
+  f.put("cyl", [0, 0.028, 0.02], [0.22, 0.008, 0.2], 0x8db86f);
+  for (const [x, z] of [[-rx * 0.8, -rz * 0.9], [rx * 0.8, -rz * 0.9], [-rx * 1.05, rz * 0.4], [rx * 1.05, rz * 0.4]]) {
+    f.put("cyl", [x, 0.35, z], [0.02, 0.7, 0.02], PAL.steel);
+    f.put("glow", [x, 0.72, z], [0.16, 0.06, 0.03], 0xfff4cc);
+  }
+}
+type Susp = { towerH: number; towerW: number; towerD: number; towerColor: number; arch: number; deckW: number; deckColor: number; cable: number; gothic?: boolean; twoDeck?: boolean; promenade?: boolean };
+/** Suspension bridge between two world points. Returns the deck centreline for walkers. */
+function suspension(kit: Kit, A: THREE.Vector3, B: THREE.Vector3, o: Susp) {
+  const len = A.distanceTo(B), ang = Math.atan2(B.z - A.z, B.x - A.x), yaw = -ang;
+  const N = Math.max(10, Math.round(len / 0.14));
+  const lift = (t: number) => Math.sin(t * Math.PI) * o.arch;
+  const pts: THREE.Vector3[] = [];
+  for (let i = 0; i < N; i++) {
+    const t0 = i / N, t1 = (i + 1) / N, tm = (t0 + t1) / 2;
+    const p = A.clone().lerp(B, tm);
+    const tilt = Math.atan2(lift(t1) - lift(t0), len / N);
+    kit.add("box", [p.x, p.y + lift(tm), p.z], [(len / N) * 1.04, 0.03, o.deckW], o.deckColor, yaw, 0, tilt);
+    if (o.promenade) kit.add("box", [p.x, p.y + lift(tm) + 0.02, p.z], [(len / N) * 1.04, 0.012, o.deckW * 0.3], PAL.wood, yaw, 0, tilt);
+    if (o.twoDeck) kit.add("box", [p.x, p.y + lift(tm) - 0.09, p.z], [(len / N) * 1.04, 0.03, o.deckW], o.deckColor, yaw, 0, tilt);
+    pts.push(new THREE.Vector3(p.x, p.y + lift(tm) + 0.03, p.z));
+  }
+  for (const side of [-1, 1]) {
+    const nx = -Math.sin(ang) * (o.deckW / 2) * side, nz = Math.cos(ang) * (o.deckW / 2) * side;
+    for (let i = 0; i < N; i++) {
+      const tm = (i + 0.5) / N, p = A.clone().lerp(B, tm);
+      kit.add("box", [p.x + nx, p.y + lift(tm) + 0.04, p.z + nz], [(len / N) * 1.02, 0.008, 0.008], o.deckColor, yaw, 0, Math.atan2(lift((i + 1) / N) - lift(i / N), len / N));
+    }
+  }
+  const tops: THREE.Vector3[] = [];
+  for (const t of [0.26, 0.74]) {
+    const p = A.clone().lerp(B, t);
+    const h = o.towerH;
+    if (o.gothic) {
+      kit.add("box", [p.x, p.y + h / 2 - 0.1, p.z], [o.towerW, h, o.towerD], o.towerColor, yaw);
+      // two pointed arches on each face, a cornice, pointed caps
+      for (const side of [-1, 1]) {
+        const fx = -Math.sin(ang) * (o.towerD / 2 + 0.003) * side, fz = Math.cos(ang) * (o.towerD / 2 + 0.003) * side;
+        for (const u of [-0.07, 0.07]) {
+          const ux = Math.cos(ang) * u, uz = Math.sin(ang) * u;
+          kit.add("box", [p.x + fx + ux, p.y + 0.26, p.z + fz + uz], [0.06, 0.44, 0.006], 0x8f7d6e, yaw);
+          kit.add("tri", [p.x + fx + ux, p.y + 0.5, p.z + fz + uz], [0.062, 0.006, 0.062], 0x8f7d6e, yaw, Math.PI / 2, 0);
+        }
+      }
+      kit.add("box", [p.x, p.y + h - 0.1, p.z], [o.towerW * 1.08, 0.03, o.towerD * 1.08], o.towerColor, yaw);
+      for (const u of [-0.07, 0.07]) kit.add("hip", [p.x + Math.cos(ang) * u, p.y + h - 0.06, p.z + Math.sin(ang) * u], [0.07, 0.07, o.towerD * 0.9], o.towerColor, yaw);
+    } else {
+      for (const u of [-o.towerW / 2, o.towerW / 2]) {
+        const ux = Math.cos(ang) * u, uz = Math.sin(ang) * u;
+        kit.add("box", [p.x + ux, p.y + h / 2 - 0.1, p.z + uz], [0.05, h, o.towerD], o.towerColor, yaw);
+      }
+      for (const y of [0.25, 0.55, 0.85]) kit.add("box", [p.x, p.y + h * y, p.z], [o.towerW, 0.035, o.towerD * 0.9], o.towerColor, yaw);
+      kit.add("box", [p.x, p.y + h - 0.1, p.z], [o.towerW + 0.05, 0.04, o.towerD], o.towerColor, yaw);
+    }
+    tops.push(new THREE.Vector3(p.x, p.y + h - 0.1, p.z));
+  }
+  // main cables: anchor → tower → tower → anchor, sagging between, with hangers down to the deck
+  const path = [A.clone().setY(A.y + 0.04), ...tops, B.clone().setY(B.y + 0.04)];
+  for (const side of [-1, 1]) {
+    const nx = -Math.sin(ang) * (o.deckW / 2 - 0.01) * side, nz = Math.cos(ang) * (o.deckW / 2 - 0.01) * side;
+    for (let i = 0; i < path.length - 1; i++) {
+      const a = path[i], b = path[i + 1];
+      const segs = 10;
+      const sag = (t: number) => (i === 1 ? -Math.sin(t * Math.PI) * o.towerH * 0.42 : 0);
+      for (let k = 0; k < segs; k++) {
+        const t0 = k / segs, t1 = (k + 1) / segs;
+        const p0 = a.clone().lerp(b, t0), p1 = a.clone().lerp(b, t1);
+        p0.y += sag(t0); p1.y += sag(t1);
+        const mid = p0.clone().lerp(p1, 0.5), l = p0.distanceTo(p1);
+        const pitch = Math.atan2(p1.y - p0.y, Math.hypot(p1.x - p0.x, p1.z - p0.z));
+        kit.add("box", [mid.x + nx, mid.y, mid.z + nz], [l * 1.03, 0.012, 0.012], o.cable, yaw, 0, pitch);
+        if (k % 2 === 0) {
+          const tAll = p0.clone().sub(A).dot(B.clone().sub(A)) / (len * len);
+          const deckY = A.y + lift(tAll) + 0.03;
+          if (p0.y - deckY > 0.03) kit.add("box", [p0.x + nx, (p0.y + deckY) / 2, p0.z + nz], [0.006, p0.y - deckY, 0.006], o.cable);
+        }
+      }
+    }
+  }
+  return pts;
+}
 
-/** Build every scene into the kit. Moving parts (the Wonder Wheel, the carousel) come back as groups to spin. */
-export function buildScenes(kit: Kit, scene: THREE.Scene, solid: THREE.Material): Built {
-  const walkPaths: THREE.Vector3[][] = [];
+export type WalkPath = { pts: THREE.Vector3[]; closed: boolean; weight: number };
+export type Built = { walkPaths: WalkPath[]; spinners: { obj: THREE.Object3D; axis: "x" | "y" | "z"; speed: number }[] };
+
+/** Build every landmark and the island furniture into the kit. */
+export function buildScenes(kit: Kit, scene: THREE.Scene): Built {
+  const walkPaths: WalkPath[] = [];
   const spinners: Built["spinners"] = [];
   const at = (id: string, rot = 0) => {
-    const s = SCENES.find((x) => x.id === id)!;
-    const [x, z] = toXZ(s.lat, s.lon);
-    return kit.frame(x, TOP, z, rot);
+    const l = landmarkById.get(id)!;
+    return kit.frame(l.x, TOP, l.z, rot);
   };
-  const loop = (id: string, r: number, n = 18) => {
-    const s = SCENES.find((x) => x.id === id)!;
-    const [x, z] = toXZ(s.lat, s.lon);
-    walkPaths.push(Array.from({ length: n + 1 }, (_, i) => {
+  const loop = (f: Frame, rx: number, rz: number, weight = 1, x = 0, z = 0, y = 0.015) => {
+    const n = 24;
+    walkPaths.push({ closed: true, weight, pts: Array.from({ length: n }, (_, i) => {
       const a = (i / n) * Math.PI * 2;
-      return new THREE.Vector3(x + Math.cos(a) * r, TOP + 0.01, z + Math.sin(a) * r * 0.8);
-    }));
+      return new THREE.Vector3(...f.at([x + Math.cos(a) * rx, y, z + Math.sin(a) * rz]));
+    }) });
   };
-  const along = (pts: LL[], y = TOP + 0.01) => walkPaths.push(pts.map(([la, lo]) => { const [x, z] = toXZ(la, lo); return new THREE.Vector3(x, y, z); }));
-
-  // Times Square: billboards on slim towers, the red steps, a crowd
-  {
-    const f = at("times", 0.52);
-    plaza(f, 0.3, 0xf0e2cf);
-    const SIGN = [0xe8443a, 0x3aa3e8, 0xf7c948, 0x9b5de5, 0x2ec27e, 0xff7eb6];
-    [[-0.2, -0.14, 0.9], [0.2, -0.12, 1.05], [-0.22, 0.14, 0.75], [0.22, 0.16, 0.85], [0, -0.26, 1.2]].forEach(([x, z, h], i) => {
-      tower(f, x, z, 0.13, h, 0.13, [0xe9dccb, 0xd9cbbb, 0xf2e8da][i % 3]);
-      f.put("glow", [x + (x < 0 ? 0.068 : -0.068), h * 0.6, z], [0.008, h * 0.35, 0.11], SIGN[i % SIGN.length]);
-      f.put("glow", [x, h * 0.35, z + 0.068], [0.11, 0.12, 0.008], SIGN[(i + 2) % SIGN.length]);
-    });
-    for (let i = 0; i < 5; i++) f.put("box", [0, 0.012 + i * 0.012, 0.02 + i * 0.022], [0.16, 0.012, 0.024], 0xd9443a);
-    f.put("rbox", [0, 0.03, -0.06], [0.08, 0.05, 0.04], PAL.coral);
-    for (const [x, z] of [[-0.1, 0.22], [0.1, 0.22], [-0.27, 0], [0.27, 0]]) planter(f, x, z);
-    loop("times", 0.14, 14);
-  }
-  // Empire State
-  {
-    const f = at("empire", 0.52);
-    plaza(f, 0.24);
-    f.put("rbox", [0, 0.25, 0], [0.34, 0.5, 0.3], 0xefe3cf);
-    f.put("rbox", [0, 0.92, 0], [0.26, 0.85, 0.22], 0xefe3cf);
-    f.put("rbox", [0, 1.55, 0], [0.18, 0.4, 0.15], 0xefe3cf);
-    f.put("glow", [0, 1.82, 0], [0.11, 0.16, 0.1], 0xfcd27a);
-    f.put("cyl", [0, 2.1, 0], [0.025, 0.42, 0.025], PAL.steel);
-    for (let i = 0; i < 6; i++) f.put("win", [0, 0.6 + i * 0.16, 0.112], [0.18, 0.05, 0.004], 0xffffff);
-    loop("empire", 0.22, 12);
-  }
-  // Chrysler
-  {
-    const f = at("chrysler", 0.52);
-    f.put("rbox", [0, 0.55, 0], [0.2, 1.1, 0.2], 0xe9dccb);
-    for (let i = 0; i < 4; i++) f.put("cone", [0, 1.18 + i * 0.07, 0], [0.2 - i * 0.04, 0.12, 0.2 - i * 0.04], PAL.steel);
-    f.put("cyl", [0, 1.55, 0], [0.012, 0.22, 0.012], PAL.steel);
-    for (let i = 0; i < 5; i++) f.put("win", [0, 0.25 + i * 0.17, 0.102], [0.14, 0.05, 0.004], 0xffffff);
-  }
-  // Grand Central: wide Beaux-Arts hall with the clock
-  {
-    const f = at("grandcentral", 0.52);
-    f.put("rbox", [0, 0.09, 0], [0.34, 0.18, 0.22], 0xe8dcc6);
-    f.put("rbox", [0, 0.2, 0], [0.24, 0.06, 0.16], 0xe8dcc6);
-    for (const x of [-0.1, 0, 0.1]) f.put("win", [x, 0.1, 0.112], [0.06, 0.11, 0.004], 0xffffff);
-    f.put("glowsphere", [0, 0.2, 0.09], [0.04, 0.04, 0.02], 0xfcea8b);
-    f.put("sphere", [0, 0.26, 0.06], [0.05, 0.05, 0.05], 0x6fae96);
-    for (const x of [-0.14, 0.14]) planter(f, x, 0.17);
-    loop("grandcentral", 0.2, 12);
-  }
-  // Central Park: the lake, Bow Bridge, Bethesda fountain, lots of trees, people on the loop
-  {
-    const f = at("central", -0.98);
-    f.put("cyl", [0.05, 0.006, 0.25], [0.5, 0.01, 0.32], 0x8fc6cc);
-    f.put("torus", [0.05, 0.02, 0.1], [0.12, 0.12, 0.06], 0xefe3cf, 0, Math.PI / 2);
-    f.put("cyl", [-0.05, 0.03, 0], [0.12, 0.05, 0.12], 0xe8dcc6);
-    f.put("cyl", [-0.05, 0.07, 0], [0.03, 0.08, 0.03], 0xe8dcc6);
-    f.put("sphere", [-0.05, 0.12, 0], [0.03, 0.03, 0.03], 0x6fae96);
-    for (let i = 0; i < 26; i++) {
-      const a = (i / 26) * Math.PI * 2, r = 0.3 + (i % 3) * 0.12;
-      tree(f, Math.cos(a) * r * 1.6, Math.sin(a) * r * 0.9, 0.14 + (i % 4) * 0.03, PAL.leaf[i % 3], i % 7 === 0 ? "blossom" : "round");
-    }
-    for (const [x, z] of [[-0.25, -0.15], [0.3, -0.1], [-0.15, 0.2]]) bench(f, x, z);
-    for (const [x, z] of [[-0.35, 0], [0.4, 0.05], [0, -0.3]]) lamp(f, x, z);
-    loop("central", 0.55, 24);
-    loop("central", 0.35, 18);
-  }
-  // One World Trade with the memorial pools
-  {
-    const f = at("wtc", 0.52);
-    plaza(f, 0.3, 0xeae0d0);
-    const g = new THREE.CylinderGeometry(0.05, 0.2, 2.5, 4, 1);
-    g.rotateY(Math.PI / 4);
-    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x9fbcbb, roughness: 0.35, metalness: 0.1 }));
-    const p = f.at([0, 1.37, -0.05]);
+  const line = (f: Frame, pts: V3[], weight = 1) => walkPaths.push({ closed: false, weight, pts: pts.map((p) => new THREE.Vector3(...f.at(p))) });
+  const spin = (f: Frame, p: V3, axis: "x" | "y" | "z", speed: number, build: (g: THREE.Group) => void) => {
+    const g = new THREE.Group();
+    build(g);
+    g.position.set(...f.at(p));
+    g.rotation.y = f.rot;
+    g.traverse((o) => { if (o instanceof THREE.Mesh) o.castShadow = true; });
+    scene.add(g);
+    spinners.push({ obj: g, axis, speed });
+    return g;
+  };
+  const mesh = (geo: THREE.BufferGeometry, color: number, p: V3, rot: V3 = [0, 0, 0]) => {
+    const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color, roughness: 0.6 }));
     m.position.set(...p);
-    m.rotation.y = 0.52;
-    m.castShadow = true;
-    scene.add(m);
-    f.put("rbox", [0, 0.06, -0.05], [0.3, 0.12, 0.3], 0xe9dccb);
-    f.put("cyl", [0, 2.85, -0.05], [0.01, 0.45, 0.01], PAL.steel);
-    for (const x of [-0.12, 0.12]) {
-      f.put("box", [x, 0.006, 0.2], [0.12, 0.012, 0.12], 0x3e7c8c);
-      f.put("box", [x, 0.01, 0.2], [0.13, 0.01, 0.13], 0x2f3437);
+    m.rotation.set(...rot);
+    return m;
+  };
+  const PLAZA = 0xe6dccb, GRANITE = 0xd9cbb4, LAWN = 0xa9c48a, STREET = 0xcfc3b2, SAND = 0xead7ab;
+
+  // ═════════ Statue of Liberty ═════════
+  {
+    const f = at("liberty", 0.2);
+    pad(f, 1.3, 1.1, LAWN);
+    // Fort Wood's star base: two offset octagons
+    f.put("oct", [0, 0.045, 0], [0.86, 0.09, 0.86], 0xcfc3b3);
+    f.put("oct", [0, 0.045, 0], [0.86, 0.09, 0.86], 0xcfc3b3, Math.PI / 8);
+    f.put("oct", [0, 0.1, 0], [0.6, 0.03, 0.6], 0xd9cfc0);
+    // pedestal
+    f.put("rbox", [0, 0.3, 0], [0.4, 0.4, 0.4], 0xd8ccb8);
+    f.put("box", [0, 0.51, 0], [0.44, 0.03, 0.44], 0xcfc3b3);
+    f.put("rbox", [0, 0.64, 0], [0.3, 0.22, 0.3], 0xd8ccb8);
+    f.put("box", [0, 0.76, 0], [0.34, 0.025, 0.34], 0xcfc3b3);
+    // Liberty herself, in copper green
+    const C = PAL.copper;
+    f.put("cone", [0, 1.08, 0], [0.3, 0.62, 0.3], C);
+    f.put("capsule", [0, 1.4, 0], [0.17, 0.2, 0.15], C);
+    f.put("box", [-0.1, 1.38, 0.03], [0.06, 0.12, 0.035], C, 0, 0, 0.1); // the tablet
+    f.put("sphere", [0, 1.6, 0], [0.12, 0.12, 0.12], C);
+    for (let i = 0; i < 7; i++) {
+      const a = (i / 7) * Math.PI * 2;
+      f.put("cone", [Math.cos(a) * 0.055, 1.69, Math.sin(a) * 0.055], [0.02, 0.07, 0.02], C, 0, Math.sin(a) * 0.5, -Math.cos(a) * 0.5);
     }
-    tower(f, -0.26, -0.18, 0.14, 0.9, 0.14, 0xd9cbbb);
-    tower(f, 0.27, -0.2, 0.13, 1.1, 0.13, 0xc9d6d4);
-    loop("wtc", 0.24, 14);
+    f.put("cyl", [0.1, 1.62, 0], [0.04, 0.46, 0.04], C, 0, 0, -0.18); // the torch arm
+    f.put("cyl", [0.14, 1.86, 0], [0.05, 0.05, 0.05], 0xd9a441);
+    f.put("glowsphere", [0.14, 1.92, 0], [0.09, 0.09, 0.09], 0xffd37a);
+    // the island: trees, a flagpole, the ferry dock
+    for (const [x, z, s] of [[-0.5, -0.35, 0.22], [0.5, -0.3, 0.2], [-0.52, 0.25, 0.18], [0.48, 0.3, 0.22], [0, -0.48, 0.16], [0.25, 0.46, 0.16]]) tree(f, x, z, s);
+    f.put("cyl", [0.36, 0.2, -0.42], [0.012, 0.4, 0.012], 0xffffff);
+    f.put("box", [0.4, 0.37, -0.42], [0.07, 0.04, 0.006], PAL.coral);
+    f.put("box", [-0.2, 0.01, 0.62], [0.5, 0.025, 0.14], 0xc9a27c);
+    for (const x of [-0.42, -0.2, 0.02]) f.put("cyl", [x, 0.0, 0.69], [0.025, 0.1, 0.025], 0x5a4a3c);
+    for (const [x, z] of [[-0.3, 0.42], [0.3, 0.42], [-0.3, -0.42], [0.3, -0.42]]) lamp(f, x, z, 0.18);
+    loop(f, 0.46, 0.4, 1.2);
   }
-  // Flatiron
+
+  // ═════════ One World Trade ═════════
   {
-    const f = at("flatiron", 0.1);
-    f.put("tri", [0, 0.32, 0], [0.24, 0.64, 0.24], 0xe7c8b4, Math.PI / 6);
-    for (let i = 0; i < 5; i++) f.put("win", [0, 0.1 + i * 0.11, 0.065], [0.12, 0.04, 0.004], 0xffffff, Math.PI / 6);
-    loop("flatiron", 0.16, 10);
-  }
-  // Hudson Yards: the Vessel and glass towers; the High Line
-  {
-    const f = at("vessel", 0.52);
-    plaza(f, 0.28);
-    f.put("cone", [0, 0.15, 0.05], [0.2, 0.3, 0.2], 0xc8875a, 0, Math.PI);
-    f.put("torus", [0, 0.29, 0.05], [0.2, 0.2, 0.2], 0xb4744c, 0, Math.PI / 2);
-    tower(f, -0.18, -0.15, 0.15, 1.45, 0.15, 0xb9cfcc);
-    tower(f, 0.15, -0.2, 0.13, 1.2, 0.13, 0xc9d6d4);
-    loop("vessel", 0.2, 12);
-    along([[40.7399, -74.0081], [40.7445, -74.0066], [40.7485, -74.0046], [40.7525, -74.0028]], TOP + 0.09);
-    // the High Line deck
-    const hl: LL[] = [[40.7399, -74.0081], [40.7445, -74.0066], [40.7485, -74.0046], [40.7525, -74.0028]];
-    for (let i = 0; i < hl.length - 1; i++) {
-      const [ax, az] = toXZ(...hl[i]), [bx, bz] = toXZ(...hl[i + 1]);
-      const len = Math.hypot(bx - ax, bz - az), ang = Math.atan2(bz - az, bx - ax);
-      kit.add("box", [(ax + bx) / 2, TOP + 0.07, (az + bz) / 2], [len, 0.02, 0.06], 0x8a9a7c, -ang);
-      for (let k = 0.2; k < 1; k += 0.3) kit.add("ico", [ax + (bx - ax) * k, TOP + 0.11, az + (bz - az) * k], [0.04, 0.035, 0.04], PAL.leaf[1]);
+    const f = at("wtc", 0.1);
+    pad(f, 1.9, 1.8, PLAZA);
+    const wx = -0.05, wz = -0.3, GL = 0xb9d4dd;
+    f.put("box", [wx, 0.19, wz], [0.5, 0.38, 0.5], 0xcdd3d3);
+    for (let i = 0; i < 8; i++) f.put("win", [wx - 0.24 + i * 0.068, 0.19, wz + 0.252], [0.03, 0.3, 0.006], 0xffffff);
+    f.put("box", [wx, 0.38 + 1.05, wz], [0.44, 2.1, 0.44], GL);
+    f.put("box", [wx, 0.38 + 1.05, wz], [0.44, 2.1, 0.44], 0xaccbd6, Math.PI / 4);
+    bands(f, wx, 0.38, wz, 0.44, 2.1, 0.44, 0, 0.7, true);
+    f.put("oct", [wx, 2.5, wz], [0.3, 0.08, 0.3], 0xcdd3d3);
+    f.put("cyl", [wx, 2.76, wz], [0.035, 0.46, 0.035], PAL.steel);
+    f.put("cyl", [wx, 3.06, wz], [0.012, 0.18, 0.012], PAL.steel);
+    f.put("glowsphere", [wx, 3.16, wz], [0.03, 0.03, 0.03], 0xff8a7a);
+    // the memorial pools, each in its square of oaks
+    for (const px of [-0.5, 0.0]) {
+      f.put("box", [px, 0.025, 0.38], [0.4, 0.016, 0.4], 0x8a8580);
+      f.put("box", [px, 0.03, 0.38], [0.34, 0.01, 0.34], 0x2f3437);
+      f.put("box", [px, 0.034, 0.38], [0.2, 0.008, 0.2], 0x1b2126);
+      for (const [dx, dz] of [[-0.27, -0.27], [0.27, -0.27], [-0.27, 0.27], [0.27, 0.27], [0, -0.3], [0, 0.3]]) tree(f, px + dx, 0.38 + dz, 0.15, 2);
     }
+    // the Oculus: white ribs fanning up from a spine
+    {
+      const ox = 0.6, oz = -0.25;
+      for (let i = 0; i < 11; i++) {
+        const u = (i - 5) / 5, x = ox + u * 0.3;
+        const h = 0.14 + 0.2 * Math.cos(u * 1.2);
+        for (const s of [-1, 1]) {
+          const tilt = 0.55 * s;
+          f.put("box", [x, (h / 2) * Math.cos(tilt), oz + s * 0.07], [0.014, h, 0.014], 0xfbfbf7, 0, tilt, 0);
+        }
+      }
+      f.put("box", [ox, 0.03, oz], [0.66, 0.06, 0.2], 0xf1f1ee);
+    }
+    tower(f, 0.72, -0.75, 0.26, 1.2, 0.26, 0xc9d6d4);
+    tower(f, -0.75, -0.6, 0.3, 0.9, 0.24, 0xd9cbbb);
+    for (const [x, z] of [[-0.85, 0.75], [0.85, 0.75], [-0.85, -0.1], [0.85, 0.2]]) lamp(f, x, z);
+    for (const [x, z] of [[0.45, 0.6], [0.6, 0.3]]) planter(f, x, z);
+    loop(f, 0.72, 0.62, 1.3, -0.1, 0.1);
   }
-  // DUMBO: brick warehouses and Jane's Carousel (spins)
+
+  // ═════════ Empire State Building ═════════
   {
-    const f = at("dumbo", 0.3);
-    for (const [x, z, h] of [[-0.15, -0.12, 0.28], [0.12, -0.15, 0.34], [-0.05, 0.1, 0.22]]) tower(f, x, z, 0.16, h, 0.12, PAL.brick);
-    const c = new THREE.Group();
-    const cm = (g: THREE.BufferGeometry, color: number, y: number) => {
-      const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color, roughness: 0.6 }));
-      m.position.y = y;
-      m.castShadow = true;
-      c.add(m);
+    const f = at("empire", 0.15);
+    pad(f, 1.6, 1.5, PLAZA);
+    const S = PAL.limestone;
+    f.put("rbox", [0, 0.3, 0], [0.92, 0.6, 0.64], S);
+    bands(f, 0, 0, 0, 0.92, 0.6, 0.64, 0.1, 0.8);
+    f.put("rbox", [0, 0.72, 0], [0.7, 0.26, 0.5], S);
+    f.put("rbox", [0, 1.55, 0], [0.46, 1.45, 0.34], S);
+    bands(f, 0, 0.85, 0, 0.46, 1.4, 0.34, 0, 0.8, true);
+    f.put("rbox", [0, 2.34, 0], [0.34, 0.16, 0.26], S);
+    f.put("rbox", [0, 2.46, 0], [0.24, 0.1, 0.18], S);
+    f.put("cyl", [0, 2.56, 0], [0.16, 0.1, 0.16], S);
+    f.put("glow", [0, 2.62, 0], [0.13, 0.04, 0.13], 0xfff0c2);
+    f.put("cyl", [0, 2.78, 0], [0.06, 0.3, 0.06], PAL.steel);
+    f.put("cyl", [0, 3.05, 0], [0.016, 0.3, 0.016], PAL.steel);
+    f.put("glowsphere", [0, 3.2, 0], [0.025, 0.025, 0.025], 0xff8a7a);
+    // 34th Street: neighbours, street trees, lamps, benches
+    block(f, -0.65, -0.45, 0.25, 0.5, 0.4, 0xd9cbbb, 0xa34e34);
+    block(f, 0.62, -0.5, 0.28, 0.42, 0.34, 0xe7c8b4, 0xa34e34);
+    block(f, 0.66, 0.42, 0.22, 0.34, 0.3, 0xc5b5a7);
+    for (const [x, z] of [[-0.7, 0.55], [-0.45, 0.6], [0.3, 0.62], [-0.68, 0.1]]) tree(f, x, z, 0.16, 1);
+    for (const [x, z] of [[-0.3, 0.55], [0.5, 0.2], [-0.72, -0.1]]) lamp(f, x, z);
+    bench(f, 0.2, 0.52);
+    bench(f, -0.1, 0.52);
+    for (const [x, z] of [[-0.55, 0.35], [0.0, 0.42]]) planter(f, x, z);
+    loop(f, 0.62, 0.55, 1.2);
+  }
+
+  // ═════════ Grand Central & the Chrysler Building ═════════
+  {
+    const f = at("grandcentral", 0.15);
+    pad(f, 1.9, 1.6, STREET);
+    const S = 0xe8dcc6;
+    // the terminal: a wide Beaux-Arts hall with three arched windows and the clock
+    f.put("rbox", [0, 0.23, 0.25], [1.1, 0.46, 0.62], S);
+    f.put("box", [0, 0.48, 0.25], [1.16, 0.04, 0.68], 0xd9cbb4);
+    f.put("rbox", [0, 0.55, 0.25], [0.9, 0.1, 0.5], S);
+    for (const x of [-0.3, 0, 0.3]) {
+      f.put("win", [x, 0.22, 0.562], [0.17, 0.3, 0.006], 0xffffff);
+      f.put("dome", [x, 0.37, 0.56], [0.17, 0.085, 0.012], 0xffffff, 0, Math.PI / 2, 0);
+    }
+    for (const x of [-0.45, -0.15, 0.15, 0.45]) f.put("cyl", [x, 0.22, 0.57], [0.055, 0.44, 0.055], 0xf1e7d6);
+    f.put("cyl", [0, 0.64, 0.5], [0.13, 0.02, 0.13], 0xfff8f4, 0, Math.PI / 2, 0);
+    f.put("sphere", [0, 0.64, 0.515], [0.02, 0.02, 0.02], PAL.ink);
+    f.put("sphere", [0, 0.72, 0.44], [0.07, 0.07, 0.07], PAL.copper);
+    f.put("cone", [-0.12, 0.69, 0.44], [0.06, 0.1, 0.06], PAL.copper);
+    f.put("cone", [0.12, 0.69, 0.44], [0.06, 0.1, 0.06], PAL.copper);
+    // the Chrysler behind it: a stone shaft, then the stacked steel crown and spire
+    const cx = 0.3, cz = -0.42;
+    f.put("rbox", [cx, 0.9, cz], [0.36, 1.8, 0.36], 0xe9dccb);
+    bands(f, cx, 0, cz, 0.36, 1.8, 0.36, 0.12, 0.72);
+    f.put("rbox", [cx, 1.96, cz], [0.28, 0.32, 0.28], 0xe9dccb);
+    for (let i = 0; i < 7; i++) f.put("dome", [cx, 2.12 + i * 0.08, cz], [0.28 - i * 0.034, 0.1, 0.28 - i * 0.034], 0xd6dadd);
+    for (let i = 0; i < 7; i++) f.put("cone", [cx, 2.17 + i * 0.08, cz], [0.3 - i * 0.036, 0.04, 0.3 - i * 0.036], 0xc0c6cb);
+    f.put("cyl", [cx, 2.78, cz], [0.02, 0.36, 0.02], 0xd6dadd);
+    for (const [dx, dz] of [[-0.19, -0.19], [0.19, -0.19], [-0.19, 0.19], [0.19, 0.19]]) f.put("cone", [cx + dx, 1.9, cz + dz], [0.04, 0.08, 0.04], 0xd6dadd, 0, 0.8 * Math.sign(dz), -0.8 * Math.sign(dx));
+    // MetLife, the slab behind the terminal
+    f.put("rbox", [-0.38, 0.7, -0.5], [0.46, 1.4, 0.22], 0xc9cfcf);
+    bands(f, -0.38, 0, -0.5, 0.46, 1.4, 0.22, 0, 0.8, true);
+    // 42nd Street
+    for (const [x, z] of [[-0.8, 0.68], [-0.4, 0.7], [0.45, 0.7], [0.82, 0.66]]) lamp(f, x, z);
+    for (const [x, z] of [[-0.82, 0.4], [0.84, 0.35]]) tree(f, x, z, 0.14, 3);
+    for (const [x, z] of [[-0.65, 0.66], [0.65, 0.66]]) planter(f, x, z);
+    loop(f, 0.7, 0.4, 1.3, 0, 0.35);
+  }
+
+  // ═════════ Times Square ═════════
+  {
+    const f = at("times", 0.15);
+    pad(f, 1.8, 1.8, 0xd6cbbb);
+    const SIGN = [0xe8443a, 0x3aa3e8, 0xf7c948, 0x9b5de5, 0x2ec27e, 0xff7eb6, 0xffffff];
+    const bill = (x: number, y: number, z: number, w: number, h: number, c: number, face: "n" | "s" | "e" | "w") => {
+      const d = 0.012;
+      if (face === "s" || face === "n") f.put("glow", [x, y, z], [w, h, d], c);
+      else f.put("glow", [x, y, z], [d, h, w], c);
     };
-    cm(new THREE.CylinderGeometry(0.07, 0.07, 0.015, 16), 0xefe3cf, 0.008);
-    cm(new THREE.ConeGeometry(0.08, 0.05, 16), PAL.coral, 0.1);
+    // One Times Square: slim, wrapped in screens, the ball on its pole
+    tower(f, 0, -0.35, 0.3, 1.7, 0.3, 0xcfc3b8);
+    bill(0, 0.6, -0.19, 0.27, 0.5, SIGN[0], "s");
+    bill(0, 1.15, -0.19, 0.27, 0.38, SIGN[2], "s");
+    bill(0, 1.5, -0.19, 0.27, 0.22, SIGN[1], "s");
+    bill(0.16, 0.7, -0.35, 0.27, 0.4, SIGN[4], "e");
+    bill(-0.16, 1.0, -0.35, 0.27, 0.5, SIGN[5], "w");
+    f.put("cyl", [0, 1.85, -0.35], [0.016, 0.3, 0.016], PAL.steel);
+    f.put("glowsphere", [0, 2.02, -0.35], [0.09, 0.09, 0.09], 0xfff6d5);
+    // the bowl of towers around the square, screens at every height
+    // the tall ones stand at the back and sides so the square itself stays open to the camera
+    const T: [number, number, number, number, number][] = [[-0.62, -0.35, 0.36, 1.15, 0xe9dccb], [0.62, -0.3, 0.32, 1.35, 0xd9cbbb], [-0.66, 0.35, 0.28, 0.6, 0xf2e8da], [0.66, 0.4, 0.28, 0.7, 0xe9dccb], [-0.3, -0.85, 0.34, 0.9, 0xd4c6b6], [0.35, -0.85, 0.3, 0.75, 0xc9d6d4]];
+    T.forEach(([x, z, w, h, c], i) => {
+      tower(f, x, z, w, h, w, c);
+      const inward = x < 0 ? "e" : "w";
+      bill(x + (x < 0 ? w / 2 + 0.006 : -w / 2 - 0.006), h * 0.45, z, w * 0.85, h * 0.4, SIGN[(i * 2) % 7], inward);
+      bill(x + (x < 0 ? w / 2 + 0.006 : -w / 2 - 0.006), h * 0.8, z, w * 0.85, h * 0.2, SIGN[(i * 2 + 3) % 7], inward);
+      bill(x, h * 0.3, z + w / 2 + 0.006, w * 0.85, h * 0.35, SIGN[(i + 4) % 7], "s");
+    });
+    // the red TKTS steps, with the booth under them
+    for (let i = 0; i < 8; i++) f.put("box", [0, 0.015 + i * 0.028, 0.12 - i * 0.05], [0.5, 0.028, 0.055], 0xd9443a);
+    f.put("box", [0, 0.09, -0.12], [0.3, 0.16, 0.12], 0xbfe0e2);
+    f.put("glow", [0, 0.19, -0.05], [0.3, 0.03, 0.01], 0xe8443a);
+    // plaza furniture and the crowd
+    for (const [x, z] of [[-0.3, 0.45], [0.3, 0.45], [-0.3, 0.72], [0.3, 0.72]]) planter(f, x, z, 0x9cc27a);
+    for (const [x, z] of [[-0.42, 0.1], [0.42, 0.1], [-0.42, 0.82], [0.42, 0.82]]) lamp(f, x, z, 0.26);
+    f.put("box", [0, 0.012, 0.42], [0.36, 0.01, 0.5], 0xd9443a); // the red mats of the pedestrian plaza
+    loop(f, 0.42, 0.5, 2.6, 0, 0.3);
+    loop(f, 0.25, 0.3, 1.6, 0, 0.35);
+  }
+
+  // ═════════ Central Park ═════════
+  {
+    const f = at("central", 0.05);
+    pad(f, 1.5, 2.3, LAWN);
+    // the lake with Bow Bridge and rowboats
+    f.put("cyl", [0.15, 0.012, 0.15], [0.78, 0.02, 0.56], PAL.water);
+    f.put("cyl", [-0.1, 0.012, -0.1], [0.42, 0.02, 0.34], PAL.water);
+    for (let i = 0; i < 7; i++) {
+      const t = i / 6, x = -0.05 + t * 0.32, y = 0.03 + Math.sin(t * Math.PI) * 0.05;
+      f.put("box", [x, y, 0.0], [0.06, 0.014, 0.07], 0xf1e7d6, 0, 0, Math.cos(t * Math.PI) * -0.3);
+    }
+    for (const [x, z] of [[0.3, 0.25], [0.05, 0.32], [0.4, 0.05]]) f.put("box", [x, 0.03, z], [0.06, 0.02, 0.03], [0xf7c948, 0xdb6a41, 0x58a6a6][Math.round(x * 10) % 3]);
+    // Bethesda Terrace and the fountain's angel
+    f.put("rbox", [-0.1, 0.012, 0.58], [0.6, 0.03, 0.34], GRANITE);
+    f.put("cyl", [-0.1, 0.04, 0.58], [0.3, 0.02, 0.3], GRANITE);
+    f.put("cyl", [-0.1, 0.05, 0.58], [0.24, 0.012, 0.24], PAL.water);
+    f.put("cyl", [-0.1, 0.1, 0.58], [0.06, 0.1, 0.06], GRANITE);
+    f.put("cyl", [-0.1, 0.15, 0.58], [0.14, 0.012, 0.14], GRANITE);
+    f.put("capsule", [-0.1, 0.22, 0.58], [0.04, 0.05, 0.04], PAL.copper);
+    f.put("sphere", [-0.1, 0.27, 0.58], [0.035, 0.035, 0.035], PAL.copper);
+    for (const s of [-1, 1]) f.put("box", [-0.1 + s * 0.04, 0.24, 0.57], [0.05, 0.06, 0.01], PAL.copper, 0, 0, s * 0.3);
+    f.put("box", [-0.1, 0.05, 0.78], [0.6, 0.1, 0.08], 0xd9cbb4); // the arcade wall
+    for (const x of [-0.34, -0.22, -0.1, 0.02, 0.14]) f.put("dome", [x, 0.1, 0.74], [0.08, 0.06, 0.012], 0x8f7d6e, 0, Math.PI / 2, 0);
+    // the Mall's straight allée and a winding path
+    f.put("box", [-0.1, 0.014, 0.96], [0.09, 0.008, 0.26], PAL.path);
+    f.put("ring", [0.05, 0.012, -0.2], [1.1, 0.012, 1.4], PAL.path, 0, Math.PI / 2, 0);
+    // trees, lots of them, a few in blossom
+    const rnd = mulberry(5);
+    for (let i = 0; i < 46; i++) {
+      const a = (i / 46) * Math.PI * 2;
+      const r = 0.55 + (i % 3) * 0.1 + rnd() * 0.08;
+      const x = Math.cos(a) * r * 1.0, z = -0.15 + Math.sin(a) * r * 1.75;
+      if (Math.abs(x) > 0.68 || z > 0.95 || z < -1.05) continue;
+      if (Math.hypot(x - 0.15, (z - 0.15) / 0.7) < 0.45) continue;
+      tree(f, x, z, 0.16 + rnd() * 0.12, i % 5, i % 9 === 0 ? "blossom" : "round");
+    }
+    for (const x of [-0.26, 0.06]) for (const z of [0.92, 1.02]) tree(f, x, z, 0.18, 2);
+    for (const [x, z] of [[-0.45, 0.35], [0.5, 0.5], [-0.5, -0.45], [0.48, -0.55]]) bench(f, x, z, z > 0 ? 0 : Math.PI);
+    for (const [x, z] of [[-0.42, 0.72], [0.22, 0.72], [-0.3, -0.75], [0.35, -0.3]]) lamp(f, x, z, 0.16);
+    // Billionaires' Row along 57th: a few very thin towers at the park's south edge
+    tower(f, -0.45, 1.2, 0.14, 1.05, 0.16, 0xd9cbbb, true);
+    tower(f, -0.05, 1.22, 0.1, 1.45, 0.1, 0xe9dccb, true);
+    tower(f, 0.42, 1.2, 0.2, 0.75, 0.2, 0xc9d6d4);
+    loop(f, 0.55, 0.9, 2.0, 0, -0.1);
+    line(f, [[-0.1, 0.015, 1.08], [-0.1, 0.015, 0.84], [-0.1, 0.015, 0.74], [-0.12, 0.015, 0.4]], 1);
+  }
+
+  // ═════════ Brooklyn Bridge & DUMBO ═════════
+  {
+    const man = isl("manhattan"), bk = isl("brooklyn");
+    const landing = islandAt(bk, -2.3, -1.6);
+    const A = edgeToward(man, landing, 0.12), B = edgeToward(bk, A, 0.12);
+    const pts = suspension(kit, new THREE.Vector3(A[0], TOP + 0.06, A[1]), new THREE.Vector3(B[0], TOP + 0.06, B[1]), {
+      towerH: 0.9, towerW: 0.2, towerD: 0.32, towerColor: 0xc9b7a4, arch: 0.08, deckW: 0.26, deckColor: 0xb8ad9c, cable: 0x8a7a6c, gothic: true, promenade: true,
+    });
+    walkPaths.push({ closed: false, weight: 2.2, pts });
+    // DUMBO at the foot: cobbles, brick warehouses, Jane's Carousel in its glass box, the park on the water
+    const f = at("brooklynbridge", -0.25);
+    pad(f, 1.5, 1.4, 0xcfc3b2, 0.15, 0.15);
+    for (const [x, z, w, h, d] of [[-0.15, -0.45, 0.34, 0.42, 0.3], [0.3, -0.5, 0.3, 0.52, 0.28], [0.68, -0.3, 0.26, 0.36, 0.3]]) {
+      f.put("rbox", [x, h / 2, z], [w, h, d], PAL.brick);
+      bands(f, x, 0, z, w, h, d, 0.09, 0.7);
+      f.put("box", [x, h + 0.01, z], [w * 0.3, 0.05, d * 0.3], 0x6b5a4a);
+    }
+    f.put("box", [0.25, 0.012, 0.08], [1.0, 0.012, 0.1], 0xb9ad9c); // Washington St
+    // the carousel in its glass pavilion
+    f.put("box", [0.45, 0.12, 0.55], [0.38, 0.24, 0.38], 0xd8ecee);
+    for (const u of [-0.19, 0.19]) { f.put("box", [0.45 + u, 0.12, 0.55], [0.012, 0.24, 0.38], 0xffffff); f.put("box", [0.45, 0.12, 0.55 + u], [0.38, 0.24, 0.012], 0xffffff); }
+    f.put("box", [0.45, 0.245, 0.55], [0.4, 0.014, 0.4], 0xffffff);
+    spin(f, [0.45, 0.02, 0.55], "y", 0.7, (g) => {
+      g.add(mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.015, 20), 0xefe3cf, [0, 0, 0]));
+      g.add(mesh(new THREE.ConeGeometry(0.16, 0.07, 20), PAL.coral, [0, 0.19, 0]));
+      g.add(mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.16, 8), PAL.cream, [0, 0.09, 0]));
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2, r = 0.11;
+        g.add(mesh(new THREE.CylinderGeometry(0.005, 0.005, 0.15, 6), 0xd9a441, [Math.cos(a) * r, 0.08, Math.sin(a) * r]));
+        g.add(mesh(new THREE.BoxGeometry(0.045, 0.03, 0.02), [0xffffff, PAL.yellow, PAL.pink, PAL.sea][i % 4], [Math.cos(a) * r, 0.05 + (i % 2) * 0.02, Math.sin(a) * r], [0, -a, 0]));
+      }
+    });
+    // Brooklyn Bridge Park: lawn and a pier reaching into the river
+    f.put("rbox", [-0.35, 0.012, 0.5], [0.6, 0.02, 0.5], LAWN);
+    for (const [x, z] of [[-0.55, 0.35], [-0.2, 0.68], [-0.6, 0.7], [0.05, 0.3]]) tree(f, x, z, 0.16, 2);
+    bench(f, -0.3, 0.45);
+    for (const [x, z] of [[0.75, 0.75], [0.1, 0.75], [0.8, 0.0]]) lamp(f, x, z);
+    loop(f, 0.5, 0.42, 1.4, 0.15, 0.3);
+  }
+
+  // ═════════ Prospect Park ═════════
+  {
+    const f = at("prospect", 0.1);
+    pad(f, 1.7, 1.5, LAWN);
+    // Grand Army Plaza's arch at the north end
+    const az = -0.6;
+    for (const x of [-0.16, 0.16]) f.put("rbox", [x, 0.2, az], [0.14, 0.4, 0.16], GRANITE);
+    f.put("rbox", [0, 0.46, az], [0.5, 0.12, 0.17], GRANITE);
+    f.put("dome", [0, 0.4, az + 0.086], [0.18, 0.1, 0.012], 0x8f7d6e, 0, Math.PI / 2, 0);
+    f.put("box", [0, 0.54, az], [0.3, 0.04, 0.12], PAL.copper);
+    for (const x of [-0.08, 0, 0.08]) f.put("sphere", [x, 0.6, az], [0.04, 0.05, 0.04], PAL.copper);
+    f.put("cyl", [0, 0.012, az + 0.05], [0.6, 0.02, 0.3], GRANITE);
+    // the Long Meadow, the lake, the Boathouse
+    f.put("cyl", [0.25, 0.012, 0.35], [0.6, 0.02, 0.44], PAL.water);
+    f.put("rbox", [-0.15, 0.08, 0.3], [0.26, 0.16, 0.16], 0xf4ebdd);
+    f.put("hip", [-0.15, 0.2, 0.3], [0.3, 0.08, 0.2], 0xc9775a);
+    for (const x of [-0.24, -0.15, -0.06]) f.put("win", [x, 0.08, 0.382], [0.05, 0.08, 0.006], 0xffffff);
+    f.put("dome", [-0.5, 0.0, -0.15], [0.26, 0.2, 0.26], 0xd9cbb4); // the bandshell
+    f.put("ring", [0, 0.012, 0.05], [1.3, 0.012, 1.1], PAL.path, 0, Math.PI / 2, 0);
+    const rnd = mulberry(9);
+    for (let i = 0; i < 34; i++) {
+      const a = (i / 34) * Math.PI * 2, r = 0.5 + (i % 3) * 0.1 + rnd() * 0.06;
+      const x = Math.cos(a) * r * 1.3, z = Math.sin(a) * r * 1.1;
+      if (Math.abs(x) > 0.78 || Math.abs(z) > 0.68 || Math.hypot(x - 0.25, z - 0.35) < 0.35 || Math.hypot(x, z - az) < 0.3) continue;
+      tree(f, x, z, 0.17 + rnd() * 0.12, i % 5, i % 11 === 0 ? "blossom" : "round");
+    }
+    for (const [x, z] of [[-0.45, 0.55], [0.6, -0.3]]) bench(f, x, z);
+    for (const [x, z] of [[-0.3, -0.62], [0.3, -0.62], [0.65, 0.6]]) lamp(f, x, z, 0.16);
+    loop(f, 0.62, 0.52, 1.6, 0, 0.05);
+  }
+
+  // ═════════ Coney Island ═════════
+  {
+    const f = at("coney", 0);
+    // sand to the water's edge, the boardwalk, the rides behind
+    f.put("rbox", [0, 0.004, 0.45], [2.3, 0.025, 0.55], SAND);
+    f.put("rbox", [0, 0.012, 0.12], [2.3, 0.028, 0.2], 0xc9a27c);
+    for (let x = -1.1; x < 1.15; x += 0.06) f.put("box", [x, 0.028, 0.12], [0.008, 0.004, 0.2], 0xa9805e);
+    pad(f, 2.3, 0.9, 0xd6cbbb, 0, -0.45);
+    // the Wonder Wheel
+    spin(f, [0.45, 0.55, -0.35], "z", 0.25, (g) => {
+      const red = 0xd9443a;
+      for (const dz of [-0.04, 0.04]) g.add(mesh(new THREE.TorusGeometry(0.42, 0.012, 6, 40), red, [0, 0, dz]));
+      g.add(mesh(new THREE.TorusGeometry(0.2, 0.01, 6, 24), 0xfbf4e8, [0, 0, 0]));
+      for (let i = 0; i < 12; i++) {
+        const s = mesh(new THREE.BoxGeometry(0.84, 0.008, 0.008), 0xfbf4e8, [0, 0, (i % 2) * 0.08 - 0.04]);
+        s.rotation.z = (i / 12) * Math.PI;
+        g.add(s);
+      }
+      for (let i = 0; i < 16; i++) {
+        const a = (i / 16) * Math.PI * 2, r = i % 2 ? 0.42 : 0.26;
+        g.add(mesh(new THREE.BoxGeometry(0.06, 0.05, 0.05), [0xfbf4e8, PAL.sea, PAL.yellow, PAL.pink][i % 4], [Math.cos(a) * r, Math.sin(a) * r, 0]));
+      }
+      g.add(mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.14, 8), 0xfbf4e8, [0, 0, 0], [Math.PI / 2, 0, 0]));
+    });
+    for (const s of [-1, 1]) {
+      f.put("box", [0.45 + s * 0.22, 0.28, -0.35 - 0.07], [0.025, 0.6, 0.025], 0xfbf4e8, 0, 0, s * 0.4);
+      f.put("box", [0.45 + s * 0.22, 0.28, -0.35 + 0.07], [0.025, 0.6, 0.025], 0xfbf4e8, 0, 0, s * 0.4);
+    }
+    // the Cyclone: white timber lattice with a coral track rising and falling along it
+    for (let i = 0; i < 16; i++) {
+      const t = i / 15, x = -1.0 + t * 0.85;
+      const h = 0.12 + Math.abs(Math.sin(t * Math.PI * 1.5 + 0.4)) * 0.4;
+      for (const dz of [-0.07, 0.07]) f.put("box", [x, h / 2, -0.4 + dz], [0.014, h, 0.014], 0xfbf4e8);
+      f.put("box", [x, h * 0.55, -0.4], [0.014, 0.008, 0.14], 0xfbf4e8);
+      f.put("box", [x, h, -0.4], [0.07, 0.014, 0.16], PAL.coral);
+      if (i % 3 === 0) f.put("box", [x + 0.03, h / 2, -0.47], [0.012, h * 0.95, 0.012], 0xfbf4e8, 0, 0, 0.3);
+    }
+    f.put("box", [-0.98, 0.06, -0.3], [0.12, 0.12, 0.1], 0xd9443a); // the station
+    // the Parachute Jump at the west end
+    f.put("cyl", [-0.95, 0.6, 0.0], [0.045, 1.2, 0.045], 0xd9443a);
+    f.put("ring", [-0.95, 1.2, 0.0], [0.4, 0.4, 0.4], 0xd9443a, 0, Math.PI / 2, 0);
     for (let i = 0; i < 6; i++) {
-      const h = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.02, 0.012), new THREE.MeshStandardMaterial({ color: [0xffffff, PAL.yellow, PAL.pink][i % 3] }));
       const a = (i / 6) * Math.PI * 2;
-      h.position.set(Math.cos(a) * 0.05, 0.035, Math.sin(a) * 0.05);
-      c.add(h);
+      f.put("box", [-0.95 + Math.cos(a) * 0.1, 1.2, Math.sin(a) * 0.1], [0.2, 0.01, 0.01], 0xd9443a, -a);
+      if (i % 2 === 0) f.put("dome", [-0.95 + Math.cos(a) * 0.19, 1.05, Math.sin(a) * 0.19], [0.07, 0.05, 0.07], [PAL.yellow, PAL.sea, PAL.pink][i / 2]);
     }
-    c.position.set(...f.at([0.18, 0, 0.12]));
-    scene.add(c);
-    spinners.push({ obj: c, axis: "y", speed: 0.6 });
-    loop("dumbo", 0.2, 12);
-  }
-  // Statue of Liberty on its island
-  {
-    const f = at("liberty");
-    f.put("cyl", [0, -0.18, 0], [0.7, 0.4, 0.7], 0xe9dccb);
-    f.put("tri", [0, 0.03, 0], [0.3, 0.06, 0.3], 0xd8ccb8);
-    f.put("rbox", [0, 0.13, 0], [0.13, 0.16, 0.13], 0xd8ccb8);
-    f.put("cone", [0, 0.36, 0], [0.13, 0.32, 0.13], 0x6fae96);
-    f.put("sphere", [0, 0.56, 0], [0.07, 0.07, 0.07], 0x6fae96);
-    f.put("cone", [0, 0.61, 0], [0.09, 0.05, 0.09], 0x6fae96);
-    f.put("cyl", [0.045, 0.64, 0], [0.018, 0.16, 0.018], 0x6fae96, 0, 0, -0.2);
-    f.put("glowsphere", [0.06, 0.73, 0], [0.04, 0.04, 0.04], 0xffc777);
-    for (let i = 0; i < 6; i++) tree(f, Math.cos(i) * 0.24, Math.sin(i) * 0.24, 0.1, PAL.leaf[i % 3]);
-    loop("liberty", 0.2, 12);
-  }
-  // Coney Island: beach, boardwalk, the Cyclone, Parachute Jump, the Wonder Wheel (spins)
-  {
-    const f = at("coney");
-    f.put("box", [0, -0.004, 0.3], [1.3, 0.02, 0.22], PAL.sand);
-    f.put("box", [0, 0.01, 0.17], [1.3, 0.012, 0.05], PAL.wood);
-    for (let i = 0; i < 9; i++) {
-      const x = -0.55 + i * 0.13;
-      f.put("cyl", [x, 0.04, 0.32], [0.006, 0.07, 0.006], 0xffffff);
-      f.put("cone", [x, 0.08, 0.32], [0.08, 0.03, 0.08], [PAL.coral, PAL.sea, PAL.yellow][i % 3]);
+    // Nathan's and a swing ride
+    f.put("rbox", [0.95, 0.1, -0.4], [0.3, 0.2, 0.24], 0xf2c744);
+    f.put("glow", [0.95, 0.24, -0.27], [0.28, 0.06, 0.012], 0x2ec27e);
+    f.put("box", [0.95, 0.21, -0.4], [0.32, 0.02, 0.26], 0x2ec27e);
+    spin(f, [-0.35, 0.0, -0.78], "y", 1.2, (g) => {
+      g.add(mesh(new THREE.CylinderGeometry(0.02, 0.025, 0.5, 8), 0xfbf4e8, [0, 0.25, 0]));
+      g.add(mesh(new THREE.ConeGeometry(0.2, 0.08, 16), PAL.sea, [0, 0.5, 0]));
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2;
+        g.add(mesh(new THREE.CylinderGeometry(0.003, 0.003, 0.2, 4), 0x555555, [Math.cos(a) * 0.18, 0.37, Math.sin(a) * 0.18], [0.25 * Math.sin(a), 0, -0.25 * Math.cos(a)]));
+        g.add(mesh(new THREE.BoxGeometry(0.03, 0.02, 0.03), [PAL.coral, PAL.yellow][i % 2], [Math.cos(a) * 0.2, 0.27, Math.sin(a) * 0.2]));
+      }
+    });
+    // the beach: umbrellas, towels, a lifeguard chair
+    const rnd = mulberry(21);
+    for (let i = 0; i < 14; i++) {
+      const x = -1.0 + i * 0.155 + rnd() * 0.04, z = 0.32 + rnd() * 0.24;
+      f.put("cyl", [x, 0.06, z], [0.008, 0.12, 0.008], 0xffffff);
+      f.put("cone", [x, 0.13, z], [0.13, 0.04, 0.13], [PAL.coral, PAL.sea, PAL.yellow, PAL.pink, 0xffffff][i % 5]);
+      f.put("box", [x + 0.07, 0.018, z + 0.08], [0.05, 0.004, 0.08], [PAL.lilac, PAL.yellow, PAL.coral][i % 3], rnd() * 0.5);
     }
-    f.put("cyl", [-0.38, 0.4, -0.05], [0.025, 0.8, 0.025], 0xd9443a);
-    f.put("cyl", [-0.38, 0.8, -0.05], [0.2, 0.03, 0.2], 0xd9443a);
-    // the Cyclone: a white wooden hump track
+    f.put("box", [0.3, 0.09, 0.6], [0.05, 0.18, 0.05], 0xffffff);
+    f.put("box", [0.3, 0.2, 0.6], [0.09, 0.04, 0.08], 0xffffff);
+    for (const [x, z] of [[-0.8, 0.26], [-0.2, 0.26], [0.4, 0.26], [1.0, 0.26]]) lamp(f, x, z, 0.16);
+    line(f, [[-1.1, 0.03, 0.12], [-0.4, 0.03, 0.12], [0.4, 0.03, 0.12], [1.1, 0.03, 0.12]], 2.4);
+    loop(f, 0.5, 0.3, 1.4, 0.2, -0.3);
+  }
+
+  // ═════════ Gantry Plaza & the Pepsi sign (facing Manhattan) ═════════
+  {
+    // turned so the piers reach west over the river toward Manhattan, the sign facing the water
+    const f = at("lic", -Math.PI / 2 + 0.15);
+    pad(f, 1.6, 1.6, 0xc9bca9);
+    // the sign on its steel frame
+    for (const x of [-0.4, 0.4]) f.put("box", [x, 0.3, -0.1], [0.025, 0.6, 0.025], PAL.ink);
+    f.put("box", [0, 0.58, -0.1], [0.86, 0.025, 0.025], PAL.ink);
+    f.put("box", [0, 0.38, -0.1], [0.86, 0.03, 0.025], PAL.ink);
+    f.put("glow", [0, 0.48, -0.09], [0.78, 0.17, 0.012], 0xe8443a);
+    f.put("glow", [-0.27, 0.48, -0.075], [0.14, 0.14, 0.012], 0xffffff);
+    f.put("glow", [-0.27, 0.48, -0.07], [0.14, 0.05, 0.012], 0x3e6db0);
+    // the two black gantries reaching out over the water
+    for (const x of [-0.55, 0.3]) {
+      for (const dx of [-0.07, 0.07]) f.put("box", [x + dx, 0.22, 0.3], [0.03, 0.44, 0.03], 0x2f3437);
+      f.put("box", [x, 0.42, 0.3], [0.2, 0.03, 0.03], 0x2f3437);
+      f.put("box", [x, 0.3, 0.45], [0.16, 0.025, 0.35], 0x2f3437, 0, 0.5, 0);
+      f.put("box", [x, 0.01, 0.6], [0.16, 0.02, 0.5], 0xc9a27c); // the pier
+    }
+    f.put("box", [-0.1, 0.01, 0.7], [0.3, 0.02, 0.36], 0xc9a27c);
+    // the glass towers behind
+    tower(f, -0.5, -0.55, 0.26, 1.3, 0.26, 0xc9d6d4, true);
+    tower(f, 0.55, -0.55, 0.24, 1.0, 0.24, 0xe9dccb);
+    tower(f, 0.1, -0.65, 0.2, 0.8, 0.2, 0xd9cbbb);
+    for (const [x, z] of [[-0.7, 0.2], [0.7, 0.2], [-0.2, 0.45]]) bench(f, x, z, Math.PI);
+    for (const [x, z] of [[-0.72, 0.0], [0.72, 0.05], [0.0, 0.15]]) lamp(f, x, z);
+    for (const [x, z] of [[-0.72, -0.3], [0.72, -0.25], [0.0, -0.1]]) tree(f, x, z, 0.14, 1);
+    loop(f, 0.55, 0.3, 1.3, 0, 0.25);
+    line(f, [[-0.55, 0.03, 0.3], [-0.55, 0.03, 0.82]], 0.5);
+  }
+
+  // ═════════ Citi Field ═════════
+  {
+    const f = at("citi", -0.3);
+    pad(f, 1.8, 1.6, 0xcfc3b2);
+    stadium(f, 0.58, 0.46, 0xb8634b, 0x4a6fa5, 0x3e6db0);
+    f.put("cyl", [0, 0.2, 0.56], [0.3, 0.4, 0.3], 0xb8634b); // the Rotunda
+    f.put("dome", [0, 0.4, 0.56], [0.3, 0.08, 0.3], 0xd9cbb4);
+    for (const a of [-0.3, 0, 0.3]) f.put("dome", [Math.sin(a) * 0.15, 0.22, 0.56 + Math.cos(a) * 0.15], [0.09, 0.1, 0.012], 0xffffff, -a, Math.PI / 2, 0);
+    f.put("glowsphere", [0.02, 0.26, -0.5], [0.14, 0.14, 0.14], 0xe8443a); // the Home Run Apple
+    f.put("box", [0.02, 0.33, -0.5], [0.02, 0.05, 0.02], 0x3b7a3e);
+    for (const [x, z] of [[-0.8, 0.6], [0.8, 0.6], [-0.8, -0.6], [0.8, -0.6]]) tree(f, x, z, 0.13, 3);
+    for (const [x, z] of [[-0.5, 0.7], [0.5, 0.7]]) lamp(f, x, z);
+    loop(f, 0.76, 0.64, 1.5);
+  }
+
+  // ═════════ Unisphere ═════════
+  {
+    const f = at("unisphere", 0.2);
+    pad(f, 1.7, 1.7, LAWN);
+    f.put("cyl", [0, 0.012, 0], [1.2, 0.024, 1.2], GRANITE);
+    f.put("cyl", [0, 0.02, 0], [1.08, 0.02, 1.08], PAL.water);
+    for (let i = 0; i < 18; i++) {
+      const a = (i / 18) * Math.PI * 2;
+      f.put("capsule", [Math.cos(a) * 0.48, 0.09, Math.sin(a) * 0.48], [0.016, 0.1, 0.016], 0xf6fbfa);
+    }
+    for (let i = 0; i < 3; i++) {
+      const a = (i / 3) * Math.PI * 2 + 0.5;
+      f.put("cyl", [Math.cos(a) * 0.1, 0.17, Math.sin(a) * 0.1], [0.025, 0.32, 0.025], PAL.steel, 0, Math.sin(a) * 0.35, -Math.cos(a) * 0.35);
+    }
+    spin(f, [0, 0.6, 0], "y", 0.12, (g) => {
+      g.add(new THREE.Mesh(new THREE.SphereGeometry(0.33, 18, 12), new THREE.MeshStandardMaterial({ color: PAL.steel, wireframe: true })));
+      for (const [rx, rz, r] of [[0.4, 0, 0.42], [-0.3, 0.6, 0.46], [0.2, -0.9, 0.5]]) g.add(mesh(new THREE.TorusGeometry(r, 0.008, 6, 48), 0xdadedf, [0, 0, 0], [rx + Math.PI / 2, rz, 0]));
+      // continents as a few clay patches
+      for (const [a, b, s] of [[0.3, 0.6, 0.12], [-1.4, 0.4, 0.1], [2.2, -0.3, 0.14], [-2.6, -0.5, 0.09], [1.2, -0.9, 0.08]]) {
+        const p = new THREE.Vector3(Math.cos(a) * Math.cos(b), Math.sin(b), Math.sin(a) * Math.cos(b)).multiplyScalar(0.33);
+        const m = mesh(new THREE.IcosahedronGeometry(s, 1), 0xc8ccd0, [p.x, p.y, p.z]);
+        m.scale.set(1, 0.3, 1);
+        m.lookAt(0, 0, 0);
+        m.rotateX(Math.PI / 2);
+        g.add(m);
+      }
+    });
+    // the New York State Pavilion's saucer towers
+    for (const [x, z, h] of [[0.6, -0.55, 0.75], [0.72, -0.4, 0.95], [0.5, -0.38, 0.6]]) {
+      f.put("cyl", [x, h / 2, z], [0.04, h, 0.04], 0xcfc3b3);
+      f.put("cyl", [x, h, z], [0.16, 0.035, 0.16], 0xd9cbb4);
+      f.put("cyl", [x, h + 0.03, z], [0.12, 0.03, 0.12], 0xc7b9a6);
+    }
+    f.put("ring", [0.62, 0.3, -0.45], [0.36, 0.4, 0.36], 0xc9775a, 0, Math.PI / 2, 0);
+    for (let i = 0; i < 14; i++) {
+      const a = (i / 14) * Math.PI * 2;
+      const x = Math.cos(a) * 0.76, z = Math.sin(a) * 0.76;
+      if (Math.hypot(x - 0.6, z + 0.45) < 0.35) continue;
+      tree(f, x, z, 0.15, i % 5);
+    }
+    loop(f, 0.64, 0.64, 1.6);
+  }
+
+  // ═════════ Yankee Stadium ═════════
+  {
+    const f = at("yankee", 0.25);
+    pad(f, 1.8, 1.6, 0xcfc3b2);
+    stadium(f, 0.6, 0.48, 0xe8e2d8, 0xfbfbf7, 0x2b4c8c);
+    for (let i = 0; i < 22; i++) {
+      // the frieze: little white arches along the top
+      const a = (i / 22) * Math.PI * 2;
+      if (i > 3 && i < 8) continue;
+      f.put("dome", [Math.cos(a) * 0.6, 0.33, Math.sin(a) * 0.48], [0.06, 0.05, 0.012], 0xfbfbf7, -a + Math.PI / 2, Math.PI / 2, 0);
+    }
+    f.put("cyl", [0.0, 0.3, 0.72], [0.035, 0.6, 0.035], 0xd9b78a); // the giant bat
+    f.put("cyl", [0.0, 0.58, 0.72], [0.05, 0.06, 0.05], 0xd9b78a);
+    f.put("glow", [0, 0.36, 0.56], [0.3, 0.06, 0.012], 0xfbfbf7);
+    for (const [x, z] of [[-0.8, 0.6], [0.8, 0.62], [0.82, -0.55]]) tree(f, x, z, 0.14, 2);
+    for (const [x, z] of [[-0.45, 0.7], [0.45, 0.7]]) lamp(f, x, z);
+    loop(f, 0.78, 0.66, 1.5);
+  }
+
+  // ═════════ Bronx Zoo ═════════
+  {
+    const f = at("zoo", 0.1);
+    pad(f, 1.6, 1.5, LAWN);
+    // the gate
+    for (const x of [-0.18, 0.18]) f.put("rbox", [x, 0.14, 0.6], [0.08, 0.28, 0.08], 0xd9cbb4);
+    f.put("box", [0, 0.3, 0.6], [0.5, 0.06, 0.08], 0x2f5a46);
+    f.put("glow", [0, 0.3, 0.645], [0.3, 0.035, 0.008], 0xf7c948);
+    f.put("ring", [0, 0.012, 0.0], [1.2, 0.012, 1.0], PAL.path, 0, Math.PI / 2, 0);
+    // an elephant
+    const E = 0x9a9aa0, ex = -0.4, ez = -0.1;
+    f.put("rbox", [ex, 0.14, ez], [0.26, 0.17, 0.16], E);
+    f.put("sphere", [ex + 0.16, 0.2, ez], [0.14, 0.13, 0.13], E);
+    f.put("cyl", [ex + 0.24, 0.1, ez], [0.035, 0.2, 0.035], E, 0, 0, -0.5);
+    for (const s of [-1, 1]) f.put("box", [ex + 0.14, 0.22, ez + s * 0.08], [0.08, 0.09, 0.012], 0xb0a8ae, 0, 0, 0.2);
+    for (const [dx, dz] of [[-0.08, -0.05], [0.08, -0.05], [-0.08, 0.05], [0.08, 0.05]]) f.put("cyl", [ex + dx, 0.04, ez + dz], [0.045, 0.08, 0.045], E);
+    // a giraffe
+    const G = 0xe3b85c, gx = 0.35, gz = -0.35;
+    f.put("rbox", [gx, 0.2, gz], [0.16, 0.1, 0.1], G);
+    for (const [dx, dz] of [[-0.05, -0.03], [0.05, -0.03], [-0.05, 0.03], [0.05, 0.03]]) f.put("cyl", [gx + dx, 0.08, gz + dz], [0.02, 0.16, 0.02], G);
+    f.put("cyl", [gx + 0.1, 0.36, gz], [0.04, 0.3, 0.04], G, 0, 0, -0.35);
+    f.put("rbox", [gx + 0.17, 0.5, gz], [0.08, 0.05, 0.05], G);
+    for (const s of [-1, 1]) f.put("cyl", [gx + 0.16, 0.55, gz + s * 0.02], [0.008, 0.04, 0.008], 0x8a5a2b);
+    for (const [dx, dy, dz] of [[-0.04, 0.22, 0.051], [0.03, 0.19, 0.051], [0.0, 0.3, 0.02], [0.1, 0.4, 0.02]]) f.put("box", [gx + dx, dy, gz + dz], [0.03, 0.03, 0.006], 0x9a6a32);
+    // flamingos and the sea lion pool
+    for (const [x, z] of [[0.45, 0.25], [0.55, 0.32], [0.38, 0.36]]) {
+      f.put("cyl", [x, 0.08, z], [0.006, 0.16, 0.006], 0xf2a1a1);
+      f.put("sphere", [x, 0.17, z], [0.05, 0.04, 0.06], 0xf59ab0);
+      f.put("cyl", [x + 0.02, 0.23, z], [0.012, 0.1, 0.012], 0xf59ab0, 0, 0, -0.2);
+    }
+    f.put("cyl", [-0.35, 0.012, 0.35], [0.4, 0.024, 0.32], PAL.water);
+    f.put("capsule", [-0.3, 0.03, 0.35], [0.05, 0.06, 0.05], 0x4a4a52, 0, 0, Math.PI / 2);
+    f.put("cyl", [-0.45, 0.03, 0.42], [0.06, 0.04, 0.06], 0x8f8172);
+    for (const [x, z] of [[-0.7, -0.6], [0.7, -0.6], [-0.7, 0.6], [0.7, 0.6], [0.0, -0.65], [-0.7, 0.0]]) tree(f, x, z, 0.16, Math.abs(Math.round(x * 3 + 7)));
+    bench(f, 0.0, 0.42);
+    lamp(f, -0.35, 0.62);
+    lamp(f, 0.35, 0.62);
+    loop(f, 0.58, 0.48, 1.5);
+  }
+
+  // ═════════ NY Botanical Garden ═════════
+  {
+    const f = at("garden", -0.15);
+    pad(f, 1.6, 1.5, LAWN);
+    // the Haupt Conservatory: a glass dome and two glass wings in white iron
+    const GL = 0xc9e6e2;
+    f.put("cyl", [0, 0.12, -0.3], [0.5, 0.24, 0.5], GL);
+    f.put("dome", [0, 0.24, -0.3], [0.52, 0.36, 0.52], GL);
+    f.put("cyl", [0, 0.6, -0.3], [0.08, 0.06, 0.08], 0xffffff);
     for (let i = 0; i < 12; i++) {
-      const t = i / 11, x = 0.15 + t * 0.35, y = 0.06 + Math.abs(Math.sin(t * Math.PI * 2)) * 0.14;
-      f.put("box", [x, y / 2, -0.12], [0.012, y, 0.012], 0xfbf4e8);
-      f.put("box", [x, y, -0.12], [0.034, 0.012, 0.03], PAL.coral);
+      const a = (i / 12) * Math.PI * 2;
+      f.put("box", [Math.cos(a) * 0.25, 0.12, -0.3 + Math.sin(a) * 0.25], [0.012, 0.24, 0.012], 0xffffff);
     }
-    const wheel = new THREE.Group();
-    const wm = new THREE.MeshStandardMaterial({ color: 0xd9443a, roughness: 0.6 });
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.012, 6, 36), wm);
-    wheel.add(ring);
-    for (let i = 0; i < 8; i++) {
-      const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.006, 0.006), new THREE.MeshStandardMaterial({ color: 0xfbf4e8 }));
-      spoke.rotation.z = (i / 8) * Math.PI;
-      wheel.add(spoke);
-      const car = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.03, 0.03), new THREE.MeshStandardMaterial({ color: [PAL.yellow, PAL.sea, PAL.pink][i % 3] }));
-      const a = (i / 8) * Math.PI * 2;
-      car.position.set(Math.cos(a) * 0.22, Math.sin(a) * 0.22, 0.02);
-      wheel.add(car);
+    f.put("ring", [0, 0.24, -0.3], [0.52, 0.52, 0.52], 0xffffff, 0, Math.PI / 2, 0);
+    for (const s of [-1, 1]) {
+      f.put("rbox", [s * 0.55, 0.1, -0.3], [0.56, 0.2, 0.26], GL);
+      f.put("box", [s * 0.55, 0.21, -0.3], [0.58, 0.012, 0.28], 0xffffff);
+      f.put("dome", [s * 0.55, 0.21, -0.3], [0.26, 0.1, 0.56], GL, Math.PI / 2);
+      for (let i = 0; i < 5; i++) f.put("box", [s * (0.3 + i * 0.12), 0.1, -0.3 + 0.132], [0.01, 0.2, 0.008], 0xffffff);
     }
-    wheel.position.set(...f.at([0, 0.29, -0.05]));
-    wheel.castShadow = true;
-    scene.add(wheel);
-    spinners.push({ obj: wheel, axis: "z", speed: 0.25 });
-    f.put("box", [-0.08, 0.14, -0.05], [0.02, 0.28, 0.02], 0xfbf4e8, 0, 0, 0.3);
-    f.put("box", [0.08, 0.14, -0.05], [0.02, 0.28, 0.02], 0xfbf4e8, 0, 0, -0.3);
-    along([[40.5733, -73.995], [40.5738, -73.981], [40.5745, -73.967], [40.5755, -73.955]]);
-    loop("coney", 0.3, 16);
+    // flower beds in rows, and the cherry allée
+    const COL = [PAL.pink, PAL.yellow, PAL.coral, PAL.lilac, 0xffffff];
+    for (let r = 0; r < 3; r++)
+      for (let i = 0; i < 7; i++) {
+        const x = -0.45 + i * 0.15, z = 0.12 + r * 0.16;
+        f.put("box", [x, 0.012, z], [0.12, 0.02, 0.1], 0x8a6a4e);
+        f.put("leaf", [x, 0.04, z], [0.11, 0.05, 0.09], COL[(i + r) % 5]);
+      }
+    for (const x of [-0.72, 0.72]) for (let i = 0; i < 4; i++) tree(f, x, -0.55 + i * 0.35, 0.14, 0, "blossom");
+    f.put("box", [0, 0.014, 0.35], [0.06, 0.006, 0.7], PAL.path);
+    f.put("box", [0, 0.014, 0.35], [1.3, 0.006, 0.06], PAL.path);
+    for (const [x, z] of [[-0.4, 0.68], [0.4, 0.68]]) bench(f, x, z);
+    lamp(f, 0.0, 0.7, 0.16);
+    loop(f, 0.6, 0.5, 1.3, 0, 0.1);
   }
-  // Flushing Meadows: the Unisphere and Citi Field
+
+  // ═════════ Staten Island Ferry ═════════
   {
-    const f = at("unisphere");
-    f.put("cyl", [0, 0.006, 0], [0.5, 0.012, 0.5], 0x8fc6cc);
-    f.put("cyl", [0, 0.08, 0], [0.04, 0.14, 0.04], PAL.steel);
-    const glob = new THREE.Mesh(new THREE.SphereGeometry(0.2, 14, 10), new THREE.MeshStandardMaterial({ color: PAL.steel, wireframe: true }));
-    glob.position.set(...f.at([0, 0.34, 0]));
-    scene.add(glob);
-    spinners.push({ obj: glob, axis: "y", speed: 0.15 });
-    f.put("torus", [0, 0.34, 0], [0.44, 0.44, 0.44], PAL.steel, 0, Math.PI / 2.4);
-    // Citi Field
-    const g = at("unisphere");
-    g.put("cyl", [-0.35, 0.07, -0.55], [0.5, 0.14, 0.42], 0x3e6db0);
-    g.put("cyl", [-0.35, 0.09, -0.55], [0.4, 0.12, 0.33], 0x8db86f);
-    for (let i = 0; i < 10; i++) tree(f, Math.cos(i * 0.63) * 0.42, Math.sin(i * 0.63) * 0.42, 0.12, PAL.leaf[i % 3]);
-    loop("unisphere", 0.32, 16);
-  }
-  // Yankee Stadium
-  {
-    const f = at("yankee");
-    f.put("cyl", [0, 0.08, 0], [0.62, 0.16, 0.52], 0xe8e2d8);
-    f.put("cyl", [0, 0.1, 0], [0.5, 0.15, 0.42], 0x8db86f);
-    f.put("box", [0.06, 0.18, 0.04], [0.05, 0.004, 0.05], 0xd8b88a, Math.PI / 4);
-    for (const x of [-0.25, 0.25]) {
-      f.put("cyl", [x, 0.25, -0.2], [0.01, 0.5, 0.01], PAL.steel);
-      f.put("glow", [x, 0.5, -0.2], [0.08, 0.04, 0.02], 0xfff4cc);
+    const f = at("stgeorge", Math.PI * 0.55);
+    pad(f, 1.6, 1.5, 0xcfc3b2);
+    // the terminal on the water, with its slips
+    f.put("rbox", [0, 0.15, -0.1], [1.0, 0.3, 0.5], 0xeef3f1);
+    f.put("box", [0, 0.31, -0.1], [1.04, 0.03, 0.54], PAL.coral);
+    f.put("rbox", [0, 0.38, -0.1], [0.6, 0.12, 0.3], 0xeef3f1);
+    f.put("win", [0, 0.16, 0.152], [0.9, 0.16, 0.006], 0xffffff);
+    f.put("glow", [0, 0.4, 0.062], [0.4, 0.05, 0.01], 0xf28a2e);
+    for (const x of [-0.42, 0.0, 0.42]) {
+      f.put("box", [x, 0.01, 0.45], [0.1, 0.02, 0.6], 0xc9a27c);
+      for (const z of [0.3, 0.5, 0.7]) f.put("cyl", [x, 0.0, z], [0.03, 0.14, 0.03], 0x5a4a3c);
     }
-    loop("yankee", 0.4, 16);
-  }
-  // Botanical Garden: the glass conservatory
-  {
-    const f = at("garden");
-    f.put("rbox", [0, 0.05, 0], [0.5, 0.1, 0.14], 0xe7efe8);
-    f.put("dome", [0, 0.1, 0], [0.18, 0.2, 0.18], 0xbfe0dc);
-    for (let i = 0; i < 18; i++) tree(f, Math.cos(i * 0.35) * (0.28 + (i % 2) * 0.1), 0.2 + Math.sin(i * 0.35) * 0.18, 0.12, PAL.leaf[i % 3], i % 4 === 0 ? "blossom" : "round");
-    loop("garden", 0.32, 14);
-  }
-  // Prospect Park: Grand Army Plaza arch, the meadow, the lake
-  {
-    const f = at("prospect");
-    f.put("box", [0, 0.12, -0.45], [0.16, 0.24, 0.06], 0xe8dcc6);
-    f.put("box", [0, 0.07, -0.45], [0.07, 0.14, 0.07], 0x8a7a6c);
-    f.put("cyl", [0.15, 0.006, 0.2], [0.35, 0.01, 0.25], 0x8fc6cc);
-    for (let i = 0; i < 22; i++) tree(f, Math.cos(i * 0.29) * 0.42, Math.sin(i * 0.29) * 0.42, 0.13, PAL.leaf[i % 3]);
-    loop("prospect", 0.3, 18);
-  }
-  // St. George ferry terminal
-  {
-    const f = at("stgeorge", 0.6);
-    f.put("rbox", [0, 0.07, 0], [0.32, 0.14, 0.16], 0xe8dcc6);
-    f.put("box", [0, 0.16, 0], [0.34, 0.03, 0.18], PAL.coral);
-    for (let i = 0; i < 6; i++) house(f, -0.3 + (i % 3) * 0.15, -0.25 - Math.floor(i / 3) * 0.14, 0.09, 0.08, 0.08, PAL.wall, PAL.coral);
-    loop("stgeorge", 0.22, 12);
-  }
-  // Long Island City: Gantry Plaza cranes and the Pepsi-Cola sign
-  {
-    const f = at("lic", -0.2);
-    for (const z of [-0.08, 0.08]) {
-      f.put("box", [-0.12, 0.12, z], [0.03, 0.24, 0.03], 0x2f3437);
-      f.put("box", [-0.17, 0.22, z], [0.12, 0.03, 0.03], 0x2f3437);
+    // a ferry at the slip
+    f.put("rbox", [-0.21, 0.05, 0.5], [0.26, 0.1, 0.5], 0xf28a2e);
+    f.put("rbox", [-0.21, 0.13, 0.5], [0.22, 0.08, 0.42], 0xfbf4e8);
+    f.put("rbox", [-0.21, 0.2, 0.5], [0.18, 0.06, 0.3], 0xf28a2e);
+    for (let i = 0; i < 6; i++) f.put("win", [-0.21 + 0.11, 0.13, 0.3 + i * 0.075], [0.006, 0.035, 0.05], 0xffffff);
+    // St. George's hill: Victorian houses with coral roofs, trees
+    for (let i = 0; i < 7; i++) {
+      const x = -0.7 + (i % 4) * 0.42 + (i > 3 ? 0.2 : 0), z = -0.52 - Math.floor(i / 4) * 0.2;
+      f.put("rbox", [x, 0.08, z], [0.14, 0.16, 0.14], [0xf4ebdd, 0xf2e2cc, 0xe8d8c4][i % 3]);
+      f.put("hip", [x, 0.2, z], [0.16, 0.08, 0.16], [PAL.coral, 0xa34e34, 0x6f7fb5][i % 3]);
+      f.put("win", [x, 0.08, z + 0.072], [0.05, 0.06, 0.006], 0xffffff);
     }
-    f.put("glow", [-0.18, 0.12, 0.25], [0.24, 0.06, 0.01], 0xe8443a);
-    tower(f, 0.15, -0.1, 0.13, 0.7, 0.13, 0xc9d6d4);
-    tower(f, 0.15, 0.12, 0.12, 0.55, 0.12, 0xe9dccb);
-    loop("lic", 0.2, 12);
+    for (const [x, z] of [[-0.72, -0.2], [0.72, -0.25], [0.68, 0.1], [-0.65, 0.12]]) tree(f, x, z, 0.14, 1);
+    for (const [x, z] of [[-0.6, 0.3], [0.6, 0.3]]) lamp(f, x, z);
+    loop(f, 0.5, 0.3, 1.2, 0, 0.1);
+    line(f, [[0, 0.03, 0.2], [0, 0.03, 0.72]], 0.6);
   }
-  void solid;
+
+  // ═════════ Verrazzano-Narrows Bridge ═════════
+  {
+    const st = isl("staten"), bk = isl("brooklyn");
+    const anchor = islandAt(bk, -2.5, 1.5);
+    const A = edgeToward(st, anchor, 0.1), B = edgeToward(bk, A, 0.1);
+    suspension(kit, new THREE.Vector3(A[0], TOP + 0.12, A[1]), new THREE.Vector3(B[0], TOP + 0.12, B[1]), {
+      towerH: 1.5, towerW: 0.3, towerD: 0.08, towerColor: 0x8f9aa6, arch: 0.12, deckW: 0.3, deckColor: 0xa9a39a, cable: 0x5f6a74, twoDeck: true,
+    });
+    // Fort Wadsworth under the Staten Island end
+    const f = at("verrazzano", 0.3);
+    f.put("oct", [-0.2, 0.04, 0.1], [0.4, 0.08, 0.4], 0xc7b9a6);
+    f.put("oct", [-0.2, 0.1, 0.1], [0.3, 0.04, 0.3], 0xd9cbb4);
+    for (const [x, z] of [[-0.5, 0.35], [-0.45, -0.3], [0.0, 0.4]]) tree(f, x, z, 0.14, 2);
+  }
+
+  // ═════════ island furniture: a paved walk around every borough, lamps and trees between the scenes ═════════
+  const rnd = mulberry(77);
+  for (const island of ISLANDS) {
+    const n = 40;
+    const ring: THREE.Vector3[] = [];
+    for (let k = 0; k < n; k++) {
+      const a = (k / n) * Math.PI * 2;
+      const [x, z] = outlineAt(island, a, -0.22);
+      ring.push(new THREE.Vector3(x, TOP + 0.015, z));
+      const [x1, z1] = outlineAt(island, ((k + 1) / n) * Math.PI * 2, -0.22);
+      const len = Math.hypot(x1 - x, z1 - z) * 1.05, ang = -Math.atan2(z1 - z, x1 - x);
+      kit.add("box", [(x + x1) / 2, TOP + 0.006, (z + z1) / 2], [len, 0.012, 0.11], 0xf1e7da, ang);
+      if (k % 4 === 0 && !nearLandmark(x, z, 0.75)) {
+        const [lx, lz] = outlineAt(island, a, -0.12);
+        kit.add("cyl", [lx, TOP + 0.1, lz], [0.014, 0.2, 0.014], PAL.ink);
+        kit.add("glowsphere", [lx, TOP + 0.22, lz], [0.04, 0.04, 0.04], 0xffe2a8);
+      }
+    }
+    walkPaths.push({ closed: true, weight: 1.6, pts: ring });
+    // trees in the quiet parts
+    for (let k = 0; k < 90; k++) {
+      const a = rnd() * Math.PI * 2, r = 0.35 + rnd() * 0.5;
+      const [x, z] = outlineAt(island, a, -r);
+      if (nearLandmark(x, z, 0.95) || rnd() < 0.45) continue;
+      tree(kit.frame(x, TOP, z), 0, 0, 0.13 + rnd() * 0.1, k % 5, rnd() < 0.08 ? "blossom" : "round");
+    }
+  }
+  for (const islet of ISLETS.filter((i) => i.id !== "liberty")) {
+    const f = kit.frame(islet.x, TOP, islet.z, islet.rot);
+    if (islet.id === "ellis") {
+      f.put("rbox", [0, 0.1, 0], [0.5, 0.2, 0.26], PAL.brick);
+      f.put("box", [0, 0.21, 0], [0.52, 0.02, 0.28], 0xd9cbb4);
+      for (const x of [-0.18, 0.18]) f.put("dome", [x, 0.22, 0], [0.12, 0.1, 0.12], PAL.copper);
+      for (const x of [-0.1, 0, 0.1]) f.put("win", [x, 0.1, 0.132], [0.05, 0.1, 0.006], 0xffffff);
+    }
+    for (let k = 0; k < 7; k++) tree(f, (rnd() - 0.5) * islet.rx * 1.3, (rnd() - 0.5) * islet.rz * 1.3, 0.12 + rnd() * 0.08, k % 5);
+  }
   return { walkPaths, spinners };
 }
 
-/** Avenues and highways the cabs drive (and the bridges they cross). */
-export const ROADS: LL[][] = [
-  // FDR Drive
-  [[40.7015, -74.0115], [40.7085, -73.998], [40.7105, -73.978], [40.7275, -73.973], [40.745, -73.9715], [40.7585, -73.958], [40.7735, -73.944], [40.7875, -73.937], [40.799, -73.929]],
-  // West Side Highway
-  [[40.7045, -74.0165], [40.7175, -74.0135], [40.735, -74.0105], [40.75, -74.008], [40.765, -73.9945], [40.79, -73.976], [40.82, -73.96], [40.85, -73.946]],
-  // Broadway
-  [[40.7055, -74.013], [40.7265, -73.9965], [40.7413, -73.9897], [40.7505, -73.9876], [40.758, -73.9855], [40.768, -73.982], [40.8, -73.968], [40.84, -73.94]],
-  // Fifth Avenue
-  [[40.7315, -73.997], [40.7484, -73.9848], [40.7644, -73.973], [40.7966, -73.9496]],
-  // 42nd St
-  [[40.7576, -74.0006], [40.7489, -73.968]],
-  // Brooklyn Bridge, then down to the Verrazzano
-  [[40.7117, -74.0011], [40.7006, -73.9905], [40.69, -73.99], [40.676, -74.0], [40.66, -74.004], [40.64, -74.022], [40.6087, -74.0337], [40.6005, -74.0597], [40.6, -74.08], [40.62, -74.085], [40.6437, -74.0723]],
-  // Manhattan Bridge and Flatbush Ave
-  [[40.7139, -73.9935], [40.7026, -73.9878], [40.6862, -73.9776], [40.6726, -73.9701], [40.65, -73.958], [40.61, -73.932]],
-  // Williamsburg Bridge
-  [[40.7168, -73.9826], [40.7114, -73.9628], [40.708, -73.95]],
-  // Queensboro Bridge and Queens Blvd to Flushing
-  [[40.7598, -73.9606], [40.7524, -73.9423], [40.742, -73.92], [40.737, -73.88], [40.743, -73.85], [40.757, -73.83]],
-  // Grand Concourse
-  [[40.81, -73.93], [40.828, -73.922], [40.86, -73.89], [40.88, -73.88]],
-];
-
-/** Water routes: the orange Staten Island Ferry, NYC Ferry up the East River, a harbor tour. */
-export const FERRIES: { path: LL[]; color: number; size: number; speed: number }[] = [
-  { path: [[40.7005, -74.0125], [40.687, -74.03], [40.67, -74.05], [40.6445, -74.0705]], color: 0xf28a2e, size: 1.4, speed: 0.12 },
-  { path: [[40.6445, -74.0705], [40.665, -74.055], [40.685, -74.035], [40.7005, -74.0125]], color: 0xf28a2e, size: 1.4, speed: 0.12 },
-  { path: [[40.7035, -74.0065], [40.705, -73.993], [40.712, -73.972], [40.735, -73.965], [40.745, -73.963]], color: 0x2a6fb5, size: 1, speed: 0.16 },
-  { path: [[40.699, -74.02], [40.69, -74.035], [40.693, -74.05], [40.705, -74.03], [40.7, -74.018]], color: 0xfbf4e8, size: 1.1, speed: 0.1 },
-];
-export const SAIL_SPOTS: LL[] = [[40.683, -74.03], [40.676, -74.02], [40.69, -74.06], [40.66, -74.04], [40.71, -74.025], [40.76, -74.0145], [40.6, -73.9], [40.79, -73.88]];
-export const AIRPORTS: { lat: number; lon: number; heading: number }[] = [
-  { lat: 40.7769, lon: -73.874, heading: 0.4 },
-  { lat: 40.6413, lon: -73.7781, heading: -0.55 },
-];
-
-export const llToV = (pts: LL[], y: number) => pts.map(([la, lo]) => { const [x, z] = toXZ(la, lo); return new THREE.Vector3(x, y, z); });
-export type { V3 };
+export function nearLandmark(x: number, z: number, extra = 0) {
+  return LANDMARKS.some((l) => Math.hypot(l.x - x, l.z - z) < l.radius + extra);
+}
+/** The point on an island's edge in the direction of a world point, inset a little. */
+export function edgeToward(island: Island, p: [number, number], inset = 0): [number, number] {
+  const dx = p[0] - island.x, dz = p[1] - island.z;
+  const c = Math.cos(-island.rot), s = Math.sin(-island.rot);
+  const a = Math.atan2(-dx * s + dz * c, dx * c + dz * s);
+  return outlineAt(island, a, -inset);
+}
+function mulberry(a: number): Rnd {
+  return () => {
+    a |= 0; a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+/** Water routes between the islands: the orange Staten Island Ferry, the Liberty boat, NYC Ferry up the East River. */
+export function ferryRoutes(): { pts: THREE.Vector3[]; color: number; size: number; speed: number }[] {
+  const man = isl("manhattan"), st = isl("staten"), qn = isl("queens"), lib = isl("liberty");
+  const tip = islandAt(man, 0, 4.1);
+  const stg = landmarkById.get("stgeorge")!;
+  const bb = landmarkById.get("brooklynbridge")!;
+  const lic = landmarkById.get("lic")!;
+  const Y = 0.02;
+  const V = (p: [number, number]) => new THREE.Vector3(p[0], Y, p[1]);
+  const slipS = edgeToward(st, tip, -0.55), slipM = edgeToward(man, [stg.x, stg.z], -0.3);
+  const libDock = edgeToward(lib, tip, -0.35);
+  const eastA = edgeToward(man, [bb.x, bb.z], -0.4), eastB = edgeToward(qn, [lic.x, lic.z], -0.45);
+  const mid = (a: [number, number], b: [number, number], k: number, push: [number, number]): [number, number] => [a[0] + (b[0] - a[0]) * k + push[0], a[1] + (b[1] - a[1]) * k + push[1]];
+  return [
+    { pts: [V(slipM), V(mid(slipM, slipS, 0.5, [0.5, 0])), V(slipS)], color: 0xf28a2e, size: 1.2, speed: 0.35 },
+    { pts: [V(slipS), V(mid(slipS, slipM, 0.5, [-0.3, 0.3])), V(slipM)], color: 0xf28a2e, size: 1.2, speed: 0.35 },
+    { pts: [V(edgeToward(man, libDock, -0.3)), V(mid(tip, libDock, 0.5, [0.2, 0.6])), V(libDock)], color: 0xfbf4e8, size: 1.1, speed: 0.28 },
+    { pts: [V(eastA), V(mid(eastA, eastB, 0.5, [-0.4, 0.2])), V(eastB)], color: 0x2a6fb5, size: 1.0, speed: 0.4 },
+  ];
+}

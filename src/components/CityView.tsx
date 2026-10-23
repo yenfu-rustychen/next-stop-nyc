@@ -1,13 +1,17 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
-import type { City3D, Pick } from "@/lib/city3d";
-import { useClock, useLiveTrains } from "@/lib/hooks";
-import { directionLabel, routeById, stationById } from "@/lib/subway";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { City3D, Landmark } from "@/lib/city3d";
+import { PLACES, type Place } from "@/data/places";
+import { meters } from "@/lib/subway";
+import { getTrip, setTrip } from "@/lib/store";
+import { addToDay } from "@/lib/actions";
 import { fmtMin, nycNow } from "@/lib/time";
-import { Bullet } from "@/components/ui";
-import { setTrip } from "@/lib/store";
+import { useClock } from "@/lib/hooks";
 
-/** The 3D tab: clay NYC with the live subway running on it. Three.js loads only when this tab opens. */
+/**
+ * The 3D tab: clay NYC. Pick a borough, see its big landmarks, tap one for the interesting stuff and what's nearby.
+ * Three.js loads only when this tab opens.
+ */
 const TIMES: { label: string; min: number | null }[] = [
   { label: "Now", min: null },
   { label: "🌅 6 AM", min: 375 },
@@ -15,12 +19,11 @@ const TIMES: { label: string; min: number | null }[] = [
   { label: "🌇 Sunset", min: 1095 },
   { label: "🌙 Night", min: 1290 },
 ];
-const PLACES = [
-  { id: "all", label: "All NYC" },
+const BOROUGHS = [
   { id: "manhattan", label: "Manhattan" },
   { id: "brooklyn", label: "Brooklyn" },
   { id: "queens", label: "Queens" },
-  { id: "bronx", label: "Bronx" },
+  { id: "bronx", label: "The Bronx" },
   { id: "staten", label: "Staten Island" },
 ];
 
@@ -29,17 +32,20 @@ export default function CityView() {
   const city = useRef<City3D | null>(null);
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
   const [time, setTime] = useState<number | null>(null);
-  const [pick, setPick] = useState<Pick>(null);
-  const { trains } = useLiveTrains(true, 20_000);
+  const [borough, setBorough] = useState<string | null>(null);
+  const [pick, setPick] = useState<Landmark | null>(null);
+  const [landmarks, setLandmarks] = useState<Landmark[]>([]);
   const now = useClock(15_000);
 
   useEffect(() => {
     let cancelled = false;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    import("@/lib/city3d")
-      .then(({ City3D }) => {
+    Promise.all([import("@/lib/city3d"), import("@/lib/city3d-scenes")])
+      .then(([{ City3D }, { LANDMARKS }]) => {
         if (cancelled || !box.current) return;
-        city.current = new City3D(box.current, { mobile: innerWidth <= 800, reducedMotion: reduced, onPick: setPick, onReady: () => setState("ready") });
+        setLandmarks(LANDMARKS);
+        city.current = new City3D(box.current, { mobile: innerWidth <= 800, reducedMotion: reduced, onPick: setPick, onBorough: setBorough, onReady: () => setState("ready") });
+        if (process.env.NODE_ENV !== "production") (window as unknown as { __city?: City3D }).__city = city.current;
       })
       .catch(() => setState("error"));
     return () => {
@@ -49,12 +55,8 @@ export default function CityView() {
     };
   }, []);
 
-  useEffect(() => {
-    if (state === "ready") city.current?.setTrains(trains);
-  }, [trains, state]);
-
-  const nowSec = now / 1000;
   const shownMin = time ?? nycNow(new Date(now)).min;
+  const mine = useMemo(() => landmarks.filter((l) => l.borough === borough), [landmarks, borough]);
 
   return (
     <div className="relative min-h-0 flex-1 overflow-hidden" style={{ background: "radial-gradient(circle at 50% 30%, #fffdf9, #edddcf)" }}>
@@ -64,32 +66,43 @@ export default function CityView() {
         <div className="absolute inset-0 grid place-items-center text-center">
           <div>
             <div className="text-[22px] font-bold tracking-tight">{state === "error" ? "3D needs WebGL" : "Building clay NYC…"}</div>
-            <div className="mt-1 text-[13px] text-muted">{state === "error" ? "This browser couldn't start 3D. PLAN and LIVE still work." : "Five boroughs, the bridges, and every train running right now."}</div>
+            <div className="mt-1 text-[13px] text-muted">{state === "error" ? "This browser couldn't start 3D. PLAN and LIVE still work." : "Five boroughs and the places that make them."}</div>
           </div>
         </div>
       )}
 
-      {/* top: where to look */}
+      {/* top: the boroughs */}
       {state === "ready" && (
-        <div className="no-scrollbar absolute inset-x-0 top-3 flex gap-1.5 overflow-x-auto px-3">
-          {PLACES.map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              onClick={() => (p.id === "all" ? city.current?.home(true, true) : city.current?.flyToBorough(p.id))}
-              className="shrink-0 rounded-full bg-white/85 px-3 py-1.5 text-[13px] font-semibold text-ink shadow-[0_2px_8px_#4a2a1414] ring-1 ring-black/5 backdrop-blur"
-            >
-              {p.label}
-            </button>
+        <div className="no-scrollbar absolute inset-x-0 top-3 z-10 flex gap-1.5 overflow-x-auto px-3">
+          <Chip on={!borough} onClick={() => city.current?.home(true)}>All NYC</Chip>
+          {BOROUGHS.map((b) => (
+            <Chip key={b.id} on={borough === b.id} onClick={() => city.current?.flyToBorough(b.id)}>
+              {b.label}
+            </Chip>
           ))}
         </div>
       )}
 
-      {/* bottom: time of day, live train count, and what you tapped */}
+      {/* bottom: what you tapped, the borough's landmarks, the time of day */}
       {state === "ready" && (
-        <div className="absolute inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] space-y-2">
-          {pick && <PickCard pick={pick} nowSec={nowSec} onClose={() => setPick(null)} />}
-          <div className="flex items-center gap-2 rounded-2xl bg-white/85 p-1.5 shadow-[0_6px_24px_#4a2a1422] ring-1 ring-black/5 backdrop-blur">
+        <div className="absolute inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-10 space-y-2 sm:max-w-[440px]">
+          {pick && <LandmarkCard l={pick} onClose={() => { setPick(null); if (borough) city.current?.flyToBorough(borough); }} />}
+          {borough && !pick && mine.length > 0 && (
+            <div className="no-scrollbar -mx-3 flex gap-1.5 overflow-x-auto px-3">
+              {mine.map((l, i) => (
+                <button
+                  key={l.id}
+                  type="button"
+                  onClick={() => city.current?.flyToLandmark(l.id)}
+                  className="rise flex shrink-0 items-center gap-2 rounded-2xl bg-white/90 py-2 pr-3.5 pl-2.5 text-left shadow-[0_4px_16px_#4a2a141f] ring-1 ring-black/5 backdrop-blur"
+                >
+                  <span className="grid h-6 w-6 place-items-center rounded-full bg-[#db6a41] text-[11px] font-black text-white">{i + 1}</span>
+                  <span className="text-[13px] font-bold">{l.name}</span>
+                </button>
+              ))}
+            </div>
+          )}
+          <div className={`flex items-center gap-2 rounded-2xl bg-white/85 p-1.5 shadow-[0_6px_24px_#4a2a1422] ring-1 ring-black/5 backdrop-blur ${pick ? "hidden sm:flex" : ""}`}>
             <div className="no-scrollbar flex min-w-0 flex-1 gap-1 overflow-x-auto">
               {TIMES.map((t) => (
                 <button
@@ -108,10 +121,7 @@ export default function CityView() {
             </div>
             <div className="shrink-0 pr-2 text-right leading-tight">
               <div className="text-[13px] font-bold">{fmtMin(shownMin)}</div>
-              <div className="text-[11px] text-muted">
-                <span className="mr-1 inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-go align-middle" />
-                {trains.length} trains
-              </div>
+              <div className="text-[11px] text-muted">in NYC</div>
             </div>
           </div>
         </div>
@@ -120,45 +130,75 @@ export default function CityView() {
   );
 }
 
-function PickCard({ pick, nowSec, onClose }: { pick: NonNullable<Pick>; nowSec: number; onClose: () => void }) {
-  const card = "rise relative rounded-2xl bg-white/95 p-3.5 pr-10 shadow-[0_10px_30px_#4a2a1430] ring-1 ring-black/5 backdrop-blur";
-  const close = (
-    <button type="button" onClick={onClose} aria-label="Close" className="absolute top-2.5 right-3 text-muted">
-      ✕
+function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`shrink-0 rounded-full px-3 py-1.5 text-[13px] font-semibold shadow-[0_2px_8px_#4a2a1414] ring-1 ring-black/5 backdrop-blur ${on ? "bg-ink text-white" : "bg-white/85 text-ink"}`}
+    >
+      {children}
     </button>
   );
-  if (pick.kind === "train") {
-    const t = pick.train;
-    const r = routeById.get(t.route);
-    const next = stationById.get(t.next);
-    const mins = Math.max(0, Math.round((t.eta - nowSec) / 60));
-    return (
-      <div className={card}>
-        {close}
-        <div className="flex items-center gap-2.5">
-          {r && <Bullet route={r.id} size={30} />}
-          <div className="min-w-0">
-            <div className="truncate text-[15px] font-bold">{directionLabel(t.route, t.dir)}</div>
-            <div className="text-[13px] text-muted">
-              {t.status === "at" ? `At ${next?.name ?? "a station"} now` : `Next: ${next?.name ?? "—"} · ${mins ? `${mins} min` : "arriving"}`}
-            </div>
+}
+
+/** The landmark: why it matters, the interesting stuff, and the curated places within a short walk. */
+function LandmarkCard({ l, onClose }: { l: Landmark; onClose: () => void }) {
+  const [msg, setMsg] = useState<string | null>(null);
+  const near = useMemo(
+    () =>
+      PLACES.filter((p) => !p.on && !p.collection && p.id !== l.id)
+        .map((p) => ({ p, d: meters(p.lat, p.lon, l.lat, l.lon) }))
+        .filter((x) => x.d > 70 && x.d < 900)
+        .sort((a, b) => a.d - b.d)
+        .slice(0, 4),
+    [l],
+  );
+  const add = (p: Place) => {
+    if (!getTrip().onboarded) {
+      setTrip({ mode: "plan" });
+      return;
+    }
+    setMsg(addToDay(p) ? `Added ${p.name} to your day` : `${p.name} doesn't fit today's hours`);
+    setTimeout(() => setMsg(null), 2200);
+  };
+  return (
+    <div className="rise relative max-h-[36vh] overflow-y-auto rounded-2xl bg-white/95 p-3.5 pr-10 shadow-[0_10px_30px_#4a2a1430] ring-1 ring-black/5 backdrop-blur">
+      <button type="button" onClick={onClose} aria-label="Close" className="absolute top-2.5 right-3 text-muted">
+        ✕
+      </button>
+      <div className="text-[11px] font-bold tracking-[0.14em] text-[#b8561b] uppercase">{BOROUGHS.find((b) => b.id === l.borough)?.label}</div>
+      <div className="text-[17px] leading-tight font-bold">{l.name}</div>
+      <p className="mt-1 text-[13px] text-muted">{l.blurb}</p>
+      <ul className="mt-2.5 space-y-1.5">
+        {l.tips.map((t) => (
+          <li key={t} className="flex gap-2 text-[13px] leading-snug">
+            <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#db6a41]" />
+            <span>{t}</span>
+          </li>
+        ))}
+      </ul>
+      {near.length > 0 && (
+        <div className="mt-3">
+          <div className="text-[11px] font-bold tracking-[0.14em] text-muted uppercase">A short walk away</div>
+          <div className="mt-1.5 space-y-1">
+            {near.map(({ p, d }) => (
+              <div key={p.id} className="flex items-center gap-2">
+                <div className="min-w-0 flex-1">
+                  <div className="truncate text-[13px] font-semibold">{p.name}</div>
+                  <div className="truncate text-[11px] text-muted">
+                    {p.hood} · {Math.max(1, Math.round(d / 80))} min walk
+                  </div>
+                </div>
+                <button type="button" onClick={() => add(p)} className="shrink-0 rounded-full bg-[#fcea8b] px-2.5 py-1 text-[11px] font-bold text-ink">
+                  + Add
+                </button>
+              </div>
+            ))}
           </div>
         </div>
-        <button type="button" onClick={() => setTrip({ mode: "live" })} className="mt-2.5 rounded-full bg-ink px-3.5 py-1.5 text-[13px] font-bold text-white">
-          Open in LIVE →
-        </button>
-      </div>
-    );
-  }
-  if (pick.kind === "landmark") {
-    return (
-      <div className={card}>
-        {close}
-        <div className="text-[11px] font-bold tracking-[0.14em] text-[#b8561b] uppercase">Landmark</div>
-        <div className="text-[16px] font-bold">{pick.landmark.name}</div>
-        <p className="mt-0.5 text-[13px] text-muted">{pick.landmark.blurb}</p>
-      </div>
-    );
-  }
-  return null;
+      )}
+      {msg && <div className="mt-2 rounded-xl bg-ink px-3 py-1.5 text-[12px] font-semibold text-white">{msg}</div>}
+    </div>
+  );
 }

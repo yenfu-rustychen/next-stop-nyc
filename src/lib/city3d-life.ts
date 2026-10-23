@@ -1,22 +1,11 @@
 /**
- * Everything that moves in clay NYC besides the trains: chibi people walking the scenes,
- * cabs on the avenues and bridges, ferries and sailboats, planes circling the airports.
+ * Everything that moves in clay NYC: chibi people walking the scenes, ferries crossing the harbor, sailboats.
  * Each kind is a handful of InstancedMeshes updated every frame.
  */
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { landOf } from "@/lib/land";
-import { PAL, TOP, toXZ } from "@/lib/city3d-kit";
-import { AIRPORTS, FERRIES, ROADS, SAIL_SPOTS, llToV } from "@/lib/city3d-scenes";
-
-function mulberry32(a: number) {
-  return () => {
-    a |= 0; a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
+import { PAL, mulberry32 } from "@/lib/city3d-kit";
+import type { WalkPath } from "@/lib/city3d-scenes";
 
 /** A polyline you can sample by distance. */
 class Path {
@@ -45,232 +34,191 @@ const pingPong = (d: number, len: number) => {
   return m <= len ? { d: m, back: false } : { d: 2 * len - m, back: true };
 };
 
-const SHIRTS = [PAL.coral, PAL.sea, PAL.yellow, PAL.lilac, PAL.pink, 0x2f3437, 0xffffff, 0x71806a, 0x3e7c8c];
-const SKIN = [0xf1c9a5, 0xe0ac86, 0xc68a62, 0x9a6544, 0x6e4630, 0xf6d7bd];
-const HAIR = [0x211d1d, 0x3b2a20, 0x6b4a2f, 0xc89b5a, 0x8a8a8a, 0x211d1d];
+const SKIN = [0xf3cfae, 0xe6b48f, 0xcf9670, 0xf0c4a0, 0x9a6544, 0x6e4630];
+const HAIR = [0x2e2522, 0x4a3426, 0x1f1d22, 0x6b4a33, 0xc89b5a, 0x8a8a8a];
+const SHIRT = [0x6f7fb5, 0x58a6a6, 0xe8c547, 0xf2a1a1, 0x8fb37a, 0xb58fd0, PAL.coral, 0xfbfbf7, 0x2f3437];
+const PANTS = [0x3b3a42, 0x4a5a78, 0x6b5a4a, 0x2a2524];
 
-type Walker = { path: Path; off: number; speed: number; phase: number; dir: 1 | -1; ping: boolean };
+// a person is 0.13 tall; part offsets are at scale 1 = 0.44 tall, scaled on the way in
+const S = 0.3;
+type PartDef = { g: string; off: [number, number, number]; s: [number, number, number]; ch: "legL" | "legR" | "armL" | "armR" | "head" | null; r?: [number, number, number] };
+function person(rnd: () => number): { parts: PartDef[]; colors: number[] } {
+  const skin = SKIN[Math.floor(rnd() * SKIN.length)], hair = HAIR[Math.floor(rnd() * HAIR.length)];
+  const shirt = SHIRT[Math.floor(rnd() * SHIRT.length)], pants = PANTS[Math.floor(rnd() * PANTS.length)];
+  const P: PartDef[] = [], C: number[] = [];
+  const add = (g: string, off: [number, number, number], s: [number, number, number], c: number, ch: PartDef["ch"] = null, r?: [number, number, number]) => {
+    P.push({ g, off, s, ch, r });
+    C.push(c);
+  };
+  add("leg", [-0.032, 0.065, 0], [0.05, 0.13, 0.058], pants, "legL");
+  add("leg", [0.032, 0.065, 0], [0.05, 0.13, 0.058], pants, "legR");
+  add("box", [-0.032, 0.012, 0.012], [0.055, 0.025, 0.085], 0x2a2524, "legL");
+  add("box", [0.032, 0.012, 0.012], [0.055, 0.025, 0.085], 0x2a2524, "legR");
+  add("body", [0, 0.2, 0], [0.135, 0.11, 0.115], shirt);
+  add("arm", [-0.077, 0.205, 0], [0.034, 0.1, 0.038], shirt, "armL");
+  add("arm", [0.077, 0.205, 0], [0.034, 0.1, 0.038], shirt, "armR");
+  add("eye", [-0.077, 0.15, 0], [0.034, 0.034, 0.034], skin, "armL");
+  add("eye", [0.077, 0.15, 0], [0.034, 0.034, 0.034], skin, "armR");
+  add("head", [0, 0.345, 0], [0.19, 0.178, 0.172], skin, "head");
+  add("cap", [0, 0.352, -0.006], [0.206, 0.19, 0.204], hair, "head", [-0.32, 0, 0]);
+  const st = Math.floor(rnd() * 5);
+  if (st === 1) add("box", [0, 0.31, -0.07], [0.19, 0.13, 0.05], hair, "head", [0.12, 0, 0]);
+  if (st === 2) add("eye", [0, 0.44, -0.07], [0.075, 0.07, 0.07], hair, "head");
+  if (st === 3) add("eye", [0, 0.33, -0.115], [0.055, 0.1, 0.05], hair, "head", [0.35, 0, 0]);
+  if (st === 4) {
+    const knit = [0xdb6a41, 0x58a6a6, 0xe8c547, 0x6f7fb5][Math.floor(rnd() * 4)];
+    add("cap", [0, 0.376, -0.008], [0.222, 0.17, 0.218], knit, "head", [-0.2, 0, 0]);
+  }
+  add("eye", [-0.036, 0.348, 0.081], [0.021, 0.027, 0.012], 0x221c1c, "head");
+  add("eye", [0.036, 0.348, 0.081], [0.021, 0.027, 0.012], 0x221c1c, "head");
+  add("eye", [-0.056, 0.324, 0.074], [0.024, 0.013, 0.008], 0xf2a1a1, "head");
+  add("eye", [0.056, 0.324, 0.074], [0.024, 0.013, 0.008], 0xf2a1a1, "head");
+  if (rnd() < 0.25) add("box", [0, 0.2, -0.07], [0.1, 0.11, 0.05], [PAL.coral, 0x4a6fa5, 0x58a6a6][Math.floor(rnd() * 3)]); // backpack
+  return { parts: P, colors: C };
+}
+
+type Walker = { path: Path; off: number; speed: number; phase: number; dir: 1 | -1; ping: boolean; parts: { def: PartDef; mesh: THREE.InstancedMesh; idx: number }[] };
 
 export class Life {
   group = new THREE.Group();
   private walkers: Walker[] = [];
-  private parts: Record<string, THREE.InstancedMesh> = {};
-  private cars: { path: Path; off: number; speed: number; lane: number }[] = [];
-  private carBody!: THREE.InstancedMesh;
-  private carTop!: THREE.InstancedMesh;
+  private meshes = new Map<string, THREE.InstancedMesh>();
+  private shadow!: THREE.InstancedMesh;
   private boats: { path: Path; off: number; speed: number; size: number }[] = [];
   private boatHull!: THREE.InstancedMesh;
   private boatCabin!: THREE.InstancedMesh;
+  private boatTop!: THREE.InstancedMesh;
   private sails: { x: number; z: number; r: number; speed: number; phase: number }[] = [];
   private sailHull!: THREE.InstancedMesh;
   private sailCloth!: THREE.InstancedMesh;
-  private planes: { x: number; z: number; heading: number; phase: number }[] = [];
-  private planeBody!: THREE.InstancedMesh;
-  private planeWing!: THREE.InstancedMesh;
   private o = new THREE.Object3D();
   private v = new THREE.Vector3();
+  private m4 = new THREE.Matrix4();
+  private q = new THREE.Quaternion();
+  private e = new THREE.Euler();
+  private sc = new THREE.Vector3();
 
-  constructor(walkPaths: THREE.Vector3[][], opts: { mobile: boolean }) {
+  constructor(walkPaths: WalkPath[], ferries: { pts: THREE.Vector3[]; color: number; size: number; speed: number }[], sailSpots: [number, number][], opts: { mobile: boolean }) {
     const rnd = mulberry32(11);
-    const mat = new THREE.MeshStandardMaterial({ roughness: 0.75 });
+    const mat = new THREE.MeshStandardMaterial({ roughness: 0.7 });
+    const G: Record<string, THREE.BufferGeometry> = {
+      leg: new RoundedBoxGeometry(1, 1, 1, 2, 0.3),
+      body: new THREE.CapsuleGeometry(0.5, 0.6, 4, 10),
+      arm: new RoundedBoxGeometry(1, 1, 1, 2, 0.35),
+      head: new THREE.SphereGeometry(0.5, 14, 10),
+      cap: new THREE.SphereGeometry(0.5, 14, 8, 0, Math.PI * 2, 0, Math.PI * 0.55),
+      eye: new THREE.SphereGeometry(0.5, 8, 6),
+      box: new RoundedBoxGeometry(1, 1, 1, 2, 0.2),
+    };
 
-    // ── people ──
-    const total = opts.mobile ? 150 : 280;
-    const paths = walkPaths.map((p) => new Path(p, p[0].distanceTo(p[p.length - 1]) < 0.01));
-    const weight = paths.map((p) => Math.max(0.2, p.len));
+    // ── people: spread over the paths by length and weight ──
+    const total = opts.mobile ? 220 : 380;
+    const paths = walkPaths.map((p) => new Path(p.pts, p.closed));
+    const weight = walkPaths.map((p, i) => Math.max(0.2, paths[i].len) * p.weight);
     const sum = weight.reduce((a, b) => a + b, 0);
+    const plans: { w: Walker; plan: ReturnType<typeof person> }[] = [];
+    const counts: Record<string, number> = {};
     paths.forEach((p, i) => {
       const n = Math.max(2, Math.round((weight[i] / sum) * total));
-      for (let k = 0; k < n; k++)
-        this.walkers.push({ path: p, off: rnd() * p.len * 2, speed: 0.028 + rnd() * 0.016, phase: rnd(), dir: rnd() < 0.5 ? 1 : -1, ping: !p.closed });
+      for (let k = 0; k < n; k++) {
+        const plan = person(rnd);
+        for (const pt of plan.parts) counts[pt.g] = (counts[pt.g] ?? 0) + 1;
+        plans.push({ plan, w: { path: p, off: rnd() * p.len * 2, speed: 0.08 + rnd() * 0.05, phase: rnd(), dir: rnd() < 0.5 ? 1 : -1, ping: !p.closed, parts: [] } });
+      }
     });
-    const N = this.walkers.length;
-    const mk = (name: string, geo: THREE.BufferGeometry, count: number, m: THREE.Material = mat, shadow = true) => {
+    for (const [g, n] of Object.entries(counts)) {
+      const im = new THREE.InstancedMesh(G[g], mat, n);
+      im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      im.castShadow = g !== "eye";
+      im.frustumCulled = false;
+      this.meshes.set(g, im);
+      this.group.add(im);
+    }
+    const next: Record<string, number> = {};
+    const c = new THREE.Color();
+    for (const { w, plan } of plans) {
+      plan.parts.forEach((def, i) => {
+        const mesh = this.meshes.get(def.g)!;
+        const idx = (next[def.g] = (next[def.g] ?? -1) + 1);
+        mesh.setColorAt(idx, c.set(plan.colors[i]));
+        w.parts.push({ def, mesh, idx });
+      });
+      this.walkers.push(w);
+    }
+    this.shadow = new THREE.InstancedMesh(new THREE.CircleGeometry(0.5, 14).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x2a2018, transparent: true, opacity: 0.2, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }), this.walkers.length);
+    this.shadow.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    this.shadow.frustumCulled = false;
+    this.group.add(this.shadow);
+
+    // ── ferries ──
+    const mk = (geo: THREE.BufferGeometry, count: number, m: THREE.Material = mat) => {
       const im = new THREE.InstancedMesh(geo, m, count);
       im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-      im.castShadow = shadow;
-      this.parts[name] = im;
+      im.castShadow = true;
       this.group.add(im);
       return im;
     };
-    const legs = mk("legs", new THREE.BoxGeometry(0.011, 0.03, 0.012), N * 2);
-    const arms = mk("arms", new THREE.BoxGeometry(0.008, 0.026, 0.008), N * 2);
-    const body = mk("body", new RoundedBoxGeometry(0.036, 0.04, 0.028, 2, 0.01), N);
-    const head = mk("head", new THREE.SphereGeometry(0.025, 12, 10), N);
-    const hair = mk("hair", new THREE.SphereGeometry(0.0265, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), N);
-    mk("shadow", new THREE.CircleGeometry(0.022, 12).rotateX(-Math.PI / 2), N, new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.22, depthWrite: false }), false);
-    const c = new THREE.Color();
-    for (let i = 0; i < N; i++) {
-      const shirt = SHIRTS[Math.floor(rnd() * SHIRTS.length)], skin = SKIN[Math.floor(rnd() * SKIN.length)], pants = [0x2f3437, 0x3e5a7a, 0x6b5a4a, 0x211d1d][Math.floor(rnd() * 4)];
-      legs.setColorAt(i * 2, c.set(pants));
-      legs.setColorAt(i * 2 + 1, c.set(pants));
-      arms.setColorAt(i * 2, c.set(shirt));
-      arms.setColorAt(i * 2 + 1, c.set(shirt));
-      body.setColorAt(i, c.set(shirt));
-      head.setColorAt(i, c.set(skin));
-      hair.setColorAt(i, c.set(rnd() < 0.15 ? PAL.yellow : HAIR[Math.floor(rnd() * HAIR.length)]));
-    }
-
-    // ── cabs and cars ── (roads sampled densely; over water they ride up on the bridge deck)
-    const roads = ROADS.map((r) => {
-      const raw = llToV(r, TOP);
-      const dense: THREE.Vector3[] = [];
-      for (let i = 0; i < raw.length - 1; i++) {
-        const steps = Math.max(1, Math.ceil(raw[i].distanceTo(raw[i + 1]) / 0.08));
-        for (let k = 0; k < steps; k++) dense.push(raw[i].clone().lerp(raw[i + 1], k / steps));
-      }
-      dense.push(raw[raw.length - 1].clone());
-      for (const p of dense) {
-        const lat = 40.72 - p.z / 111.32, lon = -73.94 + p.x / 84.3;
-        p.y = TOP + (landOf(lat, lon) >= 0 ? 0.018 : 0.1);
-      }
-      return new Path(dense);
-    });
-    this.roadRibbons(roads);
-    const carCount = opts.mobile ? 60 : 110;
-    for (let i = 0; i < carCount; i++) {
-      const path = roads[i % roads.length];
-      this.cars.push({ path, off: rnd() * path.len * 2, speed: 0.22 + rnd() * 0.12, lane: 0.018 });
-    }
-    this.carBody = mk("carBody", new RoundedBoxGeometry(0.075, 0.03, 0.038, 2, 0.01), carCount);
-    this.carTop = mk("carTop", new RoundedBoxGeometry(0.042, 0.022, 0.032, 2, 0.008), carCount);
-    for (let i = 0; i < carCount; i++) {
-      const col = rnd() < 0.45 ? PAL.taxi : [0xffffff, 0x3e5a7a, PAL.coral, 0x2f3437, PAL.sea, 0xd9cdbd][Math.floor(rnd() * 6)];
-      this.carBody.setColorAt(i, c.set(col));
-      this.carTop.setColorAt(i, c.set(col === PAL.taxi ? 0xfff3c4 : 0xe8eef0));
-    }
-
-    // ── ferries ──
-    FERRIES.forEach((f, i) => {
-      const path = new Path(llToV(f.path, 0.02));
-      this.boats.push({ path, off: i * 0.37 * path.len, speed: f.speed, size: f.size });
-    });
-    this.boatHull = mk("boatHull", new RoundedBoxGeometry(0.16, 0.035, 0.06, 2, 0.015), this.boats.length);
-    this.boatCabin = mk("boatCabin", new RoundedBoxGeometry(0.09, 0.03, 0.045, 2, 0.01), this.boats.length);
-    FERRIES.forEach((f, i) => {
+    ferries.forEach((f, i) => this.boats.push({ path: new Path(f.pts), off: i * 0.37 * 3, speed: f.speed, size: f.size }));
+    this.boatHull = mk(new RoundedBoxGeometry(0.3, 0.06, 0.11, 2, 0.02), this.boats.length);
+    this.boatCabin = mk(new RoundedBoxGeometry(0.25, 0.05, 0.09, 2, 0.015), this.boats.length);
+    this.boatTop = mk(new RoundedBoxGeometry(0.17, 0.035, 0.065, 2, 0.012), this.boats.length);
+    ferries.forEach((f, i) => {
       this.boatHull.setColorAt(i, c.set(f.color));
       this.boatCabin.setColorAt(i, c.set(0xfbf4e8));
+      this.boatTop.setColorAt(i, c.set(f.color));
     });
 
     // ── sailboats ──
-    for (const [la, lo] of SAIL_SPOTS) {
-      const [x, z] = toXZ(la, lo);
-      for (let k = 0; k < 2; k++) this.sails.push({ x, z, r: 0.25 + rnd() * 0.35, speed: 0.05 + rnd() * 0.05, phase: rnd() * 6 });
-    }
-    this.sailHull = mk("sailHull", new RoundedBoxGeometry(0.07, 0.02, 0.026, 1, 0.008), this.sails.length);
-    const sailGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0.1, 0), new THREE.Vector3(0.05, 0, 0)]);
+    for (const [x, z] of sailSpots) for (let k = 0; k < 2; k++) this.sails.push({ x, z, r: 0.3 + rnd() * 0.4, speed: 0.12 + rnd() * 0.08, phase: rnd() * 6 });
+    this.sailHull = mk(new RoundedBoxGeometry(0.16, 0.04, 0.06, 1, 0.015), this.sails.length);
+    const sailGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0.22, 0), new THREE.Vector3(0.12, 0, 0)]);
     sailGeo.setIndex([0, 1, 2, 2, 1, 0]);
     sailGeo.computeVertexNormals();
-    this.sailCloth = mk("sailCloth", sailGeo, this.sails.length, new THREE.MeshStandardMaterial({ color: 0xffffff, side: THREE.DoubleSide, roughness: 0.9 }));
+    this.sailCloth = mk(sailGeo, this.sails.length, new THREE.MeshStandardMaterial({ color: 0xffffff, side: THREE.DoubleSide, roughness: 0.9 }));
     this.sails.forEach((_, i) => this.sailHull.setColorAt(i, c.set([0xffffff, PAL.coral, PAL.sea][i % 3])));
-
-    // ── planes ──
-    for (const a of AIRPORTS) {
-      const [x, z] = toXZ(a.lat, a.lon);
-      for (let k = 0; k < 2; k++) this.planes.push({ x, z, heading: a.heading, phase: k * 0.5 });
-      // the runway
-      const rw = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.01, 0.09), new THREE.MeshStandardMaterial({ color: 0xa9a39a, roughness: 0.9 }));
-      rw.position.set(x, TOP + 0.006, z);
-      rw.rotation.y = -a.heading;
-      rw.receiveShadow = true;
-      this.group.add(rw);
-    }
-    this.planeBody = mk("planeBody", new THREE.CapsuleGeometry(0.018, 0.13, 4, 8).rotateZ(Math.PI / 2), this.planes.length);
-    this.planeWing = mk("planeWing", new THREE.BoxGeometry(0.035, 0.006, 0.17), this.planes.length);
-    this.planes.forEach((_, i) => {
-      this.planeBody.setColorAt(i, c.set(0xfbfbfb));
-      this.planeWing.setColorAt(i, c.set(i % 2 ? PAL.coral : 0x3e6db0));
-    });
-  }
-
-  /** soft road ribbons on land (bridges already have decks) */
-  private roadRibbons(roads: Path[]) {
-    const pos: number[] = [];
-    const w = 0.035;
-    for (const r of roads)
-      for (let i = 0; i < r.pts.length - 1; i++) {
-        const a = r.pts[i], b = r.pts[i + 1];
-        if (a.y > TOP + 0.05 || b.y > TOP + 0.05) continue;
-        const dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz) || 1, nx = (-dz / l) * w, nz = (dx / l) * w, y = TOP + 0.005;
-        pos.push(a.x + nx, y, a.z + nz, b.x + nx, y, b.z + nz, b.x - nx, y, b.z - nz, a.x + nx, y, a.z + nz, b.x - nx, y, b.z - nz, a.x - nx, y, a.z - nz);
-      }
-    const g = new THREE.BufferGeometry();
-    g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
-    g.computeVertexNormals();
-    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xd8cbb8, roughness: 0.95, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1 }));
-    m.receiveShadow = true;
-    this.group.add(m);
   }
 
   update(t: number, camDist: number) {
-    const o = this.o, v = this.v;
-    // people: only worth drawing up close
-    const showPeople = camDist < 26;
-    for (const k of ["legs", "arms", "body", "head", "hair", "shadow"]) this.parts[k].visible = showPeople;
+    const { o, v, m4, q, e, sc } = this;
+    const showPeople = camDist < 24;
+    for (const m of this.meshes.values()) m.visible = showPeople;
+    this.shadow.visible = showPeople;
     if (showPeople) {
-      const grow = Math.min(1.45, Math.max(1, camDist / 14));
+      // people grow a little as the camera backs off, so they still read as people
+      const grow = S * Math.min(1.6, Math.max(1, camDist / 7));
+      const base = new THREE.Matrix4(), local = new THREE.Matrix4(), pivot = new THREE.Matrix4();
       this.walkers.forEach((w, i) => {
         let d = w.off + t * w.speed * w.dir, back = false;
         if (w.ping) ({ d, back } = pingPong(d, w.path.len));
         let ang = w.path.at(d, v);
-        if (back !== (w.dir < 0)) ang += Math.PI;
-        const ph = t * 9 + w.phase * 20, bob = Math.abs(Math.sin(ph)) * 0.003, swing = Math.sin(ph);
-        const put = (name: string, idx: number, dx: number, dy: number, rx = 0) => {
-          // offsets are in the walker's own frame (x forward)
-          const c = Math.cos(-ang), s = Math.sin(-ang);
-          o.position.set(v.x + (dx * c) * grow, v.y + dy * grow, v.z - dx * s * grow);
-          o.rotation.set(0, -ang, rx);
-          o.scale.setScalar(grow);
-          o.updateMatrix();
-          this.parts[name].setMatrixAt(idx, o.matrix);
-        };
-        // legs swing forward/back around the hip
-        for (const [side, sgn] of [[0, 1], [1, -1]] as const) {
-          const a = swing * 0.55 * sgn;
-          const lx = Math.sin(a) * 0.012, lz = side ? 0.008 : -0.008;
-          o.position.set(v.x, v.y, v.z);
-          o.rotation.set(0, -ang, -a);
-          o.scale.setScalar(grow);
-          o.updateMatrix();
-          const m = o.matrix.clone().multiply(new THREE.Matrix4().makeTranslation(lx * 0, 0.015 + bob, lz));
-          this.parts.legs.setMatrixAt(i * 2 + side, m);
-          const am = new THREE.Matrix4().compose(new THREE.Vector3(v.x, v.y, v.z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, -ang, swing * 0.45 * -sgn)), new THREE.Vector3(grow, grow, grow)).multiply(new THREE.Matrix4().makeTranslation(0, 0.05 + bob, side ? 0.023 : -0.023));
-          this.parts.arms.setMatrixAt(i * 2 + side, am);
+        if (back !== w.dir < 0) ang += Math.PI;
+        const ph = t * 7 + w.phase * 20, swing = Math.sin(ph), bob = Math.abs(Math.sin(ph)) * 0.012;
+        // the walker's frame: at v, facing along the path (+z forward in part space)
+        base.compose(v, q.setFromEuler(e.set(0, -ang + Math.PI / 2, 0)), sc.set(grow, grow, grow));
+        for (const { def, mesh, idx } of w.parts) {
+          let rx = 0, rz = 0, py = 0;
+          const ry = 0;
+          if (def.ch === "legL" || def.ch === "legR") { rx = swing * 0.55 * (def.ch === "legL" ? 1 : -1); py = 0.13; }
+          else if (def.ch === "armL" || def.ch === "armR") { rx = swing * 0.45 * (def.ch === "armL" ? -1 : 1); py = 0.255; }
+          else if (def.ch === "head") { rz = Math.sin(ph * 0.5) * 0.04; py = 0.3; }
+          // rotate the part about its pivot (hip / shoulder / neck), then lift the body by the bob
+          pivot.makeTranslation(0, py + bob, 0).multiply(m4.makeRotationFromEuler(e.set(rx, ry, rz))).multiply(local.makeTranslation(def.off[0], def.off[1] - py, def.off[2]));
+          if (def.r) pivot.multiply(m4.makeRotationFromEuler(e.set(def.r[0], def.r[1], def.r[2])));
+          pivot.multiply(m4.makeScale(def.s[0], def.s[1], def.s[2]));
+          m4.multiplyMatrices(base, pivot);
+          mesh.setMatrixAt(idx, m4);
         }
-        put("body", i, 0, 0.05 + bob);
-        put("head", i, 0, 0.093 + bob);
-        put("hair", i, -0.002, 0.097 + bob);
-        put("shadow", i, 0, 0.002);
+        o.position.set(v.x, v.y + 0.004, v.z);
+        o.rotation.set(0, 0, 0);
+        o.scale.setScalar(0.22 * grow);
+        o.updateMatrix();
+        this.shadow.setMatrixAt(i, o.matrix);
       });
-      for (const k of ["legs", "arms", "body", "head", "hair", "shadow"]) this.parts[k].instanceMatrix.needsUpdate = true;
+      for (const m of this.meshes.values()) m.instanceMatrix.needsUpdate = true;
+      this.shadow.instanceMatrix.needsUpdate = true;
     }
 
-    // cabs: there and back on their road, each direction in its own lane
-    const showCars = camDist < 70;
-    this.carBody.visible = this.carTop.visible = showCars;
-    if (showCars) {
-      this.cars.forEach((car, i) => {
-        const { d, back } = pingPong(car.off + t * car.speed, car.path.len);
-        let ang = car.path.at(d, v);
-        if (back) ang += Math.PI;
-        const lane = (back ? -1 : 1) * car.lane;
-        v.x += -Math.sin(ang) * lane;
-        v.z += Math.cos(ang) * lane;
-        o.position.set(v.x, v.y + 0.015, v.z);
-        o.rotation.set(0, -ang, 0);
-        o.scale.setScalar(1);
-        o.updateMatrix();
-        this.carBody.setMatrixAt(i, o.matrix);
-        o.position.y += 0.022;
-        o.position.x -= Math.cos(ang) * 0.006;
-        o.position.z -= Math.sin(ang) * 0.006;
-        o.updateMatrix();
-        this.carTop.setMatrixAt(i, o.matrix);
-      });
-      this.carBody.instanceMatrix.needsUpdate = this.carTop.instanceMatrix.needsUpdate = true;
-    }
-
-    // ferries
+    // ferries: there and back on their route
     this.boats.forEach((b, i) => {
       const { d, back } = pingPong(b.off + t * b.speed, b.path.len);
       let ang = b.path.at(d, v);
@@ -280,11 +228,14 @@ export class Life {
       o.scale.setScalar(b.size);
       o.updateMatrix();
       this.boatHull.setMatrixAt(i, o.matrix);
-      o.position.y += 0.03 * b.size;
+      o.position.y += 0.05 * b.size;
       o.updateMatrix();
       this.boatCabin.setMatrixAt(i, o.matrix);
+      o.position.y += 0.042 * b.size;
+      o.updateMatrix();
+      this.boatTop.setMatrixAt(i, o.matrix);
     });
-    this.boatHull.instanceMatrix.needsUpdate = this.boatCabin.instanceMatrix.needsUpdate = true;
+    this.boatHull.instanceMatrix.needsUpdate = this.boatCabin.instanceMatrix.needsUpdate = this.boatTop.instanceMatrix.needsUpdate = true;
 
     // sailboats circle their spot, heeling a little
     this.sails.forEach((s, i) => {
@@ -296,30 +247,10 @@ export class Life {
       o.scale.setScalar(1);
       o.updateMatrix();
       this.sailHull.setMatrixAt(i, o.matrix);
-      o.position.y += 0.01;
+      o.position.y += 0.02;
       o.updateMatrix();
       this.sailCloth.setMatrixAt(i, o.matrix);
     });
     this.sailHull.instanceMatrix.needsUpdate = this.sailCloth.instanceMatrix.needsUpdate = true;
-
-    // planes: take off down the runway, climb out, swing around high, come back in to land
-    this.planes.forEach((p, i) => {
-      const u = (t * 0.018 + p.phase) % 1, th = Math.PI + u * Math.PI * 2;
-      const A = 3.2, B = 1.5;
-      const cx = p.x + Math.cos(p.heading) * A, cz = p.z + Math.sin(p.heading) * A;
-      const lx = Math.cos(th) * A, lz = Math.sin(th) * B;
-      const x = cx + lx * Math.cos(p.heading) - lz * Math.sin(p.heading), z = cz + lx * Math.sin(p.heading) + lz * Math.cos(p.heading);
-      const alt = TOP + 0.05 + 2.4 * Math.pow((1 + Math.cos(th)) / 2, 0.8);
-      const dx = -Math.sin(th) * A, dz = Math.cos(th) * B;
-      const hx = dx * Math.cos(p.heading) - dz * Math.sin(p.heading), hz = dx * Math.sin(p.heading) + dz * Math.cos(p.heading);
-      const ang = Math.atan2(hz, hx);
-      o.position.set(x, alt, z);
-      o.rotation.set(-0.25 * Math.sin(th), -ang, 0.08 * Math.cos(th));
-      o.scale.setScalar(1.6);
-      o.updateMatrix();
-      this.planeBody.setMatrixAt(i, o.matrix);
-      this.planeWing.setMatrixAt(i, o.matrix);
-    });
-    this.planeBody.instanceMatrix.needsUpdate = this.planeWing.instanceMatrix.needsUpdate = true;
   }
 }

@@ -181,20 +181,38 @@ body[data-mode="live"] {
 /* 3D tab: names floating over the clay city */
 .city-pill {
   pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   border-radius: 999px;
-  background: rgba(255, 248, 244, 0.92);
+  background: rgba(255, 253, 250, 0.95);
   color: #211d1d;
-  font: 700 13px/1 ui-sans-serif, system-ui, sans-serif;
-  padding: 7px 12px;
-  box-shadow: 0 2px 8px #4a2a1426;
-  border: 1px solid rgba(0, 0, 0, 0.06);
+  font: 600 12px/1 ui-sans-serif, system-ui, sans-serif;
+  padding: 6px 11px;
+  box-shadow: 0 3px 10px #4a2a1424;
+  border: 1px solid #fff;
   white-space: nowrap;
   cursor: pointer;
   transition: opacity 0.2s;
 }
+.city-pill.borough {
+  font-size: 13px;
+  font-weight: 700;
+  padding: 8px 14px;
+}
+.city-pill b {
+  color: #db6a41;
+  font: 700 10px ui-monospace, monospace;
+}
+.city-pill.selected {
+  background: #211d1d;
+  color: #fff8f4;
+  border-color: #db6a41;
+}
+.city-pill.selected b {
+  color: #fcea8b;
+}
 .city-pill.small {
   font-size: 11px;
-  padding: 5px 9px;
-  background: rgba(33, 29, 29, 0.82);
-  color: #fff8f4;
+  padding: 5px 9px 5px 8px;
 }
