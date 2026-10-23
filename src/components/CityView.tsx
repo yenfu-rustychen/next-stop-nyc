@@ -76,7 +76,7 @@ export default function CityView() {
             <button
               key={p.id}
               type="button"
-              onClick={() => (p.id === "all" ? city.current?.home() : city.current?.flyToBorough(p.id))}
+              onClick={() => (p.id === "all" ? city.current?.home(true, true) : city.current?.flyToBorough(p.id))}
               className="shrink-0 rounded-full bg-white/85 px-3 py-1.5 text-[13px] font-semibold text-ink shadow-[0_2px_8px_#4a2a1414] ring-1 ring-black/5 backdrop-blur"
             >
               {p.label}

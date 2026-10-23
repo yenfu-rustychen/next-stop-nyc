@@ -15,6 +15,9 @@ import land from "@/data/land.json";
 import { landOf } from "@/lib/land";
 import { ROUTES, SHAPES, trainLatLon } from "@/lib/subway";
 import type { LiveTrain } from "@/lib/feeds";
+import { Kit } from "@/lib/city3d-kit";
+import { SCENES, buildScenes, house, tree, type Scene } from "@/lib/city3d-scenes";
+import { Life } from "@/lib/city3d-life";
 
 // ───────────────────────────── projection & constants ─────────────────────────────
 const LAT0 = 40.72, LON0 = -73.94, KX = 84.3, KZ = 111.32;
@@ -142,16 +145,7 @@ function inRingXZ(x: number, z: number, ring: [number, number][]) {
 }
 
 // ───────────────────────────── landmarks & bridges ─────────────────────────────
-export type Landmark = { id: string; name: string; blurb: string; lat: number; lon: number };
-export const LANDMARKS: Landmark[] = [
-  { id: "empire", name: "Empire State Building", blurb: "The Art Deco classic on 34th St — the 86th-floor deck is open-air.", lat: 40.7484, lon: -73.9857 },
-  { id: "wtc", name: "One World Trade Center", blurb: "The tallest building in the Western Hemisphere, over the 9/11 Memorial.", lat: 40.713, lon: -74.0132 },
-  { id: "chrysler", name: "Chrysler Building", blurb: "The steel sunburst crown on 42nd and Lex.", lat: 40.7516, lon: -73.9755 },
-  { id: "liberty", name: "Statue of Liberty", blurb: "Ferries from the Battery; book pedestal or crown tickets ahead.", lat: 40.6892, lon: -74.0445 },
-  { id: "unisphere", name: "Unisphere", blurb: "The 1964 World's Fair globe in Flushing Meadows.", lat: 40.7465, lon: -73.8448 },
-  { id: "yankee", name: "Yankee Stadium", blurb: "The Bronx ballpark — take the 4, B or D to 161 St.", lat: 40.8296, lon: -73.9262 },
-  { id: "wheel", name: "Wonder Wheel", blurb: "Coney Island's 1920 Ferris wheel, next to the boardwalk.", lat: 40.5741, lon: -73.9785 },
-];
+export type Landmark = Scene;
 const BRIDGES: { name: string; a: [number, number]; b: [number, number]; towers: number[]; arch: number }[] = [
   { name: "Brooklyn Bridge", a: [40.7117, -74.0011], b: [40.7006, -73.9905], towers: [0.3, 0.7], arch: 0.06 },
   { name: "Manhattan Bridge", a: [40.7139, -73.9935], b: [40.7026, -73.9878], towers: [0.32, 0.68], arch: 0.05 },
@@ -210,30 +204,6 @@ const waterMat = () =>
       }`,
   });
 
-function windowTexture() {
-  const c = document.createElement("canvas");
-  c.width = c.height = 64;
-  const g = c.getContext("2d")!;
-  g.fillStyle = "#ffffff";
-  g.fillRect(0, 0, 64, 64);
-  g.fillStyle = "#c9c1b8";
-  for (let y = 4; y < 64; y += 8) for (let x = 5; x < 64; x += 9) g.fillRect(x, y, 5, 4);
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  // the lit-window version: only the panes glow
-  const e = document.createElement("canvas");
-  e.width = e.height = 64;
-  const h = e.getContext("2d")!;
-  h.fillStyle = "#000";
-  h.fillRect(0, 0, 64, 64);
-  const rnd = mulberry32(7);
-  for (let y = 4; y < 64; y += 8) for (let x = 5; x < 64; x += 9) if (rnd() < 0.62) { h.fillStyle = "#fff"; h.fillRect(x, y, 5, 4); }
-  const et = new THREE.CanvasTexture(e);
-  et.wrapS = et.wrapT = THREE.RepeatWrapping;
-  return { map: t, glow: et };
-}
-
 // ───────────────────────────── the scene ─────────────────────────────
 export type Pick = { kind: "train"; train: LiveTrain } | { kind: "landmark"; landmark: Landmark } | { kind: "borough"; name: string } | null;
 export type CityOptions = { mobile: boolean; reducedMotion: boolean; onPick: (p: Pick) => void; onReady?: () => void };
@@ -262,7 +232,10 @@ export class City3D {
   private trains: LiveTrain[] = [];
   private shown: LiveTrain[] = [];
   private landMeshes: { mesh: THREE.Mesh; name: string }[] = [];
-  private landmarkGroups: { group: THREE.Object3D; lm: Landmark }[] = [];
+  private pickTargets: THREE.Mesh[] = [];
+  private spinners: { obj: THREE.Object3D; axis: "x" | "y" | "z"; speed: number }[] = [];
+  private life!: Life;
+  private winMat = new THREE.MeshBasicMaterial({ color: 0xa9c3c4, toneMapped: false });
   private clouds: THREE.Group[] = [];
   private clock = new THREE.Clock();
   private raf = 0;
@@ -270,6 +243,7 @@ export class City3D {
   private timeOverride: number | null = null;
   private lastTrainUpdate = 0;
   private lastFrame = 0;
+  private lastDeclutter = 0;
   private disposed = false;
   private ro: ResizeObserver;
   private down = { x: 0, y: 0 };
@@ -376,13 +350,13 @@ export class City3D {
       const pts: THREE.Vector3[] = [];
       for (const [la, lo] of shape) {
         const [x, z] = toXZ(la, lo);
-        const p = new THREE.Vector3(x, TOP + 0.05, z);
+        const p = new THREE.Vector3(x, TOP + 0.016, z);
         if (!pts.length || pts[pts.length - 1].distanceTo(p) > 0.03) pts.push(p);
         nearLine.add(cell(x, z));
       }
       if (pts.length < 2) continue;
       const curve = new THREE.CatmullRomCurve3(pts, false, "centripetal", 0.1);
-      const g = new THREE.TubeGeometry(curve, Math.min(900, pts.length * 3), 0.032, 5, false);
+      const g = new THREE.TubeGeometry(curve, Math.min(900, pts.length * 3), 0.014, 4, false);
       const col = new THREE.Color(r.color || "#808183");
       const colors = new Float32Array(g.attributes.position.count * 3);
       for (let i = 0; i < colors.length; i += 3) col.toArray(colors, i);
@@ -392,15 +366,11 @@ export class City3D {
     const lines = new THREE.Mesh(mergeGeometries(lineGeos), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 }));
     scene.add(lines);
 
-    // buildings: towers where the city is dense, little houses with roofs elsewhere
-    const { map: winMap, glow: winGlow } = windowTexture();
-    const towerMat = new THREE.MeshStandardMaterial({ map: winMap, emissiveMap: winGlow, emissive: new THREE.Color(C.glow), emissiveIntensity: 0, roughness: 0.78 });
-    const houseMat = new THREE.MeshStandardMaterial({ map: winMap, emissiveMap: winGlow, emissive: new THREE.Color(C.glow), emissiveIntensity: 0, roughness: 0.8 });
-    const roofMat = new THREE.MeshStandardMaterial({ roughness: 0.85 });
-    this.glowMats.push(towerMat, houseMat);
+    // the in-between city stays quiet so the scenes stand out: a low Manhattan skyline,
+    // little house clusters and trees elsewhere, nothing near a scene
+    const kit = new Kit();
     const PEAKS: [number, number, number, number][] = [
-      [40.754, -73.984, 1.5, 1.0], [40.708, -74.01, 0.9, 1.05], [40.693, -73.987, 0.75, 0.42], [40.747, -73.944, 0.6, 0.42],
-      [40.763, -73.97, 2.2, 0.55], [40.8, -73.955, 2.5, 0.22], [40.818, -73.917, 0.8, 0.15], [40.702, -73.79, 0.6, 0.12],
+      [40.754, -73.984, 1.5, 1.0], [40.708, -74.01, 0.9, 1.0], [40.693, -73.987, 0.75, 0.4], [40.747, -73.944, 0.6, 0.4], [40.763, -73.97, 2.2, 0.5], [40.8, -73.955, 2.5, 0.2],
     ];
     const density = (la: number, lo: number) => {
       let d = 0;
@@ -410,99 +380,77 @@ export class City3D {
       }
       return d;
     };
-    const step = this.opts.mobile ? 0.36 : 0.3;
-    const LM_XZ = LANDMARKS.map((l) => toXZ(l.lat, l.lon));
-    const towers: THREE.Matrix4[] = [], towerCol: THREE.Color[] = [];
-    const houses: THREE.Matrix4[] = [], roofs: THREE.Matrix4[] = [], roofCol: THREE.Color[] = [], houseCol: THREE.Color[] = [];
-    const trees: THREE.Matrix4[] = [], treeCol: THREE.Color[] = [];
-    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
+    const SCENE_XZ = SCENES.map((sc) => [...toXZ(sc.lat, sc.lon), sc.radius + 0.32] as const);
+    const nearScene = (x: number, z: number) => SCENE_XZ.some(([sx, sz, r]) => Math.hypot(sx - x, sz - z) < r);
+    const manhattanIdx = masses.findIndex((m) => m.name === "Manhattan");
     const TOWER_COLORS = [0xf2e8da, 0xe9dccb, 0xd9cbbb, 0xc5b5a7, 0xb9cfcc, 0xf0d9c4, 0xe7c8b4];
-    const HOUSE_COLORS = [0xf4ebdd, 0xf2e2cc, 0xe8d8c4, 0xf6efe4];
-    const ROOF_COLORS = [C.coral, 0xc85f3c, 0xa34e34, 0x8f6e5a, 0x6f7fb5];
+    const ROOFS = [C.coral, 0xc85f3c, 0xa34e34, 0x8f6e5a, 0x6f7fb5];
+    const step = this.opts.mobile ? 0.5 : 0.42;
     const isLand = (la: number, lo: number) => landOf(la, lo) >= 0;
-    const latMin = 40.49, latMax = 40.92, lonMin = -74.26, lonMax = -73.69;
-    for (let la = latMin; la < latMax; la += step / KZ) {
-      for (let lo = lonMin; lo < lonMax; lo += step / KX) {
+    for (let la = 40.49; la < 40.92; la += step / KZ) {
+      for (let lo = -74.26; lo < -73.69; lo += step / KX) {
         const jl = la + ((rnd() - 0.5) * step * 0.5) / KZ, jo = lo + ((rnd() - 0.5) * step * 0.5) / KX;
-        const off = 0.22;
+        const off = 0.2;
         if (!isLand(jl, jo) || !isLand(jl + off / KZ, jo) || !isLand(jl - off / KZ, jo) || !isLand(jl, jo + off / KX) || !isLand(jl, jo - off / KX)) continue;
         const [x, z] = toXZ(jl, jo);
-        if (nearLine.has(cell(x, z))) continue;
-        const inPark = parkRings.some((r) => inRingXZ(x, z, r));
-        if (inPark) {
-          for (let k = 0; k < 3; k++) {
-            const s = 0.06 + rnd() * 0.05;
-            m4.compose(new THREE.Vector3(x + (rnd() - 0.5) * step, TOP + s * 0.9, z + (rnd() - 0.5) * step), q.setFromAxisAngle(up, rnd() * 6), new THREE.Vector3(s, s * 1.2, s));
-            trees.push(m4.clone());
-            treeCol.push(new THREE.Color(C.leaf[k % 3]));
-          }
+        if (nearLine.has(cell(x, z)) || nearScene(x, z)) continue;
+        const f = kit.frame(x, TOP, z, -0.5);
+        if (parkRings.some((r) => inRingXZ(x, z, r))) {
+          tree(f, -0.08, 0.05, 0.13, C.leaf[0]);
+          tree(f, 0.09, -0.06, 0.11, C.leaf[2]);
           continue;
         }
-        const d = density(jl, jo);
-        const manhattan = landOf(jl, jo) === masses.findIndex((m) => m.name === "Manhattan");
-        if (d > 0.18 || (manhattan && rnd() < 0.85)) {
-          // landmarks get a little breathing room and stay the tallest things around
-          if (LM_XZ.some(([lx, lz]) => Math.hypot(lx - x, lz - z) < 0.3)) continue;
-          const h = 0.1 + d * (0.3 + rnd() * 0.85) + (manhattan ? 0.05 + rnd() * 0.1 : 0);
-          const fw = 0.14 + rnd() * 0.1, fd = 0.14 + rnd() * 0.1;
-          m4.compose(new THREE.Vector3(x, TOP + h / 2, z), q.setFromAxisAngle(up, (rnd() - 0.5) * 0.15 - 0.5), new THREE.Vector3(fw, h, fd));
-          towers.push(m4.clone());
-          towerCol.push(new THREE.Color(TOWER_COLORS[Math.floor(rnd() * TOWER_COLORS.length)]));
-        } else if (rnd() < 0.55) {
-          const fw = 0.09 + rnd() * 0.05, h = 0.06 + rnd() * 0.04;
-          const rot = q.setFromAxisAngle(up, (rnd() - 0.5) * 0.4 - 0.5).clone();
-          m4.compose(new THREE.Vector3(x, TOP + h / 2, z), rot, new THREE.Vector3(fw, h, fw * 1.2));
-          houses.push(m4.clone());
-          houseCol.push(new THREE.Color(HOUSE_COLORS[Math.floor(rnd() * HOUSE_COLORS.length)]));
-          const rr = new THREE.Quaternion().setFromAxisAngle(up, Math.PI / 4).premultiply(rot);
-          m4.compose(new THREE.Vector3(x, TOP + h + 0.022, z), rr, new THREE.Vector3(fw * 0.82, 0.045, fw * 0.95));
-          roofs.push(m4.clone());
-          roofCol.push(new THREE.Color(ROOF_COLORS[Math.floor(rnd() * ROOF_COLORS.length)]));
-        } else if (rnd() < 0.5) {
-          const s = 0.05 + rnd() * 0.035;
-          m4.compose(new THREE.Vector3(x, TOP + s, z), q.setFromAxisAngle(up, rnd() * 6), new THREE.Vector3(s, s * 1.25, s));
-          trees.push(m4.clone());
-          treeCol.push(new THREE.Color(C.leaf[Math.floor(rnd() * 3)]));
+        if (landOf(jl, jo) === manhattanIdx) {
+          if (rnd() > 0.75) continue;
+          const d = density(jl, jo), h = 0.12 + d * (0.25 + rnd() * 0.5) + rnd() * 0.06, w = 0.13 + rnd() * 0.06;
+          f.put("rbox", [0, h / 2, 0], [w, h, w], TOWER_COLORS[Math.floor(rnd() * TOWER_COLORS.length)]);
+          f.put("win", [0, h * 0.55, w / 2 + 0.002], [w * 0.62, h * 0.7, 0.004], 0xffffff);
+          f.put("win", [w / 2 + 0.002, h * 0.55, 0], [0.004, h * 0.7, w * 0.62], 0xffffff);
+          continue;
         }
+        const r = rnd();
+        if (r < 0.14) {
+          const n = 2 + Math.floor(rnd() * 2);
+          for (let k = 0; k < n; k++) house(f, (k - (n - 1) / 2) * 0.12, 0, 0.1, 0.08 + rnd() * 0.03, 0.09, [0xf4ebdd, 0xf2e2cc, 0xe8d8c4, 0xf6efe4][k % 4], ROOFS[Math.floor(rnd() * ROOFS.length)]);
+          if (rnd() < 0.6) tree(f, 0.05, 0.14, 0.12, C.leaf[Math.floor(rnd() * 3)]);
+        } else if (r < 0.42) tree(f, 0, 0, 0.11 + rnd() * 0.05, C.leaf[Math.floor(rnd() * 3)], rnd() < 0.08 ? "blossom" : "round");
       }
     }
-    // the mainland gets a light scatter of trees and a few low houses so it reads as land, not a slab
+    // the mainland: pines on the Palisades, round trees elsewhere
     const mainRings = MAINLAND.map((r) => r.map(([la, lo]) => toXZ(la, lo)));
-    for (const ring of mainRings) {
+    mainRings.forEach((ring, ri) => {
       const xs = ring.map((p) => p[0]), zs = ring.map((p) => p[1]);
-      for (let x = Math.min(...xs); x < Math.max(...xs); x += 0.55)
-        for (let z = Math.min(...zs); z < Math.max(...zs); z += 0.55) {
+      for (let x = Math.min(...xs); x < Math.max(...xs); x += 0.6)
+        for (let z = Math.min(...zs); z < Math.max(...zs); z += 0.6) {
           const jx = x + (rnd() - 0.5) * 0.4, jz = z + (rnd() - 0.5) * 0.4;
-          if (!inRingXZ(jx, jz, ring) || rnd() > 0.45) continue;
-          const sz = 0.07 + rnd() * 0.06;
-          m4.compose(new THREE.Vector3(jx, TOP - 0.16 + sz, jz), q.setFromAxisAngle(up, rnd() * 6), new THREE.Vector3(sz, sz * 1.25, sz));
-          trees.push(m4.clone());
-          treeCol.push(new THREE.Color(C.leaf[Math.floor(rnd() * 3)]).multiplyScalar(0.92));
+          if (!inRingXZ(jx, jz, ring) || rnd() > 0.4) continue;
+          tree(kit.frame(jx, TOP - 0.16, jz), 0, 0, 0.16 + rnd() * 0.08, C.leaf[Math.floor(rnd() * 3)], ri === 0 && rnd() < 0.6 ? "pine" : "round");
         }
-    }
-    const inst = (geo: THREE.BufferGeometry, mat: THREE.Material, ms: THREE.Matrix4[], cols: THREE.Color[], shadow = true) => {
-      const im = new THREE.InstancedMesh(geo, mat, ms.length);
-      ms.forEach((m, i) => {
-        im.setMatrixAt(i, m);
-        im.setColorAt(i, cols[i]);
-      });
-      im.castShadow = shadow;
-      im.receiveShadow = true;
-      scene.add(im);
-      return im;
-    };
-    inst(new RoundedBoxGeometry(1, 1, 1, 2, 0.08), towerMat, towers, towerCol);
-    inst(new RoundedBoxGeometry(1, 1, 1, 1, 0.1), houseMat, houses, houseCol);
-    inst(new THREE.ConeGeometry(0.71, 1, 4), roofMat, roofs, roofCol);
-    inst(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshStandardMaterial({ roughness: 0.9 }), trees, treeCol);
+    });
+
+    const solid = new THREE.MeshStandardMaterial({ roughness: 0.78 });
+    const glowMat = new THREE.MeshBasicMaterial({ toneMapped: false });
+    const built = buildScenes(kit, scene, solid);
+    kit.build(scene, { solid, glow: glowMat, win: this.winMat });
+    this.spinners = built.spinners;
+    this.life = new Life(built.walkPaths, { mobile: this.opts.mobile });
+    scene.add(this.life.group);
 
     this.buildBridges(clay);
-    this.buildLandmarks(clay);
     this.buildClouds(rnd);
     this.buildLabels();
+    // tap targets for the scenes
+    for (const sc of SCENES) {
+      const [x, z] = toXZ(sc.lat, sc.lon);
+      const m = new THREE.Mesh(new THREE.SphereGeometry(Math.max(0.25, sc.radius), 8, 6), new THREE.MeshBasicMaterial({ visible: false }));
+      m.position.set(x, TOP + 0.25, z);
+      m.userData.scene = sc;
+      scene.add(m);
+      this.pickTargets.push(m);
+    }
 
     // live trains: one instanced mesh, recolored by line
-    const tg = new RoundedBoxGeometry(0.34, 0.085, 0.1, 2, 0.035);
+    const tg = new RoundedBoxGeometry(0.2, 0.045, 0.055, 2, 0.018);
     this.trainMesh = new THREE.InstancedMesh(tg, new THREE.MeshStandardMaterial({ roughness: 0.5, emissive: new THREE.Color(0x000000) }), 600);
     this.trainMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     this.trainMesh.count = 0;
@@ -557,61 +505,6 @@ export class City3D {
     add(cable, 0x8a7a6c);
   }
 
-  private buildLandmarks(clay: (c: number) => THREE.MeshStandardMaterial) {
-    const glow = new THREE.MeshStandardMaterial({ color: C.glow, emissive: new THREE.Color(C.glow), emissiveIntensity: 0.4 });
-    this.glowMats.push(glow);
-    const mk = (lm: Landmark, parts: [THREE.BufferGeometry, THREE.Material, number, number, number][]) => {
-      const g = new THREE.Group();
-      for (const [geo, mat, x, y, z] of parts) {
-        const m = new THREE.Mesh(geo, mat);
-        m.position.set(x, y, z);
-        m.castShadow = true;
-        m.receiveShadow = true;
-        g.add(m);
-      }
-      const [x, z] = toXZ(lm.lat, lm.lon);
-      g.position.set(x, TOP, z);
-      this.scene.add(g);
-      this.landmarkGroups.push({ group: g, lm });
-      return g;
-    };
-    const rb = (w: number, h: number, d: number, r = 0.02) => new RoundedBoxGeometry(w, h, d, 2, r);
-    const by = Object.fromEntries(LANDMARKS.map((l) => [l.id, l]));
-    const cream = clay(0xefe3cf), glass = clay(C.glass), steel = clay(0xb8b4ad), coral = clay(C.coral), copper = clay(0x6fae96), field = clay(0x8db86f);
-    mk(by.empire, [
-      [rb(0.34, 0.5, 0.3), cream, 0, 0.25, 0], [rb(0.26, 0.85, 0.22), cream, 0, 0.92, 0], [rb(0.18, 0.4, 0.15), cream, 0, 1.55, 0],
-      [rb(0.11, 0.16, 0.1), glow, 0, 1.82, 0], [new THREE.CylinderGeometry(0.008, 0.02, 0.38, 8), steel, 0, 2.08, 0],
-    ]);
-    const wtc = new THREE.CylinderGeometry(0.045, 0.2, 2.3, 4, 1);
-    wtc.rotateY(Math.PI / 4);
-    mk(by.wtc, [[rb(0.3, 0.12, 0.3), cream, 0, 0.06, 0], [wtc, glass, 0, 1.27, 0], [new THREE.CylinderGeometry(0.006, 0.012, 0.45, 6), steel, 0, 2.65, 0]]);
-    mk(by.chrysler, [
-      [rb(0.2, 1.05, 0.2), cream, 0, 0.52, 0], [new THREE.CylinderGeometry(0.03, 0.11, 0.32, 8, 3), steel, 0, 1.2, 0],
-      [new THREE.CylinderGeometry(0.003, 0.03, 0.25, 6), steel, 0, 1.48, 0],
-    ]);
-    mk(by.liberty, [
-      [rb(0.16, 0.16, 0.16), clay(0xd8ccb8), 0, 0.08 - 0.02, 0], [new THREE.CylinderGeometry(0.035, 0.07, 0.3, 10), copper, 0, 0.31, 0],
-      [new THREE.SphereGeometry(0.04, 12, 10), copper, 0, 0.5, 0], [new THREE.ConeGeometry(0.05, 0.04, 7), copper, 0, 0.55, 0],
-      [new THREE.CylinderGeometry(0.011, 0.011, 0.15, 6), copper, 0.04, 0.6, 0], [new THREE.SphereGeometry(0.025, 10, 8), glow, 0.04, 0.69, 0],
-    ]);
-    const globe = new THREE.SphereGeometry(0.28, 12, 8);
-    mk(by.unisphere, [
-      [new THREE.CylinderGeometry(0.03, 0.05, 0.12, 8), steel, 0, 0.06, 0], [new THREE.TorusGeometry(0.3, 0.012, 6, 32), steel, 0, 0.42, 0],
-      [globe, new THREE.MeshStandardMaterial({ color: 0xb8b4ad, wireframe: true }), 0, 0.42, 0],
-      [new THREE.CylinderGeometry(0.42, 0.42, 0.015, 24), clay(0xa4d4da), 0, 0.01, 0],
-    ]);
-    const stand = new THREE.TorusGeometry(0.26, 0.07, 8, 28);
-    stand.rotateX(Math.PI / 2);
-    stand.scale(1, 1, 0.85);
-    mk(by.yankee, [[stand, clay(0xe8e2d8), 0, 0.08, 0], [new THREE.CylinderGeometry(0.2, 0.2, 0.02, 24), field, 0, 0.02, 0]]);
-    const wheel = new THREE.TorusGeometry(0.28, 0.018, 6, 32);
-    const spokes = new THREE.TorusGeometry(0.2, 0.006, 4, 8);
-    mk(by.wheel, [
-      [wheel, coral, 0, 0.36, 0], [spokes, clay(C.cream), 0, 0.36, 0], [rb(0.05, 0.36, 0.05), clay(C.cream), -0.12, 0.18, 0], [rb(0.05, 0.36, 0.05), clay(C.cream), 0.12, 0.18, 0],
-      [new THREE.CylinderGeometry(0.02, 0.04, 0.95, 6), coral, -0.7, 0.47, 0.05], [new THREE.CylinderGeometry(0.16, 0.16, 0.04, 12), coral, -0.7, 0.96, 0.05],
-    ]);
-  }
-
   private buildClouds(rnd: () => number) {
     const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, transparent: true, opacity: 0.92 });
     const ball = new THREE.IcosahedronGeometry(1, 2);
@@ -642,30 +535,41 @@ export class City3D {
       o.position.set(x, TOP + 0.9, z);
       this.scene.add(o);
     }
-    for (const lm of LANDMARKS) {
+    // numbered scene pills, like a map legend you can tap
+    SCENES.forEach((sc, i) => {
       const div = document.createElement("button");
       div.className = "city-pill small";
-      div.textContent = lm.name;
+      div.innerHTML = `<b>${String(i + 1).padStart(2, "0")}</b> ${sc.name}`;
       div.onclick = () => {
-        this.flyToLandmark(lm.id);
-        this.opts.onPick({ kind: "landmark", landmark: lm });
+        this.flyToLandmark(sc.id);
+        this.opts.onPick({ kind: "landmark", landmark: sc });
       };
       const o = new CSS2DObject(div);
-      const [x, z] = toXZ(lm.lat, lm.lon);
-      o.position.set(x, TOP + (lm.id === "wtc" || lm.id === "empire" ? 2.9 : 1.2), z);
+      const [x, z] = toXZ(sc.lat, sc.lon);
+      o.position.set(x, TOP + sc.label, z);
       o.userData.near = true;
       this.scene.add(o);
-    }
+    });
+    this.scene.traverse((o) => {
+      if (o instanceof CSS2DObject && !o.userData.near) o.userData.far = true;
+    });
   }
 
   // ── camera ──
   /** The whole city from the southeast, a little above — farther back on tall phones. */
-  home(animate = true) {
+  home(animate = true, whole = false) {
     const aspect = this.el.clientWidth / Math.max(1, this.el.clientHeight);
-    const dist = aspect > 1.3 ? 40 : aspect > 0.8 ? 50 : 62;
-    const [hx, hz] = toXZ(40.725, -73.965);
+    // open on the harbor: Lower Manhattan, the Statue, the bridges and the ferries
+    const dist = aspect > 1.3 ? 13 : aspect > 0.8 ? 16 : 21;
+    const [hx, hz] = toXZ(40.703, -74.01);
     const target = new THREE.Vector3(hx, 0, hz);
-    const pos = target.clone().add(new THREE.Vector3(0.24, 0.42, 0.87).normalize().multiplyScalar(dist));
+    if (whole) {
+      const [wx, wz] = toXZ(40.725, -73.965);
+      target.set(wx, 0, wz);
+    }
+    // the harbor shot looks in from the southwest (the Statue in front, Manhattan behind); the whole city from the southeast
+    const dir = whole ? new THREE.Vector3(0.24, 0.42, 0.87) : new THREE.Vector3(-0.5, 0.45, 0.74);
+    const pos = target.clone().add(dir.normalize().multiplyScalar(whole ? (aspect > 1.3 ? 40 : aspect > 0.8 ? 50 : 62) : dist));
     this.flyTo(pos, target, animate);
   }
   flyToBorough(id: string) {
@@ -676,11 +580,12 @@ export class City3D {
     this.flyTo(t.clone().add(new THREE.Vector3(0.3, 0.5, 0.81).normalize().multiplyScalar(b.dist)), t);
   }
   flyToLandmark(id: string) {
-    const lm = LANDMARKS.find((l) => l.id === id);
+    const lm = SCENES.find((l) => l.id === id);
     if (!lm) return;
     const [x, z] = toXZ(lm.lat, lm.lon);
-    const t = new THREE.Vector3(x, TOP + 0.5, z);
-    this.flyTo(t.clone().add(new THREE.Vector3(2.4, 3.2, 5.0)), t);
+    const t = new THREE.Vector3(x, TOP + Math.min(0.6, lm.label * 0.3), z);
+    const d = 3.4 + lm.radius * 4 + lm.label * 1.1;
+    this.flyTo(t.clone().add(new THREE.Vector3(0.38, 0.55, 0.74).normalize().multiplyScalar(d)), t);
   }
   flyToPoint(lat: number, lon: number, dist = 4) {
     const [x, z] = toXZ(lat, lon);
@@ -723,7 +628,7 @@ export class City3D {
       const [x2, z2] = b ? toXZ(b[0], b[1]) : [x + 0.001, z];
       const ang = Math.atan2(z2 - z, x2 - x);
       q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), -ang);
-      m4.compose(p.set(x, TOP + 0.11, z), q, s);
+      m4.compose(p.set(x, TOP + 0.04, z), q, s);
       this.trainMesh.setMatrixAt(n, m4);
       this.trainMesh.setColorAt(n, colorOf.get(t.route) ?? new THREE.Color(0x808183));
       this.shown.push(t);
@@ -756,6 +661,7 @@ export class City3D {
     this.water.uniforms.uNight.value = k.night;
     this.water.uniforms.uShallow.value.copy(k.water).lerp(new THREE.Color(0xa4d4da), 0.35);
     this.water.uniforms.uDeep.value.copy(k.water).multiplyScalar(0.82);
+    this.winMat.color.set(0xa9c3c4).lerp(new THREE.Color(0xffc777), k.night);
     for (const m of this.glowMats) m.emissiveIntensity = (m.color.getHex() === C.glow ? 0.4 : 0) + k.night * 1.6;
     // the sun: east in the morning, west in the evening, always on the camera's side
     const tm = Math.round(min / 10) * 10;
@@ -783,14 +689,12 @@ export class City3D {
       this.opts.onPick({ kind: "train", train: this.shown[tHit.instanceId] });
       return;
     }
-    const lmHit = ray.intersectObjects(this.landmarkGroups.map((l) => l.group), true)[0];
-    if (lmHit) {
-      const lm = this.landmarkGroups.find((l) => l.group === lmHit.object.parent)?.lm;
-      if (lm) {
-        this.flyToLandmark(lm.id);
-        this.opts.onPick({ kind: "landmark", landmark: lm });
-        return;
-      }
+    const sHit = ray.intersectObjects(this.pickTargets)[0];
+    if (sHit) {
+      const sc = sHit.object.userData.scene as Scene;
+      this.flyToLandmark(sc.id);
+      this.opts.onPick({ kind: "landmark", landmark: sc });
+      return;
     }
     this.opts.onPick(null);
   };
@@ -837,14 +741,43 @@ export class City3D {
       this.lastTrainUpdate = now;
       this.updateTrains(Date.now() / 1000);
     }
-    // landmark names only up close
+    // scene names up close, borough names from far away
     const dist = this.camera.position.distanceTo(tg);
     this.scene.traverse((o) => {
-      if (o instanceof CSS2DObject && o.userData.near) o.visible = dist < 22;
+      if (o instanceof CSS2DObject) o.visible = o.userData.near ? dist < 34 : dist > 18;
     });
+    const tt = this.opts.reducedMotion ? 0 : t;
+    this.life.update(tt, dist);
+    if (!this.opts.reducedMotion) for (const sp of this.spinners) sp.obj.rotation[sp.axis] += dt * sp.speed;
     this.renderer.render(this.scene, this.camera);
     this.labels.render(this.scene, this.camera);
+    if (now - this.lastDeclutter > 250) {
+      this.lastDeclutter = now;
+      this.declutter();
+    }
   };
+
+  /** Hide labels that would sit on top of a more important one (boroughs first, then scenes in list order). */
+  private declutter() {
+    // keep clear of the place chips on top and the time bar at the bottom
+    const box = this.el.getBoundingClientRect();
+    const kept: { left: number; right: number; top: number; bottom: number }[] = [
+      { left: -1e4, right: 1e4, top: box.top - 1e4, bottom: box.top + 56 },
+      { left: -1e4, right: 1e4, top: box.bottom - 84, bottom: box.bottom + 1e4 },
+    ];
+    const pills: HTMLElement[] = [];
+    this.scene.traverse((o) => {
+      if (o instanceof CSS2DObject && o.visible) pills.push(o.element);
+    });
+    for (const el of pills) {
+      el.style.opacity = "1";
+      const r = el.getBoundingClientRect();
+      const hit = kept.some((k) => r.left < k.right + 4 && r.right > k.left - 4 && r.top < k.bottom + 3 && r.bottom > k.top - 3);
+      if (hit) el.style.opacity = "0";
+      else kept.push(r);
+      el.style.pointerEvents = hit ? "none" : "auto";
+    }
+  }
 
   dispose() {
     this.disposed = true;

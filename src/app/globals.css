@@ -190,6 +190,7 @@ body[data-mode="live"] {
   border: 1px solid rgba(0, 0, 0, 0.06);
   white-space: nowrap;
   cursor: pointer;
+  transition: opacity 0.2s;
 }
 .city-pill.small {
   font-size: 11px;
