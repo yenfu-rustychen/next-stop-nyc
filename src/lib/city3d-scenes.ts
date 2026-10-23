@@ -69,7 +69,7 @@ export const LANDMARKS: Landmark[] = [
   // ── Brooklyn ──
   L("brooklyn", "williamsburg", "Williamsburg", 0.9, -1.75, 1.0, 0.7, 40.7142, -73.9614,
     "Bedford Avenue, the Domino waterfront and the skyline across the river.",
-    ["Domino Park's elevated catwalk runs through the old refinery's syrup tanks — go at sunset.", "Smorgasburg is here Saturdays (April–October): 100 food stalls on the waterfront lawn.", "The Williamsburg Bridge walkway from the Manhattan side is the quiet way in, 20 minutes."]),
+    ["Domino Park's elevated catwalk runs through the old refinery's syrup tanks — go at sunset.", "Smorgasburg is here Saturdays (April–October): 100 food stalls on the waterfront lawn.", "The L to Bedford Av drops you in the middle of it; NYC Ferry lands at North 6th."]),
   L("brooklyn", "brooklynbridge", "Brooklyn Bridge & DUMBO", -1.85, -1.2, 1.0, 1.2, 40.7033, -73.9903,
     "The 1883 bridge and the cobblestoned neighbourhood under it.",
     ["Walk it from Brooklyn to Manhattan so the skyline is ahead of you — 25 minutes.", "The Washington Street photo: the Manhattan Bridge framed by brick warehouses. Then Jane's Carousel on the waterfront.", "Brooklyn Bridge Park's Pier 1 lawn at sunset is the best free seat in the city."]),
@@ -1362,14 +1362,6 @@ export function buildScenes(kit: Kit, scene: THREE.Scene): Built {
 
   // ═════════ Williamsburg ═════════
   {
-    // the Williamsburg Bridge: the third one over to Manhattan, in its pinkish steel
-    const man = isl("manhattan"), bk = isl("brooklyn");
-    const landing3 = islandAt(bk, 0.4, -2.5);
-    const A3 = edgeToward(man, landing3, 0.1), B3 = edgeToward(bk, A3, 0.1);
-    const pts3 = suspension(kit, new THREE.Vector3(A3[0], TOP + 0.07, A3[1]), new THREE.Vector3(B3[0], TOP + 0.07, B3[1]), {
-      towerH: 0.85, towerW: 0.24, towerD: 0.06, towerColor: 0xd08a9a, arch: 0.05, deckW: 0.22, deckColor: 0xa8a2a8, cable: 0xb06f7f,
-    });
-    walkPaths.push({ closed: false, weight: 1.4, pts: pts3 });
     const f = at("williamsburg", -0.35);
     pad(f, 1.2, 0.8, 0xcfc3b2);
     // Domino: the brick refinery with its tall stack, the park's syrup tanks and elevated catwalk, the lawn
