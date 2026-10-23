@@ -254,7 +254,7 @@ export class City3D {
     // the scene's core must show above the card; its edges may crop
     const r = l.radius * 0.75;
     // a tall tower may push its spire up behind the chips; the scene's base must sit above the card
-    const pts = [new THREE.Vector3(l.x - r, TOP, l.z + r), new THREE.Vector3(l.x + r, TOP, l.z + r), new THREE.Vector3(l.x - r * 0.6, TOP, l.z - r), new THREE.Vector3(l.x + r * 0.6, TOP, l.z - r), new THREE.Vector3(l.x, TOP + (tall ? l.h * 0.72 : l.h + 0.1), l.z)];
+    const pts = [new THREE.Vector3(l.x - r, TOP, l.z + r), new THREE.Vector3(l.x + r, TOP, l.z + r), new THREE.Vector3(l.x - r * 0.6, TOP, l.z - r), new THREE.Vector3(l.x + r * 0.6, TOP, l.z - r), new THREE.Vector3(l.x, TOP + (tall && !l.view ? l.h * 0.72 : l.h + 0.1), l.z)]; // a scene with its own angle shows its full height
     const f = this.frame(pts, dir, { top: 0.2, bottom: p ? 0.8 : 0.5, side: 0.06 }, 2.4);
     this.flyTo(f.pos, f.target);
   }
