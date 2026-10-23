@@ -60,6 +60,9 @@ export const LANDMARKS: Landmark[] = [
   L("manhattan", "central", "Central Park", 0.05, -2.5, 1.5, 1.5, 40.7745, -73.9718,
     "843 acres in the middle of it all: the lake, Bow Bridge and Bethesda Terrace.",
     ["Bethesda Terrace to Bow Bridge is the classic 20-minute loop; rent a rowboat from the Loeb Boathouse.", "The Mall's elm canopy is the one straight path in the park — the film shot you recognise.", "Belvedere Castle has the best free view; the Conservatory Garden up at 105th is the quietest corner."]),
+  L("manhattan", "roosevelt", "Roosevelt Island Tram", 0, 0.1, 1.2, 0.5, 40.7614, -73.9499,
+    "The red cable cars over the East River, and the skinny island they land on.",
+    ["It's a subway fare — swipe or tap and ride it over the river in 4 minutes.", "Walk south to Four Freedoms Park, the white granite point looking straight at the UN.", "The lighthouse at the north tip, and the ruin of the smallpox hospital on the way."], "roosevelt"),
   L("manhattan", "harlem", "Harlem & the Apollo", 0.2, -4.02, 0.7, 0.55, 40.8101, -73.9501,
     "125th Street's marquee, the brownstone blocks, and Sunday gospel.",
     ["Amateur Night at the Apollo is Wednesdays — the crowd decides, and they're honest.", "Sylvia's for soul food since 1962; Red Rooster across the street for the newer take.", "Strivers' Row (138th–139th) is the prettiest brownstone block in the city."]),
@@ -86,6 +89,12 @@ export const LANDMARKS: Landmark[] = [
   L("queens", "unisphere", "Unisphere", 1.2, 0.55, 1.2, 1.2, 40.7462, -73.845,
     "The 1964 World's Fair globe in Flushing Meadows, 12 storeys of stainless steel.",
     ["The fountains run spring to fall — walk right up to the rim.", "The three saucer towers next to it are the New York State Pavilion from Men in Black.", "The Queens Museum has the Panorama: every building in New York, at 1:1200."]),
+  L("queens", "flushing", "Flushing", 2.3, -0.9, 0.9, 0.55, 40.7596, -73.83,
+    "Main Street's signs, the best food in the city, and Arthur Ashe Stadium up the road.",
+    ["Go hungry: the New World Mall food court, dumplings at White Bear, and the Golden Shopping Mall basement.", "The 7 train ends here; the LIRR gets you from Penn in 20 minutes.", "The US Open is late August at Arthur Ashe — grounds passes get you onto the outer courts."]),
+  L("queens", "rockaway", "Rockaway Beach", -0.6, 1.95, 0.5, 0.8, 40.5832, -73.8156,
+    "The city's surf beach: boardwalk, tacos and the A train to the sand.",
+    ["Surfers are at Beach 90th; swimmers at Beach 97th; the quiet stretch is past 110th.", "Rockaway Beach Surf Club and the taco stand on the boardwalk are the post-beach stops.", "NYC Ferry from Wall St is an hour on the water and the better ride than the A."]),
   // ── The Bronx ──
   L("bronx", "yankee", "Yankee Stadium", -1.3, 0.45, 0.8, 1.1, 40.8296, -73.9262,
     "The Bronx ballpark, with the frieze, Monument Park and the pinstripes.",
@@ -358,12 +367,14 @@ function pepsiSign() {
 }
 
 export type WalkPath = { pts: THREE.Vector3[]; closed: boolean; weight: number };
-export type Built = { walkPaths: WalkPath[]; spinners: { obj: THREE.Object3D; axis: "x" | "y" | "z"; speed: number }[] };
+export type Mover = { obj: THREE.Object3D; a: THREE.Vector3; b: THREE.Vector3; speed: number; phase: number };
+export type Built = { walkPaths: WalkPath[]; spinners: { obj: THREE.Object3D; axis: "x" | "y" | "z"; speed: number }[]; movers: Mover[] };
 
 /** Build every landmark and the island furniture into the kit. */
 export function buildScenes(kit: Kit, scene: THREE.Scene): Built {
   const walkPaths: WalkPath[] = [];
   const spinners: Built["spinners"] = [];
+  const movers: Mover[] = [];
   const at = (id: string, rot = 0) => {
     const l = landmarkById.get(id)!;
     return kit.frame(l.x, TOP, l.z, rot);
@@ -1369,6 +1380,111 @@ export function buildScenes(kit: Kit, scene: THREE.Scene): Built {
     loop(f, 0.5, 0.3, 1.5, 0, 0.05);
   }
 
+  // ═════════ Flushing ═════════
+  {
+    const f = at("flushing", 0.2);
+    pad(f, 1.0, 0.8, STREET);
+    // Main Street: mid-rises stacked with signs, the mall, the 7's terminal
+    const SIGNS = [0xe8443a, 0xf7c948, 0x2ec27e, 0x3aa3e8, 0xffffff, 0xff7eb6];
+    for (let i = 0; i < 5; i++) {
+      const x = -0.4 + i * 0.2, h = 0.3 + (i % 2) * 0.12;
+      f.put("rbox", [x, h / 2, -0.2], [0.17, h, 0.18], [0xd9cbb4, 0xe7c8b4, 0xc9d6d4, 0xd4c6b6, 0xe9dccb][i]);
+      bands(f, x, 0, -0.2, 0.17, h, 0.18, 0.09, 0.7);
+      for (let k = 0; k < 3; k++) f.put("glow", [x - 0.06 + k * 0.06, 0.06 + (k % 2) * 0.1, -0.107], [0.05, 0.035, 0.008], SIGNS[(i + k) % 6]);
+      f.put("glow", [x + 0.09, 0.2, -0.2], [0.008, 0.14, 0.05], SIGNS[(i * 2) % 6]); // a vertical sign on the side
+    }
+    f.put("rbox", [0.0, 0.1, 0.18], [0.5, 0.2, 0.2], 0xe9e4dc); // the mall
+    f.put("glow", [0.0, 0.16, 0.282], [0.3, 0.05, 0.008], 0xe8443a);
+    f.put("box", [-0.35, 0.16, 0.2], [0.24, 0.02, 0.14], 0xcfc3b2); // the elevated terminal
+    for (const dx of [-0.08, 0.08]) f.put("cyl", [-0.35 + dx, 0.08, 0.2], [0.025, 0.16, 0.025], 0x8a8580);
+    f.put("box", [-0.35, 0.24, 0.2], [0.22, 0.012, 0.12], 0x5f6a74);
+    f.put("glow", [-0.35, 0.27, 0.26], [0.12, 0.03, 0.008], 0xb933ad);
+    // Arthur Ashe Stadium up the road: the big blue bowl with its light rings
+    f.put("cyl", [0.38, 0.1, 0.2], [0.26, 0.2, 0.26], 0x3e6db0);
+    f.put("cyl", [0.38, 0.2, 0.2], [0.2, 0.02, 0.2], 0x8db86f);
+    f.put("ring", [0.38, 0.21, 0.2], [0.27, 0.27, 0.27], 0xfbfbf7, 0, Math.PI / 2, 0);
+    f.put("box", [0.38, 0.205, 0.2], [0.06, 0.004, 0.11], 0x5a9bd4);
+    for (const [x, z] of [[-0.45, 0.35], [0.5, -0.35]]) tree(f, x, z, 0.12, 3);
+    for (const [x, z] of [[-0.2, 0.0], [0.2, 0.0]]) lamp(f, x, z, 0.14);
+    loop(f, 0.42, 0.14, 1.4, 0, 0.0);
+  }
+
+  // ═════════ Rockaway Beach ═════════
+  {
+    const f = at("rockaway", 0);
+    // sand to the ocean, the concrete boardwalk, dunes with grass, surfers in the water
+    f.put("rbox", [0, 0.004, 0.12], [1.7, 0.025, 0.4], SAND);
+    f.put("rbox", [0, 0.012, -0.14], [1.7, 0.028, 0.12], 0xd9d4cc);
+    for (let x = -0.8; x < 0.85; x += 0.08) f.put("box", [x, 0.028, -0.14], [0.006, 0.004, 0.12], 0xbfb9b0);
+    for (let i = 0; i < 9; i++) {
+      const x = -0.75 + i * 0.19;
+      f.put("ico", [x, 0.02, -0.03], [0.08, 0.04, 0.06], 0xe0cf9c); // a dune
+      for (let k = 0; k < 3; k++) f.put("box", [x - 0.02 + k * 0.02, 0.05, -0.03], [0.004, 0.05, 0.004], 0xa9b878); // beach grass
+    }
+    const rnd = mulberry(33);
+    for (let i = 0; i < 8; i++) {
+      const x = -0.7 + i * 0.2 + rnd() * 0.05, z = 0.08 + rnd() * 0.16;
+      f.put("cyl", [x, 0.06, z], [0.008, 0.12, 0.008], 0xffffff);
+      f.put("cone", [x, 0.13, z], [0.12, 0.04, 0.12], [PAL.coral, PAL.sea, PAL.yellow, 0xffffff][i % 4]);
+      f.put("box", [x + 0.06, 0.018, z + 0.07], [0.05, 0.004, 0.08], [PAL.lilac, PAL.pink, PAL.coral][i % 3], rnd() * 0.5);
+    }
+    // surfboards stuck in the sand, a lifeguard chair, the taco shack and the surf club on the boardwalk
+    for (let i = 0; i < 4; i++) f.put("box", [0.3 + i * 0.07, 0.08, 0.28], [0.03, 0.16, 0.008], [PAL.coral, PAL.sea, PAL.yellow, 0xffffff][i], 0, 0, 0.15);
+    f.put("box", [-0.25, 0.09, 0.3], [0.05, 0.18, 0.05], 0xffffff);
+    f.put("box", [-0.25, 0.2, 0.3], [0.09, 0.04, 0.08], 0xffffff);
+    f.put("rbox", [-0.5, 0.06, -0.3], [0.2, 0.12, 0.12], PAL.yellow);
+    f.put("box", [-0.5, 0.13, -0.3], [0.22, 0.012, 0.14], PAL.coral);
+    f.put("glow", [-0.5, 0.1, -0.237], [0.14, 0.03, 0.008], 0xe8443a);
+    f.put("rbox", [0.45, 0.07, -0.3], [0.24, 0.14, 0.12], 0xf4ebdd);
+    f.put("box", [0.45, 0.15, -0.3], [0.26, 0.012, 0.14], PAL.sea);
+    // waves: white lines rolling in beyond the sand, a few surfers out there
+    for (let i = 0; i < 3; i++) f.put("box", [0, 0.012, 0.4 + i * 0.1], [1.5, 0.004, 0.012], 0xf6fbfa);
+    for (const x of [-0.3, 0.1, 0.4]) { f.put("box", [x, 0.012, 0.48], [0.05, 0.008, 0.016], 0xffffff, 0.3); f.put("sphere", [x, 0.03, 0.48], [0.02, 0.02, 0.02], 0x2a2524); }
+    for (const [x, z] of [[-0.75, -0.2], [-0.25, -0.2], [0.25, -0.2], [0.75, -0.2]]) lamp(f, x, z, 0.14);
+    line(f, [[-0.8, 0.03, -0.14], [0.8, 0.03, -0.14]], 1.6);
+  }
+
+  // ═════════ Roosevelt Island Tram ═════════
+  {
+    const man = isl("manhattan"), ri = isl("roosevelt");
+    const f = kit.frame(ri.x, TOP, ri.z, ri.rot);
+    // the island: apartment slabs down the middle, Four Freedoms Park's white point at the south tip, the lighthouse north
+    for (let i = 0; i < 3; i++) {
+      f.put("rbox", [0, 0.2, -0.45 + i * 0.35], [0.16, 0.4, 0.22], [0xd9cbb4, 0xc9d6d4, 0xe7c8b4][i]);
+      bands(f, 0, 0, -0.45 + i * 0.35, 0.16, 0.4, 0.22, 0.09, 0.7);
+    }
+    f.put("tri", [0, 0.012, 0.72], [0.4, 0.024, 0.4], 0xf6f3ee, Math.PI / 2); // the park's granite point
+    for (let i = 0; i < 6; i++) tree(f, i % 2 ? -0.07 : 0.07, 0.42 + i * 0.05, 0.08, i % 5);
+    f.put("cyl", [0, 0.1, -0.78], [0.05, 0.2, 0.05], 0xcfc3b3); // the lighthouse
+    f.put("glowsphere", [0, 0.22, -0.78], [0.035, 0.035, 0.035], 0xfff0c2);
+    f.put("cone", [0, 0.26, -0.78], [0.06, 0.04, 0.06], PAL.coral);
+    // the tram: two red steel towers, the cables, and the cabins sliding between Manhattan and the island
+    const Aw = edgeToward(man, [ri.x, ri.z], 0.25), Bw: [number, number] = [ri.x, ri.z + 0.05];
+    const A = new THREE.Vector3(Aw[0], TOP + 0.5, Aw[1]), B = new THREE.Vector3(Bw[0], TOP + 0.5, Bw[1]);
+    const ang = Math.atan2(B.z - A.z, B.x - A.x);
+    for (const P of [A, B]) {
+      kit.add("box", [P.x, TOP + 0.26, P.z], [0.05, 0.52, 0.05], 0xd9443a);
+      kit.add("box", [P.x, TOP + 0.52, P.z], [0.16, 0.03, 0.08], 0xd9443a, -ang);
+    }
+    const len = A.distanceTo(B), mid = A.clone().lerp(B, 0.5);
+    for (const side of [-1, 1]) {
+      const nx = -Math.sin(ang) * 0.06 * side, nz = Math.cos(ang) * 0.06 * side;
+      kit.add("box", [mid.x + nx, TOP + 0.5, mid.z + nz], [len, 0.008, 0.008], 0x3b3a42, -ang);
+    }
+    for (const [k, phase] of [[0, 0], [1, 0.5]] as const) {
+      const cab = new THREE.Group();
+      const body = mesh(new THREE.BoxGeometry(0.1, 0.07, 0.07), 0xd9443a, [0, -0.06, 0]);
+      cab.add(body);
+      cab.add(mesh(new THREE.BoxGeometry(0.08, 0.03, 0.072), 0xbfe0e2, [0, -0.05, 0]));
+      cab.add(mesh(new THREE.BoxGeometry(0.012, 0.05, 0.012), 0x3b3a42, [0, -0.015, 0]));
+      cab.rotation.y = -ang;
+      cab.traverse((o) => { if (o instanceof THREE.Mesh) o.castShadow = true; });
+      scene.add(cab);
+      movers.push({ obj: cab, a: A.clone().setY(TOP + 0.49), b: B.clone().setY(TOP + 0.49), speed: 0.12, phase: phase + k * 0 });
+    }
+    loop(f, 0.12, 0.6, 0.8, 0, 0.0);
+  }
+
   // ═════════ island furniture: a paved walk around every borough, lamps and trees between the scenes ═════════
   const rnd = mulberry(77);
   for (const island of ISLANDS) {
@@ -1406,7 +1522,7 @@ export function buildScenes(kit: Kit, scene: THREE.Scene): Built {
     }
     for (let k = 0; k < 7; k++) tree(f, (rnd() - 0.5) * islet.rx * 1.3, (rnd() - 0.5) * islet.rz * 1.3, 0.12 + rnd() * 0.08, k % 5);
   }
-  return { walkPaths, spinners };
+  return { walkPaths, spinners, movers };
 }
 
 export function nearLandmark(x: number, z: number, extra = 0) {

@@ -36,6 +36,7 @@ export const ISLETS: Island[] = [
   { id: "liberty", name: "Liberty Island", x: -3.2, z: 4.9, rx: 0.98, rz: 0.84, rot: 0.2, ground: "lawn", dist: 4, wob: [[3, 0.05, 0.1]] },
   { id: "ellis", name: "Ellis Island", x: -4.1, z: 3.5, rx: 0.5, rz: 0.4, rot: 0.3, ground: "lawn", dist: 4, wob: [[4, 0.05, 1.1]] },
   { id: "governors", name: "Governors Island", x: 1.0, z: 5.6, rx: 0.62, rz: 0.5, rot: -0.4, ground: "lawn", dist: 4, wob: [[3, 0.06, 2.2]] },
+  { id: "roosevelt", name: "Roosevelt Island", x: 2.45, z: 0.25, rx: 0.3, rz: 0.95, rot: -0.3, ground: "lawn", dist: 4, wob: [[2, 0.04, 0.5]] },
 ];
 
 /** Radius of an island's outline at polar angle a (island-local, before rotation). */

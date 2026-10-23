@@ -34,6 +34,7 @@ const ISLETS_LL: { id: string; lat: number; lon: number }[] = [
   { id: "liberty", lat: 40.6892, lon: -74.0445 },
   { id: "ellis", lat: 40.6995, lon: -74.0396 },
   { id: "governors", lat: 40.6895, lon: -74.0168 },
+  { id: "roosevelt", lat: 40.7614, lon: -73.9499 },
 ];
 
 /** World position for a real point, kept inside its island. */

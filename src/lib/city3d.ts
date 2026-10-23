@@ -44,6 +44,7 @@ export class City3D {
   private env!: Env;
   private life!: Life;
   private spinners: { obj: THREE.Object3D; axis: "x" | "y" | "z"; speed: number }[] = [];
+  private movers: { obj: THREE.Object3D; a: THREE.Vector3; b: THREE.Vector3; speed: number; phase: number }[] = [];
   private pickTargets: THREE.Mesh[] = [];
   private islandTops: THREE.Mesh[] = [];
   private winMat = new THREE.MeshBasicMaterial({ color: 0xa9c3c4, toneMapped: false });
@@ -113,6 +114,7 @@ export class City3D {
     const glow = new THREE.MeshBasicMaterial({ toneMapped: false });
     kit.build(scene, { solid, glow, win: this.winMat });
     this.spinners = built.spinners;
+    this.movers = built.movers;
     this.life = new Life(built.walkPaths, ferryRoutes(), SAIL_SPOTS, { mobile: this.opts.mobile });
     scene.add(this.life.group);
 
@@ -452,6 +454,12 @@ export class City3D {
     if (!this.opts.reducedMotion) {
       this.env.update(dt, this.camera);
       for (const sp of this.spinners) sp.obj.rotation[sp.axis] += dt * sp.speed;
+      // things that slide back and forth (the tram's cabins), easing at each end
+      for (const m of this.movers) {
+        const u = (t * m.speed + m.phase) % 2, k = u < 1 ? u : 2 - u, e = k * k * (3 - 2 * k);
+        m.obj.position.lerpVectors(m.a, m.b, e);
+        m.obj.position.y -= Math.sin(e * Math.PI) * 0.04; // the cable's sag
+      }
     }
     // a slow device drops shadows after the first few seconds rather than stuttering all day
     if (!this.perf.decided) {
