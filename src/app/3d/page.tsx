@@ -1,0 +1,6 @@
+import { ClientApp } from "@/components/ClientApp";
+
+// /3d opens the app on that tab; the app keeps the path in step as you switch
+export default function Page() {
+  return <ClientApp />;
+}

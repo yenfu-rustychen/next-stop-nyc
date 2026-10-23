@@ -14,10 +14,37 @@ import { screenInfo, trackAppHeight } from "@/lib/viewport";
 import { locDebug } from "@/lib/hooks";
 import { cityDebug } from "@/lib/city3d-debug";
 
+const MODES: Mode[] = ["plan", "live", "3d"];
+/** the tab a path names: /plan, /live, /3d (anything else, such as /, names none) */
+const modeOf = (path: string) => MODES.find((m) => path === `/${m}` || path.startsWith(`/${m}/`));
+
 export function App() {
   const trip = useTrip();
   const mode = trip.onboarded ? trip.mode : "plan";
   const go = (m: Mode) => setTrip({ mode: m, onboarded: true });
+
+  // The tabs live at /plan, /live and /3d. Opening one of those paths picks that tab (once the trip is set up —
+  // before that, PLAN holds the setup); switching tabs pushes the path, and the back button walks back through them.
+  useEffect(() => {
+    const onPop = () => {
+      const m = modeOf(location.pathname);
+      if (m) setTrip({ mode: m, onboarded: true });
+    };
+    addEventListener("popstate", onPop);
+    return () => removeEventListener("popstate", onPop);
+  }, []);
+  const urlSynced = useRef(false);
+  useEffect(() => {
+    const fromPath = modeOf(location.pathname);
+    if (!urlSynced.current) {
+      urlSynced.current = true;
+      if (fromPath && trip.onboarded && fromPath !== mode) return setTrip({ mode: fromPath }); // the path wins on arrival
+    }
+    if (fromPath === mode) return;
+    const url = `/${mode}${location.search}${location.hash}`;
+    if (fromPath) history.pushState(null, "", url);
+    else history.replaceState(null, "", url); // "/" just becomes the saved tab
+  }, [mode]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     document.body.dataset.mode = mode;
