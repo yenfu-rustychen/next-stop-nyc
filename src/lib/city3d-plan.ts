@@ -5,7 +5,7 @@
  */
 import { ISLANDS, ISLETS, insideIsland, islandAt, type Island } from "@/lib/city3d-world";
 
-export type PlanStop = { uid: string; placeId: string; name: string; hood: string; lat: number; lon: number; start: number; mins: number; blurb?: string };
+export type PlanStop = { uid: string; placeId: string; name: string; hood: string; lat: number; lon: number; start: number; mins: number; blurb?: string; done?: boolean };
 
 // Real borough frames: centre, the heading of the island's long axis in the real world (degrees east of north),
 // and how many island units per km along and across that axis.

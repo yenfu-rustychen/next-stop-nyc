@@ -221,6 +221,12 @@ body[data-mode="live"] {
   color: #db6a41;
   font-size: 9px;
 }
+.city-pill.stop.done {
+  background: #00a65a;
+}
+.city-pill.stop.done b {
+  color: #00a65a;
+}
 .city-pill.selected {
   background: #211d1d;
   color: #fff8f4;

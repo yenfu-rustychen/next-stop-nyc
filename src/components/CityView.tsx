@@ -45,10 +45,10 @@ export default function CityView() {
       trip.stops
         .map((s): PlanStop | null => {
           const p = placeById.get(s.placeId);
-          return p ? { uid: s.uid, placeId: p.id, name: p.name, hood: p.hood, lat: p.lat, lon: p.lon, start: s.start, mins: s.mins, blurb: p.blurb } : null;
+          return p ? { uid: s.uid, placeId: p.id, name: p.name, hood: p.hood, lat: p.lat, lon: p.lon, start: s.start, mins: s.mins, blurb: p.blurb, done: trip.done.includes(s.uid) } : null;
         })
         .filter((x): x is PlanStop => x !== null),
-    [trip.stops],
+    [trip.stops, trip.done],
   );
   useEffect(() => {
     if (state === "ready") city.current?.setPlan(planStops);
@@ -242,7 +242,7 @@ function StopCard({ s, n, onClose }: { s: PlanStop; n: number; onClose: () => vo
       <button type="button" onClick={onClose} aria-label="Close" className="absolute top-2.5 right-3 text-muted">
         ✕
       </button>
-      <div className="text-[11px] font-bold tracking-[0.14em] text-[#b8561b] uppercase">Stop {n} · {fmtMin(s.start)}</div>
+      <div className="text-[11px] font-bold tracking-[0.14em] text-[#b8561b] uppercase">{n ? `Stop ${n}` : "Stop"} · {fmtMin(s.start)}</div>
       <div className="text-[17px] leading-tight font-bold">{s.name}</div>
       <div className="text-[12px] text-muted">{s.hood}</div>
       {s.blurb && <p className="mt-1 text-[13px] text-muted">{s.blurb}</p>}

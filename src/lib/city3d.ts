@@ -60,6 +60,9 @@ export class City3D {
   private plan = new THREE.Group();
   private planPins: { stop: PlanStop; obj: CSS2DObject; el: HTMLElement; mesh: THREE.Mesh }[] = [];
   private planMat = new THREE.MeshStandardMaterial({ color: 0xdb6a41, emissive: 0xdb6a41, emissiveIntensity: 0.35, roughness: 0.5 });
+  private doneMat = new THREE.MeshStandardMaterial({ color: 0x00a65a, emissive: 0x00a65a, emissiveIntensity: 0.25, roughness: 0.5 });
+  /** the little "you" walking the route: the path, where the stops are along it, and the figure's parts */
+  private you: { group: THREE.Group; legL: THREE.Mesh; legR: THREE.Mesh; path: THREE.Vector3[]; cum: number[]; stopsAt: number[]; d: number } | null = null;
   borough: string | null = null;
   landmark: string | null = null;
 
@@ -281,17 +284,18 @@ export class City3D {
       pts.push(at);
       // a coral pin: post and head
       const pin = new THREE.Group();
-      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.018, 0.34, 8), this.planMat);
+      const mat = st.done ? this.doneMat : this.planMat;
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.018, 0.34, 8), mat);
       post.position.y = 0.17;
-      const head = new THREE.Mesh(new THREE.SphereGeometry(0.06, 14, 10), this.planMat);
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.06, 14, 10), mat);
       head.position.y = 0.36;
       pin.add(post, head);
       pin.position.copy(at);
       pin.traverse((o) => { if (o instanceof THREE.Mesh) o.castShadow = true; });
       this.plan.add(pin);
       const el = document.createElement("button");
-      el.className = "city-pill stop";
-      el.innerHTML = `<b>${i + 1}</b>${st.name}`;
+      el.className = `city-pill stop${st.done ? " done" : ""}`;
+      el.innerHTML = `<b>${st.done ? "✓" : i + 1}</b>${st.name}`;
       el.onclick = () => this.flyToStop(st);
       const obj = new CSS2DObject(el);
       obj.position.set(x, TOP + 0.62, z);
@@ -312,7 +316,59 @@ export class City3D {
       }
       const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(path, false, "catmullrom", 0.2), path.length * 2, 0.024, 6, false), this.planMat);
       this.plan.add(tube);
-    }
+      this.buildYou(path, pts);
+    } else this.you = null;
+  }
+
+  /** A chibi in a coral shirt who walks the route all day, pausing at every stop. */
+  private buildYou(path: THREE.Vector3[], stops: THREE.Vector3[]) {
+    const g = new THREE.Group();
+    const m = (geo: THREE.BufferGeometry, color: number, y: number, x = 0, z = 0) => {
+      const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color, roughness: 0.7 }));
+      mesh.position.set(x, y, z);
+      mesh.castShadow = true;
+      g.add(mesh);
+      return mesh;
+    };
+    const S = 0.42; // a touch bigger than the crowd, so you can find yourself
+    const legL = m(new THREE.BoxGeometry(0.05 * S, 0.13 * S, 0.058 * S), 0x3b3a42, 0.065 * S, -0.032 * S);
+    const legR = m(new THREE.BoxGeometry(0.05 * S, 0.13 * S, 0.058 * S), 0x3b3a42, 0.065 * S, 0.032 * S);
+    m(new THREE.CapsuleGeometry(0.065 * S, 0.07 * S, 4, 10), 0xdb6a41, 0.2 * S);
+    m(new THREE.SphereGeometry(0.095 * S, 14, 10), 0xf3cfae, 0.345 * S);
+    const hair = m(new THREE.SphereGeometry(0.1 * S, 14, 8, 0, Math.PI * 2, 0, Math.PI * 0.55), 0x2e2522, 0.352 * S);
+    hair.rotation.x = -0.3;
+    // a little coral marker floating over the head, so you're never lost in the crowd
+    const tag = m(new THREE.ConeGeometry(0.05 * S, 0.09 * S, 8), 0xdb6a41, 0.58 * S);
+    tag.rotation.x = Math.PI;
+    const cum = [0];
+    for (let i = 1; i < path.length; i++) cum.push(cum[i - 1] + path[i].distanceTo(path[i - 1]));
+    // where each stop sits along the path (its nearest sample)
+    const stopsAt = stops.map((s) => {
+      let best = 0, bd = Infinity;
+      path.forEach((p, i) => { const d = p.distanceToSquared(s); if (d < bd) { bd = d; best = i; } });
+      return cum[best];
+    });
+    this.plan.add(g);
+    this.you = { group: g, legL, legR, path, cum, stopsAt, d: 0 };
+  }
+  private updateYou(dt: number, t: number) {
+    const y = this.you;
+    if (!y) return;
+    const len = y.cum[y.cum.length - 1];
+    // walk, but linger at each stop for a few seconds; start over at the end
+    const near = y.stopsAt.some((s) => Math.abs(y.d - s) < 0.02 && Math.floor(t / 4) % 2 === 0);
+    if (!near) y.d += dt * 0.45;
+    if (y.d > len) y.d = 0;
+    let i = 1;
+    while (i < y.cum.length - 1 && y.cum[i] < y.d) i++;
+    const a = y.path[i - 1], b = y.path[i], seg = y.cum[i] - y.cum[i - 1] || 1;
+    const k = (y.d - y.cum[i - 1]) / seg;
+    y.group.position.lerpVectors(a, b, k);
+    y.group.position.y = TOP + 0.015 + Math.abs(Math.sin(t * 7)) * 0.006;
+    y.group.rotation.y = -Math.atan2(b.z - a.z, b.x - a.x) + Math.PI / 2;
+    const swing = near ? 0 : Math.sin(t * 7) * 0.55;
+    y.legL.rotation.x = swing;
+    y.legR.rotation.x = -swing;
   }
   flyToStop(st: PlanStop) {
     const { x, z } = stopToWorld(st.lat, st.lon);
@@ -397,6 +453,7 @@ export class City3D {
     }
     const dist = this.camera.position.distanceTo(tg);
     this.life.update(this.opts.reducedMotion ? 0 : t, dist);
+    if (!this.opts.reducedMotion) this.updateYou(dt, t);
     this.renderer.render(this.scene, this.camera);
     this.labels.render(this.scene, this.camera);
     if (now - this.lastDeclutter > 250) {
