@@ -412,19 +412,16 @@ export function buildScenes(kit: Kit, scene: THREE.Scene): Built {
     // Liberty herself, in weathered copper — chibi style: a big head, a short robe, the torch held high
     const C = 0x74b098, C2 = 0x92c6ae, C3 = 0x5f9a84, y0 = 0.87;
     f.put("taper", [0, y0 + 0.24, 0], [0.42, 0.48, 0.38], C); // the robe, short and wide
-    for (let i = 0; i < 8; i++) {
-      const a = (i / 8) * Math.PI * 2 + 0.2;
-      f.put("box", [Math.cos(a) * 0.178, y0 + 0.22, Math.sin(a) * 0.16], [0.012, 0.42, 0.012], C3, -a, 0, 0);
-    }
+    f.put("taper", [0.02, y0 + 0.2, 0.03], [0.4, 0.4, 0.36], C3, 0.4); // a second fold, turned, for the drape
     f.put("box", [0.08, y0 + 0.02, 0.17], [0.09, 0.04, 0.09], C); // a foot peeking out
     f.put("capsule", [0, y0 + 0.52, 0], [0.24, 0.1, 0.2], C); // the torso
     f.put("box", [-0.02, y0 + 0.53, 0.05], [0.27, 0.05, 0.2], C3, 0, 0, 0.3); // the sash
     for (const dx of [-0.12, 0.12]) f.put("sphere", [dx, y0 + 0.58, 0], [0.07, 0.06, 0.07], C); // shoulders
-    // the left arm bends to hold the tablet in front of her
-    f.put("cyl", [-0.16, y0 + 0.5, 0.05], [0.05, 0.16, 0.05], C, 0, 0, 0.25);
-    f.put("cyl", [-0.13, y0 + 0.43, 0.13], [0.045, 0.16, 0.045], C, 0, -1.2, 0);
-    f.put("box", [-0.09, y0 + 0.42, 0.19], [0.11, 0.16, 0.03], C3, 0.3, -0.2, 0.1); // the tablet
-    f.put("box", [-0.09, y0 + 0.42, 0.207], [0.09, 0.14, 0.004], C2, 0.3, -0.2, 0.1);
+    // the left arm comes down and across to hold the tablet against her
+    f.put("cyl", [-0.13, y0 + 0.47, 0.09], [0.05, 0.22, 0.05], C, 0, -0.7, 0.3);
+    f.put("sphere", [-0.09, y0 + 0.39, 0.17], [0.055, 0.055, 0.055], C); // the hand
+    f.put("box", [-0.06, y0 + 0.45, 0.2], [0.11, 0.17, 0.03], C3, 0.15, 0, 0.08); // the tablet, held upright
+    f.put("box", [-0.06, y0 + 0.45, 0.217], [0.09, 0.15, 0.004], C2, 0.15, 0, 0.08);
     // the right arm straight up with the torch
     f.put("cyl", [0.15, y0 + 0.78, 0], [0.055, 0.4, 0.055], C, 0, 0, -0.06);
     f.put("sphere", [0.165, y0 + 0.99, 0], [0.075, 0.075, 0.075], C); // the hand
