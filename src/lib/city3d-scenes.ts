@@ -39,7 +39,7 @@ const L = (borough: string, id: string, name: string, lx: number, lz: number, h:
 
 export const LANDMARKS: Landmark[] = [
   // ── Manhattan (south → north) ──
-  L("manhattan", "liberty", "Statue of Liberty", 0, 0, 2.4, 0.9, 40.6892, -74.0445,
+  L("manhattan", "liberty", "Statue of Liberty", 0, 0, 2.7, 0.9, 40.6892, -74.0445,
     "Lady Liberty on her island, a 15-minute ferry from the Battery.",
     ["Crown tickets sell out months ahead; pedestal tickets a few weeks. Both are worth it for the view back at Manhattan.", "The free Staten Island Ferry passes close enough for photos — no ticket, no line.", "Stay on for Ellis Island: the immigration museum is the better half of the trip."], "liberty"),
   L("manhattan", "wtc", "One World Trade", -0.05, 2.75, 3.1, 1.0, 40.7127, -74.0134,
@@ -409,39 +409,41 @@ export function buildScenes(kit: Kit, scene: THREE.Scene): Built {
     f.put("box", [0, 0.7, 0], [0.38, 0.03, 0.38], 0xcfc3b3);
     f.put("rbox", [0, 0.78, 0], [0.26, 0.14, 0.26], 0xd8ccb8);
     f.put("box", [0, 0.86, 0], [0.3, 0.02, 0.3], 0xcfc3b3);
-    // Liberty herself, in weathered copper: a pleated robe, the sash across it, the tablet held against her side,
-    // the right arm straight up with the torch, the crown's seven rays splayed wide
-    const C = 0x74b098, C2 = 0x92c6ae, C3 = 0x5f9a84;
-    f.put("cone", [0, 1.2, 0], [0.34, 0.66, 0.32], C); // the robe
-    for (let i = 0; i < 9; i++) {
-      // pleats: slim ridges running up the robe, lit on one side
-      const a = (i / 9) * Math.PI * 2;
-      f.put("box", [Math.cos(a) * 0.152, 1.14, Math.sin(a) * 0.142], [0.011, 0.5, 0.011], C3, -a, 0, 0);
+    // Liberty herself, in weathered copper. Proportions follow the real figure: the robe is two thirds of her,
+    // the head a ninth, the torch arm reaches a quarter of her height above the crown.
+    const C = 0x74b098, C2 = 0x92c6ae, C3 = 0x5f9a84, y0 = 0.87;
+    f.put("taper", [0, y0 + 0.42, 0], [0.4, 0.84, 0.36], C); // the robe, tapering up to the waist
+    for (let i = 0; i < 8; i++) {
+      // the pleats: dark lines down the robe, following its taper
+      const a = (i / 8) * Math.PI * 2 + 0.2;
+      f.put("box", [Math.cos(a) * 0.168, y0 + 0.4, Math.sin(a) * 0.15], [0.012, 0.78, 0.012], C3, -a, 0, 0, );
     }
-    f.put("box", [-0.02, 1.42, 0.02], [0.26, 0.05, 0.22], C3, 0, 0, 0.35); // the sash
-    f.put("box", [0.07, 0.9, 0.12], [0.08, 0.04, 0.1], C); // the left foot stepping forward
-    f.put("capsule", [0, 1.55, 0], [0.2, 0.2, 0.17], C); // the torso
-    for (const dx of [-0.11, 0.11]) f.put("sphere", [dx, 1.64, 0], [0.09, 0.09, 0.09], C); // shoulders
-    // the left arm holds the tablet (JULY IV MDCCLXXVI) against her side
-    f.put("cyl", [-0.14, 1.52, 0.03], [0.045, 0.24, 0.045], C, 0, 0, 0.35);
-    f.put("box", [-0.17, 1.47, 0.06], [0.07, 0.15, 0.03], C3, 0.25, 0, 0.2);
-    f.put("box", [-0.17, 1.47, 0.077], [0.055, 0.13, 0.004], C2, 0.25, 0, 0.2);
-    // the right arm straight up, the torch's gold flame on top
-    f.put("cyl", [0.13, 1.88, 0], [0.05, 0.5, 0.05], C, 0, 0, -0.1);
-    f.put("sphere", [0.16, 2.12, 0], [0.06, 0.06, 0.06], C);
-    f.put("cyl", [0.16, 2.17, 0], [0.035, 0.1, 0.035], C3);
-    f.put("ring", [0.16, 2.22, 0], [0.08, 0.08, 0.08], 0xd9a441, 0, Math.PI / 2, 0); // the torch's balcony
-    f.put("glowsphere", [0.16, 2.3, 0], [0.09, 0.14, 0.09], 0xffc95c);
-    f.put("glowsphere", [0.16, 2.37, 0], [0.05, 0.08, 0.05], 0xfff0b0);
-    // the head: a neck, the face, hair under the crown, the rays
-    f.put("cyl", [0, 1.7, 0], [0.07, 0.08, 0.07], C);
-    f.put("sphere", [0, 1.79, 0], [0.14, 0.15, 0.13], C2);
-    f.put("dome", [0, 1.8, -0.01], [0.15, 0.1, 0.145], C3);
-    f.put("cyl", [0, 1.87, 0], [0.13, 0.03, 0.13], C3); // the crown's band
+    f.put("box", [0.08, y0 + 0.02, 0.16], [0.09, 0.04, 0.09], C); // the left foot, stepping out from the hem
+    f.put("capsule", [0, y0 + 0.9, 0], [0.22, 0.16, 0.18], C); // the torso
+    f.put("box", [-0.02, y0 + 0.9, 0.04], [0.26, 0.05, 0.2], C3, 0, 0, 0.3); // the sash across it
+    for (const dx of [-0.11, 0.11]) f.put("sphere", [dx, y0 + 0.98, 0], [0.065, 0.055, 0.065], C); // shoulders
+    // the left arm bends at the elbow to hold the tablet in front of her
+    f.put("cyl", [-0.16, y0 + 0.88, 0.04], [0.045, 0.24, 0.045], C, 0, 0, 0.2);
+    f.put("cyl", [-0.14, y0 + 0.76, 0.12], [0.04, 0.2, 0.04], C, 0, -1.2, 0);
+    f.put("box", [-0.1, y0 + 0.74, 0.18], [0.1, 0.17, 0.03], C3, 0.3, -0.2, 0.1); // the tablet
+    f.put("box", [-0.1, y0 + 0.74, 0.197], [0.08, 0.15, 0.004], C2, 0.3, -0.2, 0.1);
+    // the right arm straight up with the torch
+    f.put("cyl", [0.14, y0 + 1.22, 0], [0.05, 0.46, 0.05], C, 0, 0, -0.06);
+    f.put("sphere", [0.155, y0 + 1.46, 0], [0.065, 0.065, 0.065], C); // the hand
+    f.put("cyl", [0.155, y0 + 1.53, 0], [0.035, 0.1, 0.035], C3);
+    f.put("ring", [0.155, y0 + 1.58, 0], [0.085, 0.085, 0.085], 0xd9a441, 0, Math.PI / 2, 0); // the balcony under the flame
+    f.put("glowsphere", [0.155, y0 + 1.66, 0], [0.09, 0.15, 0.09], 0xffc95c);
+    f.put("glowsphere", [0.155, y0 + 1.74, 0], [0.05, 0.08, 0.05], 0xfff0b0);
+    // the head and the crown
+    f.put("cyl", [0, y0 + 1.08, 0], [0.07, 0.08, 0.07], C); // neck
+    f.put("sphere", [0, y0 + 1.18, 0], [0.15, 0.16, 0.14], C2);
+    f.put("dome", [0, y0 + 1.2, -0.01], [0.16, 0.1, 0.155], C3, 0, 0, 0); // the hair
+    f.put("cyl", [0, y0 + 1.26, 0], [0.14, 0.035, 0.14], C3); // the crown's band
     for (let i = 0; i < 7; i++) {
-      const a = Math.PI * 0.08 + (i / 6) * Math.PI * 0.84; // rays fan across the top, none at the back
-      const dx = Math.cos(a), dz = -Math.sin(a) * 0.6;
-      f.put("cone", [dx * 0.1, 1.93 + 0.06, dz * 0.1], [0.025, 0.16, 0.025], C2, 0, 0, -dx * 0.9);
+      // seven rays in a fan over the front of the crown, each leaning out from the band
+      const a = -Math.PI * 0.45 + (i / 6) * Math.PI * 0.9;
+      const dx = Math.sin(a), dz = Math.cos(a) * 0.5;
+      f.put("cone", [dx * 0.11, y0 + 1.36, 0.02 + dz * 0.11], [0.024, 0.18, 0.024], C2, 0, 0.5 * dz, -0.9 * dx);
     }
     // the island: paths radiating from the fort, the museum, a flag, lamps, the dock with a ferry alongside
     for (const a of [0.5, 2.1, 3.7, 5.3]) f.put("box", [Math.cos(a) * 0.45, 0.012, Math.sin(a) * 0.4], [0.05, 0.006, 0.26], PAL.path, -a + Math.PI / 2);
@@ -653,7 +655,7 @@ export function buildScenes(kit: Kit, scene: THREE.Scene): Built {
     }
     // the bowl of towers around the square, screens at every height
     // the tall ones stand at the back and sides so the square itself stays open to the camera
-    const T: [number, number, number, number, number][] = [[-0.62, -0.35, 0.36, 1.15, 0xe9dccb], [0.62, -0.3, 0.32, 1.35, 0xd9cbbb], [-0.66, 0.35, 0.28, 0.6, 0xf2e8da], [0.66, 0.4, 0.28, 0.7, 0xe9dccb], [-0.3, -0.85, 0.34, 0.9, 0xd4c6b6], [0.35, -0.85, 0.3, 0.75, 0xc9d6d4]];
+    const T: [number, number, number, number, number][] = [[-0.62, -0.35, 0.36, 1.15, 0xe9dccb], [0.62, -0.3, 0.32, 1.35, 0xd9cbbb], [-0.3, -0.85, 0.34, 0.9, 0xd4c6b6], [0.35, -0.85, 0.3, 0.75, 0xc9d6d4]];
     T.forEach(([x, z, w, h, c], i) => {
       tower(f, x, z, w, h, w, c);
       const inward = x < 0 ? "e" : "w";
