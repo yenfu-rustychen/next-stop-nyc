@@ -585,6 +585,11 @@ export function buildScenes(kit: Kit, scene: THREE.Scene): Built {
       }
     // setbacks with the lit observation deck ring, then the crown
     f.put("rbox", [0, 2.41, 0], [0.36, 0.14, 0.26], S);
+    // the top thirty floors light up at night: panels just proud of each face, stone-coloured by day
+    for (const side of [1, -1]) {
+      lights.esb.push(f.put("glow", [0, 2.12, side * 0.174], [0.4, 0.36, 0.006], S));
+      lights.esb.push(f.put("glow", [side * 0.234, 2.12, 0], [0.006, 0.36, 0.28], S));
+    }
     lights.esb.push(f.put("glow", [0, 2.49, 0], [0.38, 0.025, 0.28], 0xfff0c2)); // the 86th floor, lit
     f.put("rbox", [0, 2.56, 0], [0.26, 0.12, 0.2], S);
     f.put("cyl", [0, 2.66, 0], [0.18, 0.1, 0.18], S2);

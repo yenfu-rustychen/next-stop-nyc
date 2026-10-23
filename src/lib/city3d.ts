@@ -87,6 +87,15 @@ export class City3D {
   private disposed = false;
   private ro: ResizeObserver;
   private down = { x: 0, y: 0 };
+  private lastTouch = performance.now();
+  private frameNo = 0;
+  /** any interaction wakes the full frame rate */
+  private touch = () => {
+    this.lastTouch = performance.now();
+  };
+  wake() {
+    this.touch();
+  }
   private plan = new THREE.Group();
   private planPins: { stop: PlanStop; obj: CSS2DObject; el: HTMLElement; mesh: THREE.Mesh }[] = [];
   private planMat = new THREE.MeshStandardMaterial({ color: 0xdb6a41, emissive: 0xdb6a41, emissiveIntensity: 0.35, roughness: 0.5 });
@@ -99,13 +108,15 @@ export class City3D {
   constructor(private el: HTMLElement, private opts: CityOptions) {
     const w = el.clientWidth, h = el.clientHeight;
     this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
-    this.renderer.setPixelRatio(Math.min(devicePixelRatio, opts.mobile ? 1.5 : 1.75));
+    this.renderer.setPixelRatio(Math.min(devicePixelRatio, opts.mobile ? 1.25 : 1.75));
     this.renderer.setSize(w, h);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.0;
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    // phones redraw the shadow map every other frame: half the shadow cost, nothing you'd notice
+    if (opts.mobile) this.renderer.shadowMap.autoUpdate = false;
     el.appendChild(this.renderer.domElement);
     this.labels = new CSS2DRenderer();
     this.labels.setSize(w, h);
@@ -127,6 +138,8 @@ export class City3D {
     this.ro = new ResizeObserver(() => this.resize());
     this.ro.observe(el);
     this.renderer.domElement.addEventListener("pointerdown", this.onDown);
+    this.renderer.domElement.addEventListener("pointerdown", this.touch, { passive: true });
+    this.renderer.domElement.addEventListener("wheel", this.touch, { passive: true });
     this.renderer.domElement.addEventListener("pointerup", this.onUp);
     this.loop();
     opts.onReady?.();
@@ -316,6 +329,7 @@ export class City3D {
     this.flyTo(f.pos, f.target);
   }
   private flyTo(pos: THREE.Vector3, target: THREE.Vector3, animate = true) {
+    this.touch();
     if (!animate || this.opts.reducedMotion) {
       this.camera.position.copy(pos);
       this.controls.target.copy(target);
@@ -487,8 +501,11 @@ export class City3D {
     if (this.disposed) return;
     this.raf = requestAnimationFrame(this.loop);
     const now = performance.now();
-    if (this.opts.mobile && now - this.lastFrame < 32) return;
+    // phones: ~30 fps, and ~20 fps once nothing's been touched for half a minute (it runs cooler)
+    const calm = this.opts.mobile && now - this.lastTouch > 30_000 && !this.fly;
+    if (this.opts.mobile && now - this.lastFrame < (calm ? 48 : 32)) return;
     this.lastFrame = now;
+    if (this.opts.mobile) this.renderer.shadowMap.needsUpdate = (this.frameNo++ & 1) === 0;
     if (document.hidden) return;
     const dt = Math.min(0.08, this.clock.getDelta());
     const t = this.clock.elapsedTime;
@@ -555,8 +572,12 @@ export class City3D {
     const key = `${day}:${night > 0.5 ? "n" : "d"}`;
     if (key !== this.esbDay) {
       this.esbDay = key;
-      const cols = night > 0.5 ? ESB_LIGHTS[day] ?? [0xffffff, 0xffffff, 0xffffff] : [0xfff0c2, 0xfff0c2, 0xfff0c2];
-      this.lights.esb.forEach((part, i) => this.kit.recolor(part, new THREE.Color(cols[Math.min(i, 2)])));
+      const cols = night > 0.5 ? ESB_LIGHTS[day] ?? [0xfff4dc, 0xfff4dc, 0xfff4dc] : [0xfff0c2, 0xfff0c2, 0xfff0c2];
+      this.lights.esb.forEach((part, i) => {
+        // the first four parts are the face panels: stone by day, the deck's colour by night
+        const c = i < 4 ? (night > 0.5 ? cols[0] : 0xe8dcc6) : cols[Math.min(i - 4, 2)];
+        this.kit.recolor(part, new THREE.Color(c));
+      });
     }
     if (!this.opts.reducedMotion && this.lights.screens.length && now - this.lastScreenSwap > 1800) {
       this.lastScreenSwap = now;
@@ -593,6 +614,8 @@ export class City3D {
     this.controls.dispose();
     this.renderer.domElement.removeEventListener("pointerdown", this.onDown);
     this.renderer.domElement.removeEventListener("pointerup", this.onUp);
+    this.renderer.domElement.removeEventListener("pointerdown", this.touch);
+    this.renderer.domElement.removeEventListener("wheel", this.touch);
     this.scene.traverse((o) => {
       if (o instanceof THREE.Mesh) {
         o.geometry.dispose();
