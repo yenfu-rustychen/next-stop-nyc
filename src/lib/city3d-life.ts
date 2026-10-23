@@ -91,6 +91,8 @@ export class Life {
   private sails: { x: number; z: number; r: number; speed: number; phase: number }[] = [];
   private sailHull!: THREE.InstancedMesh;
   private sailCloth!: THREE.InstancedMesh;
+  private helis: { cx: number; cz: number; rx: number; rz: number; alt: number; speed: number; phase: number; dir: 1 | -1 }[] = [];
+  private heliParts: Record<string, THREE.InstancedMesh> = {};
   private o = new THREE.Object3D();
   private v = new THREE.Vector3();
   private m4 = new THREE.Matrix4();
@@ -176,6 +178,26 @@ export class Life {
     sailGeo.computeVertexNormals();
     this.sailCloth = mk(sailGeo, this.sails.length, new THREE.MeshStandardMaterial({ color: 0xffffff, side: THREE.DoubleSide, roughness: 0.9 }));
     this.sails.forEach((_, i) => this.sailHull.setColorAt(i, c.set([0xffffff, PAL.coral, PAL.sea][i % 3])));
+
+    // ── helicopters: tour choppers circling the harbor past the Statue, and a run up the Hudson ──
+    const TOURS: [number, number, number, number, number][] = [[-1.4, 5.4, 3.4, 2.4, 1.5], [-1.4, 5.4, 3.4, 2.4, 1.9], [-3.0, -0.5, 1.3, 5.2, 1.7], [5.2, 2.2, 2.6, 2.0, 2.1]];
+    TOURS.forEach(([cx, cz, rx, rz, alt], i) => this.helis.push({ cx, cz, rx, rz, alt, speed: 0.16 + i * 0.03, phase: i * 1.7, dir: i % 2 ? -1 : 1 }));
+    const nH = this.helis.length;
+    const hp = (name: string, geo: THREE.BufferGeometry, m?: THREE.Material) => (this.heliParts[name] = mk(geo, nH, m));
+    hp("body", new THREE.CapsuleGeometry(0.045, 0.1, 4, 10).rotateZ(Math.PI / 2));
+    hp("canopy", new THREE.SphereGeometry(0.04, 10, 8), new THREE.MeshStandardMaterial({ color: 0xbfe0e2, roughness: 0.3 }));
+    hp("tail", new THREE.BoxGeometry(0.2, 0.022, 0.018));
+    hp("fin", new THREE.BoxGeometry(0.03, 0.06, 0.008));
+    hp("rotor", new THREE.BoxGeometry(0.34, 0.005, 0.02));
+    hp("rotor2", new THREE.BoxGeometry(0.02, 0.005, 0.34));
+    hp("tailRotor", new THREE.BoxGeometry(0.008, 0.08, 0.012));
+    hp("skid", new THREE.BoxGeometry(0.16, 0.006, 0.006));
+    hp("skid2", new THREE.BoxGeometry(0.16, 0.006, 0.006));
+    this.helis.forEach((_, i) => {
+      const col = [PAL.coral, 0xfbfbf7, PAL.sea, 0x2f3437][i % 4];
+      for (const k of ["body", "tail", "fin"]) this.heliParts[k].setColorAt(i, c.set(col));
+      for (const k of ["rotor", "rotor2", "tailRotor", "skid", "skid2"]) this.heliParts[k].setColorAt(i, c.set(0x3b3a42));
+    });
   }
 
   update(t: number, camDist: number) {
@@ -252,5 +274,32 @@ export class Life {
       this.sailCloth.setMatrixAt(i, o.matrix);
     });
     this.sailHull.instanceMatrix.needsUpdate = this.sailCloth.instanceMatrix.needsUpdate = true;
+
+    // helicopters: an oval tour, nose along the path, banking into the turn, rotors a blur
+    const H = this.heliParts, hm = new THREE.Matrix4(), hq = new THREE.Quaternion(), he = new THREE.Euler(), hs = new THREE.Vector3(1, 1, 1);
+    const local = new THREE.Matrix4();
+    this.helis.forEach((h, i) => {
+      const a = h.phase + t * h.speed * h.dir;
+      const x = h.cx + Math.cos(a) * h.rx, z = h.cz + Math.sin(a) * h.rz;
+      const dx = -Math.sin(a) * h.rx * h.dir, dz = Math.cos(a) * h.rz * h.dir;
+      const ang = Math.atan2(dz, dx);
+      const bob = Math.sin(t * 1.7 + i) * 0.02;
+      hm.compose(v.set(x, h.alt + bob, z), hq.setFromEuler(he.set(0, -ang, 0)), hs);
+      // bank toward the inside of the turn, nose a touch down
+      hm.multiply(local.makeRotationFromEuler(he.set(-0.22 * h.dir, 0, -0.08)));
+      const put = (k: string, tx: number, ty: number, tz: number, ry = 0) => {
+        H[k].setMatrixAt(i, local.copy(hm).multiply(new THREE.Matrix4().makeTranslation(tx, ty, tz)).multiply(new THREE.Matrix4().makeRotationY(ry)));
+      };
+      put("body", 0, 0, 0);
+      put("canopy", 0.06, 0.01, 0);
+      put("tail", -0.14, 0.01, 0);
+      put("fin", -0.23, 0.04, 0);
+      put("rotor", 0, 0.06, 0, t * 40 + i);
+      put("rotor2", 0, 0.06, 0, t * 40 + i);
+      H.tailRotor.setMatrixAt(i, local.copy(hm).multiply(new THREE.Matrix4().makeTranslation(-0.23, 0.03, 0.012)).multiply(new THREE.Matrix4().makeRotationZ(t * 50 + i)));
+      put("skid", 0, -0.05, 0.035);
+      put("skid2", 0, -0.05, -0.035);
+    });
+    for (const m of Object.values(H)) m.instanceMatrix.needsUpdate = true;
   }
 }
