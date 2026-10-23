@@ -91,7 +91,7 @@ export class Env {
     this.fill.position.set(cx + 20, 18, cz - 25);
     const s = this.sun;
     s.castShadow = true;
-    const sm = mobile ? 1536 : 2048;
+    const sm = mobile ? 1024 : 2048;
     s.shadow.mapSize.set(sm, sm);
     Object.assign(s.shadow.camera, { left: -22, right: 22, top: 24, bottom: -24, near: 1, far: 90 });
     s.shadow.bias = -0.0006;
@@ -213,7 +213,7 @@ export class Env {
       new THREE.ConeGeometry(0.24, 0.6, 7).translate(0, 1.45, 0),
     ]);
     const roundGeo = mergeGeometries([lumpy(0.48, 1).translate(0, 0.78, 0), lumpy(0.36, 2).translate(0.28, 0.64, 0.08), lumpy(0.34, 3).translate(-0.24, 0.66, -0.1), lumpy(0.3, 4).translate(0.05, 1.08, 0.04)]);
-    const treeMax = mobile ? 3200 : 5500, nbMax = Math.round(treeMax * 0.45);
+    const treeMax = mobile ? 2000 : 5500, nbMax = Math.round(treeMax * 0.45);
     const tA = new THREE.InstancedMesh(pineGeo, new THREE.MeshStandardMaterial({ roughness: 0.9, flatShading: true }), treeMax);
     const tB = new THREE.InstancedMesh(roundGeo, new THREE.MeshStandardMaterial({ roughness: 0.9, flatShading: true }), nbMax);
     const dummy = new THREE.Object3D();

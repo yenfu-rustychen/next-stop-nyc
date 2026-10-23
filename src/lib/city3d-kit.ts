@@ -75,7 +75,7 @@ export type Frame = {
 };
 
 export class Kit {
-  parts: { kind: Kind; m: THREE.Matrix4; c: THREE.Color }[] = [];
+  parts: { kind: Kind; m: THREE.Matrix4; c: THREE.Color; small: boolean }[] = [];
   private tmp = new THREE.Object3D();
 
   /** Add one part in world space. */
@@ -87,7 +87,8 @@ export class Kit {
     const j = 1 + (rnd() - 0.5) * 0.0144;
     o.scale.set(scale[0] * j, scale[1] * j, scale[2] * j);
     o.updateMatrix();
-    this.parts.push({ kind, m: o.matrix.clone(), c: new THREE.Color(color) });
+    // tiny parts (lamp posts, pleats, railings) cast no shadow: nobody would see it, and the shadow pass is half the frame
+    this.parts.push({ kind, m: o.matrix.clone(), c: new THREE.Color(color), small: Math.max(scale[0], scale[1], scale[2]) < 0.07 });
   }
 
   /** A local frame at a world point, turned by `rot` and scaled by `s`: scene builders draw in their own units. */
@@ -106,14 +107,17 @@ export class Kit {
 
   /** solid = clay; glow = always-lit signs; win = windows (pale by day, warm at night — the city tints it) */
   build(scene: THREE.Scene, mats: { solid: THREE.Material; glow: THREE.Material; win: THREE.Material }) {
-    const byKind = new Map<Kind, typeof this.parts>();
+    const byKind = new Map<string, typeof this.parts>();
     for (const p of this.parts) {
-      const l = byKind.get(p.kind);
+      const key = p.small ? `${p.kind}|small` : p.kind;
+      const l = byKind.get(key);
       if (l) l.push(p);
-      else byKind.set(p.kind, [p]);
+      else byKind.set(key, [p]);
     }
     const meshes: THREE.InstancedMesh[] = [];
-    for (const [kind, list] of byKind) {
+    for (const [key, list] of byKind) {
+      const kind = key.split("|")[0] as Kind;
+      const small = key.endsWith("|small");
       const isGlow = kind === "glow" || kind === "glowsphere" || kind === "win";
       let mat = kind === "win" ? mats.win : isGlow ? mats.glow : mats.solid;
       const pr = PRI[kind] ?? 0;
@@ -128,7 +132,7 @@ export class Kit {
         im.setMatrixAt(i, p.m);
         im.setColorAt(i, p.c);
       });
-      im.castShadow = !isGlow;
+      im.castShadow = !isGlow && !small;
       im.receiveShadow = true;
       scene.add(im);
       meshes.push(im);

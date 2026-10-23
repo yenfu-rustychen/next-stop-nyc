@@ -54,10 +54,19 @@ export const LANDMARKS: Landmark[] = [
   L("manhattan", "times", "Times Square", -0.35, -1.25, 1.5, 1.0, 40.758, -73.9855,
     "Billboards, the red steps, and more people than anywhere else in the city.",
     ["Climb the red TKTS steps for the view, then buy same-day Broadway tickets at the booth underneath.", "Come back at 1 AM: just as bright, half as crowded.", "Costumed characters work for tips — a photo isn't free."]),
-  L("manhattan", "central", "Central Park", 0.05, -2.75, 1.5, 1.6, 40.7745, -73.9718,
+  L("manhattan", "chinatown", "Chinatown", 0.85, 1.6, 0.6, 0.6, 40.7158, -73.997,
+    "Lanterns over Mott Street, dim sum carts, and the fruit stands on Canal.",
+    ["Dim sum at Jing Fong or Golden Unicorn before noon, then an egg tart from Mei Lai Wah on Bayard.", "Columbus Park at 8 AM: tai chi, erhu players, and the best people-watching downtown.", "Doyers Street's crooked bend is the most photographed block; the Nom Wah Tea Parlor on it has been open since 1920."]),
+  L("manhattan", "central", "Central Park", 0.05, -2.5, 1.5, 1.5, 40.7745, -73.9718,
     "843 acres in the middle of it all: the lake, Bow Bridge and Bethesda Terrace.",
     ["Bethesda Terrace to Bow Bridge is the classic 20-minute loop; rent a rowboat from the Loeb Boathouse.", "The Mall's elm canopy is the one straight path in the park — the film shot you recognise.", "Belvedere Castle has the best free view; the Conservatory Garden up at 105th is the quietest corner."]),
+  L("manhattan", "harlem", "Harlem & the Apollo", 0.2, -4.02, 0.7, 0.55, 40.8101, -73.9501,
+    "125th Street's marquee, the brownstone blocks, and Sunday gospel.",
+    ["Amateur Night at the Apollo is Wednesdays — the crowd decides, and they're honest.", "Sylvia's for soul food since 1962; Red Rooster across the street for the newer take.", "Strivers' Row (138th–139th) is the prettiest brownstone block in the city."]),
   // ── Brooklyn ──
+  L("brooklyn", "williamsburg", "Williamsburg", 0.9, -1.75, 1.0, 0.7, 40.7142, -73.9614,
+    "Bedford Avenue, the Domino waterfront and the skyline across the river.",
+    ["Domino Park's elevated catwalk runs through the old refinery's syrup tanks — go at sunset.", "Smorgasburg is here Saturdays (April–October): 100 food stalls on the waterfront lawn.", "The Williamsburg Bridge walkway from the Manhattan side is the quiet way in, 20 minutes."]),
   L("brooklyn", "brooklynbridge", "Brooklyn Bridge & DUMBO", -1.85, -1.2, 1.0, 1.2, 40.7033, -73.9903,
     "The 1883 bridge and the cobblestoned neighbourhood under it.",
     ["Walk it from Brooklyn to Manhattan so the skyline is ahead of you — 25 minutes.", "The Washington Street photo: the Manhattan Bridge framed by brick warehouses. Then Jane's Carousel on the waterfront.", "Brooklyn Bridge Park's Pier 1 lawn at sunset is the best free seat in the city."]),
@@ -389,7 +398,7 @@ export function buildScenes(kit: Kit, scene: THREE.Scene): Built {
   {
     // she faces south-east, out to the harbor mouth, the way the real one does
     const f = at("liberty", 0.55);
-    pad(f, 1.3, 1.1, LAWN);
+    pad(f, 1.1, 0.95, LAWN);
     // Fort Wood's star base: two offset octagons with a raised wall and a walkway inside it
     f.put("oct", [0, 0.045, 0], [0.86, 0.09, 0.86], 0xcfc3b3);
     f.put("oct", [0, 0.045, 0], [0.86, 0.09, 0.86], 0xcfc3b3, Math.PI / 8);
@@ -463,7 +472,7 @@ export function buildScenes(kit: Kit, scene: THREE.Scene): Built {
   // ═════════ One World Trade ═════════
   {
     const f = at("wtc", 0.1);
-    pad(f, 1.9, 1.8, PLAZA);
+    pad(f, 1.7, 1.6, PLAZA);
     const wx = -0.05, wz = -0.3, GL = 0xb9d4dd;
     f.put("box", [wx, 0.19, wz], [0.5, 0.38, 0.5], 0xcdd3d3);
     for (let i = 0; i < 8; i++) f.put("win", [wx - 0.24 + i * 0.068, 0.19, wz + 0.252], [0.03, 0.3, 0.006], 0xffffff);
@@ -673,7 +682,7 @@ export function buildScenes(kit: Kit, scene: THREE.Scene): Built {
   // ═════════ Central Park ═════════
   {
     const f = at("central", 0.05);
-    pad(f, 1.5, 2.3, LAWN);
+    pad(f, 1.4, 1.9, LAWN);
     // the lake with Bow Bridge and rowboats
     f.put("cyl", [0.15, 0.012, 0.15], [0.78, 0.02, 0.56], PAL.water);
     f.put("cyl", [-0.1, 0.012, -0.1], [0.42, 0.02, 0.34], PAL.water);
@@ -697,8 +706,8 @@ export function buildScenes(kit: Kit, scene: THREE.Scene): Built {
     f.put("box", [-0.1, 0.014, 0.96], [0.09, 0.008, 0.26], PAL.path);
     f.put("ring", [0.05, 0.012, -0.2], [1.1, 0.012, 1.4], PAL.path, 0, Math.PI / 2, 0);
     // the Reservoir up north, Sheep Meadow's open lawn, Wollman Rink by 59th
-    f.put("cyl", [0.05, 0.012, -0.72], [0.9, 0.02, 0.5], PAL.water);
-    f.put("ring", [0.05, 0.016, -0.72], [0.94, 0.016, 0.54], PAL.path, 0, Math.PI / 2, 0);
+    f.put("cyl", [0.05, 0.012, -0.62], [0.8, 0.02, 0.42], PAL.water);
+    f.put("ring", [0.05, 0.016, -0.62], [0.84, 0.016, 0.46], PAL.path, 0, Math.PI / 2, 0);
     f.put("cyl", [-0.3, 0.014, 0.25], [0.5, 0.012, 0.4], 0xb7cf96);
     f.put("cyl", [0.35, 0.014, 0.88], [0.3, 0.014, 0.2], 0xe9f1f2);
     f.put("ring", [0.35, 0.02, 0.88], [0.32, 0.02, 0.22], 0xc9c2b8, 0, Math.PI / 2, 0);
@@ -709,20 +718,20 @@ export function buildScenes(kit: Kit, scene: THREE.Scene): Built {
     f.put("cone", [-0.42, 0.38, -0.33], [0.08, 0.08, 0.08], 0x6b5a4a);
     f.put("box", [-0.42, 0.46, -0.33], [0.03, 0.02, 0.004], PAL.coral);
     // a horse carriage waiting at the south end
-    f.put("rbox", [0.05, 0.05, 1.08], [0.1, 0.06, 0.07], 0xfbf4e8);
-    f.put("box", [0.05, 0.1, 1.08], [0.11, 0.008, 0.08], PAL.coral);
-    for (const dx of [-0.04, 0.04]) f.put("cyl", [0.05 + dx, 0.03, 1.08], [0.05, 0.008, 0.05], 0x3b3a42, 0, 0, Math.PI / 2);
-    f.put("capsule", [0.16, 0.05, 1.08], [0.04, 0.05, 0.035], 0x6b4a33, 0, 0, Math.PI / 2);
-    f.put("sphere", [0.21, 0.08, 1.08], [0.035, 0.03, 0.03], 0x6b4a33);
+    f.put("rbox", [0.05, 0.05, 0.9], [0.1, 0.06, 0.07], 0xfbf4e8);
+    f.put("box", [0.05, 0.1, 0.9], [0.11, 0.008, 0.08], PAL.coral);
+    for (const dx of [-0.04, 0.04]) f.put("cyl", [0.05 + dx, 0.03, 0.9], [0.05, 0.008, 0.05], 0x3b3a42, 0, 0, Math.PI / 2);
+    f.put("capsule", [0.16, 0.05, 0.9], [0.04, 0.05, 0.035], 0x6b4a33, 0, 0, Math.PI / 2);
+    f.put("sphere", [0.21, 0.08, 0.9], [0.035, 0.03, 0.03], 0x6b4a33);
     // trees, lots of them, a few in blossom
     const rnd = mulberry(5);
     for (let i = 0; i < 46; i++) {
       const a = (i / 46) * Math.PI * 2;
       const r = 0.55 + (i % 3) * 0.1 + rnd() * 0.08;
       const x = Math.cos(a) * r * 1.0, z = -0.15 + Math.sin(a) * r * 1.75;
-      if (Math.abs(x) > 0.68 || z > 0.95 || z < -1.05) continue;
+      if (Math.abs(x) > 0.62 || z > 0.8 || z < -0.88) continue;
       if (Math.hypot(x - 0.15, (z - 0.15) / 0.7) < 0.45) continue;
-      if (Math.hypot((x - 0.05) / 0.9, (z + 0.72) / 0.5) < 0.58) continue;
+      if (Math.hypot((x - 0.05) / 0.8, (z + 0.62) / 0.42) < 0.58) continue;
       if (Math.hypot(x + 0.3, (z - 0.25) / 0.8) < 0.24) continue;
       tree(f, x, z, 0.16 + rnd() * 0.12, i % 5, i % 9 === 0 ? "blossom" : "round");
     }
@@ -730,9 +739,9 @@ export function buildScenes(kit: Kit, scene: THREE.Scene): Built {
     for (const [x, z] of [[-0.45, 0.35], [0.5, 0.5], [-0.5, -0.45], [0.48, -0.55]]) bench(f, x, z, z > 0 ? 0 : Math.PI);
     for (const [x, z] of [[-0.42, 0.72], [0.22, 0.72], [-0.3, -0.75], [0.35, -0.3]]) lamp(f, x, z, 0.16);
     // Billionaires' Row along 57th: a few very thin towers at the park's south edge
-    tower(f, -0.45, 1.2, 0.14, 1.05, 0.16, 0xd9cbbb, true);
-    tower(f, -0.05, 1.22, 0.1, 1.45, 0.1, 0xe9dccb, true);
-    tower(f, 0.42, 1.2, 0.2, 0.75, 0.2, 0xc9d6d4);
+    tower(f, -0.45, 1.02, 0.14, 1.05, 0.16, 0xd9cbbb, true);
+    tower(f, -0.05, 1.04, 0.1, 1.45, 0.1, 0xe9dccb, true);
+    tower(f, 0.42, 1.02, 0.2, 0.75, 0.2, 0xc9d6d4);
     loop(f, 0.55, 0.9, 2.0, 0, -0.1);
     line(f, [[-0.1, 0.015, 1.08], [-0.1, 0.015, 0.84], [-0.1, 0.015, 0.74], [-0.12, 0.015, 0.4]], 1);
   }
@@ -1255,6 +1264,109 @@ export function buildScenes(kit: Kit, scene: THREE.Scene): Built {
     for (let i = 0; i < 4; i++) { const x = -0.25 + i * 0.22; f.put("cyl", [x, 0.05, 0.58], [0.008, 0.1, 0.008], 0xffffff); f.put("cone", [x, 0.11, 0.58], [0.11, 0.035, 0.11], [PAL.coral, PAL.sea, PAL.yellow, PAL.pink][i]); }
     for (const [x, z] of [[-0.55, 0.35], [-0.5, -0.3], [0.1, -0.3], [0.45, 0.1]]) tree(f, x, z, 0.14, 2);
     line(f, [[-0.3, 0.03, 0.44], [0.5, 0.03, 0.44]], 0.6);
+  }
+
+  // ═════════ Chinatown ═════════
+  {
+    const f = at("chinatown", 0.15);
+    pad(f, 0.9, 0.7, STREET);
+    // narrow tenements with fire escapes, a pagoda-roofed bank, shop signs stacked up the fronts
+    const SIGNS = [0xe8443a, 0xf7c948, 0x2ec27e, 0xffffff, 0x3aa3e8];
+    for (let i = 0; i < 5; i++) {
+      const x = -0.34 + i * 0.17, h = 0.3 + (i % 3) * 0.05;
+      f.put("rbox", [x, h / 2, -0.18], [0.15, h, 0.16], [0xc9775a, 0xd9cbb4, 0xb86a50, 0xe7c8b4, 0xc9775a][i]);
+      for (let k = 0; k < 3; k++) f.put("win", [x, 0.08 + k * 0.08, -0.098], [0.1, 0.03, 0.006], 0xffffff);
+      for (let k = 0; k < 2; k++) f.put("box", [x, 0.13 + k * 0.09, -0.09], [0.12, 0.004, 0.025], 0x3b3a42); // fire escapes
+      f.put("glow", [x + 0.06, 0.12 + (i % 2) * 0.06, -0.092], [0.025, 0.1, 0.008], SIGNS[i]); // a vertical sign
+    }
+    f.put("rbox", [0.3, 0.14, 0.12], [0.2, 0.28, 0.16], 0xd9cbb4); // the bank with the pagoda roofs
+    for (let k = 0; k < 2; k++) f.put("hip", [0.3, 0.18 + k * 0.12, 0.12], [0.24 - k * 0.04, 0.05, 0.2 - k * 0.04], 0x2f8f6a);
+    // red lanterns strung across Mott Street
+    for (let r = 0; r < 3; r++) {
+      f.put("box", [-0.05, 0.22 + r * 0.01, 0.0 + r * 0.1], [0.7, 0.004, 0.004], 0x3b3a42);
+      for (let i = 0; i < 7; i++) f.put("glowsphere", [-0.35 + i * 0.1, 0.2 + r * 0.01, 0.0 + r * 0.1], [0.025, 0.03, 0.025], 0xe8443a);
+    }
+    // a fruit stand and a dim sum cart, Columbus Park's pavilion
+    f.put("box", [-0.3, 0.04, 0.2], [0.14, 0.03, 0.08], PAL.wood);
+    for (let i = 0; i < 6; i++) f.put("sphere", [-0.35 + (i % 3) * 0.05, 0.065, 0.18 + Math.floor(i / 3) * 0.04], [0.025, 0.025, 0.025], [0xf7c948, 0xe8443a, 0x8db86f][i % 3]);
+    f.put("rbox", [0.05, 0.04, 0.22], [0.08, 0.06, 0.06], 0xd9d9d9);
+    for (let i = 0; i < 3; i++) f.put("cyl", [0.05, 0.08 + i * 0.015, 0.22], [0.05, 0.012, 0.05], 0xd9c7b3); // bamboo steamers
+    f.put("cyl", [-0.1, 0.012, 0.25], [0.3, 0.02, 0.18], LAWN);
+    for (const x of [-0.16, -0.04]) f.put("cyl", [x, 0.06, 0.25], [0.012, 0.12, 0.012], 0x8a5a2b);
+    f.put("hip", [-0.1, 0.14, 0.25], [0.2, 0.05, 0.14], 0x2f8f6a);
+    for (const [x, z] of [[-0.42, 0.3], [0.42, 0.3]]) lamp(f, x, z, 0.14);
+    loop(f, 0.36, 0.24, 1.6, 0, 0.1);
+  }
+
+  // ═════════ Harlem & the Apollo ═════════
+  {
+    const f = at("harlem", 0.05);
+    pad(f, 0.95, 0.7, STREET);
+    // the Apollo: a brick theater with the vertical marquee, under a lit canopy
+    f.put("rbox", [-0.2, 0.17, -0.15], [0.3, 0.34, 0.28], 0xb86a50);
+    f.put("box", [-0.2, 0.1, 0.0], [0.3, 0.025, 0.1], 0xfbf4e8); // the canopy
+    f.put("glow", [-0.2, 0.09, 0.05], [0.28, 0.02, 0.008], 0xfff0c2);
+    f.put("glow", [-0.2, 0.25, 0.0], [0.06, 0.2, 0.012], 0xe8443a); // the APOLLO sign, stacked letters
+    for (let i = 0; i < 5; i++) f.put("box", [-0.2, 0.17 + i * 0.04, 0.007], [0.045, 0.006, 0.004], 0xffffff);
+    for (let k = 0; k < 2; k++) for (const dx of [-0.1, 0.1]) f.put("win", [-0.2 + dx, 0.2 + k * 0.08, -0.009], [0.05, 0.04, 0.006], 0xffffff);
+    // the brownstone row with its stoops, a church with a steeple, the boulevard's trees
+    for (let i = 0; i < 4; i++) {
+      const x = 0.08 + i * 0.12;
+      f.put("rbox", [x, 0.13, -0.2], [0.11, 0.26, 0.16], [0x8a5a3c, 0x9a6648, 0x7d5236, 0x8a5a3c][i]);
+      for (let k = 0; k < 3; k++) f.put("win", [x, 0.08 + k * 0.07, -0.119], [0.07, 0.035, 0.006], 0xffffff);
+      f.put("box", [x + 0.02, 0.03, -0.09], [0.04, 0.05, 0.06], 0x6b4a33, 0, 0.5, 0); // the stoop
+      f.put("box", [x, 0.265, -0.2], [0.12, 0.012, 0.17], 0x5a3d2b);
+    }
+    f.put("rbox", [0.3, 0.12, 0.2], [0.18, 0.24, 0.14], 0xd9cbb4); // the church
+    f.put("hip", [0.3, 0.27, 0.2], [0.2, 0.08, 0.16], 0x6b5a4a);
+    f.put("box", [0.24, 0.32, 0.17], [0.05, 0.3, 0.05], 0xd9cbb4);
+    f.put("cone", [0.24, 0.52, 0.17], [0.06, 0.12, 0.06], 0x6b5a4a);
+    f.put("glow", [-0.42, 0.14, 0.1], [0.008, 0.08, 0.1], 0x3aa3e8); // a jazz club's blue sign
+    for (const [x, z] of [[-0.42, 0.3], [-0.1, 0.3], [0.1, 0.3]]) tree(f, x, z, 0.12, 2);
+    for (const [x, z] of [[-0.3, 0.32], [0.42, 0.32]]) lamp(f, x, z, 0.14);
+    loop(f, 0.4, 0.22, 1.3, 0, 0.1);
+  }
+
+  // ═════════ Williamsburg ═════════
+  {
+    // the Williamsburg Bridge: the third one over to Manhattan, in its pinkish steel
+    const man = isl("manhattan"), bk = isl("brooklyn");
+    const landing3 = islandAt(bk, 0.4, -2.5);
+    const A3 = edgeToward(man, landing3, 0.1), B3 = edgeToward(bk, A3, 0.1);
+    const pts3 = suspension(kit, new THREE.Vector3(A3[0], TOP + 0.07, A3[1]), new THREE.Vector3(B3[0], TOP + 0.07, B3[1]), {
+      towerH: 0.85, towerW: 0.24, towerD: 0.06, towerColor: 0xd08a9a, arch: 0.05, deckW: 0.22, deckColor: 0xa8a2a8, cable: 0xb06f7f,
+    });
+    walkPaths.push({ closed: false, weight: 1.4, pts: pts3 });
+    const f = at("williamsburg", -0.35);
+    pad(f, 1.2, 0.8, 0xcfc3b2);
+    // Domino: the brick refinery with its tall stack, the park's syrup tanks and elevated catwalk, the lawn
+    f.put("rbox", [-0.35, 0.2, -0.1], [0.3, 0.4, 0.22], 0xb86a50);
+    bands(f, -0.35, 0, -0.1, 0.3, 0.4, 0.22, 0.09, 0.7);
+    f.put("box", [-0.35, 0.41, -0.1], [0.32, 0.02, 0.24], 0x7d5236);
+    f.put("cyl", [-0.24, 0.42, -0.18], [0.04, 0.5, 0.04], 0xb86a50);
+    for (const x of [-0.12, -0.02, 0.08]) f.put("cyl", [x, 0.08, 0.1], [0.07, 0.16, 0.07], 0x8a8580); // the syrup tanks
+    f.put("box", [-0.02, 0.17, 0.1], [0.3, 0.012, 0.05], 0xcfc3b2); // the catwalk over them
+    for (const x of [-0.14, 0.1]) f.put("box", [x, 0.09, 0.1], [0.012, 0.16, 0.012], 0xcfc3b2);
+    f.put("rbox", [0.05, 0.012, 0.26], [0.6, 0.02, 0.18], LAWN);
+    // Smorgasburg's tents on the lawn, Bedford Avenue's shops with awnings, a rooftop bar
+    for (let i = 0; i < 5; i++) {
+      const x = -0.2 + i * 0.12;
+      f.put("box", [x, 0.05, 0.26], [0.06, 0.04, 0.05], 0xffffff);
+      f.put("hip", [x, 0.08, 0.26], [0.08, 0.03, 0.07], [PAL.coral, PAL.sea, PAL.yellow, PAL.pink, PAL.lilac][i]);
+    }
+    for (let i = 0; i < 4; i++) {
+      const x = 0.18 + i * 0.1;
+      f.put("rbox", [x, 0.1, -0.15], [0.09, 0.2, 0.14], [0xe7c8b4, 0xd9cbb4, 0xc9775a, 0xf4ebdd][i]);
+      f.put("box", [x, 0.08, -0.07], [0.09, 0.006, 0.03], [PAL.coral, 0x2f3437, PAL.sea, PAL.yellow][i], 0, 0.4, 0); // the awning
+      f.put("win", [x, 0.14, -0.079], [0.06, 0.04, 0.006], 0xffffff);
+    }
+    f.put("rbox", [0.45, 0.17, -0.2], [0.14, 0.34, 0.12], 0xd4c6b6); // the hotel with the rooftop bar
+    f.put("box", [0.45, 0.35, -0.2], [0.15, 0.012, 0.13], 0x3b3a42);
+    for (let i = 0; i < 4; i++) f.put("glowsphere", [0.4 + (i % 2) * 0.1, 0.37, -0.25 + Math.floor(i / 2) * 0.1], [0.012, 0.012, 0.012], 0xffe2a8);
+    f.put("box", [0.3, 0.01, 0.4], [0.12, 0.02, 0.2], 0x2a6fb5); // the ferry landing
+    for (const [x, z] of [[-0.5, 0.3], [0.5, 0.25]]) tree(f, x, z, 0.13, 1);
+    for (const [x, z] of [[-0.45, 0.0], [0.0, 0.38], [0.55, 0.0]]) lamp(f, x, z, 0.14);
+    loop(f, 0.5, 0.3, 1.5, 0, 0.05);
   }
 
   // ═════════ island furniture: a paved walk around every borough, lamps and trees between the scenes ═════════

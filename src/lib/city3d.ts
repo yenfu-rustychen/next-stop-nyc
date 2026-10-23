@@ -54,6 +54,8 @@ export class City3D {
   private timeOverride: number | null = null;
   private lastFrame = 0;
   private lastDeclutter = 0;
+  /** frames and time since the first paint, to drop shadows on a slow device */
+  private perf = { frames: 0, t0: 0, decided: false };
   private disposed = false;
   private ro: ResizeObserver;
   private down = { x: 0, y: 0 };
@@ -450,6 +452,15 @@ export class City3D {
     if (!this.opts.reducedMotion) {
       this.env.update(dt, this.camera);
       for (const sp of this.spinners) sp.obj.rotation[sp.axis] += dt * sp.speed;
+    }
+    // a slow device drops shadows after the first few seconds rather than stuttering all day
+    if (!this.perf.decided) {
+      if (!this.perf.t0) this.perf.t0 = now;
+      else if (++this.perf.frames && now - this.perf.t0 > 5000) {
+        this.perf.decided = true;
+        const fps = (this.perf.frames * 1000) / (now - this.perf.t0);
+        if (fps < (this.opts.mobile ? 22 : 30)) this.env.sun.castShadow = false;
+      }
     }
     const dist = this.camera.position.distanceTo(tg);
     this.life.update(this.opts.reducedMotion ? 0 : t, dist);
