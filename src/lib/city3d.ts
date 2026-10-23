@@ -68,6 +68,9 @@ export class City3D {
   private spinners: { obj: THREE.Object3D; axis: "x" | "y" | "z"; speed: number }[] = [];
   private movers: { obj: THREE.Object3D; a: THREE.Vector3; b: THREE.Vector3; speed: number; phase: number }[] = [];
   private kit!: Kit;
+  /** you: a teal dot with a soft pulse ring, placed like a stop */
+  private me: { group: THREE.Group; ring: THREE.Mesh; obj: CSS2DObject } | null = null;
+  private nextPin: THREE.Mesh | null = null;
   private lights: { esb: number[]; screens: number[] } = { esb: [], screens: [] };
   private lastScreenSwap = 0;
   private esbDay = "";
@@ -346,6 +349,7 @@ export class City3D {
       p.el.remove();
     }
     this.planPins = [];
+    this.nextPin = null;
     this.plan.clear();
     if (!this.plan.parent) this.scene.add(this.plan);
     const pts: THREE.Vector3[] = [];
@@ -364,8 +368,9 @@ export class City3D {
       pin.position.copy(at);
       pin.traverse((o) => { if (o instanceof THREE.Mesh) o.castShadow = true; });
       this.plan.add(pin);
+      if (!st.done && !this.nextPin) this.nextPin = head;
       const el = document.createElement("button");
-      el.className = `city-pill stop${st.done ? " done" : ""}`;
+      el.className = `city-pill stop${st.done ? " done" : this.nextPin === head ? " next" : ""}`;
       el.innerHTML = `<b>${st.done ? "✓" : i + 1}</b>${st.name}`;
       el.onclick = () => this.flyToStop(st);
       const obj = new CSS2DObject(el);
@@ -440,6 +445,34 @@ export class City3D {
     const swing = near ? 0 : Math.sin(t * 7) * 0.55;
     y.legL.rotation.x = swing;
     y.legR.rotation.x = -swing;
+  }
+  /** Where the phone says you are, as a dot on the islands; null hides it. */
+  setMe(lat: number | null, lon?: number) {
+    if (lat == null || lon == null) {
+      if (this.me) this.me.group.visible = false;
+      return;
+    }
+    if (!this.me) {
+      const g = new THREE.Group();
+      const dot = new THREE.Mesh(new THREE.SphereGeometry(0.05, 14, 10), new THREE.MeshStandardMaterial({ color: 0x1c9bd6, emissive: 0x1c9bd6, emissiveIntensity: 0.4, roughness: 0.4 }));
+      dot.position.y = 0.06;
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.06, 6), new THREE.MeshStandardMaterial({ color: 0x1c9bd6 }));
+      post.position.y = 0.03;
+      const ring = new THREE.Mesh(new THREE.RingGeometry(0.06, 0.09, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x1c9bd6, transparent: true, opacity: 0.5, depthWrite: false }));
+      ring.position.y = 0.012;
+      g.add(dot, post, ring);
+      const el = document.createElement("div");
+      el.className = "city-pill me";
+      el.textContent = "You";
+      const obj = new CSS2DObject(el);
+      obj.position.y = 0.3;
+      g.add(obj);
+      this.scene.add(g);
+      this.me = { group: g, ring, obj };
+    }
+    const { x, z } = stopToWorld(lat, lon);
+    this.me.group.position.set(x, TOP, z);
+    this.me.group.visible = true;
   }
   flyToStop(st: PlanStop) {
     const { x, z } = stopToWorld(st.lat, st.lon);
@@ -554,6 +587,13 @@ export class City3D {
       this.fpsWindow = { frames: 0, t0: now };
     }
     this.nightLights(now, k.night);
+    // the next stop's pin breathes; your ring ripples out
+    if (this.nextPin) this.nextPin.scale.setScalar(1 + Math.sin(t * 3.2) * 0.2);
+    if (this.me?.group.visible) {
+      const u = (t * 0.8) % 1;
+      this.me.ring.scale.setScalar(0.6 + u * 2.2);
+      (this.me.ring.material as THREE.MeshBasicMaterial).opacity = 0.55 * (1 - u);
+    }
     const dist = this.camera.position.distanceTo(tg);
     this.life.update(this.opts.reducedMotion ? 0 : t, dist);
     if (!this.opts.reducedMotion) this.updateYou(dt, t);
@@ -596,7 +636,8 @@ export class City3D {
     // the picked landmark first; then, inside a chosen borough, its landmarks before the day's pins
     const sel = [...this.pills.values()].filter((p) => p.obj.visible && p.landmark === this.landmark);
     const rest = [...this.pills.values()].filter((p) => p.obj.visible && p.landmark !== this.landmark);
-    const order = this.borough ? [...sel, ...rest, ...this.planPins] : [...sel, ...this.planPins, ...rest];
+    const me = this.me?.group.visible ? [{ el: this.me.obj.element as HTMLElement }] : [];
+    const order = this.borough ? [...sel, ...me, ...rest, ...this.planPins] : [...sel, ...me, ...this.planPins, ...rest];
     for (const p of order) {
       p.el.style.opacity = "1";
       const r = p.el.getBoundingClientRect();

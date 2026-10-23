@@ -221,6 +221,22 @@ body[data-mode="live"] {
   color: #db6a41;
   font-size: 9px;
 }
+.city-pill.me {
+  background: #1c9bd6;
+  color: #fff;
+  border-color: #fff;
+  font-size: 11px;
+  padding: 4px 9px;
+  pointer-events: none;
+}
+.city-pill.stop.next {
+  animation: pulse-pill 1.6s ease-in-out infinite;
+  box-shadow: 0 0 0 3px #db6a4155, 0 3px 10px #4a2a1424;
+}
+@keyframes pulse-pill {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
 .city-pill.stop.done {
   background: #00a65a;
 }

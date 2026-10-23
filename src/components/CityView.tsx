@@ -7,7 +7,7 @@ import { meters } from "@/lib/subway";
 import { getTrip, setTrip, useTrip } from "@/lib/store";
 import { addToDay, regenerate } from "@/lib/actions";
 import { fmtMin, nycNow } from "@/lib/time";
-import { useClock } from "@/lib/hooks";
+import { useClock, useLocation } from "@/lib/hooks";
 
 /**
  * The 3D tab: clay NYC. Pick a borough, see its big landmarks, tap one for the interesting stuff and what's nearby.
@@ -53,6 +53,13 @@ export default function CityView() {
   useEffect(() => {
     if (state === "ready") city.current?.setPlan(planStops);
   }, [planStops, state]);
+  // where you are, if the phone knows and it's in the city
+  const { loc } = useLocation();
+  useEffect(() => {
+    if (state !== "ready") return;
+    if (loc.status === "ok" && loc.lat != null) city.current?.setMe(loc.lat, loc.lon);
+    else city.current?.setMe(null);
+  }, [loc, state]);
 
   useEffect(() => {
     let cancelled = false;
