@@ -13,6 +13,7 @@ import { Env } from "@/lib/city3d-env";
 import { ISLANDS, ISLETS, buildIslands, outlineAt } from "@/lib/city3d-world";
 import { LANDMARKS, buildScenes, byBorough, ferryRoutes, landmarkById, type Landmark } from "@/lib/city3d-scenes";
 import { Life } from "@/lib/city3d-life";
+import { cityDebug } from "@/lib/city3d-debug";
 import { stopToWorld, type PlanStop } from "@/lib/city3d-plan";
 
 export type { PlanStop };
@@ -30,6 +31,7 @@ export type CityOptions = {
   onReady?: () => void;
 };
 export const BOROUGHS = ISLANDS.map((i) => ({ id: i.id, name: i.name }));
+
 
 // where the open water is, for the sailboats
 const SAIL_SPOTS: [number, number][] = [[-0.6, 7.0], [-6.0, 5.0], [3.0, 1.9], [9.2, 3.4], [-3.2, -3.8], [5.4, -5.0]];
@@ -57,6 +59,7 @@ export class City3D {
   private lastDeclutter = 0;
   /** frames and time since the first paint, to drop shadows on a slow device */
   private perf = { frames: 0, t0: 0, decided: false };
+  private fpsWindow = { frames: 0, t0: 0 };
   private disposed = false;
   private ro: ResizeObserver;
   private down = { x: 0, y: 0 };
@@ -91,7 +94,10 @@ export class City3D {
     Object.assign(this.controls, { enableDamping: true, dampingFactor: 0.07, enablePan: false, minDistance: 2.5, maxDistance: 70, minPolarAngle: (22 * Math.PI) / 180, maxPolarAngle: (70 * Math.PI) / 180 });
     this.controls.addEventListener("start", () => (this.fly = null));
 
+    const tb = performance.now();
     this.build();
+    cityDebug.buildMs = Math.round(performance.now() - tb);
+    cityDebug.tier = opts.mobile ? "phone" : "desktop";
     this.home(false);
     this.ro = new ResizeObserver(() => this.resize());
     this.ro.observe(el);
@@ -470,6 +476,15 @@ export class City3D {
         if (fps < (this.opts.mobile ? 22 : 30)) this.env.sun.castShadow = false;
       }
     }
+    // a rolling fps and the frame's cost, for the diagnostics panel
+    this.fpsWindow.frames++;
+    if (now - this.fpsWindow.t0 > 1000) {
+      cityDebug.fps = Math.round((this.fpsWindow.frames * 1000) / (now - this.fpsWindow.t0));
+      cityDebug.drawCalls = this.renderer.info.render.calls;
+      cityDebug.triangles = this.renderer.info.render.triangles;
+      cityDebug.shadows = this.env.sun.castShadow;
+      this.fpsWindow = { frames: 0, t0: now };
+    }
     const dist = this.camera.position.distanceTo(tg);
     this.life.update(this.opts.reducedMotion ? 0 : t, dist);
     if (!this.opts.reducedMotion) this.updateYou(dt, t);
@@ -488,9 +503,10 @@ export class City3D {
       { left: -1e4, right: 1e4, top: box.top - 1e4, bottom: box.top + 56 },
       { left: -1e4, right: 1e4, top: box.bottom - (this.borough ? 150 : 84), bottom: box.bottom + 1e4 },
     ];
+    // the picked landmark first; then, inside a chosen borough, its landmarks before the day's pins
     const sel = [...this.pills.values()].filter((p) => p.obj.visible && p.landmark === this.landmark);
     const rest = [...this.pills.values()].filter((p) => p.obj.visible && p.landmark !== this.landmark);
-    const order = [...sel, ...this.planPins, ...rest];
+    const order = this.borough ? [...sel, ...rest, ...this.planPins] : [...sel, ...this.planPins, ...rest];
     for (const p of order) {
       p.el.style.opacity = "1";
       const r = p.el.getBoundingClientRect();

@@ -4,6 +4,7 @@
  * the people walk. Built in "toy" units: a person is 0.22 tall, the Empire State 2.6.
  */
 import * as THREE from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { Kit, PAL, TOP, type Frame, type V3 } from "@/lib/city3d-kit";
 import { ISLANDS, ISLETS, islandAt, outlineAt, type Island } from "@/lib/city3d-world";
 
@@ -156,6 +157,26 @@ function bench(f: Frame, x: number, z: number, r = 0) {
 function planter(f: Frame, x: number, z: number, c = PAL.leaf[1]) {
   f.put("rbox", [x, 0.03, z], [0.1, 0.06, 0.1], 0xd9c7b3);
   f.put("leaf", [x, 0.095, z], [0.11, 0.09, 0.11], c);
+}
+/** Fold a group's plain meshes into one vertex-coloured mesh: a ride is one draw call instead of thirty. */
+function mergeGroup(g: THREE.Group) {
+  const parts: THREE.BufferGeometry[] = [], keep: THREE.Object3D[] = [];
+  for (const o of [...g.children]) {
+    const m = o as THREE.Mesh;
+    const mat = m.material as THREE.MeshStandardMaterial;
+    if (!m.isMesh || Array.isArray(m.material) || mat.wireframe) { keep.push(o); continue; }
+    m.updateMatrix();
+    const geo = m.geometry.clone().applyMatrix4(m.matrix).toNonIndexed();
+    const n = geo.attributes.position.count, col = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) mat.color.toArray(col, i * 3);
+    geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
+    parts.push(geo);
+  }
+  if (!parts.length) return;
+  g.clear();
+  for (const o of keep) g.add(o);
+  const merged = new THREE.Mesh(mergeGeometries(parts), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 }));
+  g.add(merged);
 }
 /** A rooftop water tower: a wooden tank on legs with a conical cap. */
 function waterTower(f: Frame, x: number, y: number, z: number, s = 1) {
@@ -396,6 +417,7 @@ export function buildScenes(kit: Kit, scene: THREE.Scene): Built {
   const spin = (f: Frame, p: V3, axis: "x" | "y" | "z", speed: number, build: (g: THREE.Group) => void) => {
     const g = new THREE.Group();
     build(g);
+    mergeGroup(g);
     g.position.set(...f.at(p));
     g.rotation.y = f.rot;
     g.traverse((o) => { if (o instanceof THREE.Mesh) o.castShadow = true; });
@@ -1524,6 +1546,7 @@ export function buildScenes(kit: Kit, scene: THREE.Scene): Built {
       cab.add(body);
       cab.add(mesh(new THREE.BoxGeometry(0.08, 0.03, 0.072), 0xbfe0e2, [0, -0.05, 0]));
       cab.add(mesh(new THREE.BoxGeometry(0.012, 0.05, 0.012), 0x3b3a42, [0, -0.015, 0]));
+      mergeGroup(cab);
       cab.rotation.y = -ang;
       cab.traverse((o) => { if (o instanceof THREE.Mesh) o.castShadow = true; });
       scene.add(cab);

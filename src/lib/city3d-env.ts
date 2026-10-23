@@ -307,22 +307,19 @@ export class Env {
     const cloudGeo = new THREE.IcosahedronGeometry(1, 2);
     const cr = mulberry32(23);
     for (let k = 0; k < 11; k++) {
+      // every lobe merged into one geometry: a cloud is one draw call, not a dozen
       const g = new THREE.Group();
+      const lobes: THREE.BufferGeometry[] = [];
       const n = 6 + Math.floor(cr() * 6), w = 2.4 + cr() * 2.6;
       for (let j = 0; j < n; j++) {
-        const m = new THREE.Mesh(cloudGeo, this.cloudMat);
         const t = j / (n - 1) - 0.5, s = (0.8 + cr() * 0.8) * (1 - Math.abs(t) * 0.9);
-        m.position.set(t * w * 2 + (cr() - 0.5) * 0.6, s * 0.35 + cr() * 0.4, (cr() - 0.5) * 1.6);
-        m.scale.set(s * 1.25, s * 0.9, s * 1.05);
-        g.add(m);
+        lobes.push(cloudGeo.clone().scale(s * 1.25, s * 0.9, s * 1.05).translate(t * w * 2 + (cr() - 0.5) * 0.6, s * 0.35 + cr() * 0.4, (cr() - 0.5) * 1.6));
       }
       for (let j = 0; j < 3; j++) {
-        const m = new THREE.Mesh(cloudGeo, this.cloudMat);
         const s = 0.45 + cr() * 0.35;
-        m.position.set((cr() - 0.5) * w * 1.4, -0.12 - cr() * 0.18, (cr() - 0.5) * 1.2);
-        m.scale.set(s * 1.3, s * 0.7, s);
-        g.add(m);
+        lobes.push(cloudGeo.clone().scale(s * 1.3, s * 0.7, s).translate((cr() - 0.5) * w * 1.4, -0.12 - cr() * 0.18, (cr() - 0.5) * 1.2));
       }
+      g.add(new THREE.Mesh(mergeGeometries(lobes), this.cloudMat));
       const ang = -Math.PI * 0.95 + (k / 11) * Math.PI * 1.25 + (cr() - 0.5) * 0.3, rad = 18 + cr() * 14;
       g.position.set(cx + Math.cos(ang) * rad, (k % 3 === 0 ? 7.5 : k % 2 ? 9 : 11.5) + cr() * 2, cz + Math.sin(ang) * rad * 0.9 - 8);
       g.userData = { speed: 0.15 + cr() * 0.2, home: g.position.x };
