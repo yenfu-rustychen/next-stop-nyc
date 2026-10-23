@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { City3D, Landmark } from "@/lib/city3d";
 import { PLACES, type Place } from "@/data/places";
 import { meters } from "@/lib/subway";
-import { getTrip, setTrip } from "@/lib/store";
+import { getTrip, setTrip, useTrip } from "@/lib/store";
 import { addToDay } from "@/lib/actions";
 import { fmtMin, nycNow } from "@/lib/time";
 import { useClock } from "@/lib/hooks";
@@ -145,6 +145,9 @@ function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; chi
 /** The landmark: why it matters, the interesting stuff, and the curated places within a short walk. */
 function LandmarkCard({ l, onClose }: { l: Landmark; onClose: () => void }) {
   const [msg, setMsg] = useState<string | null>(null);
+  const trip = useTrip();
+  // places already in today's plan show as added, so a tap has a visible result
+  const inDay = useMemo(() => new Set(trip.stops.map((s) => s.placeId)), [trip.stops]);
   const near = useMemo(
     () =>
       PLACES.filter((p) => !p.on && !p.collection && p.id !== l.id)
@@ -190,9 +193,13 @@ function LandmarkCard({ l, onClose }: { l: Landmark; onClose: () => void }) {
                     {p.hood} · {Math.max(1, Math.round(d / 80))} min walk
                   </div>
                 </div>
-                <button type="button" onClick={() => add(p)} className="shrink-0 rounded-full bg-[#fcea8b] px-2.5 py-1 text-[11px] font-bold text-ink">
-                  + Add
-                </button>
+                {inDay.has(p.id) ? (
+                  <span className="rise shrink-0 rounded-full bg-go px-2.5 py-1 text-[11px] font-bold text-white">✓ Added</span>
+                ) : (
+                  <button type="button" onClick={() => add(p)} className="shrink-0 rounded-full bg-[#fcea8b] px-2.5 py-1 text-[11px] font-bold text-ink active:scale-95">
+                    + Add
+                  </button>
+                )}
               </div>
             ))}
           </div>
