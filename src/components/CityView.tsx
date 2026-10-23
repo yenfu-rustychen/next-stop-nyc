@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { City3D, Landmark } from "@/lib/city3d";
+import type { City3D, Landmark, PlanStop } from "@/lib/city3d";
+import { placeById } from "@/lib/engine";
 import { PLACES, type Place } from "@/data/places";
 import { meters } from "@/lib/subway";
 import { getTrip, setTrip, useTrip } from "@/lib/store";
@@ -35,7 +36,23 @@ export default function CityView() {
   const [borough, setBorough] = useState<string | null>(null);
   const [pick, setPick] = useState<Landmark | null>(null);
   const [landmarks, setLandmarks] = useState<Landmark[]>([]);
+  const [stop, setStop] = useState<PlanStop | null>(null);
   const now = useClock(15_000);
+  const trip = useTrip();
+  // the planned day, as pins on the islands
+  const planStops = useMemo<PlanStop[]>(
+    () =>
+      trip.stops
+        .map((s): PlanStop | null => {
+          const p = placeById.get(s.placeId);
+          return p ? { uid: s.uid, placeId: p.id, name: p.name, hood: p.hood, lat: p.lat, lon: p.lon, start: s.start, mins: s.mins, blurb: p.blurb } : null;
+        })
+        .filter((x): x is PlanStop => x !== null),
+    [trip.stops],
+  );
+  useEffect(() => {
+    if (state === "ready") city.current?.setPlan(planStops);
+  }, [planStops, state]);
 
   useEffect(() => {
     let cancelled = false;
@@ -44,7 +61,7 @@ export default function CityView() {
       .then(([{ City3D }, { LANDMARKS }]) => {
         if (cancelled || !box.current) return;
         setLandmarks(LANDMARKS);
-        city.current = new City3D(box.current, { mobile: innerWidth <= 800, reducedMotion: reduced, onPick: setPick, onBorough: setBorough, onReady: () => setState("ready") });
+        city.current = new City3D(box.current, { mobile: innerWidth <= 800, reducedMotion: reduced, onPick: (l) => { setPick(l); if (l) setStop(null); }, onBorough: setBorough, onStop: (s) => { setStop(s); if (s) setPick(null); }, onReady: () => setState("ready") });
         if (process.env.NODE_ENV !== "production") (window as unknown as { __city?: City3D }).__city = city.current;
       })
       .catch(() => setState("error"));
@@ -87,7 +104,8 @@ export default function CityView() {
       {state === "ready" && (
         <div className="absolute inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-10 space-y-2 sm:max-w-[440px]">
           {pick && <LandmarkCard l={pick} onClose={() => { setPick(null); if (borough) city.current?.flyToBorough(borough); }} />}
-          {borough && !pick && mine.length > 0 && (
+          {stop && !pick && <StopCard s={stop} n={planStops.findIndex((x) => x.uid === stop.uid) + 1} onClose={() => setStop(null)} />}
+          {borough && !pick && !stop && mine.length > 0 && (
             <div className="no-scrollbar -mx-3 flex gap-1.5 overflow-x-auto px-3">
               {mine.map((l, i) => (
                 <button
@@ -102,7 +120,7 @@ export default function CityView() {
               ))}
             </div>
           )}
-          <div className={`flex items-center gap-2 rounded-2xl bg-white/85 p-1.5 shadow-[0_6px_24px_#4a2a1422] ring-1 ring-black/5 backdrop-blur ${pick ? "hidden sm:flex" : ""}`}>
+          <div className={`flex items-center gap-2 rounded-2xl bg-white/85 p-1.5 shadow-[0_6px_24px_#4a2a1422] ring-1 ring-black/5 backdrop-blur ${pick || stop ? "hidden sm:flex" : ""}`}>
             <div className="no-scrollbar flex min-w-0 flex-1 gap-1 overflow-x-auto">
               {TIMES.map((t) => (
                 <button
@@ -181,6 +199,13 @@ function LandmarkCard({ l, onClose }: { l: Landmark; onClose: () => void }) {
           </li>
         ))}
       </ul>
+      <button
+        type="button"
+        onClick={() => setTrip({ origin: { lat: l.lat, lon: l.lon, label: l.name }, mode: "plan" })}
+        className="mt-3 rounded-full bg-ink px-3.5 py-1.5 text-[12px] font-bold text-white"
+      >
+        Start my day here →
+      </button>
       {near.length > 0 && (
         <div className="mt-3">
           <div className="text-[11px] font-bold tracking-[0.14em] text-muted uppercase">A short walk away</div>
@@ -206,6 +231,24 @@ function LandmarkCard({ l, onClose }: { l: Landmark; onClose: () => void }) {
         </div>
       )}
       {msg && <div className="mt-2 rounded-xl bg-ink px-3 py-1.5 text-[12px] font-semibold text-white">{msg}</div>}
+    </div>
+  );
+}
+
+/** A stop of your planned day. */
+function StopCard({ s, n, onClose }: { s: PlanStop; n: number; onClose: () => void }) {
+  return (
+    <div className="rise relative rounded-2xl bg-white/95 p-3.5 pr-10 shadow-[0_10px_30px_#4a2a1430] ring-1 ring-black/5 backdrop-blur">
+      <button type="button" onClick={onClose} aria-label="Close" className="absolute top-2.5 right-3 text-muted">
+        ✕
+      </button>
+      <div className="text-[11px] font-bold tracking-[0.14em] text-[#b8561b] uppercase">Stop {n} · {fmtMin(s.start)}</div>
+      <div className="text-[17px] leading-tight font-bold">{s.name}</div>
+      <div className="text-[12px] text-muted">{s.hood}</div>
+      {s.blurb && <p className="mt-1 text-[13px] text-muted">{s.blurb}</p>}
+      <button type="button" onClick={() => setTrip({ mode: "plan" })} className="mt-2.5 rounded-full bg-ink px-3.5 py-1.5 text-[12px] font-bold text-white">
+        Open in PLAN →
+      </button>
     </div>
   );
 }

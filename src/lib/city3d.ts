@@ -13,6 +13,9 @@ import { Env } from "@/lib/city3d-env";
 import { ISLANDS, ISLETS, buildIslands, outlineAt } from "@/lib/city3d-world";
 import { LANDMARKS, buildScenes, byBorough, ferryRoutes, landmarkById, type Landmark } from "@/lib/city3d-scenes";
 import { Life } from "@/lib/city3d-life";
+import { stopToWorld, type PlanStop } from "@/lib/city3d-plan";
+
+export type { PlanStop };
 
 export type { Landmark };
 export type CityOptions = {
@@ -22,6 +25,8 @@ export type CityOptions = {
   onPick: (l: Landmark | null) => void;
   /** the selected borough changed */
   onBorough: (id: string | null) => void;
+  /** a stop of the planned day was tapped (or dismissed) */
+  onStop?: (s: PlanStop | null) => void;
   onReady?: () => void;
 };
 export const BOROUGHS = ISLANDS.map((i) => ({ id: i.id, name: i.name }));
@@ -52,6 +57,9 @@ export class City3D {
   private disposed = false;
   private ro: ResizeObserver;
   private down = { x: 0, y: 0 };
+  private plan = new THREE.Group();
+  private planPins: { stop: PlanStop; obj: CSS2DObject; el: HTMLElement; mesh: THREE.Mesh }[] = [];
+  private planMat = new THREE.MeshStandardMaterial({ color: 0xdb6a41, emissive: 0xdb6a41, emissiveIntensity: 0.35, roughness: 0.5 });
   borough: string | null = null;
   landmark: string | null = null;
 
@@ -257,6 +265,65 @@ export class City3D {
     this.fly = { t0: performance.now(), dur: 1000, fromP: this.camera.position.clone(), toP: pos, fromT: this.controls.target.clone(), toT: target };
   }
 
+  /** Your planned day: numbered coral pins on the islands with a glowing route between them. */
+  setPlan(stops: PlanStop[]) {
+    for (const p of this.planPins) {
+      this.plan.remove(p.obj);
+      p.el.remove();
+    }
+    this.planPins = [];
+    this.plan.clear();
+    if (!this.plan.parent) this.scene.add(this.plan);
+    const pts: THREE.Vector3[] = [];
+    stops.forEach((st, i) => {
+      const { x, z } = stopToWorld(st.lat, st.lon);
+      const at = new THREE.Vector3(x, TOP, z);
+      pts.push(at);
+      // a coral pin: post and head
+      const pin = new THREE.Group();
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.018, 0.34, 8), this.planMat);
+      post.position.y = 0.17;
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.06, 14, 10), this.planMat);
+      head.position.y = 0.36;
+      pin.add(post, head);
+      pin.position.copy(at);
+      pin.traverse((o) => { if (o instanceof THREE.Mesh) o.castShadow = true; });
+      this.plan.add(pin);
+      const el = document.createElement("button");
+      el.className = "city-pill stop";
+      el.innerHTML = `<b>${i + 1}</b>${st.name}`;
+      el.onclick = () => this.flyToStop(st);
+      const obj = new CSS2DObject(el);
+      obj.position.set(x, TOP + 0.62, z);
+      this.plan.add(obj);
+      this.planPins.push({ stop: st, obj, el, mesh: head });
+    });
+    // the route: a glowing tube hopping between stops, arcing higher over longer gaps (water between islands)
+    if (pts.length > 1) {
+      const path: THREE.Vector3[] = [];
+      for (let i = 0; i < pts.length - 1; i++) {
+        const a = pts[i], b = pts[i + 1], d = a.distanceTo(b);
+        for (let k = 0; k <= 12; k++) {
+          const t = k / 12;
+          const p = a.clone().lerp(b, t);
+          p.y = TOP + 0.08 + Math.sin(t * Math.PI) * Math.min(1.6, 0.15 + d * 0.22);
+          if (k < 12 || i === pts.length - 2) path.push(p);
+        }
+      }
+      const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(path, false, "catmullrom", 0.2), path.length * 2, 0.024, 6, false), this.planMat);
+      this.plan.add(tube);
+    }
+  }
+  flyToStop(st: PlanStop) {
+    const { x, z } = stopToWorld(st.lat, st.lon);
+    this.opts.onStop?.(st);
+    const p = this.portrait();
+    const dir = new THREE.Vector3(-0.22, p ? 1.0 : 0.8, 0.97).normalize();
+    const r = 0.9;
+    const f = this.frame([new THREE.Vector3(x - r, TOP, z + r), new THREE.Vector3(x + r, TOP, z + r), new THREE.Vector3(x, TOP, z - r), new THREE.Vector3(x, TOP + 0.9, z)], dir, { top: 0.2, bottom: p ? 0.8 : 0.5, side: 0.06 }, 2.4);
+    this.flyTo(f.pos, f.target);
+  }
+
   /** null = follow the real NYC clock */
   setTime(min: number | null) {
     this.timeOverride = min;
@@ -277,6 +344,8 @@ export class City3D {
     const r = this.renderer.domElement.getBoundingClientRect();
     const ray = new THREE.Raycaster();
     ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), this.camera);
+    const pinHit = ray.intersectObjects(this.planPins.map((p) => p.mesh))[0];
+    if (pinHit) return this.flyToStop(this.planPins.find((p) => p.mesh === pinHit.object)!.stop);
     const hit = ray.intersectObjects(this.pickTargets)[0];
     if (hit) return this.flyToLandmark(hit.object.userData.landmark as string);
     const top = ray.intersectObjects(this.islandTops)[0];
@@ -343,7 +412,9 @@ export class City3D {
       { left: -1e4, right: 1e4, top: box.top - 1e4, bottom: box.top + 56 },
       { left: -1e4, right: 1e4, top: box.bottom - (this.borough ? 150 : 84), bottom: box.bottom + 1e4 },
     ];
-    const order = [...this.pills.values()].filter((p) => p.obj.visible).sort((a, b) => (a.landmark === this.landmark ? -1 : b.landmark === this.landmark ? 1 : 0));
+    const sel = [...this.pills.values()].filter((p) => p.obj.visible && p.landmark === this.landmark);
+    const rest = [...this.pills.values()].filter((p) => p.obj.visible && p.landmark !== this.landmark);
+    const order = [...sel, ...this.planPins, ...rest];
     for (const p of order) {
       p.el.style.opacity = "1";
       const r = p.el.getBoundingClientRect();
