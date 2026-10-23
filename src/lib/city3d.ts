@@ -71,6 +71,8 @@ export class City3D {
   /** you: a teal dot with a soft pulse ring, placed like a stop */
   private me: { group: THREE.Group; ring: THREE.Mesh; obj: CSS2DObject } | null = null;
   private nextPin: THREE.Mesh | null = null;
+  /** "Route 1", "Route 2"… riding the top of each arc between stops */
+  private routeTags: { obj: CSS2DObject; el: HTMLElement }[] = [];
   private lights: { esb: number[]; screens: number[] } = { esb: [], screens: [] };
   private lastScreenSwap = 0;
   private esbDay = "";
@@ -95,6 +97,40 @@ export class City3D {
   /** any interaction wakes the full frame rate */
   private touch = () => {
     this.lastTouch = performance.now();
+  };
+  // ── three-finger pan ── one finger turns, two pinch to zoom; three slide the city under you
+  private fingers = new Map<number, { x: number; y: number }>();
+  private panAt: { x: number; y: number } | null = null;
+  private fingerCentre() {
+    let x = 0, y = 0;
+    for (const f of this.fingers.values()) { x += f.x; y += f.y; }
+    return { x: x / this.fingers.size, y: y / this.fingers.size };
+  }
+  private onFinger = (e: PointerEvent) => {
+    if (e.pointerType !== "touch") return;
+    if (e.type === "pointerdown" || e.type === "pointermove") this.fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    else this.fingers.delete(e.pointerId);
+    const three = this.fingers.size >= 3;
+    if (three && this.panAt && e.type === "pointermove") {
+      const c = this.fingerCentre(), dx = c.x - this.panAt.x, dy = c.y - this.panAt.y;
+      this.panAt = c;
+      // world units per screen pixel at the target, then slide along the ground in screen directions
+      const dist = this.camera.position.distanceTo(this.controls.target);
+      const k = (2 * dist * Math.tan((this.camera.fov * Math.PI) / 360)) / this.el.clientHeight;
+      const right = new THREE.Vector3(1, 0, 0).applyQuaternion(this.camera.quaternion).setY(0).normalize();
+      const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(this.camera.quaternion).setY(0).normalize();
+      const move = right.multiplyScalar(-dx * k).add(fwd.multiplyScalar((dy * k) / Math.max(0.45, Math.sin(this.controls.getPolarAngle()))));
+      this.controls.target.add(move);
+      this.camera.position.add(move);
+      this.fly = null;
+    } else if (three && !this.panAt) {
+      this.panAt = this.fingerCentre();
+      this.controls.enabled = false;
+    }
+    if (this.fingers.size === 0) {
+      this.panAt = null;
+      this.controls.enabled = true;
+    } else if (!three && this.panAt) this.panAt = null;
   };
   wake() {
     this.touch();
@@ -144,6 +180,7 @@ export class City3D {
     this.renderer.domElement.addEventListener("pointerdown", this.touch, { passive: true });
     this.renderer.domElement.addEventListener("wheel", this.touch, { passive: true });
     this.renderer.domElement.addEventListener("pointerup", this.onUp);
+    for (const t of ["pointerdown", "pointermove", "pointerup", "pointercancel"] as const) this.renderer.domElement.addEventListener(t, this.onFinger);
     this.loop();
     opts.onReady?.();
   }
@@ -349,6 +386,8 @@ export class City3D {
       p.el.remove();
     }
     this.planPins = [];
+    for (const r of this.routeTags) r.el.remove();
+    this.routeTags = [];
     this.nextPin = null;
     this.plan.clear();
     if (!this.plan.parent) this.scene.add(this.plan);
@@ -388,6 +427,17 @@ export class City3D {
           const p = a.clone().lerp(b, t);
           p.y = TOP + 0.08 + Math.sin(t * Math.PI) * Math.min(1.6, 0.15 + d * 0.22);
           if (k < 12 || i === pts.length - 2) path.push(p);
+          // a small tag at the top of the arc: this is leg 1, leg 2… of the day
+          if (k === 6) {
+            const el = document.createElement("span");
+            const walked = !!stops[i + 1].done;
+            el.className = `city-pill route${walked ? " done" : ""}`;
+            el.innerHTML = `<b>${i + 1}</b>Route ${i + 1}`;
+            const obj = new CSS2DObject(el);
+            obj.position.set(p.x, p.y + 0.1, p.z);
+            this.plan.add(obj);
+            this.routeTags.push({ obj, el });
+          }
         }
       }
       const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(path, false, "catmullrom", 0.2), path.length * 2, 0.024, 6, false), this.planMat);
@@ -637,7 +687,7 @@ export class City3D {
     const sel = [...this.pills.values()].filter((p) => p.obj.visible && p.landmark === this.landmark);
     const rest = [...this.pills.values()].filter((p) => p.obj.visible && p.landmark !== this.landmark);
     const me = this.me?.group.visible ? [{ el: this.me.obj.element as HTMLElement }] : [];
-    const order = this.borough ? [...sel, ...me, ...rest, ...this.planPins] : [...sel, ...me, ...this.planPins, ...rest];
+    const order = this.borough ? [...sel, ...me, ...rest, ...this.planPins, ...this.routeTags] : [...sel, ...me, ...this.planPins, ...rest, ...this.routeTags];
     for (const p of order) {
       p.el.style.opacity = "1";
       const r = p.el.getBoundingClientRect();
@@ -656,6 +706,7 @@ export class City3D {
     this.renderer.domElement.removeEventListener("pointerdown", this.onDown);
     this.renderer.domElement.removeEventListener("pointerup", this.onUp);
     this.renderer.domElement.removeEventListener("pointerdown", this.touch);
+    for (const t of ["pointerdown", "pointermove", "pointerup", "pointercancel"] as const) this.renderer.domElement.removeEventListener(t, this.onFinger);
     this.renderer.domElement.removeEventListener("wheel", this.touch);
     this.scene.traverse((o) => {
       if (o instanceof THREE.Mesh) {
