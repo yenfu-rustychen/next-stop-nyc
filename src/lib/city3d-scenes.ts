@@ -58,7 +58,7 @@ export const LANDMARKS: Landmark[] = [
     "843 acres in the middle of it all: the lake, Bow Bridge and Bethesda Terrace.",
     ["Bethesda Terrace to Bow Bridge is the classic 20-minute loop; rent a rowboat from the Loeb Boathouse.", "The Mall's elm canopy is the one straight path in the park — the film shot you recognise.", "Belvedere Castle has the best free view; the Conservatory Garden up at 105th is the quietest corner."]),
   // ── Brooklyn ──
-  L("brooklyn", "brooklynbridge", "Brooklyn Bridge & DUMBO", -2.25, -1.55, 1.0, 1.2, 40.7033, -73.9903,
+  L("brooklyn", "brooklynbridge", "Brooklyn Bridge & DUMBO", -1.85, -1.2, 1.0, 1.2, 40.7033, -73.9903,
     "The 1883 bridge and the cobblestoned neighbourhood under it.",
     ["Walk it from Brooklyn to Manhattan so the skyline is ahead of you — 25 minutes.", "The Washington Street photo: the Manhattan Bridge framed by brick warehouses. Then Jane's Carousel on the waterfront.", "Brooklyn Bridge Park's Pier 1 lawn at sunset is the best free seat in the city."]),
   L("brooklyn", "prospect", "Prospect Park", 0.5, -0.25, 0.7, 1.3, 40.6602, -73.969,
@@ -543,7 +543,7 @@ export function buildScenes(kit: Kit, scene: THREE.Scene): Built {
   // ═════════ Brooklyn Bridge & DUMBO ═════════
   {
     const man = isl("manhattan"), bk = isl("brooklyn");
-    const landing = islandAt(bk, -2.3, -1.6);
+    const landing = islandAt(bk, -2.4, -1.5);
     const A = edgeToward(man, landing, 0.12), B = edgeToward(bk, A, 0.12);
     const pts = suspension(kit, new THREE.Vector3(A[0], TOP + 0.06, A[1]), new THREE.Vector3(B[0], TOP + 0.06, B[1]), {
       towerH: 0.9, towerW: 0.2, towerD: 0.32, towerColor: 0xc9b7a4, arch: 0.08, deckW: 0.26, deckColor: 0xb8ad9c, cable: 0x8a7a6c, gothic: true, promenade: true,

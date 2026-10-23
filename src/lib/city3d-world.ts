@@ -91,10 +91,10 @@ function ringShape(isl: Island, rOut: number, rIn: number | null) {
   return g;
 }
 
-/** The plinth side: a vertical skirt tinted like clear shallow water at the top, open water below. */
+/** The plinth side: a solid clay skirt, pale sand under the curb shading to warm tan at the waterline. */
 function cliffGeometry(isl: Island, yTop: number, yBot: number) {
   const posA: number[] = [], colA: number[] = [], idx: number[] = [];
-  const shallow = new THREE.Color(0xb9d9d6), deep = new THREE.Color(0x9fcfd6);
+  const shallow = new THREE.Color(0xe9dcc6), deep = new THREE.Color(0xc4a888);
   const segV = 6;
   for (let k = 0; k <= SEGS; k++) {
     const a = (k / SEGS) * Math.PI * 2;
@@ -102,7 +102,7 @@ function cliffGeometry(isl: Island, yTop: number, yBot: number) {
     for (let v = 0; v <= segV; v++) {
       const t = v / segV;
       posA.push(x, yTop + (yBot - yTop) * t, z);
-      const c = shallow.clone().lerp(deep, Math.min(1, t * 1.4));
+      const c = shallow.clone().lerp(deep, Math.min(1, t * 1.2));
       colA.push(c.r, c.g, c.b);
     }
   }
