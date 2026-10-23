@@ -282,31 +282,37 @@ function pepsiSign() {
   const g = c.getContext("2d")!;
   g.textBaseline = "middle";
   g.textAlign = "center";
-  g.font = "italic 900 196px 'Snell Roundhand', 'Apple Chancery', 'Brush Script MT', 'Segoe Script', cursive";
   const text = "Pepsi:Cola";
+  // size the lettering to the space left of the bottle, whatever cursive font the device has
+  let size = 196;
+  for (; size > 80; size -= 8) {
+    g.font = `italic 900 ${size}px 'Snell Roundhand', 'Apple Chancery', 'Brush Script MT', 'Segoe Script', cursive`;
+    if (g.measureText(text).width <= 600) break;
+  }
+  const cx = 90 + g.measureText(text).width / 2; // the P's swash needs room on the left
   // the glow, laid down twice
   g.shadowColor = "rgba(255,60,60,0.95)";
   g.shadowBlur = 42;
   g.lineJoin = "round";
   g.strokeStyle = "#ff2e3a";
   g.lineWidth = 14;
-  g.strokeText(text, 400, 200);
-  g.strokeText(text, 400, 200);
+  g.strokeText(text, cx, 200);
+  g.strokeText(text, cx, 200);
   g.shadowBlur = 0;
   // the tube: red, with a thin bright core
   g.fillStyle = "#ff3b3b";
-  g.fillText(text, 400, 200);
+  g.fillText(text, cx, 200);
   g.strokeStyle = "#ffd6d6";
   g.lineWidth = 3;
-  g.strokeText(text, 400, 200);
+  g.strokeText(text, cx, 200);
   // the swash under the name
   g.strokeStyle = "#ff3b3b";
   g.lineWidth = 12;
   g.shadowColor = "rgba(255,60,60,0.9)";
   g.shadowBlur = 30;
   g.beginPath();
-  g.moveTo(120, 300);
-  g.bezierCurveTo(300, 360, 560, 340, 700, 290);
+  g.moveTo(cx - 260, 300);
+  g.bezierCurveTo(cx - 100, 360, cx + 180, 340, cx + 300, 290);
   g.stroke();
   // the bottle, tilted, with its cap and label
   g.save();
