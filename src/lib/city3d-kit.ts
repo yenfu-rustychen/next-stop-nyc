@@ -66,16 +66,18 @@ const rnd = (() => {
 
 export type Frame = {
   at: (p: V3) => V3;
-  /** put(kind, localPos, scale, color, rotY?, rotX?, rotZ?) */
-  put: (kind: Kind, p: V3, sc: V3, color: number, ry?: number, rx?: number, rz?: number) => void;
+  /** put(kind, localPos, scale, color, rotY?, rotX?, rotZ?) → the part's index */
+  put: (kind: Kind, p: V3, sc: V3, color: number, ry?: number, rx?: number, rz?: number) => number;
   /** a box that is rounded when it's big enough to show it */
-  b: (p: V3, sc: V3, color: number, ry?: number, rx?: number, rz?: number) => void;
+  b: (p: V3, sc: V3, color: number, ry?: number, rx?: number, rz?: number) => number;
   rot: number;
   s: number;
 };
 
+type Part = { kind: Kind; m: THREE.Matrix4; c: THREE.Color; small: boolean };
+
 export class Kit {
-  parts: { kind: Kind; m: THREE.Matrix4; c: THREE.Color; small: boolean }[] = [];
+  parts: Part[] = [];
   private tmp = new THREE.Object3D();
 
   /** Add one part in world space. */
@@ -89,6 +91,16 @@ export class Kit {
     o.updateMatrix();
     // tiny parts (lamp posts, pleats, railings) cast no shadow: nobody would see it, and the shadow pass is half the frame
     this.parts.push({ kind, m: o.matrix.clone(), c: new THREE.Color(color), small: Math.max(scale[0], scale[1], scale[2]) < 0.07 });
+    return this.parts.length - 1;
+  }
+  /** where each part landed after build(): its InstancedMesh and instance index */
+  slots: { mesh: THREE.InstancedMesh; index: number }[] = [];
+  /** recolour a built part */
+  recolor(part: number, color: THREE.Color) {
+    const s = this.slots[part];
+    if (!s) return;
+    s.mesh.setColorAt(s.index, color);
+    if (s.mesh.instanceColor) s.mesh.instanceColor.needsUpdate = true;
   }
 
   /** A local frame at a world point, turned by `rot` and scaled by `s`: scene builders draw in their own units. */
@@ -107,13 +119,13 @@ export class Kit {
 
   /** solid = clay; glow = always-lit signs; win = windows (pale by day, warm at night — the city tints it) */
   build(scene: THREE.Scene, mats: { solid: THREE.Material; glow: THREE.Material; win: THREE.Material }) {
-    const byKind = new Map<string, typeof this.parts>();
-    for (const p of this.parts) {
-      const key = p.small ? `${p.kind}|small` : p.kind;
+    const byKind = new Map<string, { part: Part; i: number }[]>();
+    this.parts.forEach((part, i) => {
+      const key = part.small ? `${part.kind}|small` : part.kind;
       const l = byKind.get(key);
-      if (l) l.push(p);
-      else byKind.set(key, [p]);
-    }
+      if (l) l.push({ part, i });
+      else byKind.set(key, [{ part, i }]);
+    });
     const meshes: THREE.InstancedMesh[] = [];
     for (const [key, list] of byKind) {
       const kind = key.split("|")[0] as Kind;
@@ -128,9 +140,10 @@ export class Kit {
         mat.polygonOffsetUnits = pr * 2;
       }
       const im = new THREE.InstancedMesh(GEOS[kind](), mat, list.length);
-      list.forEach((p, i) => {
-        im.setMatrixAt(i, p.m);
-        im.setColorAt(i, p.c);
+      list.forEach(({ part, i: partIndex }, i) => {
+        im.setMatrixAt(i, part.m);
+        im.setColorAt(i, part.c);
+        this.slots[partIndex] = { mesh: im, index: i };
       });
       im.castShadow = !isGlow && !small;
       im.receiveShadow = true;

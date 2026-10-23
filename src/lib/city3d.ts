@@ -32,6 +32,26 @@ export type CityOptions = {
 };
 export const BOROUGHS = ISLANDS.map((i) => ({ id: i.id, name: i.name }));
 
+// The Empire State's tower lights, by date (month-day), as the building has lit them year after year:
+// deck ring / middle tier / crown. Everything else is the plain white.
+const ESB_LIGHTS: Record<string, [number, number, number]> = {
+  "01-01": [0xffffff, 0xffffff, 0xffffff],
+  "02-14": [0xff3b5c, 0xff8fa8, 0xff3b5c], // Valentine's
+  "03-17": [0x2ec27e, 0x2ec27e, 0x2ec27e], // St. Patrick's
+  "05-25": [0xff3b3b, 0xffffff, 0x3a6fe8], // Memorial Day (approx.)
+  "06-28": [0xff3b3b, 0xffd23b, 0x7b5de8], // Pride weekend
+  "07-04": [0xff3b3b, 0xffffff, 0x3a6fe8], // Independence Day
+  "09-11": [0x3a6fe8, 0x3a6fe8, 0x3a6fe8], // in remembrance
+  "10-01": [0xff8fc8, 0xff8fc8, 0xff8fc8], // breast cancer awareness
+  "10-31": [0xff8a2e, 0xff8a2e, 0xff8a2e], // Halloween
+  "11-11": [0xff3b3b, 0xffffff, 0x3a6fe8], // Veterans Day
+  "11-26": [0xff8a2e, 0xffd23b, 0xff3b3b], // Thanksgiving (approx.)
+  "12-24": [0xff3b3b, 0x2ec27e, 0xff3b3b],
+  "12-25": [0xff3b3b, 0x2ec27e, 0xff3b3b],
+  "12-31": [0xffffff, 0xffffff, 0xffffff],
+};
+const SCREEN_COLORS = [0xe8443a, 0x3aa3e8, 0xf7c948, 0x9b5de5, 0x2ec27e, 0xff7eb6, 0xffffff, 0x2a6fb5];
+
 
 // where the open water is, for the sailboats
 const SAIL_SPOTS: [number, number][] = [[-0.6, 7.0], [-6.0, 5.0], [3.0, 1.9], [9.2, 3.4], [-3.2, -3.8], [5.4, -5.0]];
@@ -47,6 +67,10 @@ export class City3D {
   private life!: Life;
   private spinners: { obj: THREE.Object3D; axis: "x" | "y" | "z"; speed: number }[] = [];
   private movers: { obj: THREE.Object3D; a: THREE.Vector3; b: THREE.Vector3; speed: number; phase: number }[] = [];
+  private kit!: Kit;
+  private lights: { esb: number[]; screens: number[] } = { esb: [], screens: [] };
+  private lastScreenSwap = 0;
+  private esbDay = "";
   private pickTargets: THREE.Mesh[] = [];
   private islandTops: THREE.Mesh[] = [];
   private winMat = new THREE.MeshBasicMaterial({ color: 0xa9c3c4, toneMapped: false });
@@ -115,7 +139,9 @@ export class City3D {
     this.islandTops = bodies.filter((b) => ISLANDS.includes(b.island)).map((b) => b.top);
 
     const kit = new Kit();
+    this.kit = kit;
     const built = buildScenes(kit, scene);
+    this.lights = built.lights;
     const solid = new THREE.MeshStandardMaterial({ roughness: 0.78, metalness: 0 });
     const glow = new THREE.MeshBasicMaterial({ toneMapped: false });
     kit.build(scene, { solid, glow, win: this.winMat });
@@ -485,6 +511,7 @@ export class City3D {
       cityDebug.shadows = this.env.sun.castShadow;
       this.fpsWindow = { frames: 0, t0: now };
     }
+    this.nightLights(now, k.night);
     const dist = this.camera.position.distanceTo(tg);
     this.life.update(this.opts.reducedMotion ? 0 : t, dist);
     if (!this.opts.reducedMotion) this.updateYou(dt, t);
@@ -495,6 +522,23 @@ export class City3D {
       this.declutter();
     }
   };
+
+  /** The Empire State in tonight's colours, and Times Square's screens changing every couple of seconds. */
+  private nightLights(now: number, night: number) {
+    const parts = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
+    const day = `${parts.find((x) => x.type === "month")?.value}-${parts.find((x) => x.type === "day")?.value}`;
+    const key = `${day}:${night > 0.5 ? "n" : "d"}`;
+    if (key !== this.esbDay) {
+      this.esbDay = key;
+      const cols = night > 0.5 ? ESB_LIGHTS[day] ?? [0xffffff, 0xffffff, 0xffffff] : [0xfff0c2, 0xfff0c2, 0xfff0c2];
+      this.lights.esb.forEach((part, i) => this.kit.recolor(part, new THREE.Color(cols[Math.min(i, 2)])));
+    }
+    if (!this.opts.reducedMotion && this.lights.screens.length && now - this.lastScreenSwap > 1800) {
+      this.lastScreenSwap = now;
+      const part = this.lights.screens[Math.floor(Math.random() * this.lights.screens.length)];
+      this.kit.recolor(part, new THREE.Color(SCREEN_COLORS[Math.floor(Math.random() * SCREEN_COLORS.length)]));
+    }
+  }
 
   /** Hide pills that would sit on top of a more important one, and any under the chips or the sheet. */
   private declutter() {

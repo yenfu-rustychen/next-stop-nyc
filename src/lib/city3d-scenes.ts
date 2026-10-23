@@ -310,6 +310,7 @@ function suspension(kit: Kit, A: THREE.Vector3, B: THREE.Vector3, o: Susp) {
         const mid = p0.clone().lerp(p1, 0.5), l = p0.distanceTo(p1);
         const pitch = Math.atan2(p1.y - p0.y, Math.hypot(p1.x - p0.x, p1.z - p0.z));
         kit.add("box", [mid.x + nx, mid.y, mid.z + nz], [l * 1.03, 0.012, 0.012], o.cable, yaw, 0, pitch);
+        if (side > 0 && k % 2 === 1) kit.add("glowsphere", [p0.x + nx, p0.y + 0.012, p0.z + nz], [0.022, 0.022, 0.022], 0xfff0c2); // the necklace lights
         if (k % 2 === 0) {
           const tAll = p0.clone().sub(A).dot(B.clone().sub(A)) / (len * len);
           const deckY = A.y + lift(tAll) + 0.03;
@@ -395,13 +396,16 @@ function pepsiSign() {
 
 export type WalkPath = { pts: THREE.Vector3[]; closed: boolean; weight: number };
 export type Mover = { obj: THREE.Object3D; a: THREE.Vector3; b: THREE.Vector3; speed: number; phase: number };
-export type Built = { walkPaths: WalkPath[]; spinners: { obj: THREE.Object3D; axis: "x" | "y" | "z"; speed: number }[]; movers: Mover[] };
+/** parts the city recolours later: the Empire State's lights, Times Square's screens */
+export type Lights = { esb: number[]; screens: number[] };
+export type Built = { walkPaths: WalkPath[]; spinners: { obj: THREE.Object3D; axis: "x" | "y" | "z"; speed: number }[]; movers: Mover[]; lights: Lights };
 
 /** Build every landmark and the island furniture into the kit. */
 export function buildScenes(kit: Kit, scene: THREE.Scene): Built {
   const walkPaths: WalkPath[] = [];
   const spinners: Built["spinners"] = [];
   const movers: Mover[] = [];
+  const lights: Lights = { esb: [], screens: [] };
   const at = (id: string, rot = 0) => {
     const l = landmarkById.get(id)!;
     return kit.frame(l.x, TOP, l.z, rot);
@@ -581,11 +585,12 @@ export function buildScenes(kit: Kit, scene: THREE.Scene): Built {
       }
     // setbacks with the lit observation deck ring, then the crown
     f.put("rbox", [0, 2.41, 0], [0.36, 0.14, 0.26], S);
-    f.put("glow", [0, 2.49, 0], [0.38, 0.025, 0.28], 0xfff0c2); // the 86th floor, lit
+    lights.esb.push(f.put("glow", [0, 2.49, 0], [0.38, 0.025, 0.28], 0xfff0c2)); // the 86th floor, lit
     f.put("rbox", [0, 2.56, 0], [0.26, 0.12, 0.2], S);
     f.put("cyl", [0, 2.66, 0], [0.18, 0.1, 0.18], S2);
     for (let i = 0; i < 3; i++) f.put("cyl", [0, 2.73 + i * 0.05, 0], [0.15 - i * 0.03, 0.05, 0.15 - i * 0.03], i % 2 ? S : S2);
-    f.put("glow", [0, 2.86, 0], [0.09, 0.05, 0.09], 0xfff0c2); // the crown lights
+    lights.esb.push(f.put("glow", [0, 2.86, 0], [0.09, 0.05, 0.09], 0xfff0c2)); // the crown lights
+    lights.esb.push(f.put("glow", [0, 2.66, 0], [0.2, 0.03, 0.2], 0xfff0c2)); // and the tier between
     f.put("cyl", [0, 3.0, 0], [0.05, 0.24, 0.05], PAL.steel);
     f.put("cyl", [0, 3.24, 0], [0.014, 0.26, 0.014], PAL.steel);
     f.put("glowsphere", [0, 3.38, 0], [0.025, 0.025, 0.025], 0xff8a7a);
@@ -674,10 +679,10 @@ export function buildScenes(kit: Kit, scene: THREE.Scene): Built {
       // a white frame behind every screen, so each reads as a billboard and not a painted wall
       if (face === "s" || face === "n") {
         f.put("box", [x, y, z - out * 0.004], [w + 0.03, h + 0.03, 0.008], 0xf6f3ee);
-        f.put("glow", [x, y, z], [w, h, d], c);
+        lights.screens.push(f.put("glow", [x, y, z], [w, h, d], c));
       } else {
         f.put("box", [x - out * 0.004, y, z], [0.008, h + 0.03, w + 0.03], 0xf6f3ee);
-        f.put("glow", [x, y, z], [d, h, w], c);
+        lights.screens.push(f.put("glow", [x, y, z], [d, h, w], c));
       }
     };
     // One Times Square: slim, wrapped in screens, the ball on its pole
@@ -1592,7 +1597,7 @@ export function buildScenes(kit: Kit, scene: THREE.Scene): Built {
     }
     for (let k = 0; k < 7; k++) tree(f, (rnd() - 0.5) * islet.rx * 1.3, (rnd() - 0.5) * islet.rz * 1.3, 0.12 + rnd() * 0.08, k % 5);
   }
-  return { walkPaths, spinners, movers };
+  return { walkPaths, spinners, movers, lights };
 }
 
 export function nearLandmark(x: number, z: number, extra = 0) {
