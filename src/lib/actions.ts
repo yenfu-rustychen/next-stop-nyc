@@ -269,8 +269,12 @@ export function addEvent(place: Place, date: string, flexible = false) {
  */
 export function addToDay(place: Place) {
   const s = getTrip();
-  const dow = dowOf(s.date);
-  const from = isToday(s) ? Math.max(s.start, Math.ceil(nycNow().min / 15) * 15) : s.start;
+  // a plan left over from an earlier day starts fresh today
+  const today = nycNow().date;
+  const date = s.date && s.date >= today ? s.date : today;
+  const live = date === today;
+  const dow = dowOf(date);
+  const from = live ? Math.max(s.start, Math.ceil(nycNow().min / 15) * 15) : s.start;
   const flex = s.stops.filter((x) => !x.locked && !s.done.includes(x.uid) && x.start >= from);
   const dist = (id: string) => {
     const p = placeById.get(id);
@@ -281,9 +285,11 @@ export function addToDay(place: Place) {
   const locked = s.stops.filter((x) => x.locked);
   const clashes = (t: number) => locked.some((x) => t < x.start + x.mins + 20 && x.start < t + place.mins + 20);
   let best: number | null = null;
-  for (let t = from; t + place.mins <= Math.max(s.end, from + place.mins); t += 15)
-    if (isOpen(place, dow, t, t + place.mins, s.date) && !clashes(t) && (best == null || Math.abs(t - aim) < Math.abs(best - aim))) best = t;
+  // look through the rest of the evening too, not just up to the day's planned end (the day stretches to fit)
+  const until = Math.max(s.end, 23 * 60 + 30, from + place.mins);
+  for (let t = from; t + place.mins <= until; t += 15)
+    if (isOpen(place, dow, t, t + place.mins, date) && !clashes(t) && (best == null || Math.abs(t - aim) < Math.abs(best - aim))) best = t;
   if (best == null) return false;
-  addSeasonal(place, s.date, best);
+  addSeasonal(place, date, best);
   return true;
 }
