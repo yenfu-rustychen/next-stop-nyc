@@ -74,7 +74,7 @@ export const LANDMARKS: Landmark[] = [
   L("queens", "citi", "Citi Field", 0.3, -1.05, 0.8, 1.1, 40.7571, -73.8458,
     "Home of the Mets, with the Home Run Apple and the Jackie Robinson Rotunda.",
     ["Sit in the upper deck behind home plate for the cheapest good seat; the food is the best in baseball.", "Take the 7 to Mets–Willets Point; it drops you at the gate.", "The Apple in centre field rises for every Mets home run."]),
-  L("queens", "unisphere", "Unisphere", 1.4, 0.75, 1.2, 1.2, 40.7462, -73.845,
+  L("queens", "unisphere", "Unisphere", 1.2, 0.55, 1.2, 1.2, 40.7462, -73.845,
     "The 1964 World's Fair globe in Flushing Meadows, 12 storeys of stainless steel.",
     ["The fountains run spring to fall — walk right up to the rim.", "The three saucer towers next to it are the New York State Pavilion from Men in Black.", "The Queens Museum has the Panorama: every building in New York, at 1:1200."]),
   // ── The Bronx ──
@@ -84,11 +84,11 @@ export const LANDMARKS: Landmark[] = [
   L("bronx", "zoo", "Bronx Zoo", 0.55, 0.45, 0.6, 1.1, 40.8506, -73.8769,
     "265 acres and 6,000 animals — the biggest city zoo in America.",
     ["Wednesdays are pay-what-you-wish. The Congo Gorilla Forest and the Bug Carousel are the ones to see.", "Enter at Asia Gate from the 2/5 at West Farms Sq, and plan half a day.", "Arthur Avenue, the Bronx's Little Italy, is a 15-minute walk for lunch after."]),
-  L("bronx", "garden", "NY Botanical Garden", 1.25, -0.75, 0.7, 1.1, 40.8623, -73.8803,
+  L("bronx", "garden", "NY Botanical Garden", 1.1, -0.55, 0.7, 1.1, 40.8623, -73.8803,
     "250 acres: the glass Haupt Conservatory, a cherry allée and the last old-growth forest in the city.",
     ["The Orchid Show runs February–April; the Holiday Train Show in winter is the one New Yorkers go back for.", "Metro-North from Grand Central to Botanical Garden station is 20 minutes and stops at the gate.", "Grounds are free on Wednesdays."]),
   // ── Staten Island ──
-  L("staten", "stgeorge", "Staten Island Ferry", 1.75, -0.85, 0.6, 1.0, 40.6437, -74.0723,
+  L("staten", "stgeorge", "Staten Island Ferry", 1.55, -0.65, 0.6, 1.0, 40.6437, -74.0723,
     "The free orange ferry: 25 minutes across the harbor, past the Statue, both ways.",
     ["Stand on the right side going out for the Statue of Liberty; the left coming back for the skyline.", "Boats run every 30 minutes, every day, all night. Have a drink on the top deck.", "Walk 10 minutes to Snug Harbor's gardens, or just ride back."]),
   L("staten", "verrazzano", "Verrazzano-Narrows Bridge", 2.2, 0.55, 1.6, 1.2, 40.6066, -74.0447,
