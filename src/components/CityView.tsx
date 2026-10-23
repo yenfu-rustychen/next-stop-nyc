@@ -97,23 +97,26 @@ export default function CityView() {
 
       {/* top: the boroughs */}
       {state === "ready" && (
-        <div className="no-scrollbar absolute inset-x-0 top-3 z-10 flex gap-1.5 overflow-x-auto px-3">
-          <Chip on={!borough} onClick={() => city.current?.home(true)}>All NYC</Chip>
-          {BOROUGHS.map((b) => (
-            <Chip key={b.id} on={borough === b.id} onClick={() => city.current?.flyToBorough(b.id)}>
-              {b.label}
-            </Chip>
-          ))}
+        <div className="absolute inset-x-0 top-3 z-10">
+          {/* the same centred column as PLAN and LIVE, so a desktop window doesn't leave everything in the corner */}
+          <div className="no-scrollbar mx-auto flex max-w-xl gap-1.5 overflow-x-auto px-3">
+            <Chip on={!borough} onClick={() => city.current?.home(true)}>All NYC</Chip>
+            {BOROUGHS.map((b) => (
+              <Chip key={b.id} on={borough === b.id} onClick={() => city.current?.flyToBorough(b.id)}>
+                {b.label}
+              </Chip>
+            ))}
+          </div>
         </div>
       )}
 
       {/* bottom: what you tapped, the borough's landmarks, the time of day */}
       {state === "ready" && (
-        <div className="absolute inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-10 space-y-2 sm:max-w-[440px]">
+        <div className="absolute inset-x-0 bottom-[max(12px,env(safe-area-inset-bottom))] z-10 mx-auto max-w-xl space-y-2 px-3">
           {pick && <LandmarkCard l={pick} onClose={() => { setPick(null); if (borough) city.current?.flyToBorough(borough); }} />}
           {stop && !pick && <StopCard s={stop} n={planStops.findIndex((x) => x.uid === stop.uid) + 1} onClose={() => setStop(null)} />}
           {borough && !pick && !stop && mine.length > 0 && (
-            <div className="no-scrollbar -mx-3 flex gap-1.5 overflow-x-auto px-3">
+            <div className="no-scrollbar -mx-3 flex gap-1.5 overflow-x-auto px-3 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
               {mine.map((l, i) => (
                 <button
                   key={l.id}
