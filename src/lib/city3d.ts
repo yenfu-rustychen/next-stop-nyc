@@ -77,7 +77,7 @@ export class City3D {
   private pills = new Map<string, { obj: CSS2DObject; el: HTMLElement; borough?: string; landmark?: string }>();
   private clock = new THREE.Clock();
   private raf = 0;
-  private fly: { t0: number; dur: number; fromP: THREE.Vector3; toP: THREE.Vector3; fromT: THREE.Vector3; toT: THREE.Vector3 } | null = null;
+  private fly: { t0: number; dur: number; fromP: THREE.Vector3; toP: THREE.Vector3; fromT: THREE.Vector3; toT: THREE.Vector3; via?: THREE.Vector3 } | null = null;
   private timeOverride: number | null = null;
   private lastFrame = 0;
   private lastDeclutter = 0;
@@ -123,6 +123,7 @@ export class City3D {
     cityDebug.buildMs = Math.round(performance.now() - tb);
     cityDebug.tier = opts.mobile ? "phone" : "desktop";
     this.home(false);
+    this.intro();
     this.ro = new ResizeObserver(() => this.resize());
     this.ro.observe(el);
     this.renderer.domElement.addEventListener("pointerdown", this.onDown);
@@ -246,6 +247,26 @@ export class City3D {
   private portrait() {
     return this.el.clientWidth / Math.max(1, this.el.clientHeight) < 0.9;
   }
+  /** The first open of the session: in low over the harbor past the Statue, then up and back to the whole city. */
+  private intro() {
+    if (this.opts.reducedMotion) return;
+    try {
+      if (sessionStorage.getItem("nextstop:3d-intro")) return;
+      sessionStorage.setItem("nextstop:3d-intro", "1");
+    } catch {}
+    const lib = ISLETS.find((i) => i.id === "liberty")!;
+    const homeP = this.camera.position.clone(), homeT = this.controls.target.clone();
+    // start low and close, south-west of Liberty, looking past her at Lower Manhattan
+    const start = new THREE.Vector3(lib.x - 2.6, TOP + 1.1, lib.z + 3.2);
+    const startT = new THREE.Vector3(lib.x + 0.6, TOP + 0.6, lib.z - 1.2);
+    this.camera.position.copy(start);
+    this.controls.target.copy(startT);
+    this.controls.update();
+    // then climb out over the harbor on a curve and settle on the overview
+    const via = start.clone().lerp(homeP, 0.45).add(new THREE.Vector3(-2.5, 6, 2));
+    this.fly = { t0: performance.now() + 900, dur: 5200, fromP: start, toP: homeP, fromT: startT, toT: homeT, via };
+  }
+
   /** The whole city. */
   home(animate = true) {
     this.borough = null;
@@ -472,9 +493,13 @@ export class City3D {
     const dt = Math.min(0.08, this.clock.getDelta());
     const t = this.clock.elapsedTime;
     if (this.fly) {
-      const k = Math.min(1, (now - this.fly.t0) / this.fly.dur);
+      const k = Math.min(1, Math.max(0, (now - this.fly.t0) / this.fly.dur));
       const e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
-      this.camera.position.lerpVectors(this.fly.fromP, this.fly.toP, e);
+      if (this.fly.via) {
+        // a curve through `via`: a quadratic bezier, so the intro climbs rather than slides
+        const a = this.fly.fromP.clone().lerp(this.fly.via, e), b = this.fly.via.clone().lerp(this.fly.toP, e);
+        this.camera.position.copy(a.lerp(b, e));
+      } else this.camera.position.lerpVectors(this.fly.fromP, this.fly.toP, e);
       this.controls.target.lerpVectors(this.fly.fromT, this.fly.toT, e);
       if (k >= 1) this.fly = null;
     }
