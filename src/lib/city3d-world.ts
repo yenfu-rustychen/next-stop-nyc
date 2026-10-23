@@ -204,7 +204,7 @@ export function buildIslands(scene: THREE.Scene, islands: Island[]): IslandBody[
   };
   const cliffMat = new THREE.MeshLambertMaterial({ vertexColors: true });
   const curbMat = new THREE.MeshStandardMaterial({ color: 0xe9ddc9, roughness: 0.8, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
-  const foamMat = new THREE.MeshBasicMaterial({ color: 0xf6fbfa, transparent: true, opacity: 0.55, depthWrite: false });
+  const foamMat = new THREE.MeshBasicMaterial({ color: 0xeef6f4 });
   const out: IslandBody[] = [];
   for (const isl of islands) {
     const group = new THREE.Group();
@@ -227,11 +227,8 @@ export function buildIslands(scene: THREE.Scene, islands: Island[]): IslandBody[
     cliff.castShadow = true;
     cliff.receiveShadow = true;
     group.add(cliff);
-    // shallow water and foam around the foot
-    const shallow = new THREE.Mesh(ringShape(isl, 0.42, -0.02), new THREE.MeshBasicMaterial({ color: 0xb9d9d6, transparent: true, opacity: 0.45, depthWrite: false }));
-    shallow.position.y = WATER_Y + 0.008;
-    group.add(shallow);
-    const foam = new THREE.Mesh(ringShape(isl, 0.12, -0.02), foamMat);
+    // a thin solid foam line where the clay meets the water (no translucent shelf: it read as see-through land)
+    const foam = new THREE.Mesh(ringShape(isl, 0.05, -0.02), foamMat);
     foam.position.y = WATER_Y + 0.012;
     group.add(foam);
     scene.add(group);

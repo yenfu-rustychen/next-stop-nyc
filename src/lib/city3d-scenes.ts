@@ -1504,9 +1504,9 @@ export function buildScenes(kit: Kit, scene: THREE.Scene): Built {
     f.put("glow", [-0.5, 0.1, -0.237], [0.14, 0.03, 0.008], 0xe8443a);
     f.put("rbox", [0.45, 0.07, -0.3], [0.24, 0.14, 0.12], 0xf4ebdd);
     f.put("box", [0.45, 0.15, -0.3], [0.26, 0.012, 0.14], PAL.sea);
-    // waves: white lines rolling in beyond the sand, a few surfers out there
-    for (let i = 0; i < 3; i++) f.put("box", [0, 0.012, 0.4 + i * 0.1], [1.5, 0.004, 0.012], 0xf6fbfa);
-    for (const x of [-0.3, 0.1, 0.4]) { f.put("box", [x, 0.012, 0.48], [0.05, 0.008, 0.016], 0xffffff, 0.3); f.put("sphere", [x, 0.03, 0.48], [0.02, 0.02, 0.02], 0x2a2524); }
+    // the water's edge: foam lines along the seaward edge of the sand (the island ends there — nothing hangs over the cliff), surfers waxing boards
+    for (let i = 0; i < 3; i++) f.put("box", [0, 0.018, 0.22 + i * 0.04], [1.5, 0.004, 0.01], 0xf6fbfa);
+    for (const x of [-0.3, 0.1]) { f.put("box", [x, 0.022, 0.27], [0.05, 0.008, 0.016], 0xffffff, 0.3); f.put("sphere", [x, 0.04, 0.27], [0.02, 0.02, 0.02], 0x2a2524); }
     for (const [x, z] of [[-0.75, -0.2], [-0.25, -0.2], [0.25, -0.2], [0.75, -0.2]]) lamp(f, x, z, 0.14);
     line(f, [[-0.8, 0.03, -0.14], [0.8, 0.03, -0.14]], 1.6);
   }
@@ -1625,21 +1625,21 @@ function mulberry(a: number): Rnd {
 }
 /** Water routes between the islands: the orange Staten Island Ferry, the Liberty boat, NYC Ferry up the East River. */
 export function ferryRoutes(): { pts: THREE.Vector3[]; color: number; size: number; speed: number }[] {
-  const man = isl("manhattan"), st = isl("staten"), qn = isl("queens"), lib = isl("liberty");
+  const man = isl("manhattan"), st = isl("staten"), lib = isl("liberty");
   const tip = islandAt(man, 0, 4.1);
   const stg = landmarkById.get("stgeorge")!;
   const bb = landmarkById.get("brooklynbridge")!;
-  const lic = landmarkById.get("lic")!;
   const Y = 0.02;
   const V = (p: [number, number]) => new THREE.Vector3(p[0], Y, p[1]);
   const slipS = edgeToward(st, tip, -0.55), slipM = edgeToward(man, [stg.x, stg.z], -0.3);
   const libDock = edgeToward(lib, tip, -0.35);
-  const eastA = edgeToward(man, [bb.x, bb.z], -0.4), eastB = edgeToward(qn, [lic.x, lic.z], -0.45);
+  // the East River boat runs from the Brooklyn Bridge up to Roosevelt Island's east shore: the channel past it to LIC is too tight for a ferry
+  const eastA = edgeToward(man, [bb.x, bb.z], -0.4), eastB = edgeToward(isl("roosevelt"), [3.2, 0.9], -0.3);
   const mid = (a: [number, number], b: [number, number], k: number, push: [number, number]): [number, number] => [a[0] + (b[0] - a[0]) * k + push[0], a[1] + (b[1] - a[1]) * k + push[1]];
   return [
     { pts: [V(slipM), V(mid(slipM, slipS, 0.5, [0.5, 0])), V(slipS)], color: 0xf28a2e, size: 1.2, speed: 0.35 },
     { pts: [V(slipS), V(mid(slipS, slipM, 0.5, [-0.3, 0.3])), V(slipM)], color: 0xf28a2e, size: 1.2, speed: 0.35 },
     { pts: [V(edgeToward(man, libDock, -0.3)), V(mid(tip, libDock, 0.5, [0.2, 0.6])), V(libDock)], color: 0xfbf4e8, size: 1.1, speed: 0.28 },
-    { pts: [V(eastA), V(mid(eastA, eastB, 0.5, [-0.4, 0.2])), V(eastB)], color: 0x2a6fb5, size: 1.0, speed: 0.4 },
+    { pts: [V(eastA), V([2.6, 1.7]), V(eastB)], color: 0x2a6fb5, size: 1.0, speed: 0.4 },
   ];
 }
