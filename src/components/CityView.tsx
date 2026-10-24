@@ -261,16 +261,19 @@ function LandmarkDetail({ l, onClose }: { l: Landmark; onClose: () => void }) {
   const trip = useTrip();
   // places already in today's plan show as added, so a tap has a visible result
   const inDay = useMemo(() => new Set(trip.stops.map((s) => s.placeId)), [trip.stops]);
+  // dated places (a summer ride, a Sunday market) show only while they're on
+  const today = nycNow(new Date()).date;
+  const candidates = useMemo(() => PLACES.filter((p) => !p.collection && p.id !== l.id && (!p.on || (p.on.from <= today && today <= p.on.to))), [l, today]);
   const near = useMemo(
     () =>
-      PLACES.filter((p) => !p.on && !p.collection && p.id !== l.id)
+      candidates
         .map((p) => ({ p, d: meters(p.lat, p.lon, l.lat, l.lon) }))
-        .filter((x) => x.d > 40 && x.d < (all ? 2000 : 1200))
+        .filter((x) => x.d < (all ? 2000 : 1200))
         .sort((a, b) => a.d - b.d)
         .slice(0, all ? 40 : 12),
-    [l, all],
+    [candidates, l, all],
   );
-  const farther = useMemo(() => PLACES.filter((p) => !p.on && !p.collection && p.id !== l.id && meters(p.lat, p.lon, l.lat, l.lon) < 2000).length, [l]);
+  const farther = useMemo(() => candidates.filter((p) => meters(p.lat, p.lon, l.lat, l.lon) < 2000).length, [candidates, l]);
   const add = (p: Place) => {
     if (!getTrip().onboarded) {
       setTrip({ mode: "plan" });

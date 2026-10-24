@@ -9,6 +9,7 @@ import shows from "@/data/places-shows.json";
 import sports from "@/data/places-sports.json";
 import extraA from "@/data/places-extra-a.json";
 import extraB from "@/data/places-extra-b.json";
+import around3d from "@/data/places-3d.json"; // what's around the 3D tab's outer-borough scenes (Oct 2026)
 
 // Curated NYC places — the personality layer. Hours are approximate local-time
 // windows (24h, close may exceed 24 for after-midnight); always worth a quick check.
@@ -456,7 +457,7 @@ const SINCE: Record<string, string> = {
 /** Curated places with verified hours/coordinates applied (see verified-hours.json); permanently closed ones dropped. */
 /** Researched for the "Into" sub-types (vintage, records, cocktail bars, tacos…), Oct 2026. */
 type MoreRaw = Place & { source?: string; from?: string; to?: string };
-const MORE: Place[] = [...(moreA as unknown as MoreRaw[]), ...(moreB as unknown as MoreRaw[]), ...(shows as unknown as MoreRaw[]), ...(sports as unknown as MoreRaw[]), ...(extraA as unknown as MoreRaw[]), ...(extraB as unknown as MoreRaw[])].map(({ source, from, to, ...p }) => ({
+const MORE: Place[] = [...(moreA as unknown as MoreRaw[]), ...(moreB as unknown as MoreRaw[]), ...(shows as unknown as MoreRaw[]), ...(sports as unknown as MoreRaw[]), ...(extraA as unknown as MoreRaw[]), ...(extraB as unknown as MoreRaw[]), ...(around3d as unknown as MoreRaw[])].map(({ source, from, to, ...p }) => ({
   ...p,
   // limited runs (a holiday show, the Nutcracker) only plan in on their dates
   ...(from && to ? { on: { from, to } } : {}),
