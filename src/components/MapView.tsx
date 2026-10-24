@@ -10,6 +10,11 @@ export type Pin = { id: string; lat: number; lon: number; label: string; tone?: 
 /** A drawn segment of a trip: subway legs in line colors, walks dashed. */
 export type RouteLine = { pts: [number, number][]; color: string; dashed?: boolean };
 
+/** NYC Ferry and Staten Island Ferry routes and landings, for the Ferry layer. */
+export type FerryMap = { routes: { id: string; name: string; color: string; shapes: [number, number][][] }[]; landings: { id: string; name: string; lat: number; lon: number; routes: string[] }[] };
+export type BusStopPin = { id: string; name: string; lat: number; lon: number; routes: string[] };
+export type Viewport = { zoom: number; bbox: [number, number, number, number] };
+
 export type MapHandle = {
   zoomIn: () => void;
   zoomOut: () => void;
@@ -26,6 +31,14 @@ type Props = {
   /** NYC DOT cameras to show as a layer */
   cams?: { id: string; lat: number; lon: number; name: string }[];
   onCam?: (id: string) => void;
+  /** ferry routes and landings to draw (the Ferry toggle) */
+  ferry?: FerryMap;
+  onLanding?: (id: string) => void;
+  /** bus stops to draw (the Bus toggle, zoomed in) */
+  busStops?: BusStopPin[];
+  onBusStop?: (id: string) => void;
+  /** the map moved or zoomed: its zoom and bounds (minLat, minLon, maxLat, maxLon) */
+  onViewport?: (v: Viewport) => void;
   /** the train you're riding — drawn larger */
   highlightTrain?: string | null;
   /** keep the highlighted train in view */
@@ -82,6 +95,8 @@ export default function MapView(props: Props) {
   const trainMarkers = useRef(new Map<string, { m: Leaflet.Marker; t: LiveTrain; key: string }>());
   const overlay = useRef<Leaflet.LayerGroup | null>(null);
   const camLayer = useRef<Leaflet.LayerGroup | null>(null);
+  const ferryLayer = useRef<Leaflet.LayerGroup | null>(null);
+  const busLayer = useRef<Leaflet.LayerGroup | null>(null);
   const latest = useRef(props);
   latest.current = props;
   const ready = useRef(false);
@@ -113,9 +128,15 @@ export default function MapView(props: Props) {
       lines.current = Lf.layerGroup().addTo(m);
       stations.current = Lf.layerGroup().addTo(m);
       trainLayer.current = Lf.layerGroup().addTo(m);
+      ferryLayer.current = Lf.layerGroup().addTo(m);
+      busLayer.current = Lf.layerGroup().addTo(m);
       camLayer.current = Lf.layerGroup().addTo(m);
       overlay.current = Lf.layerGroup().addTo(m);
-      m.on("zoomend", () => drawStations());
+      m.on("zoomend", () => { drawStations(); drawFerry(); });
+      m.on("moveend", () => {
+        const b = m.getBounds();
+        latest.current.onViewport?.({ zoom: m.getZoom(), bbox: [b.getSouth(), b.getWest(), b.getNorth(), b.getEast()] });
+      });
       // Only user gestures count as "interacting" (programmatic moves don't fire these)
       m.on("dragstart", () => latest.current.onInteract?.());
       m.on("click", () => latest.current.onInteract?.());
@@ -125,6 +146,8 @@ export default function MapView(props: Props) {
       drawOverlay();
       drawTrains();
       drawCams();
+      drawFerry();
+      drawBus();
       fitView();
     })();
     return () => {
@@ -263,6 +286,42 @@ export default function MapView(props: Props) {
     }
   }
 
+  /** The Ferry layer: each route's line in its colour, landings as rings in the colour of their first route. */
+  function drawFerry() {
+    const Lf = L.current, g = ferryLayer.current, m = map.current;
+    if (!Lf || !g || !m) return;
+    g.clearLayers();
+    const { ferry, dark } = latest.current;
+    if (!ferry) return;
+    const z = m.getZoom();
+    for (const r of ferry.routes) for (const pts of r.shapes) Lf.polyline(pts, { color: r.color, weight: z >= 13 ? 4 : 3, opacity: 0.9, lineCap: "round", interactive: false }).addTo(g);
+    const colorOf = new Map(ferry.routes.map((r) => [r.id, r.color]));
+    for (const s of ferry.landings) {
+      const c = Lf.circleMarker([s.lat, s.lon], { radius: z >= 13 ? 7 : 5, color: colorOf.get(s.routes[0]) ?? "#fff", weight: 3, fillColor: dark ? "#111" : "#fff", fillOpacity: 1 }).addTo(g);
+      c.bindTooltip(`⛴ ${s.name} · ${s.routes.join(" ")}`, { direction: "top", offset: [0, -6] });
+      c.on("click", (e) => {
+        Lf.DomEvent.stopPropagation(e);
+        latest.current.onLanding?.(s.id);
+      });
+    }
+  }
+
+  /** The Bus layer: stops as small dots, their routes in the tooltip. */
+  function drawBus() {
+    const Lf = L.current, g = busLayer.current;
+    if (!Lf || !g) return;
+    g.clearLayers();
+    for (const s of latest.current.busStops ?? []) {
+      const live = s.routes.length > 0;
+      const c = Lf.circleMarker([s.lat, s.lon], { radius: 5, color: "#fff", weight: 1.5, fillColor: live ? "#2d7ff9" : "#5b6577", fillOpacity: 1 }).addTo(g);
+      c.bindTooltip(`🚌 ${s.name}${live ? " · " + s.routes.join(" ") : ""}`, { direction: "top", offset: [0, -4] });
+      c.on("click", (e) => {
+        Lf.DomEvent.stopPropagation(e);
+        latest.current.onBusStop?.(s.id);
+      });
+    }
+  }
+
   function drawOverlay() {
     const Lf = L.current, g = overlay.current;
     if (!Lf || !g) return;
@@ -336,8 +395,16 @@ export default function MapView(props: Props) {
 
   useEffect(() => {
     if (ready.current) drawCams();
-     
+
   }, [props.cams]);
+
+  useEffect(() => {
+    if (ready.current) drawFerry();
+  }, [props.ferry, props.dark]);
+
+  useEffect(() => {
+    if (ready.current) drawBus();
+  }, [props.busStops]);
 
   // The sheet often resizes right after a new framing — re-frame so nothing hides under it
   useEffect(() => {

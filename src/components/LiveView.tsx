@@ -3,7 +3,8 @@ import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BottomSheet, type Snap } from "@/components/BottomSheet";
 import { legsRouteLines, stationPt, tripRouteLines } from "@/lib/routeLines";
-import type { MapHandle, RouteLine } from "@/components/MapView";
+import type { BusStopPin, FerryMap, MapHandle, RouteLine, Viewport } from "@/components/MapView";
+import ferryMapData from "@/data/ferry-map.json";
 import { MOODS, type Mood, type Place } from "@/data/places";
 import { styleLine, hoursLabel, isNew, isTrending, nearStation, oneMoreStop, placeById, stopsRidden, suggest, travel, type Mindset, type Suggestion, type Where } from "@/lib/engine";
 import { commitLive, currentStop, isToday, markDone, nextCommitment, nextStopAfter, splitByNow, wrapUpReady } from "@/lib/actions";
@@ -30,9 +31,11 @@ type Sheet =
   | { kind: "station"; id: string }
   | { kind: "alerts" }
   | { kind: "cam"; id: string }
+  | { kind: "transit"; mode: "bus" | "ferry"; id: string }
   | { kind: "onemore" };
 
 const SUNSET_SPOTS = ["gantry", "pier1", "little-island", "sunset-park", "domino", "ferry"];
+const FERRY_MAP = ferryMapData as FerryMap;
 
 export function LiveView() {
   const trip = useTrip();
@@ -53,6 +56,23 @@ export function LiveView() {
   const [linesOpen, setLinesOpen] = useState(false);
   const [showCams, setShowCams] = useState(false);
   const allCams = useCams();
+  // the Ferry layer is a small static file; the Bus layer is the stops in view, fetched once the map is zoomed in
+  const [showFerry, setShowFerry] = useState(false);
+  const [showBus, setShowBus] = useState(false);
+  const [view, setView] = useState<Viewport | null>(null);
+  const [busStops, setBusStops] = useState<BusStopPin[]>([]);
+  const busVisible = showBus && !!view && view.zoom >= 15;
+  useEffect(() => {
+    if (!busVisible || !view) return;
+    const [a, b, c, d] = view.bbox;
+    const t = setTimeout(() => {
+      fetch(`/api/transit?bbox=${a.toFixed(4)},${b.toFixed(4)},${c.toFixed(4)},${d.toFixed(4)}`)
+        .then((r) => (r.ok ? (r.json() as Promise<BusStopPin[]>) : []))
+        .then(setBusStops)
+        .catch(() => {});
+    }, 250);
+    return () => clearTimeout(t);
+  }, [busVisible, view]);
 
   // your location, followed as you move; when there's no fix, say why
   const { loc, refresh: refreshLoc } = useLocation();
@@ -152,6 +172,11 @@ export function LiveView() {
     setSheet(next);
     setSnap("half");
   };
+  /** A ferry landing or bus stop, from the map or a row in the sheet: its board, and the map on it. */
+  const openTransit = (mode: "bus" | "ferry", id: string, at?: { lat: number; lon: number }) => {
+    open({ kind: "transit", mode, id });
+    if (at) mapRef.current?.frame([[at.lat, at.lon]], 16);
+  };
 
   // "Done here" (from PLAN, LIVE or a ride) asks LIVE to offer One More Stop
   useEffect(() => {
@@ -206,6 +231,11 @@ export function LiveView() {
           followTrain={!!ride && follow}
           cams={showCams ? allCams : undefined}
           onCam={(id) => open({ kind: "cam", id })}
+          ferry={showFerry ? FERRY_MAP : undefined}
+          onLanding={(id) => openTransit("ferry", id)}
+          busStops={busVisible ? busStops : undefined}
+          onBusStop={(id) => openTransit("bus", id)}
+          onViewport={setView}
           me={origin}
           meApprox={!geo}
           meAcc={geo ? loc.acc : undefined}
@@ -295,7 +325,24 @@ export function LiveView() {
             >
               📹 Cams
             </button>
+            <button
+              type="button"
+              onClick={() => setShowFerry(!showFerry)}
+              className={`flex h-8 shrink-0 items-center gap-1 rounded-full px-3 text-[12px] font-bold ${showFerry ? "bg-[#00839c] text-white" : "bg-night/90 text-white ring-1 ring-night-line"}`}
+              aria-pressed={showFerry}
+            >
+              ⛴ Ferry
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowBus(!showBus)}
+              className={`flex h-8 shrink-0 items-center gap-1 rounded-full px-3 text-[12px] font-bold ${showBus ? "bg-[#2d7ff9] text-white" : "bg-night/90 text-white ring-1 ring-night-line"}`}
+              aria-pressed={showBus}
+            >
+              🚌 Bus
+            </button>
           </div>
+          {showBus && (!view || view.zoom < 15) && <div className="mt-1.5 text-[11px] text-white/60">Zoom in to a neighbourhood to see bus stops</div>}
           {linesOpen && (
             <div className="no-scrollbar rise mt-2 flex gap-1.5 overflow-x-auto rounded-2xl bg-night/90 p-2 ring-1 ring-night-line">
               {LINE_CHIPS.map((r) => (
@@ -365,6 +412,7 @@ export function LiveView() {
                 }}
               />
             )}
+            {!ride && sheet.kind === "transit" && <TransitSheet key={`${sheet.mode}:${sheet.id}`} mode={sheet.mode} id={sheet.id} origin={origin} onBack={() => setSheet({ kind: "home" })} />}
             {!ride && sheet.kind === "cam" && (
               <CamSheet
                 cam={allCams.find((c) => c.id === sheet.id)}
@@ -407,7 +455,7 @@ export function LiveView() {
                     </button>
                   ) : null
                 }
-                transitBoard={transit && (transit.ferries.length || transit.buses.length) ? <TransitBoard ferries={transit.ferries} buses={transit.buses} /> : null}
+                transitBoard={transit && (transit.ferries.length || transit.buses.length) ? <TransitBoard ferries={transit.ferries} buses={transit.buses} onOpen={openTransit} /> : null}
                 mystery={mystery}
                 setMystery={setMystery}
                 onAsk={ask}
@@ -535,28 +583,72 @@ function Board({ rows }: { rows: ReturnType<typeof arrivalsAt> }) {
   );
 }
 
-/** Ferries and buses near you: a landing or stop per block, its next departures per route. */
-function TransitBoard({ ferries, buses }: { ferries: TransitStop[]; buses: TransitStop[] }) {
+/** The departures at one landing or stop: a route chip, where it's going, the next times. */
+function TransitRows({ rows, kind }: { rows: TransitStop["rows"]; kind: "ferry" | "bus" }) {
+  return (
+    <div className="space-y-1.5">
+      {rows.map((r) => (
+        <div key={r.route + r.to} className="flex items-center gap-2.5">
+          <span className="grid h-[22px] min-w-[34px] shrink-0 place-items-center rounded-md px-1.5 text-[11px] font-black text-white" style={{ background: r.color }}>
+            {kind === "ferry" && r.route !== "SIF" ? r.route : r.name === "Staten Island Ferry" ? "SI" : r.name}
+          </span>
+          <span className="min-w-0 flex-1 truncate text-sm text-white/75">to {r.to}</span>
+          <span className="text-sm font-bold tabular-nums">{r.mins.map((m) => (m === 0 ? "now" : `${m}`)).join(", ")}</span>
+          <span className="w-8 text-xs text-white/50">{r.sched ? "sched" : "min"}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** One landing or stop, tapped from the map or the sheet: its board, refreshed every half minute. */
+function TransitSheet({ mode, id, origin, onBack }: { mode: "bus" | "ferry"; id: string; origin: Where; onBack: () => void }) {
+  const [stop, setStop] = useState<TransitStop | null>(null);
+  const la = origin.lat.toFixed(4), lo = origin.lon.toFixed(4);
+  useEffect(() => {
+    let alive = true;
+    const tick = async () => {
+      try {
+        const r = await fetch(`/api/transit?${mode === "bus" ? "stop" : "landing"}=${encodeURIComponent(id)}&lat=${la}&lon=${lo}`);
+        if (r.ok) {
+          const j = (await r.json()) as TransitStop;
+          if (alive) setStop(j);
+        }
+      } catch {}
+    };
+    tick();
+    const t = setInterval(tick, 30_000);
+    return () => {
+      alive = false;
+      clearInterval(t);
+    };
+  }, [mode, id, la, lo]);
+  return (
+    <div className="space-y-4 pb-3">
+      <BackRow onBack={onBack} label={mode === "bus" ? "Bus stop" : "Ferry landing"} />
+      <div>
+        <h2 className="text-[24px] leading-tight font-bold">{stop ? `${mode === "bus" ? "🚌" : "⛴"} ${stop.name}` : "…"}</h2>
+        {stop && <div className="mt-1 text-[13px] text-white/55">{walkMin(stop.m)} min walk from you</div>}
+      </div>
+      <div className="rounded-3xl bg-night-2 p-3.5 ring-1 ring-night-line">
+        {!stop ? <div className="text-sm text-white/50">Loading…</div> : stop.rows.length ? <TransitRows rows={stop.rows} kind={mode} /> : <div className="text-sm text-white/50">Nothing due in the next hour.</div>}
+      </div>
+      {stop && <NearbyCam lat={stop.lat} lon={stop.lon} dark maxM={250} />}
+    </div>
+  );
+}
+
+/** Ferries and buses near you: a landing or stop per block, its next departures per route; tap one for its board. */
+function TransitBoard({ ferries, buses, onOpen }: { ferries: TransitStop[]; buses: TransitStop[]; onOpen: (mode: "bus" | "ferry", id: string, at: { lat: number; lon: number }) => void }) {
   const live = [...ferries, ...buses].some((s) => s.rows.some((r) => !r.sched));
   const Stop = ({ s, kind }: { s: TransitStop; kind: "ferry" | "bus" }) => (
-    <div>
+    <button type="button" onClick={() => onOpen(kind, s.id, s)} className="block w-full text-left">
       <div className="mb-1 flex items-baseline justify-between gap-2 text-[13px] text-white/55">
-        <span className="truncate">{kind === "ferry" ? "⛴" : "🚌"} {s.name}</span>
+        <span className="truncate">{kind === "ferry" ? "⛴" : "🚌"} {s.name} <span className="text-white/35">›</span></span>
         <span className="shrink-0">{walkMin(s.m)} min walk</span>
       </div>
-      <div className="space-y-1.5">
-        {s.rows.map((r) => (
-          <div key={r.route + r.to} className="flex items-center gap-2.5">
-            <span className="grid h-[22px] min-w-[34px] shrink-0 place-items-center rounded-md px-1.5 text-[11px] font-black text-white" style={{ background: r.color }}>
-              {kind === "ferry" && r.route !== "SIF" ? r.route : r.name === "Staten Island Ferry" ? "SI" : r.name}
-            </span>
-            <span className="min-w-0 flex-1 truncate text-sm text-white/75">to {r.to}</span>
-            <span className="text-sm font-bold tabular-nums">{r.mins.map((m) => (m === 0 ? "now" : `${m}`)).join(", ")}</span>
-            <span className="w-8 text-xs text-white/50">{r.sched ? "sched" : "min"}</span>
-          </div>
-        ))}
-      </div>
-    </div>
+      <TransitRows rows={s.rows} kind={kind} />
+    </button>
   );
   return (
     <div className="rounded-3xl bg-night-2 p-3.5 ring-1 ring-night-line">

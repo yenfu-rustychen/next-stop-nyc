@@ -38,6 +38,25 @@ for (const st of csv(readFileSync(F + "stop_times.txt", "utf8"))) trips[st.trip_
 for (const t of Object.values(trips)) t.t.sort((a, b) => a[1] - b[1]);
 out("src/data/ferry.json", { built: new Date().toISOString().slice(0, 10), stops, routes, services, trips });
 
+// the map's copy: each route's line(s) and which routes call at each landing, plus the Staten Island Ferry
+const shapePts = new Map<string, [number, number][]>();
+for (const p of csv(readFileSync(F + "shapes.txt", "utf8"))) {
+  let l = shapePts.get(p.shape_id);
+  if (!l) shapePts.set(p.shape_id, (l = []));
+  l[+p.shape_pt_sequence - 1] = [+(+p.shape_pt_lat).toFixed(5), +(+p.shape_pt_lon).toFixed(5)];
+}
+const routeShapes = new Map<string, Set<string>>(), landingRoutes = new Map<string, Set<string>>();
+for (const t of csv(readFileSync(F + "trips.txt", "utf8"))) {
+  if (!routeShapes.has(t.route_id)) routeShapes.set(t.route_id, new Set());
+  routeShapes.get(t.route_id)!.add(t.shape_id);
+  for (const [stop] of trips[t.trip_id].t) { if (!landingRoutes.has(stop)) landingRoutes.set(stop, new Set()); landingRoutes.get(stop)!.add(t.route_id); }
+}
+const mapRoutes = Object.entries(routes).map(([id, r]) => ({ id, name: r.name, color: r.color, shapes: [...(routeShapes.get(id) ?? [])].map((s) => (shapePts.get(s) ?? []).filter(Boolean)).filter((s) => s.length > 1) }));
+mapRoutes.push({ id: "SIF", name: "Staten Island Ferry", color: "#ff6319", shapes: [[[40.7013, -74.013], [40.6905, -74.0305], [40.6655, -74.0525], [40.6437, -74.0723]]] });
+const landings = stops.map((s) => ({ ...s, routes: [...(landingRoutes.get(s.id) ?? [])] })).filter((s) => s.routes.length);
+landings.push({ id: "sif-whitehall", name: "Whitehall Terminal", lat: 40.701, lon: -74.0132, routes: ["SIF"] }, { id: "sif-stgeorge", name: "St. George Terminal", lat: 40.6437, lon: -74.0723, routes: ["SIF"] });
+out("src/data/ferry-map.json", { routes: mapRoutes, landings });
+
 // ── MTA buses: every stop, every route ──
 const busStops = new Map<string, { id: string; name: string; lat: number; lon: number }>();
 const busRoutes: Record<string, { name: string; long: string; color: string }> = {};

@@ -11,8 +11,9 @@ import busData from "@/data/bus-stops.json";
  * every request.
  */
 export type TransitRow = { route: string; name: string; color: string; to: string; mins: number[]; sched?: boolean };
-export type TransitStop = { id: string; name: string; m: number; rows: TransitRow[] };
+export type TransitStop = { id: string; name: string; lat: number; lon: number; m: number; rows: TransitRow[] };
 export type TransitPayload = { ts: number; ferries: TransitStop[]; buses: TransitStop[]; ferryOk: boolean; busOk: boolean };
+export type BusStopPin = { id: string; name: string; lat: number; lon: number; routes: string[] };
 
 const { FeedMessage } = GtfsRealtimeBindings.transit_realtime;
 const FERRY_RT = "http://nycferry.connexionz.net/rtt/public/utility/gtfsrealtime.aspx/tripupdate";
@@ -21,18 +22,21 @@ const KX = 84300, KZ = 111320; // metres per degree at NYC
 const meters = (aLat: number, aLon: number, bLat: number, bLon: number) => Math.hypot((aLat - bLat) * KZ, (aLon - bLon) * KX);
 
 type FerryTrip = { r: string; h: string; s: string; t: [string, number][] };
+type Landing = { id: string; name: string; lat: number; lon: number };
 const ferry = ferryData as unknown as {
-  stops: { id: string; name: string; lat: number; lon: number }[];
+  stops: Landing[];
   routes: Record<string, { name: string; color: string }>;
   services: Record<string, { days: number[]; start: string; end: string; add: string[]; drop: string[] }>;
   trips: Record<string, FerryTrip>;
 };
-const bus = busData as unknown as { routes: Record<string, { name: string; long: string; color: string }>; stops: { id: string; name: string; lat: number; lon: number }[] };
+const bus = busData as unknown as { routes: Record<string, { name: string; long: string; color: string }>; stops: Landing[] };
 const busStopById = new Map(bus.stops.map((s) => [s.id, s]));
+const landingById = new Map(ferry.stops.map((s) => [s.id, s]));
+const busRoute = (id: string) => bus.routes[id] ?? bus.routes[id.replace(/^X/, "")];
 
 // The Staten Island Ferry: free, Whitehall ↔ St. George, every 30 minutes with 15-minute rush-hour service on weekdays
 const SIF = { route: "SIF", name: "Staten Island Ferry", color: "#ff6319" };
-const SIF_STOPS = [
+const SIF_STOPS: (Landing & { to: string })[] = [
   { id: "sif-whitehall", name: "Whitehall Terminal", lat: 40.701, lon: -74.0132, to: "St. George" },
   { id: "sif-stgeorge", name: "St. George Terminal", lat: 40.6437, lon: -74.0723, to: "Whitehall" },
 ];
@@ -49,6 +53,7 @@ function nycClock(ms = Date.now()) {
   const g = (t: string) => p.find((x) => x.type === t)?.value ?? "0";
   return { date: `${g("year")}${g("month")}${g("day")}`, dow: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(g("weekday")), min: (Number(g("hour")) % 24) * 60 + Number(g("minute")) };
 }
+type Clock = ReturnType<typeof nycClock>;
 function ferryServiceOn(id: string, date: string, dow: number) {
   const s = ferry.services[id];
   if (!s) return false;
@@ -56,11 +61,11 @@ function ferryServiceOn(id: string, date: string, dow: number) {
   if (s.drop.includes(date)) return false;
   return s.days[dow] === 1 && date >= s.start && date <= s.end;
 }
+/** A ferry headsign without its pattern suffix — "East 34th Street (E R A)" → "East 34th Street" — and with one spelling of "St". */
+const headsign = (h: string) => h.replace(/\s*\([^)]*\)\s*$/, "").replace(/St\./g, "St").trim();
 
 // ── the real-time feeds, cached for 30 s ──
 type Arrival = { trip: string; route: string; t: number; last: string; lastId: string };
-/** A ferry headsign without its pattern suffix — "East 34th Street (E R A)" → "East 34th Street" — and with one spelling of "St". */
-const headsign = (h: string) => h.replace(/\s*\([^)]*\)\s*$/, "").replace(/St\./g, "St").trim();
 type Feed = { at: number; ok: boolean; byStop: Map<string, Arrival[]> };
 const feeds: Record<"ferry" | "bus", { cache: Feed | null; inflight: Promise<Feed> | null }> = { ferry: { cache: null, inflight: null }, bus: { cache: null, inflight: null } };
 
@@ -81,7 +86,7 @@ async function fetchFeed(kind: "ferry" | "bus"): Promise<Feed> {
       // terminus comes from the timetable
       const ft = kind === "ferry" ? ferry.trips[tu.trip.tripId] : undefined;
       const lastId = ft ? ft.t[ft.t.length - 1][0] : stus[stus.length - 1].stopId ?? "";
-      const last = kind === "ferry" ? headsign(ferry.trips[tu.trip.tripId]?.h ?? "") : busStopById.get(lastId)?.name ?? "";
+      const last = kind === "ferry" ? headsign(ft?.h ?? "") : busStopById.get(lastId)?.name ?? "";
       for (const s of stus) {
         const t = Number(s.departure?.time ?? s.arrival?.time ?? 0);
         if (!s.stopId || !t || s.stopId === lastId) continue; // a trip that ends here doesn't leave from here
@@ -118,43 +123,80 @@ function rows(list: Arrival[], now: number, label: (route: string) => { name: st
   return [...g.values()].sort((a, b) => a.mins[0] - b.mins[0]);
 }
 
+/** A ferry landing's board: live times first, the timetable where the feed has none. */
+function landingRows(s: Landing, now: number, clock: Clock, fr: Feed): TransitRow[] {
+  const sif = SIF_STOPS.find((x) => x.id === s.id);
+  if (sif) {
+    const next = sifDepartures(clock.dow).map((d) => d - clock.min).filter((d) => d >= -1 && d <= 90).slice(0, 3).map((d) => Math.max(0, d));
+    return next.length ? [{ route: SIF.route, name: SIF.name, color: SIF.color, to: sif.to, mins: next, sched: true }] : [];
+  }
+  const live = rows(fr.byStop.get(s.id) ?? [], now, (r) => ferry.routes[r]);
+  const seen = new Set((fr.byStop.get(s.id) ?? []).map((a) => a.trip));
+  const sched: Arrival[] = [];
+  for (const [id, t] of Object.entries(ferry.trips)) {
+    if (seen.has(id) || !ferryServiceOn(t.s, clock.date, clock.dow)) continue;
+    const st = t.t.find(([stop]) => stop === s.id);
+    if (!st || st === t.t[t.t.length - 1]) continue; // a trip that ends here doesn't leave from here
+    const dm = st[1] - clock.min;
+    if (dm < -1 || dm > 90) continue;
+    sched.push({ trip: id, route: t.r, t: now + dm * 60, last: headsign(t.h), lastId: t.t[t.t.length - 1][0] });
+  }
+  const timetable = rows(sched, now, (r) => ferry.routes[r]).map((r) => ({ ...r, sched: true })).filter((r) => !live.some((l) => l.route === r.route && l.to === r.to));
+  return [...live, ...timetable].sort((a, b) => a.mins[0] - b.mins[0]);
+}
+const stopOf = (s: Landing, m: number, rowsOf: TransitRow[]): TransitStop => ({ id: s.id, name: s.name, lat: s.lat, lon: s.lon, m: Math.round(m), rows: rowsOf });
+
+/** One landing's board (tapped on the map or in the sheet). */
+export async function landingAt(id: string, from?: { lat: number; lon: number }): Promise<TransitStop | null> {
+  const s = landingById.get(id) ?? SIF_STOPS.find((x) => x.id === id);
+  if (!s) return null;
+  const fr = await feed("ferry");
+  return stopOf(s, from ? meters(from.lat, from.lon, s.lat, s.lon) : 0, landingRows(s, Math.floor(Date.now() / 1000), nycClock(), fr));
+}
+/** One bus stop's board, with its twin across the street folded in (the other direction). */
+export async function busStopAt(id: string, from?: { lat: number; lon: number }): Promise<TransitStop | null> {
+  const s = busStopById.get(id);
+  if (!s) return null;
+  const br = await feed("bus"), now = Math.floor(Date.now() / 1000);
+  const out = stopOf(s, from ? meters(from.lat, from.lon, s.lat, s.lon) : 0, rows(br.byStop.get(s.id) ?? [], now, busRoute, 60));
+  for (const t of bus.stops) {
+    if (t.id === s.id || t.name !== s.name || meters(s.lat, s.lon, t.lat, t.lon) > 120) continue;
+    for (const row of rows(br.byStop.get(t.id) ?? [], now, busRoute, 60)) if (!out.rows.some((x) => x.route === row.route && x.to === row.to)) out.rows.push(row);
+  }
+  out.rows.sort((a, b) => a.mins[0] - b.mins[0]);
+  return out;
+}
+/** Bus stops inside a map view, with the routes that have something coming (for the map's Bus layer). */
+export async function busStopsIn(minLat: number, minLon: number, maxLat: number, maxLon: number): Promise<BusStopPin[]> {
+  const br = await feed("bus");
+  const out: BusStopPin[] = [];
+  for (const s of bus.stops) {
+    if (s.lat < minLat || s.lat > maxLat || s.lon < minLon || s.lon > maxLon) continue;
+    const routes = [...new Set((br.byStop.get(s.id) ?? []).map((a) => busRoute(a.route)?.name ?? a.route))];
+    out.push({ ...s, routes });
+    if (out.length >= 400) break;
+  }
+  return out;
+}
+
 export async function getTransit(lat: number, lon: number): Promise<TransitPayload> {
   const now = Math.floor(Date.now() / 1000);
   const clock = nycClock();
   const [fr, br] = await Promise.all([feed("ferry"), feed("bus")]);
 
-  // ferries: the nearest landings within a 20-minute walk, live times first, the timetable where the feed has none
+  // ferries: the nearest landings within a 20-minute walk
   const ferries: TransitStop[] = [];
-  const near = ferry.stops.map((s) => ({ s, m: meters(lat, lon, s.lat, s.lon) })).filter((x) => x.m < 1200).sort((a, b) => a.m - b.m).slice(0, 2);
+  const near = [...ferry.stops, ...SIF_STOPS].map((s) => ({ s, m: meters(lat, lon, s.lat, s.lon) })).filter((x) => x.m < 1200).sort((a, b) => a.m - b.m).slice(0, 3);
   for (const { s, m } of near) {
-    const live = rows(fr.byStop.get(s.id) ?? [], now, (r) => ferry.routes[r]);
-    const seen = new Set((fr.byStop.get(s.id) ?? []).map((a) => a.trip));
-    const sched: Arrival[] = [];
-    for (const [id, t] of Object.entries(ferry.trips)) {
-      if (seen.has(id) || !ferryServiceOn(t.s, clock.date, clock.dow)) continue;
-      const st = t.t.find(([stop]) => stop === s.id);
-      if (!st || st === t.t[t.t.length - 1]) continue; // a trip that ends here doesn't leave from here
-      const dm = st[1] - clock.min;
-      if (dm < -1 || dm > 90) continue;
-      sched.push({ trip: id, route: t.r, t: now + dm * 60, last: headsign(t.h), lastId: t.t[t.t.length - 1][0] });
-    }
-    const timetable = rows(sched, now, (r) => ferry.routes[r]).map((r) => ({ ...r, sched: true })).filter((r) => !live.some((l) => l.route === r.route && l.to === r.to));
-    const all = [...live, ...timetable].sort((a, b) => a.mins[0] - b.mins[0]);
-    if (all.length) ferries.push({ id: s.id, name: s.name, m: Math.round(m), rows: all });
+    const r = landingRows(s, now, clock, fr);
+    if (r.length) ferries.push(stopOf(s, m, r));
   }
-  for (const s of SIF_STOPS) {
-    const m = meters(lat, lon, s.lat, s.lon);
-    if (m >= 1200) continue;
-    const next = sifDepartures(clock.dow).map((d) => d - clock.min).filter((d) => d >= -1 && d <= 90).slice(0, 3).map((d) => Math.max(0, d));
-    if (next.length) ferries.push({ id: s.id, name: s.name, m: Math.round(m), rows: [{ route: SIF.route, name: SIF.name, color: SIF.color, to: s.to, mins: next, sched: true }] });
-  }
-  ferries.sort((a, b) => a.m - b.m);
 
   // buses: the nearest stops within a 6-minute walk that have something coming
   const buses: TransitStop[] = [];
   const stops = bus.stops.filter((s) => Math.abs(s.lat - lat) < 0.006 && Math.abs(s.lon - lon) < 0.008).map((s) => ({ s, m: meters(lat, lon, s.lat, s.lon) })).filter((x) => x.m < 500).sort((a, b) => a.m - b.m);
   for (const { s, m } of stops) {
-    const r = rows(br.byStop.get(s.id) ?? [], now, (id) => bus.routes[id] ?? bus.routes[id.replace(/^X/, "")], 60);
+    const r = rows(br.byStop.get(s.id) ?? [], now, busRoute, 60);
     if (!r.length) continue;
     // the two sides of a street share a name: one block, both directions
     const twin = buses.find((b) => b.name === s.name);
@@ -163,9 +205,9 @@ export async function getTransit(lat: number, lon: number): Promise<TransitPaylo
       twin.rows.sort((a, b) => a.mins[0] - b.mins[0]);
       continue;
     }
-    buses.push({ id: s.id, name: s.name, m: Math.round(m), rows: r });
+    buses.push(stopOf(s, m, r));
     if (buses.length >= 3) break;
   }
   for (const b of buses) b.rows = b.rows.slice(0, 5);
-  return { ts: now, ferries: ferries.slice(0, 3), buses, ferryOk: fr.ok, busOk: br.ok };
+  return { ts: now, ferries, buses, ferryOk: fr.ok, busOk: br.ok };
 }
