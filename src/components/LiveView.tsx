@@ -319,11 +319,11 @@ export function LiveView() {
             )}
             <button
               type="button"
-              onClick={() => setShowCams(!showCams)}
-              className={`flex h-8 shrink-0 items-center gap-1 rounded-full px-3 text-[12px] font-bold ${showCams ? "bg-[#e5382d] text-white" : "bg-night/90 text-white ring-1 ring-night-line"}`}
-              aria-pressed={showCams}
+              onClick={() => setShowBus(!showBus)}
+              className={`flex h-8 shrink-0 items-center gap-1 rounded-full px-3 text-[12px] font-bold ${showBus ? "bg-[#2d7ff9] text-white" : "bg-night/90 text-white ring-1 ring-night-line"}`}
+              aria-pressed={showBus}
             >
-              📹 Cams
+              🚌 Bus
             </button>
             <button
               type="button"
@@ -335,11 +335,11 @@ export function LiveView() {
             </button>
             <button
               type="button"
-              onClick={() => setShowBus(!showBus)}
-              className={`flex h-8 shrink-0 items-center gap-1 rounded-full px-3 text-[12px] font-bold ${showBus ? "bg-[#2d7ff9] text-white" : "bg-night/90 text-white ring-1 ring-night-line"}`}
-              aria-pressed={showBus}
+              onClick={() => setShowCams(!showCams)}
+              className={`flex h-8 shrink-0 items-center gap-1 rounded-full px-3 text-[12px] font-bold ${showCams ? "bg-[#e5382d] text-white" : "bg-night/90 text-white ring-1 ring-night-line"}`}
+              aria-pressed={showCams}
             >
-              🚌 Bus
+              📹 Cams
             </button>
           </div>
           {showBus && (!view || view.zoom < 15) && <div className="mt-1.5 text-[11px] text-white/60">Zoom in to a neighbourhood to see bus stops</div>}
@@ -625,7 +625,7 @@ function TransitSheet({ mode, id, origin, onBack }: { mode: "bus" | "ferry"; id:
   }, [mode, id, la, lo]);
   return (
     <div className="space-y-4 pb-3">
-      <BackRow onBack={onBack} label={mode === "bus" ? "Bus stop" : "Ferry landing"} />
+      <BackRow onBack={onBack} label={mode === "bus" ? "MTA bus stop" : id.startsWith("sif-") ? "Staten Island Ferry" : "NYC Ferry landing"} />
       <div>
         <h2 className="text-[24px] leading-tight font-bold">{stop ? `${mode === "bus" ? "🚌" : "⛴"} ${stop.name}` : "…"}</h2>
         {stop && <div className="mt-1 text-[13px] text-white/55">{walkMin(stop.m)} min walk from you</div>}

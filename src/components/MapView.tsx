@@ -76,7 +76,7 @@ const TILES = {
   light: { base: esri("World_Light_Gray_Base"), ref: esri("World_Light_Gray_Reference") },
   dark: { base: esri("World_Dark_Gray_Base"), ref: esri("World_Dark_Gray_Reference") },
 };
-const ATTR = "Tiles &copy; Esri — Esri, HERE, Garmin, &copy; OpenStreetMap contributors · Data: MTA, NWS";
+const ATTR = "Tiles &copy; Esri — Esri, HERE, Garmin, &copy; OpenStreetMap contributors · Data: MTA, NYC Ferry, NWS";
 // crossOrigin so the service worker can keep tiles for underground use
 const TILE_OPTS = { attribution: ATTR, maxNativeZoom: 16, maxZoom: 19, crossOrigin: true };
 
