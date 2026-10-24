@@ -14,7 +14,8 @@ import { ISLANDS, ISLETS, buildIslands, outlineAt } from "@/lib/city3d-world";
 import { LANDMARKS, buildScenes, byBorough, ferryRoutes, landmarkById, type Landmark } from "@/lib/city3d-scenes";
 import { Life } from "@/lib/city3d-life";
 import { cityDebug } from "@/lib/city3d-debug";
-import { stopToWorld, type PlanStop } from "@/lib/city3d-plan";
+import { hoodOf, stopToWorld, type PlanStop } from "@/lib/city3d-plan";
+import { PLACES } from "@/data/places";
 
 export type { PlanStop };
 
@@ -566,6 +567,14 @@ export class City3D {
     const { x, z } = stopToWorld(lat, lon);
     this.me.group.position.set(x, TOP, z);
     this.me.group.visible = true;
+    // the islands are abstract shapes, so the pill says where you are: a known place's neighbourhood when one is
+    // within a few blocks, else the nearest neighbourhood centre, else the borough
+    let label = hoodOf(lat, lon), bd = 0.6;
+    for (const p of PLACES) {
+      const d = Math.hypot((lat - p.lat) * 111.32, (lon - p.lon) * 84.3);
+      if (d < bd) { bd = d; label = p.hood; }
+    }
+    (this.me.obj.element as HTMLElement).textContent = `You · ${label}`;
   }
   flyToStop(st: PlanStop) {
     const { x, z } = stopToWorld(st.lat, st.lon);

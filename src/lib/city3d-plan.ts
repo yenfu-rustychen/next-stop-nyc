@@ -68,6 +68,33 @@ function anchorsOf(b: string, isl: Island) {
   return a;
 }
 
+// Neighbourhood centres, so the "You" pill can say where you are on islands that are abstract shapes
+const HOODS: [string, number, number][] = [
+  ["Financial District", 40.7075, -74.0113], ["Tribeca", 40.7163, -74.0086], ["SoHo", 40.7233, -74.0030], ["Chinatown", 40.7158, -73.9970],
+  ["Lower East Side", 40.7150, -73.9843], ["East Village", 40.7265, -73.9815], ["West Village", 40.7336, -74.0027], ["Chelsea", 40.7465, -74.0014],
+  ["Flatiron", 40.7411, -73.9897], ["Midtown", 40.7549, -73.9840], ["Hell's Kitchen", 40.7638, -73.9918], ["Upper West Side", 40.7870, -73.9754],
+  ["Upper East Side", 40.7736, -73.9566], ["Harlem", 40.8116, -73.9465], ["Washington Heights", 40.8417, -73.9393], ["Inwood", 40.8677, -73.9212],
+  ["Roosevelt Island", 40.7614, -73.9499],
+  ["DUMBO", 40.7033, -73.9903], ["Brooklyn Heights", 40.6960, -73.9936], ["Red Hook", 40.6760, -74.0090], ["Carroll Gardens", 40.6795, -73.9990],
+  ["Park Slope", 40.6710, -73.9814], ["Prospect Heights", 40.6774, -73.9690], ["Williamsburg", 40.7142, -73.9614], ["Greenpoint", 40.7304, -73.9516],
+  ["Bushwick", 40.6944, -73.9213], ["Bed-Stuy", 40.6872, -73.9418], ["Crown Heights", 40.6694, -73.9422], ["Sunset Park", 40.6453, -74.0121],
+  ["Bay Ridge", 40.6260, -74.0300], ["Coney Island", 40.5745, -73.9805], ["Brighton Beach", 40.5776, -73.9614], ["Flatbush", 40.6409, -73.9617],
+  ["Long Island City", 40.7447, -73.9485], ["Astoria", 40.7644, -73.9235], ["Jackson Heights", 40.7557, -73.8831], ["Flushing", 40.7596, -73.8301],
+  ["Forest Hills", 40.7185, -73.8448], ["Jamaica", 40.7027, -73.7890], ["Rockaway Beach", 40.5832, -73.8156],
+  ["South Bronx", 40.8160, -73.9195], ["Fordham", 40.8615, -73.8902], ["Riverdale", 40.8900, -73.9122], ["Pelham Bay", 40.8508, -73.8232],
+  ["St. George", 40.6437, -74.0767], ["Tottenville", 40.5120, -74.2460],
+];
+const BOROUGH_NAME: Record<string, string> = { manhattan: "Manhattan", brooklyn: "Brooklyn", queens: "Queens", bronx: "The Bronx", staten: "Staten Island" };
+/** The neighbourhood a real point is in: the nearest known centre within 2.5 km, else the borough. */
+export function hoodOf(lat: number, lon: number): string {
+  let best = BOROUGH_NAME[boroughOf(lat, lon)], bd = 2.5;
+  for (const [name, hlat, hlon] of HOODS) {
+    const d = Math.hypot((lat - hlat) * KZ, (lon - hlon) * KX);
+    if (d < bd) { bd = d; best = name; }
+  }
+  return best;
+}
+
 /** World position for a real point, kept inside its island. */
 export function stopToWorld(lat: number, lon: number): { x: number; z: number; borough: string } {
   for (const i of ISLETS_LL)
@@ -79,12 +106,15 @@ export function stopToWorld(lat: number, lon: number): { x: number; z: number; b
   const b = boroughOf(lat, lon);
   const isl = ISLANDS.find((i) => i.id === b) as Island;
   let [lx, lz] = frameLocal(b, lat, lon);
-  let wx = 0, wz = 0, ws = 0;
+  // A diorama's pull fades with distance: a phantom anchor with no offset and the weight of one 2 km away means
+  // that near a diorama its offset applies in full, while a point far from every diorama (Red Hook, Bay Ridge)
+  // keeps its plain map position instead of being dragged toward Prospect Park's or DUMBO's.
+  let wx = 0, wz = 0, ws = 1 / (2 * 2 + 0.03);
   for (const a of anchorsOf(b, isl)) {
     const w = 1 / (((lat - a.lat) * KZ) ** 2 + ((lon - a.lon) * KX) ** 2 + 0.03);
     wx += w * a.dx; wz += w * a.dz; ws += w;
   }
-  if (ws) { lx += wx / ws; lz += wz / ws; }
+  lx += wx / ws; lz += wz / ws;
   // pull anything that falls off the plinth back toward its centre
   for (let k = 0; k < 20; k++) {
     const [x, z] = islandAt(isl, lx, lz);
