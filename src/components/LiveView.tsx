@@ -7,10 +7,10 @@ import type { MapHandle, RouteLine } from "@/components/MapView";
 import { MOODS, type Mood, type Place } from "@/data/places";
 import { styleLine, hoursLabel, isNew, isTrending, nearStation, oneMoreStop, placeById, stopsRidden, suggest, travel, type Mindset, type Suggestion, type Where } from "@/lib/engine";
 import { commitLive, currentStop, isToday, markDone, nextCommitment, nextStopAfter, splitByNow, wrapUpReady } from "@/lib/actions";
-import { arrivalsAt, ROUGH_FIX_M, useClock, useLocation, useLiveTrains, useWeather, type LiveTrain } from "@/lib/hooks";
+import { arrivalsAt, ROUGH_FIX_M, useClock, useLocation, useLiveTrains, useTransitNearby, useWeather, type LiveTrain, type TransitStop } from "@/lib/hooks";
 import { getTrip, setTrip, useTrip } from "@/lib/store";
 import { useOfflineStatus } from "@/lib/offline";
-import { LINE_CHIPS, directionLabel, legStations, nearestStations, routeLabel, stationById, type Leg } from "@/lib/subway";
+import { LINE_CHIPS, directionLabel, legStations, nearestStations, routeLabel, stationById, walkMin, type Leg } from "@/lib/subway";
 import { fmtDur, fmtMin, nycNow, sunsetMin } from "@/lib/time";
 import { AlertCard, Bullet, HotBadge, NewBadge, PlaceArt, ScreenCredits, priceLabel, stationName } from "@/components/ui";
 import { RideSheet } from "@/components/RideSheet";
@@ -92,6 +92,8 @@ export function LiveView() {
   const home = nearHome.find((x) => x.rows.length) ?? nearHome[0];
   const homeStation = home?.s;
   const board = home?.rows ?? [];
+  // ferries and buses within a short walk, live where the agencies publish it
+  const transit = useTransitNearby(origin.lat, origin.lon, sheet.kind === "home");
 
   const ask = (label: string, opts: { moods?: Mood[]; free?: boolean; mindset?: Mindset; rebuild?: boolean }) => {
     const list = suggest({
@@ -405,6 +407,7 @@ export function LiveView() {
                     </button>
                   ) : null
                 }
+                transitBoard={transit && (transit.ferries.length || transit.buses.length) ? <TransitBoard ferries={transit.ferries} buses={transit.buses} /> : null}
                 mystery={mystery}
                 setMystery={setMystery}
                 onAsk={ask}
@@ -528,6 +531,43 @@ function Board({ rows }: { rows: ReturnType<typeof arrivalsAt> }) {
           <span className="text-xs text-white/50">min</span>
         </div>
       ))}
+    </div>
+  );
+}
+
+/** Ferries and buses near you: a landing or stop per block, its next departures per route. */
+function TransitBoard({ ferries, buses }: { ferries: TransitStop[]; buses: TransitStop[] }) {
+  const live = [...ferries, ...buses].some((s) => s.rows.some((r) => !r.sched));
+  const Stop = ({ s, kind }: { s: TransitStop; kind: "ferry" | "bus" }) => (
+    <div>
+      <div className="mb-1 flex items-baseline justify-between gap-2 text-[13px] text-white/55">
+        <span className="truncate">{kind === "ferry" ? "⛴" : "🚌"} {s.name}</span>
+        <span className="shrink-0">{walkMin(s.m)} min walk</span>
+      </div>
+      <div className="space-y-1.5">
+        {s.rows.map((r) => (
+          <div key={r.route + r.to} className="flex items-center gap-2.5">
+            <span className="grid h-[22px] min-w-[34px] shrink-0 place-items-center rounded-md px-1.5 text-[11px] font-black text-white" style={{ background: r.color }}>
+              {kind === "ferry" && r.route !== "SIF" ? r.route : r.name === "Staten Island Ferry" ? "SI" : r.name}
+            </span>
+            <span className="min-w-0 flex-1 truncate text-sm text-white/75">to {r.to}</span>
+            <span className="text-sm font-bold tabular-nums">{r.mins.map((m) => (m === 0 ? "now" : `${m}`)).join(", ")}</span>
+            <span className="w-8 text-xs text-white/50">{r.sched ? "sched" : "min"}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+  return (
+    <div className="rounded-3xl bg-night-2 p-3.5 ring-1 ring-night-line">
+      <div className="mb-2.5 flex items-baseline justify-between gap-2">
+        <div className="text-[15px] font-bold">{ferries.length && buses.length ? "⛴ Ferries & 🚌 buses near you" : ferries.length ? "⛴ Ferries near you" : "🚌 Buses near you"}</div>
+        <div className="shrink-0 text-[13px] text-white/55">{live ? <span className="text-go">● live</span> : "timetable"}</div>
+      </div>
+      <div className="space-y-3">
+        {ferries.map((s) => <Stop key={s.id} s={s} kind="ferry" />)}
+        {buses.map((s) => <Stop key={s.id} s={s} kind="bus" />)}
+      </div>
     </div>
   );
 }

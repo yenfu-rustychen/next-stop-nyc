@@ -59,6 +59,7 @@ export function LiveHome({
   wrapUp,
   onRecap,
   trainsBoard,
+  transitBoard,
   mystery,
   setMystery,
   onAsk,
@@ -80,6 +81,7 @@ export function LiveHome({
   wrapUp: boolean;
   onRecap: () => void;
   trainsBoard: ReactNode;
+  transitBoard: ReactNode;
   mystery: boolean;
   setMystery: (b: boolean) => void;
   onAsk: (label: string, o: { moods?: Mood[]; free?: boolean; mindset?: Mindset; rebuild?: boolean }) => void;
@@ -213,8 +215,9 @@ export function LiveHome({
         </div>
       )}
 
-      {/* 2 · TRAINS NEAR YOU */}
+      {/* 2 · TRAINS NEAR YOU, then the ferries and buses */}
       {trainsBoard}
+      {transitBoard}
 
       {/* 3 · WHAT NOW? */}
       <section>

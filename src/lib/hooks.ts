@@ -34,6 +34,34 @@ export function useLiveTrains(enabled = true, everyMs = 20_000) {
   return { trains: data?.trains ?? [], ts: data?.ts ?? 0, error };
 }
 
+export type { TransitPayload, TransitStop, TransitRow } from "@/lib/transit";
+/** Ferries and buses near a point, refreshed every half minute (the point is rounded so a drifting GPS doesn't refetch). */
+export function useTransitNearby(lat: number, lon: number, enabled = true, everyMs = 30_000) {
+  const [data, setData] = useState<import("@/lib/transit").TransitPayload | null>(null);
+  const la = lat.toFixed(3), lo = lon.toFixed(3);
+  useEffect(() => {
+    if (!enabled) return;
+    let alive = true;
+    const tick = async () => {
+      try {
+        const res = await fetch(`/api/transit?lat=${la}&lon=${lo}`);
+        if (!res.ok) throw new Error(String(res.status));
+        const json = (await res.json()) as import("@/lib/transit").TransitPayload;
+        if (alive) setData(json);
+      } catch {
+        if (alive) setData((d) => d && { ...d, ferryOk: false, busOk: false });
+      }
+    };
+    tick();
+    const id = setInterval(tick, everyMs);
+    return () => {
+      alive = false;
+      clearInterval(id);
+    };
+  }, [enabled, everyMs, la, lo]);
+  return data;
+}
+
 export function useWeather() {
   const [w, setW] = useState<WeatherPayload | null>(null);
   useEffect(() => {
