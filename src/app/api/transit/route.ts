@@ -1,4 +1,4 @@
-import { busStopAt, busStopsIn, getTransit, landingAt } from "@/lib/transit";
+import { busStopAt, busStopsIn, getTransit, landingAt, vehiclesIn } from "@/lib/transit";
 
 /**
  * Ferries and buses — live where the agencies publish it, the timetable where they don't.
@@ -6,14 +6,22 @@ import { busStopAt, busStopsIn, getTransit, landingAt } from "@/lib/transit";
  *   ?stop=<id>&lat&lon    one bus stop's board (lat/lon optional, for the walk time)
  *   ?landing=<id>&lat&lon one ferry landing's board
  *   ?bbox=minLat,minLon,maxLat,maxLon   bus stops inside a map view
+ *   ?vehicles=bus&bbox=…  the buses inside a map view; ?vehicles=ferry  every ferry on the water
  */
 const cache = { headers: { "Cache-Control": "public, s-maxage=20, stale-while-revalidate=20" } };
+const live = { headers: { "Cache-Control": "public, s-maxage=10, stale-while-revalidate=10" } };
 export async function GET(request: Request) {
   const q = new URL(request.url).searchParams;
   const lat = Number(q.get("lat")), lon = Number(q.get("lon"));
   const from = Number.isFinite(lat) && Number.isFinite(lon) ? { lat, lon } : undefined;
   try {
-    const stop = q.get("stop"), landing = q.get("landing"), bbox = q.get("bbox");
+    const stop = q.get("stop"), landing = q.get("landing"), bbox = q.get("bbox"), vehicles = q.get("vehicles");
+    if (vehicles === "ferry") return Response.json(await vehiclesIn("ferry"), live);
+    if (vehicles === "bus") {
+      const [a, b, c, d] = (bbox ?? "").split(",").map(Number);
+      if (![a, b, c, d].every(Number.isFinite) || c - a > 0.25 || d - b > 0.3) return Response.json({ error: "bbox required, at most a borough" }, { status: 400 });
+      return Response.json(await vehiclesIn("bus", [a, b, c, d]), live);
+    }
     if (stop) {
       const s = await busStopAt(stop, from);
       return s ? Response.json(s, cache) : Response.json({ error: "no such stop" }, { status: 404 });

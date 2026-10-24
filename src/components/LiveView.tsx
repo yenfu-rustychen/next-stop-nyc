@@ -3,7 +3,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BottomSheet, type Snap } from "@/components/BottomSheet";
 import { legsRouteLines, stationPt, tripRouteLines } from "@/lib/routeLines";
-import type { BusStopPin, FerryMap, MapHandle, RouteLine, Viewport } from "@/components/MapView";
+import type { BusStopPin, FerryMap, MapHandle, RouteLine, VehiclePin, Viewport } from "@/components/MapView";
 import ferryMapData from "@/data/ferry-map.json";
 import { MOODS, type Mood, type Place } from "@/data/places";
 import { styleLine, hoursLabel, isNew, isTrending, nearStation, oneMoreStop, placeById, stopsRidden, suggest, travel, type Mindset, type Suggestion, type Where } from "@/lib/engine";
@@ -73,6 +73,43 @@ export function LiveView() {
     }, 250);
     return () => clearTimeout(t);
   }, [busVisible, view]);
+  // the buses in view and every ferry on the water, refreshed every 15 s while their layer is on
+  const [busFleet, setBusFleet] = useState<VehiclePin[]>([]);
+  const [ferryFleet, setFerryFleet] = useState<VehiclePin[]>([]);
+  const busFleetVisible = showBus && !!view && view.zoom >= 13;
+  const busBox = busFleetVisible && view ? view.bbox.map((x) => x.toFixed(3)).join(",") : "";
+  useEffect(() => {
+    if (!busBox) return;
+    let alive = true;
+    const tick = () =>
+      fetch(`/api/transit?vehicles=bus&bbox=${busBox}`)
+        .then((r) => (r.ok ? (r.json() as Promise<VehiclePin[]>) : []))
+        .then((l) => alive && setBusFleet(l))
+        .catch(() => {});
+    const t0 = setTimeout(tick, 200);
+    const id = setInterval(tick, 15_000);
+    return () => {
+      alive = false;
+      clearTimeout(t0);
+      clearInterval(id);
+    };
+  }, [busBox]);
+  useEffect(() => {
+    if (!showFerry) return;
+    let alive = true;
+    const tick = () =>
+      fetch("/api/transit?vehicles=ferry")
+        .then((r) => (r.ok ? (r.json() as Promise<VehiclePin[]>) : []))
+        .then((l) => alive && setFerryFleet(l))
+        .catch(() => {});
+    tick();
+    const id = setInterval(tick, 15_000);
+    return () => {
+      alive = false;
+      clearInterval(id);
+    };
+  }, [showFerry]);
+  const vehicles = useMemo<VehiclePin[]>(() => [...(showFerry ? ferryFleet : []), ...(busFleetVisible ? busFleet : [])], [showFerry, ferryFleet, busFleetVisible, busFleet]);
 
   // your location, followed as you move; when there's no fix, say why
   const { loc, refresh: refreshLoc } = useLocation();
@@ -235,6 +272,7 @@ export function LiveView() {
           onLanding={(id) => openTransit("ferry", id)}
           busStops={busVisible ? busStops : undefined}
           onBusStop={(id) => openTransit("bus", id)}
+          vehicles={vehicles}
           onViewport={setView}
           me={origin}
           meApprox={!geo}

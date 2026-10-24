@@ -14,10 +14,14 @@ export type TransitRow = { route: string; name: string; color: string; to: strin
 export type TransitStop = { id: string; name: string; lat: number; lon: number; m: number; rows: TransitRow[] };
 export type TransitPayload = { ts: number; ferries: TransitStop[]; buses: TransitStop[]; ferryOk: boolean; busOk: boolean };
 export type BusStopPin = { id: string; name: string; lat: number; lon: number; routes: string[] };
+/** A bus or ferry on the move: where it is now, what it is, where it's going. */
+export type Vehicle = { id: string; kind: "bus" | "ferry"; route: string; name: string; color: string; lat: number; lon: number; bearing: number | null; to: string; ts: number };
 
 const { FeedMessage } = GtfsRealtimeBindings.transit_realtime;
 const FERRY_RT = "http://nycferry.connexionz.net/rtt/public/utility/gtfsrealtime.aspx/tripupdate";
+const FERRY_VP = "http://nycferry.connexionz.net/rtt/public/utility/gtfsrealtime.aspx/vehicleposition";
 const BUS_RT = "https://gtfsrt.prod.obanyc.com/tripUpdates";
+const BUS_VP = "https://gtfsrt.prod.obanyc.com/vehiclePositions";
 const KX = 84300, KZ = 111320; // metres per degree at NYC
 const meters = (aLat: number, aLon: number, bLat: number, bLon: number) => Math.hypot((aLat - bLat) * KZ, (aLon - bLon) * KX);
 
@@ -66,11 +70,11 @@ const headsign = (h: string) => h.replace(/\s*\([^)]*\)\s*$/, "").replace(/St\./
 
 // ── the real-time feeds, cached for 30 s ──
 type Arrival = { trip: string; route: string; t: number; last: string; lastId: string };
-type Feed = { at: number; ok: boolean; byStop: Map<string, Arrival[]> };
+type Feed = { at: number; ok: boolean; byStop: Map<string, Arrival[]>; lastByTrip: Map<string, string> };
 const feeds: Record<"ferry" | "bus", { cache: Feed | null; inflight: Promise<Feed> | null }> = { ferry: { cache: null, inflight: null }, bus: { cache: null, inflight: null } };
 
 async function fetchFeed(kind: "ferry" | "bus"): Promise<Feed> {
-  const byStop = new Map<string, Arrival[]>();
+  const byStop = new Map<string, Arrival[]>(), lastByTrip = new Map<string, string>();
   try {
     const res = await fetch(kind === "ferry" ? FERRY_RT : BUS_RT, { cache: "no-store", signal: AbortSignal.timeout(12_000) });
     if (!res.ok) throw new Error(String(res.status));
@@ -87,6 +91,7 @@ async function fetchFeed(kind: "ferry" | "bus"): Promise<Feed> {
       const ft = kind === "ferry" ? ferry.trips[tu.trip.tripId] : undefined;
       const lastId = ft ? ft.t[ft.t.length - 1][0] : stus[stus.length - 1].stopId ?? "";
       const last = kind === "ferry" ? headsign(ft?.h ?? "") : busStopById.get(lastId)?.name ?? "";
+      lastByTrip.set(tu.trip.tripId, last);
       for (const s of stus) {
         const t = Number(s.departure?.time ?? s.arrival?.time ?? 0);
         if (!s.stopId || !t || s.stopId === lastId) continue; // a trip that ends here doesn't leave from here
@@ -95,9 +100,9 @@ async function fetchFeed(kind: "ferry" | "bus"): Promise<Feed> {
         l.push({ trip: tu.trip.tripId, route, t, last, lastId });
       }
     }
-    return { at: Date.now(), ok: true, byStop };
+    return { at: Date.now(), ok: true, byStop, lastByTrip };
   } catch {
-    return { at: Date.now(), ok: false, byStop };
+    return { at: Date.now(), ok: false, byStop, lastByTrip };
   }
 }
 async function feed(kind: "ferry" | "bus"): Promise<Feed> {
@@ -105,6 +110,44 @@ async function feed(kind: "ferry" | "bus"): Promise<Feed> {
   if (f.cache && Date.now() - f.cache.at < 30_000) return f.cache;
   if (!f.inflight) f.inflight = fetchFeed(kind).then((r) => { f.cache = r.ok || !f.cache ? r : f.cache; f.inflight = null; return f.cache; });
   return f.inflight;
+}
+
+// ── where every bus and ferry is right now, cached for 15 s ──
+const fleets: Record<"ferry" | "bus", { cache: { at: number; list: Vehicle[] } | null; inflight: Promise<Vehicle[]> | null }> = { ferry: { cache: null, inflight: null }, bus: { cache: null, inflight: null } };
+async function fetchFleet(kind: "ferry" | "bus"): Promise<Vehicle[]> {
+  const out: Vehicle[] = [];
+  try {
+    const [res, tu] = await Promise.all([fetch(kind === "ferry" ? FERRY_VP : BUS_VP, { cache: "no-store", signal: AbortSignal.timeout(12_000) }), feed(kind)]);
+    if (!res.ok) throw new Error(String(res.status));
+    const fm = FeedMessage.decode(new Uint8Array(await res.arrayBuffer()));
+    for (const e of fm.entity) {
+      const v = e.vehicle;
+      if (!v?.position || v.position.latitude == null || v.position.longitude == null) continue;
+      const trip = v.trip?.tripId ?? "";
+      const routeId = kind === "ferry" ? ferry.trips[trip]?.r ?? "" : v.trip?.routeId ?? "";
+      const r = kind === "ferry" ? ferry.routes[routeId] : busRoute(routeId);
+      if (!r) continue;
+      const to = kind === "ferry" ? headsign(ferry.trips[trip]?.h ?? "") : tu.lastByTrip.get(trip) ?? busStopById.get(v.stopId ?? "")?.name ?? "";
+      out.push({
+        id: `${kind}:${v.vehicle?.id ?? e.id}`, kind, route: kind === "ferry" ? routeId : r.name, name: kind === "ferry" ? `${r.name} ferry` : r.name, color: r.color,
+        lat: +v.position.latitude.toFixed(5), lon: +v.position.longitude.toFixed(5), bearing: v.position.bearing && v.position.bearing > 0 ? Math.round(v.position.bearing) : null, to, ts: Number(v.timestamp ?? 0),
+      });
+    }
+  } catch {}
+  return out;
+}
+/** Buses inside a map view (capped), or the whole ferry fleet. */
+export async function vehiclesIn(kind: "ferry" | "bus", bbox?: [number, number, number, number]): Promise<Vehicle[]> {
+  const f = fleets[kind];
+  let list: Vehicle[];
+  if (f.cache && Date.now() - f.cache.at < 15_000) list = f.cache.list;
+  else {
+    if (!f.inflight) f.inflight = fetchFleet(kind).then((l) => { if (l.length || !f.cache) f.cache = { at: Date.now(), list: l }; f.inflight = null; return f.cache!.list; });
+    list = await f.inflight;
+  }
+  if (!bbox) return list;
+  const [a, b, c, d] = bbox;
+  return list.filter((v) => v.lat >= a && v.lat <= c && v.lon >= b && v.lon <= d).slice(0, 300);
 }
 
 const mins = (ts: number, now: number) => Math.max(0, Math.round((ts - now) / 60));

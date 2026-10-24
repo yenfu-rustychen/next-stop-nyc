@@ -14,6 +14,8 @@ export type RouteLine = { pts: [number, number][]; color: string; dashed?: boole
 export type FerryMap = { routes: { id: string; name: string; color: string; shapes: [number, number][][] }[]; landings: { id: string; name: string; lat: number; lon: number; routes: string[] }[] };
 export type BusStopPin = { id: string; name: string; lat: number; lon: number; routes: string[] };
 export type Viewport = { zoom: number; bbox: [number, number, number, number] };
+/** A bus or ferry on the move, drawn like a train. */
+export type VehiclePin = { id: string; kind: "bus" | "ferry"; route: string; name: string; color: string; lat: number; lon: number; bearing: number | null; to: string };
 
 export type MapHandle = {
   zoomIn: () => void;
@@ -37,6 +39,8 @@ type Props = {
   /** bus stops to draw (the Bus toggle, zoomed in) */
   busStops?: BusStopPin[];
   onBusStop?: (id: string) => void;
+  /** live buses and ferries */
+  vehicles?: VehiclePin[];
   /** the map moved or zoomed: its zoom and bounds (minLat, minLon, maxLat, maxLon) */
   onViewport?: (v: Viewport) => void;
   /** the train you're riding — drawn larger */
@@ -97,6 +101,8 @@ export default function MapView(props: Props) {
   const camLayer = useRef<Leaflet.LayerGroup | null>(null);
   const ferryLayer = useRef<Leaflet.LayerGroup | null>(null);
   const busLayer = useRef<Leaflet.LayerGroup | null>(null);
+  const vehicleLayer = useRef<Leaflet.LayerGroup | null>(null);
+  const vehicleMarkers = useRef(new Map<string, { m: Leaflet.Marker; key: string }>());
   const latest = useRef(props);
   latest.current = props;
   const ready = useRef(false);
@@ -130,6 +136,7 @@ export default function MapView(props: Props) {
       trainLayer.current = Lf.layerGroup().addTo(m);
       ferryLayer.current = Lf.layerGroup().addTo(m);
       busLayer.current = Lf.layerGroup().addTo(m);
+      vehicleLayer.current = Lf.layerGroup().addTo(m);
       camLayer.current = Lf.layerGroup().addTo(m);
       overlay.current = Lf.layerGroup().addTo(m);
       m.on("zoomend", () => { drawStations(); drawFerry(); });
@@ -148,6 +155,7 @@ export default function MapView(props: Props) {
       drawCams();
       drawFerry();
       drawBus();
+      drawVehicles();
       fitView();
     })();
     return () => {
@@ -322,6 +330,46 @@ export default function MapView(props: Props) {
     }
   }
 
+  /** Live buses and ferries: a dot in the route's colour with its name, nudged to the new position each poll. */
+  function drawVehicles() {
+    const Lf = L.current, g = vehicleLayer.current;
+    if (!Lf || !g) return;
+    const seen = new Set<string>();
+    for (const v of latest.current.vehicles ?? []) {
+      seen.add(v.id);
+      const key = `${v.route}|${v.color}|${v.to}`;
+      const existing = vehicleMarkers.current.get(v.id);
+      if (existing) {
+        existing.m.setLatLng([v.lat, v.lon]);
+        if (existing.key !== key) {
+          existing.m.setIcon(vehicleIcon(v));
+          existing.m.setTooltipContent(vehicleTip(v));
+          existing.key = key;
+        }
+      } else {
+        const m = Lf.marker([v.lat, v.lon], { icon: vehicleIcon(v), zIndexOffset: 400, interactive: true }).addTo(g);
+        m.bindTooltip(vehicleTip(v), { direction: "top", offset: [0, -10] });
+        vehicleMarkers.current.set(v.id, { m, key });
+      }
+    }
+    for (const [id, rec] of vehicleMarkers.current) {
+      if (!seen.has(id)) {
+        rec.m.remove();
+        vehicleMarkers.current.delete(id);
+      }
+    }
+  }
+  function vehicleIcon(v: VehiclePin) {
+    const size = v.kind === "ferry" ? 24 : 20;
+    const label = v.kind === "ferry" ? "⛴" : v.route.replace(/-SBS$/, "+"); // M86-SBS → M86+, the MTA's own shorthand for Select Bus Service
+    return L.current!.divIcon({
+      className: "train-icon",
+      iconSize: [size, size],
+      html: `<div class="train-dot" style="width:${size}px;height:${size}px;background:${v.color};color:#fff;font-size:${label.length > 3 ? 7 : label.length > 2 ? 8 : 10}px;border-radius:${v.kind === "ferry" ? "999px" : "6px"}">${label}</div>`,
+    });
+  }
+  const vehicleTip = (v: VehiclePin) => `${v.kind === "ferry" ? "⛴ " : "🚌 "}${v.name}${v.to ? ` → ${v.to}` : ""}`;
+
   function drawOverlay() {
     const Lf = L.current, g = overlay.current;
     if (!Lf || !g) return;
@@ -405,6 +453,11 @@ export default function MapView(props: Props) {
   useEffect(() => {
     if (ready.current) drawBus();
   }, [props.busStops]);
+
+  useEffect(() => {
+    if (ready.current) drawVehicles();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [props.vehicles]);
 
   // The sheet often resizes right after a new framing — re-frame so nothing hides under it
   useEffect(() => {
