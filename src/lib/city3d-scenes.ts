@@ -46,7 +46,10 @@ export const LANDMARKS: Landmark[] = [
   L("manhattan", "wtc", "One World Trade", -0.15, 3.3, 3.1, 1.0, 40.7127, -74.0134,
     "The tallest building in the Western Hemisphere, rising over the 9/11 Memorial pools.",
     ["The memorial pools are free and open daily; go early or at dusk when the names are lit.", "The Oculus next door is the white winged hall — walk through it even if you're not catching a train.", "One World Observatory on 102: book sunset, and look south to the Statue."]),
-  L("manhattan", "empire", "Empire State Building", -0.35, 0.55, 3.4, 0.9, 40.7484, -73.9857,
+  L("manhattan", "westside", "High Line, Little Island & the Vessel", -1.6, 0.5, 1.3, 1.0, 40.748, -74.0048,
+    "The far west side: a park on old rail tracks, an island on tulip stilts, and a copper honeycomb at Hudson Yards.",
+    ["Walk the High Line north from Gansevoort St: 1.5 miles above the streets, with Chelsea Market's food hall at 16th St on the way.", "Little Island is free and open until dusk; the hill has the best Hudson view and the amphitheater has summer shows.", "The Vessel climbs again with a timed ticket; Edge next door is the highest outdoor deck in the city."]),
+  L("manhattan", "empire", "Empire State Building", -0.15, 0.55, 3.4, 0.9, 40.7484, -73.9857,
     "The Art Deco classic on 34th Street, lit a different colour most nights.",
     ["The 86th-floor deck is open-air; the 102nd is glassed in. Go for the 86th, late evening, when the lines fade.", "Its lights change for holidays and causes — check tonight's colours on the way.", "The best photo of it isn't from it: try the Top of the Rock, or 5th Ave around 20th St."]),
   L("manhattan", "grandcentral", "Grand Central", 0.95, -0.7, 3.0, 1.0, 40.7527, -73.9772,
@@ -77,6 +80,18 @@ export const LANDMARKS: Landmark[] = [
   L("brooklyn", "prospect", "Prospect Park", 0.5, -0.25, 0.7, 1.3, 40.6602, -73.969,
     "Olmsted's other park: the Long Meadow, the lake, and the arch at Grand Army Plaza.",
     ["Saturdays: the Greenmarket at Grand Army Plaza, then the Long Meadow — a mile of lawn with no buildings in sight.", "The Boathouse and Lullwater are the postcard; the Ravine is the wild part most visitors miss.", "Smorgasburg is at Breeze Hill on Sundays (April–October)."]),
+  L("brooklyn", "heights", "Brooklyn Heights Promenade", -2.7, 0.05, 0.6, 0.9, 40.6962, -73.9969,
+    "A third of a mile of benches hung over the harbor: the skyline across the water, brownstones behind you.",
+    ["Go an hour before sunset and walk south to north, so the Brooklyn Bridge is ahead of you.", "Montague Street for a coffee, then the stairs down to Brooklyn Bridge Park's Pier 1 lawn.", "The 2/3 to Clark St drops you a block away, inside an old hotel."]),
+  L("brooklyn", "redhook", "Red Hook", -1.6, 1.2, 0.5, 0.9, 40.6764, -74.0129,
+    "Cobblestones, brick warehouses on the water, lobster rolls, and the closest you get to Lady Liberty without a boat.",
+    ["Louis Valentino Jr. Pier looks straight at the Statue of Liberty; sit on the rocks at golden hour.", "Red Hook Lobster Pound on Van Brunt, then a glass at the Red Hook Winery's pier.", "No subway: NYC Ferry's South Brooklyn line to Red Hook/Atlantic Basin, or the B61 bus."]),
+  L("brooklyn", "bushwick", "Bushwick Collective", 2.4, -1.1, 0.5, 0.8, 40.7051, -73.9222,
+    "An outdoor museum of street art: whole blocks painted by artists from everywhere, repainted every year.",
+    ["Start at Troutman and St Nicholas and wander; the murals cover about ten blocks.", "Roberta's pizza is around the corner on Moore St; the line moves.", "The L to Jefferson St puts you in the middle of it."]),
+  L("brooklyn", "bkmuseum", "Brooklyn Museum & Botanic Garden", 1.9, 0.4, 0.6, 1.0, 40.6712, -73.9636,
+    "A Beaux-Arts museum with a glass front, and next door the garden with the cherry esplanade and the Japanese pond.",
+    ["The cherry trees peak in mid-to-late April; Sakura Matsuri weekend is the party.", "The museum is pay-what-you-wish for New Yorkers; the Egyptian wing and Judy Chicago's Dinner Party are the must-sees.", "The 2/3 to Eastern Parkway–Brooklyn Museum stops at the front steps."]),
   L("brooklyn", "coney", "Coney Island", 0.3, 1.45, 1.3, 1.3, 40.5745, -73.9805,
     "The Wonder Wheel, the Cyclone, Nathan's and the boardwalk at the end of the line.",
     ["The Wonder Wheel's swinging cars are the ride; the Cyclone is 1927 and feels it. Both run April–October.", "Nathan's original stand has been on Surf Avenue since 1916 — eat on the boardwalk.", "Friday nights in summer there are fireworks at 9:30; the Mermaid Parade is in June."]),
@@ -93,6 +108,12 @@ export const LANDMARKS: Landmark[] = [
   L("queens", "flushing", "Flushing", 2.3, -0.9, 0.9, 0.55, 40.7596, -73.83,
     "Main Street's signs, the best food in the city, and Arthur Ashe Stadium up the road.",
     ["Go hungry: the New World Mall food court, dumplings at White Bear, and the Golden Shopping Mall basement.", "The 7 train ends here; the LIRR gets you from Penn in 20 minutes.", "The US Open is late August at Arthur Ashe — grounds passes get you onto the outer courts."]),
+  L("queens", "astoria", "Astoria", -1.6, -1.3, 0.8, 0.8, 40.7644, -73.9235,
+    "Greek tavernas, the Museum of the Moving Image, a beer garden under the trees, and the Hell Gate Bridge over the park.",
+    ["Bohemian Hall & Beer Garden has been pouring since 1910; go on a warm evening.", "The Museum of the Moving Image is the one museum you can play with; Socrates Sculpture Park on the river is free.", "The N/W to Astoria Blvd or Ditmars Blvd; Taverna Kyclades for the grilled octopus."]),
+  L("queens", "jackson", "Jackson Heights", -0.4, 0.3, 0.6, 0.8, 40.7474, -73.8917,
+    "The most diverse square mile on Earth: momos, arepas and samosas under the 7 train, garden courtyards a block away.",
+    ["Diversity Plaza at 74th St: Nepali momos from the carts, then Jackson Diner for the lunch buffet.", "Walk 37th Avenue for the courtyards; the 1920s garden apartments are a historic district.", "The 7 to 74th St–Broadway; the E/F/M/R meet it at Roosevelt Av."]),
   L("queens", "rockaway", "Rockaway Beach", -0.6, 1.95, 0.5, 0.8, 40.5832, -73.8156,
     "The city's surf beach: boardwalk, tacos and the A train to the sand.",
     ["Surfers are at Beach 90th; swimmers at Beach 97th; the quiet stretch is past 110th.", "Rockaway Beach Surf Club and the taco stand on the boardwalk are the post-beach stops.", "NYC Ferry from Wall St is an hour on the water and the better ride than the A."]),
@@ -107,9 +128,18 @@ export const LANDMARKS: Landmark[] = [
     "250 acres: the glass Haupt Conservatory, a cherry allée and the last old-growth forest in the city.",
     ["The Orchid Show runs February–April; the Holiday Train Show in winter is the one New Yorkers go back for.", "Metro-North from Grand Central to Botanical Garden station is 20 minutes and stops at the gate.", "Grounds are free on Wednesdays."]),
   // ── Staten Island ──
+  L("bronx", "arthur", "Arthur Avenue", -0.5, -0.9, 0.5, 0.8, 40.8549, -73.8883,
+    "The real Little Italy: salumerias, the covered retail market, and red-sauce dinners on Arthur Avenue.",
+    ["The Arthur Avenue Retail Market: Mike's Deli for the sandwich, cigars rolled by the door.", "Dominick's has no menu; they tell you what's good. Cash only.", "Bx12 Select Bus from Fordham Rd on the B/D, or Metro-North to Fordham."]),
+  L("bronx", "cityisland", "City Island", 2.0, 0.6, 0.4, 0.6, 40.8468, -73.7864,
+    "A New England fishing village at the end of the Bronx: one main street, seafood shacks on the water, boats everywhere.",
+    ["Johnny's Reef at the tip: fried shrimp on a paper plate, picnic tables, the Sound in front of you.", "Walk City Island Avenue end to end: a mile of clam bars, antique shops and the Nautical Museum.", "The 6 to Pelham Bay Park, then the Bx29 bus over the bridge."]),
   L("staten", "stgeorge", "Staten Island Ferry", 1.55, -0.65, 0.6, 1.0, 40.6437, -74.0723,
     "The free orange ferry: 25 minutes across the harbor, past the Statue, both ways.",
     ["Stand on the right side going out for the Statue of Liberty; the left coming back for the skyline.", "Boats run every 30 minutes, every day, all night. Have a drink on the top deck.", "Walk 10 minutes to Snug Harbor's gardens, or just ride back."]),
+  L("staten", "snug", "Snug Harbor", 0.2, -0.9, 0.5, 0.9, 40.6437, -74.1021,
+    "Greek Revival halls built for retired sailors, now gardens: the Chinese Scholar's Garden is the finest in the country.",
+    ["The Scholar's Garden was built by craftsmen from Suzhou; the Tuscan Garden and the hedge maze are free.", "The S40 bus from the ferry terminal takes 10 minutes; the Staten Island Museum is in Building A.", "Make a half day of it: ferry over, Snug Harbor, lunch on Bay Street, ferry back at sunset."]),
   L("staten", "verrazzano", "Verrazzano-Narrows Bridge", 2.2, 0.55, 1.6, 1.2, 40.6066, -74.0447,
     "The mouth of the harbor: the longest suspension bridge in the Americas when it opened in 1964.",
     ["The Marathon starts on it every November — the only day you can cross on foot.", "The towers are so far apart they're built out of parallel by 1.6 inches to follow the curve of the Earth.", "See it from Shore Road in Bay Ridge, or from the beach at Fort Wadsworth below."]),
@@ -117,6 +147,8 @@ export const LANDMARKS: Landmark[] = [
 // Central Park is seen from the north, so the Midtown towers stand behind it instead of in front
 LANDMARKS.find((l) => l.id === "central")!.view = [0.35, 1.05, -0.95];
 // Times Square too, so the Empire State stands behind the square instead of in front of it
+// the West Side from over the Hudson, so Little Island and the High Line are in front and Hudson Yards behind
+LANDMARKS.find((l) => l.id === "westside")!.view = [-0.75, 0.8, 0.7];
 // Times Square from the south, low: the classic look up Broadway at One Times Square, the screens facing you
 LANDMARKS.find((l) => l.id === "times")!.view = [0.25, 0.75, 0.95];
 // Gantry Plaza from over the river, so the Pepsi sign faces you with the towers behind
@@ -1590,6 +1622,332 @@ export function buildScenes(kit: Kit, scene: THREE.Scene): Built {
       movers.push({ obj: cab, a: A.clone().setY(TOP + 0.49), b: B.clone().setY(TOP + 0.49), speed: 0.12, phase: phase + k * 0 });
     }
     loop(f, 0.12, 0.6, 0.8, 0, 0.0);
+  }
+
+  // ═════════ High Line, Little Island & the Vessel ═════════
+  {
+    const f = at("westside", 0);
+    pad(f, 1.1, 1.9, STREET);
+    // the Hudson along the west edge, and Little Island standing in it on its tulip columns
+    f.put("box", [-0.45, 0.004, 0.2], [0.24, 0.012, 1.8], PAL.water);
+    for (const [x, z] of [[-0.5, 0.6], [-0.36, 0.56], [-0.43, 0.72], [-0.3, 0.7], [-0.47, 0.84], [-0.35, 0.86]]) {
+      f.put("cyl", [x, 0.04, z], [0.012, 0.08, 0.012], 0xd9d4cc);
+      f.put("cone", [x, 0.085, z], [0.09, 0.03, 0.09], 0xd9d4cc, 0, Math.PI, 0); // the tulip cup, point down
+    }
+    f.put("ico", [-0.41, 0.12, 0.72], [0.3, 0.07, 0.36], 0x9cc27a); // the island's rolling lawn
+    f.put("ico", [-0.47, 0.15, 0.62], [0.12, 0.08, 0.12], 0x86a56c); // the hill
+    f.put("cyl", [-0.33, 0.12, 0.84], [0.1, 0.03, 0.1], 0xd9d4cc); // the amphitheater bowl
+    for (const [x, z] of [[-0.5, 0.78], [-0.35, 0.62], [-0.46, 0.9]]) tree(f, x, z, 0.08, 2);
+    f.put("box", [-0.3, 0.1, 0.52], [0.1, 0.01, 0.03], 0xd9d4cc); // the footbridge to shore
+    // the High Line: a green ribbon on its steel legs, running north the length of the scene
+    for (let i = 0; i < 9; i++) f.put("box", [-0.14, 0.05, -0.55 + i * 0.16], [0.012, 0.1, 0.012], 0x3b3a42);
+    f.put("box", [-0.14, 0.105, 0.08], [0.11, 0.012, 1.4], 0x8a8580);
+    f.put("box", [-0.14, 0.115, 0.08], [0.07, 0.008, 1.36], LAWN);
+    for (let i = 0; i < 8; i++) tree(f, -0.14 + (i % 2 ? 0.03 : -0.03), -0.5 + i * 0.18, 0.05, i % 5);
+    for (let i = 0; i < 4; i++) f.put("box", [-0.1, 0.125, -0.3 + i * 0.3], [0.03, 0.01, 0.06], PAL.wood); // the lounger decks
+    // Chelsea Market's brick block and the Whitney's stepped grey box, both tucked under the line
+    block(f, 0.2, 0.25, 0.3, 0.26, 0.3, 0xc9775a, 0x7d5236);
+    f.put("rbox", [0.22, 0.1, 0.78], [0.3, 0.2, 0.26], 0xd4d4d0); // the Whitney
+    f.put("rbox", [0.17, 0.26, 0.74], [0.2, 0.12, 0.2], 0xd4d4d0);
+    f.put("box", [0.22, 0.2, 0.92], [0.2, 0.01, 0.1], 0xd4d4d0); // its terrace
+    // Hudson Yards at the north end: the Vessel's copper honeycomb, the Edge's triangle hanging off its tower, the glass towers
+    f.put("taper", [0.05, 0.16, -0.62], [0.34, 0.26, 0.34], 0xb87333, 0, Math.PI, 0); // wider at the top, like a bowl
+    for (let i = 0; i < 3; i++) f.put("ring", [0.05, 0.08 + i * 0.09, -0.62], [0.22 + i * 0.06, 0.03, 0.22 + i * 0.06], 0xd58f55, 0, Math.PI / 2, 0);
+    tower(f, 0.33, -0.7, 0.2, 1.3, 0.2, 0x9fc6d8, true); // 30 Hudson Yards
+    f.put("tri", [0.2, 0.9, -0.62], [0.12, 0.012, 0.14], 0x5f6a74, Math.PI / 2); // the Edge deck, jutting out
+    f.put("glow", [0.19, 0.91, -0.6], [0.06, 0.004, 0.06], 0xeaf6ff);
+    tower(f, -0.3, -0.75, 0.18, 0.9, 0.18, 0xc6dfe8, true);
+    tower(f, 0.0, -0.85, 0.14, 0.7, 0.14, 0xd9cbbb);
+    f.put("rbox", [0.35, 0.08, -0.4], [0.24, 0.16, 0.14], 0xe8dcc6); // the Shed, with its shell
+    f.put("box", [0.35, 0.2, -0.4], [0.26, 0.1, 0.16], 0xe8e8e3);
+    for (const [x, z] of [[0.45, 0.05], [0.45, 0.55], [-0.02, 0.4]]) lamp(f, x, z, 0.14);
+    for (const [x, z] of [[0.38, 0.48], [0.4, -0.15]]) tree(f, x, z, 0.1, 3);
+    line(f, [[-0.14, 0.13, 0.8], [-0.14, 0.13, -0.5]], 1.4); // walkers on the High Line
+    loop(f, 0.42, 0.7, 1.2, 0.15, 0.2);
+  }
+
+  // ═════════ Brooklyn Heights Promenade ═════════
+  {
+    const f = at("heights", 0);
+    pad(f, 1.1, 1.3, STREET);
+    // the promenade along the west edge: railing, benches, lamps; the skyline is across the water
+    f.put("box", [-0.42, 0.012, 0], [0.2, 0.016, 1.2], 0xd9cbb4);
+    for (let i = 0; i < 13; i++) f.put("box", [-0.52, 0.045, -0.58 + i * 0.097], [0.008, 0.05, 0.008], 0x3b3a42);
+    f.put("box", [-0.52, 0.07, 0], [0.008, 0.008, 1.2], 0x3b3a42);
+    for (const z of [-0.45, -0.15, 0.15, 0.45]) bench(f, -0.36, z, Math.PI / 2);
+    for (const z of [-0.5, 0, 0.5]) lamp(f, -0.47, z, 0.16);
+    for (let i = 0; i < 6; i++) tree(f, -0.27, -0.55 + i * 0.22, 0.11, i % 5);
+    // the brownstone row: stoops, bay windows, cornices
+    for (let i = 0; i < 5; i++) {
+      const z = -0.5 + i * 0.25, c = [0x8a5a44, 0x9b6a4e, 0x7d5236, 0xa0705a, 0x8a5a44][i];
+      f.put("rbox", [0.05, 0.17, z], [0.22, 0.34, 0.2], c);
+      f.put("box", [0.05, 0.35, z], [0.24, 0.02, 0.22], 0x5a3e2e); // the cornice
+      f.put("box", [-0.07, 0.12, z], [0.02, 0.24, 0.1], c); // the bay
+      for (const y of [0.09, 0.19, 0.29]) f.put("win", [-0.082, y, z], [0.006, 0.05, 0.08], 0xffffff);
+      f.put("box", [-0.1, 0.03, z + 0.06], [0.06, 0.06, 0.04], 0x6b5a4a, 0, 0, 0.5); // the stoop
+    }
+    // Plymouth Church's tower, the Clark St hotel, and a garden square
+    f.put("rbox", [0.4, 0.2, -0.45], [0.18, 0.4, 0.18], 0xc9775a);
+    f.put("hip", [0.4, 0.46, -0.45], [0.18, 0.12, 0.18], 0x3b3a42);
+    f.put("rbox", [0.4, 0.3, 0.3], [0.26, 0.6, 0.26], 0xd9cbb4);
+    bands(f, 0.4, 0, 0.3, 0.26, 0.6, 0.26, 0.1, 0.7);
+    f.put("cyl", [0.3, 0.012, 0.55], [0.3, 0.02, 0.2], LAWN);
+    for (const [x, z] of [[0.22, 0.55], [0.38, 0.58]]) tree(f, x, z, 0.1, 2, "blossom");
+    f.put("cyl", [0.0, 0.2, 0.62], [0.008, 0.4, 0.008], 0xffffff); // the flagpole
+    f.put("box", [0.04, 0.37, 0.62], [0.06, 0.04, 0.004], 0x2a6fb5);
+    line(f, [[-0.42, 0.02, 0.6], [-0.42, 0.02, -0.6]], 1.6);
+  }
+
+  // ═════════ Red Hook ═════════
+  {
+    const f = at("redhook", -0.2);
+    pad(f, 1.3, 1.1, 0xc7b08f); // cobblestones
+    // the water along the south edge, Valentino Pier reaching toward the Statue, the ferry landing
+    f.put("box", [-0.3, 0.004, 0.5], [1.3, 0.012, 0.3], PAL.water);
+    f.put("box", [-0.45, 0.02, 0.5], [0.08, 0.02, 0.28], 0xb8ad9c); // Valentino Pier
+    for (const [x, z] of [[-0.48, 0.42], [-0.42, 0.55]]) f.put("box", [x, 0.03, z], [0.03, 0.02, 0.03], 0xd9443a);
+    f.put("box", [0.2, 0.01, 0.46], [0.16, 0.02, 0.18], 0x2a6fb5); // the ferry landing
+    // the brick warehouses on the water: Fairway's long one, the winery's pier, the Lobster Pound in red
+    block(f, -0.25, 0.22, 0.6, 0.18, 0.2, 0xb86a50, 0x7d5236);
+    for (let i = 0; i < 6; i++) f.put("win", [-0.5 + i * 0.1, 0.1, 0.32], [0.05, 0.06, 0.006], 0xffffff);
+    waterTower(f, -0.4, 0.18, 0.2, 0.7);
+    f.put("rbox", [0.25, 0.08, 0.2], [0.26, 0.16, 0.2], 0xd9443a); // the Lobster Pound
+    f.put("glow", [0.25, 0.14, 0.305], [0.16, 0.04, 0.008], 0xffffff);
+    f.put("sphere", [0.25, 0.22, 0.2], [0.05, 0.03, 0.08], 0xe8443a); // a lobster on the roof
+    // IKEA: the blue box with the yellow band, its parking field, and the water taxi it brought
+    f.put("rbox", [0.4, 0.14, -0.35], [0.5, 0.28, 0.34], 0x0051ba);
+    f.put("box", [0.4, 0.2, -0.17], [0.5, 0.06, 0.012], 0xfcea8b);
+    f.put("glow", [0.4, 0.2, -0.163], [0.2, 0.04, 0.006], 0x0051ba);
+    f.put("box", [0.0, 0.006, -0.35], [0.28, 0.012, 0.34], 0xb3a796);
+    for (let i = 0; i < 6; i++) f.put("rbox", [-0.1 + (i % 3) * 0.1, 0.02, -0.45 + Math.floor(i / 3) * 0.2], [0.06, 0.03, 0.04], [0xfbf4e8, 0x3b3a42, PAL.coral, 0x58a6a6, 0xfbf4e8, 0x6f7fb5][i]);
+    // Van Brunt Street: low brick shops, a key lime pie shack, the bus
+    for (let i = 0; i < 3; i++) block(f, -0.45 + i * 0.16, -0.3, 0.14, 0.16 + (i % 2) * 0.04, 0.16, [0xc9775a, 0xd9cbb4, 0xa0705a][i]);
+    f.put("box", [-0.3, 0.04, -0.05], [0.1, 0.08, 0.08], 0x9cc27a); // Steve's key lime pies
+    f.put("rbox", [-0.05, 0.04, -0.08], [0.16, 0.07, 0.06], 0x2a6fb5); // the B61
+    f.put("box", [-0.05, 0.06, -0.08], [0.17, 0.02, 0.07], 0xfbf4e8);
+    for (const [x, z] of [[-0.55, 0.0], [0.6, 0.0], [0.05, 0.3]]) lamp(f, x, z, 0.14);
+    for (const [x, z] of [[-0.58, -0.45], [0.62, 0.3]]) tree(f, x, z, 0.1, 1);
+    loop(f, 0.55, 0.35, 1.2, 0, -0.05);
+  }
+
+  // ═════════ Bushwick Collective ═════════
+  {
+    const f = at("bushwick", 0.1);
+    pad(f, 1.2, 1.0, STREET);
+    const MURAL = [0xe8443a, 0x3aa3e8, 0xf7c948, 0x9b5de5, 0x2ec27e, 0xff7eb6, 0xff6b00, 0x00c2cb];
+    // low warehouses on both sides of Troutman Street, every street face a mural
+    for (const side of [-1, 1])
+      for (let i = 0; i < 4; i++) {
+        const x = -0.45 + i * 0.3, z = side * 0.3, w = 0.28, h = 0.16 + ((i + side + 1) % 3) * 0.04;
+        f.put("box", [x, h / 2, z], [w, h, 0.26], [0xcfc3b2, 0xd9cbb4, 0xc9c2b8, 0xb3a796][i]);
+        f.put("box", [x, h + 0.01, z], [w + 0.02, 0.02, 0.28], 0x5f6a74);
+        const zf = z - side * 0.133, base = MURAL[(i * 3 + side + 1) % 8];
+        f.put("box", [x, h / 2, zf], [w - 0.02, h - 0.02, 0.006], base);
+        f.put("sphere", [x - 0.06, h * 0.55, zf - side * 0.004], [0.07, 0.07, 0.006], MURAL[(i * 3 + side + 4) % 8]);
+        f.put("box", [x + 0.07, h * 0.45, zf - side * 0.004], [0.06, h * 0.5, 0.006], MURAL[(i * 3 + side + 6) % 8], 0, 0, 0.3);
+        f.put("box", [x + 0.02, h * 0.3, zf - side * 0.006], [0.12, 0.02, 0.004], 0xffffff, 0, 0, -0.2);
+      }
+    // Roberta's: the oven chimney and a garden of picnic tables; the L at Jefferson St
+    f.put("rbox", [0.48, 0.08, -0.05], [0.18, 0.16, 0.14], 0xc9775a);
+    f.put("cyl", [0.52, 0.22, -0.08], [0.03, 0.14, 0.03], 0x3b3a42);
+    f.put("glow", [0.48, 0.1, 0.022], [0.1, 0.03, 0.006], 0xe8443a);
+    for (const z of [0.08, 0.15]) bench(f, 0.44, z);
+    f.put("box", [-0.55, 0.01, 0.0], [0.12, 0.02, 0.1], 0x8a8580); // the subway stair
+    f.put("glow", [-0.55, 0.06, 0.0], [0.03, 0.03, 0.03], 0xa7a9ac);
+    for (const [x, z] of [[-0.3, 0.0], [0.15, 0.0]]) lamp(f, x, z, 0.14);
+    for (const [x, z] of [[-0.05, 0.5], [0.3, -0.5]]) tree(f, x, z, 0.09, 4);
+    line(f, [[-0.5, 0.015, 0.0], [0.5, 0.015, 0.0]], 1.8);
+    loop(f, 0.5, 0.12, 1.0, 0, 0.0);
+  }
+
+  // ═════════ Brooklyn Museum & Botanic Garden ═════════
+  {
+    const f = at("bkmuseum", 0.3);
+    pad(f, 1.5, 1.1, PLAZA);
+    // the museum: a Beaux-Arts limestone block with columns, and the glass entrance pavilion out front
+    f.put("rbox", [-0.4, 0.2, -0.2], [0.6, 0.4, 0.4], PAL.limestone);
+    bands(f, -0.4, 0, -0.2, 0.6, 0.4, 0.4, 0.12, 0.7);
+    for (let i = 0; i < 6; i++) f.put("cyl", [-0.62 + i * 0.09, 0.22, 0.012], [0.03, 0.3, 0.03], 0xf1e7d6);
+    f.put("box", [-0.4, 0.4, 0.0], [0.6, 0.04, 0.1], PAL.limestone);
+    f.put("tri", [-0.4, 0.44, 0.0], [0.62, 0.012, 0.3], PAL.limestone, 0, Math.PI / 2, 0); // the pediment
+    f.put("dome", [-0.4, 0.42, -0.2], [0.2, 0.08, 0.2], 0xdfd2ba);
+    f.put("box", [-0.4, 0.07, 0.16], [0.5, 0.14, 0.14], 0xb9d4dd); // the glass pavilion
+    f.put("box", [-0.4, 0.15, 0.16], [0.52, 0.01, 0.16], 0xd4d4d0);
+    for (let i = 0; i < 4; i++) f.put("box", [-0.4, 0.006 + i * 0.012, 0.3 + i * 0.03], [0.5 - i * 0.04, 0.012, 0.03], PAL.limestone); // the steps
+    // the garden: the cherry esplanade in two rows, the Japanese pond with its red torii, the conservatory
+    f.put("rbox", [0.4, 0.008, 0.0], [0.6, 0.016, 0.9], LAWN);
+    for (let i = 0; i < 6; i++) for (const x of [0.22, 0.36]) tree(f, x, -0.38 + i * 0.15, 0.09, 0, "blossom");
+    f.put("cyl", [0.55, 0.012, -0.2], [0.26, 0.02, 0.22], PAL.water);
+    f.put("box", [0.55, 0.04, -0.12], [0.06, 0.07, 0.012], 0xd9443a); // the torii
+    for (const dx of [-0.03, 0.03]) f.put("box", [0.55 + dx, 0.04, -0.12], [0.008, 0.08, 0.008], 0xd9443a);
+    f.put("box", [0.55, 0.085, -0.12], [0.09, 0.012, 0.01], 0xd9443a);
+    f.put("rbox", [0.58, 0.05, 0.3], [0.2, 0.1, 0.14], 0xb9d4dd); // the conservatory
+    f.put("dome", [0.58, 0.1, 0.3], [0.14, 0.06, 0.14], 0xcde6ee);
+    for (const [x, z] of [[0.15, 0.4], [0.5, 0.02]]) bench(f, x, z);
+    for (const [x, z] of [[-0.7, 0.4], [0.0, 0.45], [0.7, -0.45]]) lamp(f, x, z, 0.14);
+    loop(f, 0.3, 0.42, 1.2, 0.35, 0.02);
+    line(f, [[-0.4, 0.02, 0.5], [-0.4, 0.02, 0.3]], 0.8);
+  }
+
+  // ═════════ Astoria ═════════
+  {
+    const f = at("astoria", 0);
+    pad(f, 1.2, 1.1, STREET);
+    // the Hell Gate Bridge's steel arch over Astoria Park and its pool
+    f.put("rbox", [-0.35, 0.008, -0.3], [0.5, 0.016, 0.45], LAWN);
+    f.put("box", [-0.45, 0.012, -0.22], [0.22, 0.014, 0.12], 0x7fd0e8); // the pool
+    f.put("torus", [-0.35, 0.0, -0.45], [0.5, 0.36, 0.5], 0x8a3b2b); // the arch, its lower half under the pad
+    for (const x of [-0.6, -0.1]) f.put("box", [x, 0.12, -0.45], [0.05, 0.24, 0.05], 0xb3a796); // the stone towers
+    f.put("box", [-0.35, 0.18, -0.45], [0.56, 0.012, 0.04], 0x3b3a42); // the deck
+    for (let i = 0; i < 4; i++) tree(f, -0.55 + i * 0.13, -0.12, 0.08, i % 5);
+    // Bohemian Hall: the beer garden's long tables under string lights and trees
+    f.put("rbox", [0.3, 0.12, -0.3], [0.3, 0.24, 0.2], 0xe8dcc6);
+    f.put("hip", [0.3, 0.3, -0.3], [0.32, 0.1, 0.22], 0xa34e34);
+    f.put("rbox", [0.3, 0.008, 0.05], [0.5, 0.016, 0.4], 0xc7b08f);
+    for (let i = 0; i < 4; i++) f.put("box", [0.12 + i * 0.12, 0.035, 0.05], [0.05, 0.012, 0.32], PAL.wood);
+    for (const [x, z] of [[0.1, 0.22], [0.5, 0.22], [0.3, -0.12]]) tree(f, x, z, 0.1, 2);
+    for (let i = 0; i < 6; i++) f.put("glowsphere", [0.08 + i * 0.09, 0.14, 0.05], [0.012, 0.012, 0.012], 0xffe2a8);
+    // the Museum of the Moving Image's white box with its blue blade; a taverna with the blue awning
+    f.put("rbox", [-0.3, 0.1, 0.3], [0.3, 0.2, 0.24], 0xf6f6f3);
+    f.put("box", [-0.3, 0.1, 0.42], [0.2, 0.16, 0.012], 0x3aa3e8);
+    f.put("glow", [-0.3, 0.17, 0.427], [0.14, 0.02, 0.006], 0xffffff);
+    f.put("rbox", [0.05, 0.08, 0.4], [0.16, 0.16, 0.14], 0xfbf4e8);
+    f.put("box", [0.05, 0.1, 0.48], [0.16, 0.006, 0.04], 0x2a6fb5, 0, 0.4, 0);
+    f.put("box", [0.05, 0.03, 0.5], [0.1, 0.012, 0.03], PAL.wood);
+    for (const [x, z] of [[-0.55, 0.45], [0.55, 0.45]]) lamp(f, x, z, 0.14);
+    loop(f, 0.45, 0.3, 1.2, 0.05, 0.15);
+  }
+
+  // ═════════ Jackson Heights ═════════
+  {
+    const f = at("jackson", 0);
+    pad(f, 1.2, 1.0, STREET);
+    // the 7 train's elevated structure down Roosevelt Avenue, a purple train on it
+    for (let i = 0; i < 7; i++) f.put("box", [-0.54 + i * 0.18, 0.08, 0.3], [0.014, 0.16, 0.014], 0x5f6a74);
+    f.put("box", [0, 0.165, 0.3], [1.2, 0.012, 0.14], 0x7a8290);
+    f.put("rbox", [-0.15, 0.2, 0.3], [0.44, 0.05, 0.08], 0xb933ad); // the 7
+    for (let i = 0; i < 5; i++) f.put("win", [-0.33 + i * 0.09, 0.21, 0.341], [0.05, 0.02, 0.006], 0xffffff);
+    f.put("box", [0.3, 0.1, 0.3], [0.08, 0.02, 0.12], 0x8a8580); // the station stair
+    // Diversity Plaza: tables, umbrellas, the momo carts
+    f.put("rbox", [0.3, 0.006, 0.0], [0.5, 0.012, 0.4], 0xd9cbb4);
+    for (const [x, z] of [[0.15, -0.08], [0.32, 0.06], [0.45, -0.1]]) {
+      f.put("cyl", [x, 0.06, z], [0.008, 0.12, 0.008], 0xffffff);
+      f.put("cone", [x, 0.13, z], [0.1, 0.03, 0.1], [PAL.coral, PAL.yellow, PAL.sea][Math.round(x * 10) % 3]);
+    }
+    for (const [x, z] of [[0.1, 0.12], [0.48, 0.1]]) {
+      f.put("rbox", [x, 0.04, z], [0.08, 0.07, 0.06], 0xfbf4e8);
+      f.put("box", [x, 0.085, z], [0.09, 0.006, 0.07], PAL.coral);
+    }
+    // 74th Street's shopfronts: momos, arepas, samosas, saris — awnings in every colour
+    for (let i = 0; i < 4; i++) {
+      const x = -0.5 + i * 0.2;
+      f.put("rbox", [x, 0.11, -0.3], [0.18, 0.22, 0.2], [0xc9775a, 0xe7c8b4, 0xd9cbb4, 0xf4ebdd][i]);
+      f.put("box", [x, 0.09, -0.19], [0.18, 0.006, 0.05], [PAL.coral, 0x2ec27e, PAL.yellow, 0x9b5de5][i], 0, 0.4, 0);
+      f.put("win", [x, 0.16, -0.199], [0.12, 0.04, 0.006], 0xffffff);
+      f.put("glow", [x, 0.05, -0.199], [0.1, 0.02, 0.006], [0xff7eb6, 0xffffff, 0xf7c948, 0x2ec27e][i]);
+    }
+    // the garden apartments: a brick block with its courtyard trees out front
+    f.put("rbox", [0.4, 0.14, -0.3], [0.3, 0.28, 0.26], 0xb86a50);
+    bands(f, 0.4, 0, -0.3, 0.3, 0.28, 0.26, 0.09, 0.7);
+    for (const [x, z] of [[0.33, -0.1], [0.47, -0.1]]) tree(f, x, z, 0.08, 1);
+    for (const [x, z] of [[-0.55, 0.05], [0.0, 0.05]]) lamp(f, x, z, 0.14);
+    line(f, [[-0.55, 0.015, 0.1], [0.55, 0.015, 0.1]], 1.8);
+    loop(f, 0.25, 0.2, 1.0, 0.3, 0.0);
+  }
+
+  // ═════════ Arthur Avenue ═════════
+  {
+    const f = at("arthur", 0);
+    pad(f, 1.2, 1.0, STREET);
+    // the avenue: tenements with shops under striped awnings, cafe tables on the sidewalk, lights strung across
+    for (const side of [-1, 1])
+      for (let i = 0; i < 3; i++) {
+        const x = -0.33 + i * 0.27, z = side * 0.32, h = 0.3 + (i % 2) * 0.06;
+        f.put("rbox", [x, h / 2, z], [0.24, h, 0.22], [0xc9775a, 0xd9cbb4, 0xa0705a, 0xe7c8b4][(i + side + 1) % 4]);
+        bands(f, x, 0, z, 0.24, h, 0.22, 0.09, 0.7);
+        f.put("box", [x, 0.085, z - side * 0.13], [0.22, 0.006, 0.06], [0x2ec27e, 0xffffff, 0xe8443a][(i + side + 1) % 3], 0, side * 0.4, 0); // the awning
+        f.put("box", [x, 0.035, z - side * 0.165], [0.08, 0.012, 0.05], PAL.wood); // a table out front
+      }
+    for (let i = 0; i < 6; i++) f.put("glowsphere", [-0.38 + i * 0.15, 0.26, 0.0], [0.012, 0.012, 0.012], 0xffe2a8); // the lights across
+    f.put("box", [0.0, 0.26, 0], [0.9, 0.004, 0.004], 0x3b3a42);
+    // the retail market: the long hall with the green sign; Our Lady of Mount Carmel's tower at the west end
+    f.put("rbox", [0.5, 0.1, 0.0], [0.2, 0.2, 0.5], 0xd9cbb4);
+    f.put("box", [0.5, 0.21, 0.0], [0.22, 0.02, 0.52], 0xa34e34);
+    f.put("glow", [0.395, 0.14, 0.0], [0.006, 0.04, 0.3], 0x2ec27e);
+    f.put("rbox", [-0.55, 0.25, -0.05], [0.14, 0.5, 0.14], 0xe8dcc6);
+    f.put("cone", [-0.55, 0.56, -0.05], [0.14, 0.12, 0.14], 0x6b5a4a);
+    f.put("box", [-0.55, 0.64, -0.05], [0.006, 0.05, 0.006], 0xf7c948); // the cross
+    f.put("box", [-0.55, 0.65, -0.05], [0.03, 0.006, 0.006], 0xf7c948);
+    for (const [x, z] of [[-0.2, 0.14], [0.2, -0.14]]) lamp(f, x, z, 0.14);
+    line(f, [[-0.4, 0.015, 0.0], [0.38, 0.015, 0.0]], 1.6);
+    loop(f, 0.3, 0.1, 0.8, 0, 0);
+  }
+
+  // ═════════ City Island ═════════
+  {
+    const f = at("cityisland", 0.2);
+    pad(f, 0.7, 1.1, 0xc7b08f);
+    // one avenue down the middle, clapboard houses and clam bars, the water on both sides
+    f.put("box", [0, 0.004, 0], [0.12, 0.012, 1.0], STREET);
+    for (const side of [-1, 1])
+      for (let i = 0; i < 4; i++) {
+        const z = -0.4 + i * 0.22, x = side * 0.2;
+        f.put("rbox", [x, 0.07, z], [0.14, 0.14, 0.14], [0xfbf4e8, 0xbfe0e2, 0xf2b5c6, 0xd9cbb4][(i + side + 1) % 4]);
+        f.put("hip", [x, 0.17, z], [0.16, 0.07, 0.16], [0x5f6a74, 0xa34e34][(i + side + 1) % 2]);
+      }
+    f.put("glow", [0.2, 0.1, -0.325], [0.1, 0.03, 0.006], 0xe8443a); // a clam bar's neon
+    // Johnny's Reef at the tip: the deck over the water, picnic tables, umbrellas, gulls
+    f.put("box", [0, 0.02, 0.5], [0.5, 0.02, 0.2], 0xb8ad9c);
+    for (let i = 0; i < 4; i++) {
+      const x = -0.18 + i * 0.12;
+      f.put("box", [x, 0.04, 0.5], [0.06, 0.012, 0.1], PAL.wood);
+      f.put("cyl", [x, 0.08, 0.5], [0.006, 0.1, 0.006], 0xffffff);
+      f.put("cone", [x, 0.14, 0.5], [0.09, 0.03, 0.09], [PAL.coral, PAL.yellow, PAL.sea, 0xffffff][i]);
+    }
+    for (const [x, z] of [[-0.3, 0.62], [0.28, 0.6]]) f.put("sphere", [x, 0.2, z], [0.02, 0.012, 0.02], 0xffffff); // gulls
+    // boats at the docks on both sides, and the little bridge back to the mainland
+    for (const [x, z, c] of [[-0.36, -0.1, 0xfbf4e8], [-0.36, 0.15, PAL.coral], [0.36, 0.0, 0x58a6a6], [0.36, 0.28, 0xfbf4e8]] as [number, number, number][]) {
+      f.put("rbox", [x, 0.015, z], [0.06, 0.03, 0.14], c);
+      f.put("cyl", [x, 0.1, z], [0.006, 0.16, 0.006], 0xffffff);
+    }
+    f.put("box", [0, 0.03, -0.58], [0.1, 0.02, 0.16], 0x8a8580); // the bridge
+    f.put("ring", [0, 0.0, -0.58], [0.2, 0.12, 0.2], 0x8a8580, Math.PI / 2);
+    for (const [x, z] of [[-0.1, -0.5], [0.1, 0.2]]) lamp(f, x, z, 0.12);
+    for (const [x, z] of [[-0.08, -0.05], [0.09, 0.32], [-0.1, -0.3]]) tree(f, x, z, 0.07, 2);
+    line(f, [[0, 0.015, -0.5], [0, 0.015, 0.4]], 1.2);
+  }
+
+  // ═════════ Snug Harbor ═════════
+  {
+    const f = at("snug", 0);
+    pad(f, 1.3, 1.1, LAWN);
+    // the Greek Revival row: five white temple fronts with columns, the chapel's green dome behind
+    for (let i = 0; i < 5; i++) {
+      const x = -0.5 + i * 0.25, h = i === 2 ? 0.3 : 0.24;
+      f.put("rbox", [x, h / 2, -0.3], [0.2, h, 0.22], 0xfbfbf7);
+      for (let c = 0; c < 4; c++) f.put("cyl", [x - 0.075 + c * 0.05, h / 2, -0.18], [0.016, h, 0.016], 0xffffff);
+      f.put("tri", [x, h + 0.03, -0.3], [0.24, 0.012, 0.26], 0xfbfbf7, 0, Math.PI / 2, 0);
+      f.put("win", [x, h * 0.45, -0.19], [0.08, 0.06, 0.006], 0xffffff);
+    }
+    f.put("dome", [0.0, 0.36, -0.3], [0.12, 0.06, 0.12], 0x9fb8a0);
+    f.put("box", [0, 0.006, -0.05], [1.2, 0.012, 0.08], PAL.path); // the allee
+    for (let i = 0; i < 7; i++) tree(f, -0.54 + i * 0.18, -0.08 + (i % 2) * 0.06, 0.07, i % 5);
+    // the Chinese Scholar's Garden: a pond, a red pavilion with the upturned roof, a rockery and a moon gate
+    f.put("rbox", [0.35, 0.008, 0.32], [0.55, 0.016, 0.45], 0xd9cbb4);
+    f.put("cyl", [0.3, 0.012, 0.32], [0.3, 0.02, 0.22], PAL.water);
+    f.put("box", [0.48, 0.06, 0.2], [0.12, 0.1, 0.1], 0xd9443a);
+    f.put("hip", [0.48, 0.14, 0.2], [0.18, 0.06, 0.16], 0x3b3a42);
+    for (const dx of [-0.08, 0.08]) for (const dz of [-0.07, 0.07]) f.put("box", [0.48 + dx, 0.1, 0.2 + dz], [0.02, 0.012, 0.02], 0x3b3a42, 0, 0, dx * 3);
+    f.put("ico", [0.18, 0.04, 0.46], [0.1, 0.07, 0.08], 0x9a9088); // the rockery
+    f.put("ring", [0.58, 0.04, 0.45], [0.12, 0.12, 0.12], 0xf4ebdd); // the moon gate
+    f.put("box", [0.58, 0.03, 0.45], [0.16, 0.06, 0.02], 0xf4ebdd);
+    tree(f, 0.1, 0.25, 0.08, 2, "blossom");
+    // the Tuscan Garden's terraces and the hedge maze
+    f.put("box", [-0.4, 0.012, 0.3], [0.4, 0.02, 0.4], 0xd8b88a);
+    for (let i = 0; i < 3; i++) f.put("box", [-0.4, 0.03 + i * 0.012, 0.3], [0.36 - i * 0.1, 0.012, 0.36 - i * 0.1], LAWN);
+    for (let i = 0; i < 4; i++) f.put("box", [-0.4, 0.045, 0.14 + i * 0.1], [0.3, 0.04, 0.02], 0x6f8a62); // hedges
+    for (const [x, z] of [[-0.62, 0.1], [0.62, 0.05]]) lamp(f, x, z, 0.14);
+    loop(f, 0.55, 0.35, 1.2, 0, 0.05);
   }
 
   // ═════════ island furniture: a paved walk around every borough, lamps and trees between the scenes ═════════
