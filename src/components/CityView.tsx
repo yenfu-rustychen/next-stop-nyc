@@ -2,15 +2,17 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { City3D, Landmark, PlanStop } from "@/lib/city3d";
 import { placeById } from "@/lib/engine";
-import { PLACES, type Place } from "@/data/places";
+import { MOODS, PLACES, type Mood, type Place } from "@/data/places";
 import { meters } from "@/lib/subway";
 import { getTrip, setTrip, useTrip } from "@/lib/store";
 import { addToDay, regenerate } from "@/lib/actions";
 import { fmtMin, nycNow } from "@/lib/time";
 import { useClock, useLocation } from "@/lib/hooks";
+import { BottomSheet, type Snap } from "@/components/BottomSheet";
 
 /**
- * The 3D tab: clay NYC. Pick a borough, see its big landmarks, tap one for the interesting stuff and what's nearby.
+ * The 3D tab: clay NYC. Pick a borough, see its places, tap one for why it matters, the tips, and what's around it
+ * to eat, see and buy — each a tap from today's plan. The panel is a map-style sheet: peek, half, full.
  * Three.js loads only when this tab opens.
  */
 const TIMES: { label: string; min: number | null }[] = [
@@ -27,6 +29,7 @@ const BOROUGHS = [
   { id: "bronx", label: "The Bronx" },
   { id: "staten", label: "Staten Island" },
 ];
+const boroughLabel = (id: string | null) => BOROUGHS.find((b) => b.id === id)?.label ?? "";
 
 export default function CityView() {
   const box = useRef<HTMLDivElement>(null);
@@ -37,6 +40,7 @@ export default function CityView() {
   const [pick, setPick] = useState<Landmark | null>(null);
   const [landmarks, setLandmarks] = useState<Landmark[]>([]);
   const [stop, setStop] = useState<PlanStop | null>(null);
+  const [snap, setSnap] = useState<Snap>("peek");
   const now = useClock(15_000);
   const trip = useTrip();
   // the planned day, as pins on the islands
@@ -68,7 +72,29 @@ export default function CityView() {
       .then(([{ City3D }, { LANDMARKS }]) => {
         if (cancelled || !box.current) return;
         setLandmarks(LANDMARKS);
-        city.current = new City3D(box.current, { mobile: innerWidth <= 800, reducedMotion: reduced, onPick: (l) => { setPick(l); if (l) setStop(null); }, onBorough: setBorough, onStop: (s) => { setStop(s); if (s) setPick(null); }, onReady: () => setState("ready") });
+        city.current = new City3D(box.current, {
+          mobile: innerWidth <= 800,
+          reducedMotion: reduced,
+          onPick: (l) => {
+            setPick(l);
+            if (l) {
+              setStop(null);
+              setSnap("half");
+            }
+          },
+          onBorough: (b) => {
+            setBorough(b);
+            setSnap((s) => (b ? (s === "peek" ? "half" : s) : "peek"));
+          },
+          onStop: (s) => {
+            setStop(s);
+            if (s) {
+              setPick(null);
+              setSnap("half");
+            }
+          },
+          onReady: () => setState("ready"),
+        });
         if (process.env.NODE_ENV !== "production") (window as unknown as { __city?: City3D }).__city = city.current;
       })
       .catch(() => setState("error"));
@@ -81,6 +107,10 @@ export default function CityView() {
 
   const shownMin = time ?? nycNow(new Date(now)).min;
   const mine = useMemo(() => landmarks.filter((l) => l.borough === borough), [landmarks, borough]);
+  const closePick = () => {
+    setPick(null);
+    city.current?.unpick();
+  };
 
   return (
     <div className="relative min-h-0 flex-1 overflow-hidden" style={{ background: "radial-gradient(circle at 50% 30%, #fffdf9, #edddcf)" }}>
@@ -110,49 +140,43 @@ export default function CityView() {
         </div>
       )}
 
-      {/* bottom: what you tapped, the borough's landmarks, the time of day */}
+      {/* the sheet: the city, a borough's places, or one place and what's around it */}
       {state === "ready" && (
-        <div className="absolute inset-x-0 bottom-[max(12px,env(safe-area-inset-bottom))] z-10 mx-auto max-w-xl space-y-2 px-3">
-          {pick && <LandmarkCard l={pick} onClose={() => { setPick(null); city.current?.unpick(); }} />}
-          {stop && !pick && <StopCard s={stop} n={planStops.findIndex((x) => x.uid === stop.uid) + 1} onClose={() => setStop(null)} />}
-          {borough && !pick && !stop && mine.length > 0 && (
-            <div className="no-scrollbar -mx-3 flex gap-1.5 overflow-x-auto px-3 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
-              {mine.map((l, i) => (
-                <button
-                  key={l.id}
-                  type="button"
-                  onClick={() => city.current?.flyToLandmark(l.id)}
-                  className="rise flex shrink-0 items-center gap-2 rounded-2xl bg-white/90 py-2 pr-3.5 pl-2.5 text-left shadow-[0_4px_16px_#4a2a141f] ring-1 ring-black/5 backdrop-blur"
-                >
-                  <span className="grid h-6 w-6 place-items-center rounded-full bg-[#db6a41] text-[11px] font-black text-white">{i + 1}</span>
-                  <span className="text-[13px] font-bold">{l.name}</span>
-                </button>
-              ))}
+        <BottomSheet tone="light" snap={snap} onSnap={setSnap} resetKey={pick ? `l:${pick.id}` : stop ? `s:${stop.uid}` : `b:${borough ?? "all"}`}>
+          <div className="pb-2">
+            <div className="mb-3 flex items-center gap-1 rounded-2xl bg-[#f4ece2] p-1">
+              <div className="no-scrollbar flex min-w-0 flex-1 gap-0.5 overflow-x-auto">
+                {TIMES.map((t) => (
+                  <button
+                    key={t.label}
+                    type="button"
+                    aria-pressed={time === t.min}
+                    onClick={() => {
+                      setTime(t.min);
+                      city.current?.setTime(t.min);
+                    }}
+                    className={`shrink-0 rounded-xl px-2.5 py-1.5 text-[12px] font-bold ${time === t.min ? "bg-ink text-white" : "text-ink hover:bg-[#fcea8b]"}`}
+                  >
+                    {t.label}
+                  </button>
+                ))}
+              </div>
+              <div className="shrink-0 pr-2 text-right leading-tight">
+                <div className="text-[13px] font-bold">{fmtMin(shownMin)}</div>
+                <div className="text-[10px] text-muted">in NYC</div>
+              </div>
             </div>
-          )}
-          <div className={`flex items-center gap-2 rounded-2xl bg-white/85 p-1.5 shadow-[0_6px_24px_#4a2a1422] ring-1 ring-black/5 backdrop-blur ${pick || stop ? "hidden sm:flex" : ""}`}>
-            <div className="no-scrollbar flex min-w-0 flex-1 gap-1 overflow-x-auto">
-              {TIMES.map((t) => (
-                <button
-                  key={t.label}
-                  type="button"
-                  aria-pressed={time === t.min}
-                  onClick={() => {
-                    setTime(t.min);
-                    city.current?.setTime(t.min);
-                  }}
-                  className={`shrink-0 rounded-xl px-2.5 py-2 text-[12px] font-bold ${time === t.min ? "bg-ink text-white" : "text-ink hover:bg-[#fcea8b]"}`}
-                >
-                  {t.label}
-                </button>
-              ))}
-            </div>
-            <div className="shrink-0 pr-2 text-right leading-tight">
-              <div className="text-[13px] font-bold">{fmtMin(shownMin)}</div>
-              <div className="text-[11px] text-muted">in NYC</div>
-            </div>
+            {pick ? (
+              <LandmarkDetail l={pick} onClose={closePick} />
+            ) : stop ? (
+              <StopCard s={stop} n={planStops.findIndex((x) => x.uid === stop.uid) + 1} onClose={() => setStop(null)} />
+            ) : borough ? (
+              <BoroughList borough={borough} list={mine} onPick={(id) => city.current?.flyToLandmark(id)} onAll={() => city.current?.home(true)} />
+            ) : (
+              <CityList landmarks={landmarks} onBorough={(id) => city.current?.flyToBorough(id)} />
+            )}
           </div>
-        </div>
+        </BottomSheet>
       )}
     </div>
   );
@@ -170,9 +194,70 @@ function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; chi
   );
 }
 
-/** The landmark: why it matters, the interesting stuff, and the curated places within a short walk. */
-function LandmarkCard({ l, onClose }: { l: Landmark; onClose: () => void }) {
+/** All of clay NYC: the five boroughs and how many places each holds. */
+function CityList({ landmarks, onBorough }: { landmarks: Landmark[]; onBorough: (id: string) => void }) {
+  return (
+    <div>
+      <div className="text-[11px] font-bold tracking-[0.14em] text-[#b8561b] uppercase">Clay NYC</div>
+      <div className="text-[20px] leading-tight font-bold">{landmarks.length} places, five boroughs</div>
+      <p className="mt-1 text-[13px] text-muted">Pick a borough, then a place: what it is, the tips, and what to eat, see and buy around it. Drag or pinch the islands; three fingers to pan.</p>
+      <div className="mt-3 space-y-1.5">
+        {BOROUGHS.map((b) => {
+          const n = landmarks.filter((l) => l.borough === b.id).length;
+          return (
+            <button key={b.id} type="button" onClick={() => onBorough(b.id)} className="flex w-full items-center gap-3 rounded-2xl bg-[#f4ece2] px-3.5 py-2.5 text-left ring-1 ring-black/5 active:scale-[0.99]">
+              <span className="text-[15px] font-bold">{b.label}</span>
+              <span className="ml-auto text-[12px] text-muted">{n} places ›</span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/** One borough's places, numbered as they are on the islands. */
+function BoroughList({ borough, list, onPick, onAll }: { borough: string; list: Landmark[]; onPick: (id: string) => void; onAll: () => void }) {
+  return (
+    <div>
+      <div className="flex items-baseline justify-between">
+        <div>
+          <div className="text-[11px] font-bold tracking-[0.14em] text-[#b8561b] uppercase">Borough</div>
+          <div className="text-[20px] leading-tight font-bold">{boroughLabel(borough)}</div>
+        </div>
+        <button type="button" onClick={onAll} className="text-[12px] font-semibold text-muted">
+          ← All NYC
+        </button>
+      </div>
+      <div className="mt-3 space-y-1.5">
+        {list.map((l, i) => (
+          <button key={l.id} type="button" onClick={() => onPick(l.id)} className="flex w-full items-center gap-3 rounded-2xl bg-[#f4ece2] px-3 py-2.5 text-left ring-1 ring-black/5 active:scale-[0.99]">
+            <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#db6a41] text-[12px] font-black text-white">{i + 1}</span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-[14px] font-bold">{l.name}</span>
+              <span className="block truncate text-[12px] text-muted">{l.blurb}</span>
+            </span>
+            <span className="text-muted">›</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+type Group = "eat" | "see" | "shop";
+const GROUPS: { id: Group; label: string }[] = [
+  { id: "eat", label: "🍜 Eat & drink" },
+  { id: "see", label: "🎨 See & do" },
+  { id: "shop", label: "🛍 Shop" },
+];
+const groupOf = (p: Place): Group => (p.moods.includes("shopping") ? "shop" : p.moods.some((m) => m === "food" || m === "coffee" || m === "night") ? "eat" : "see");
+const moodEmoji = (m: Mood) => MOODS.find((x) => x.id === m)?.emoji ?? "📍";
+
+/** The place: why it matters, the tips, and what's around it to eat, see and buy — each a tap from today's plan. */
+function LandmarkDetail({ l, onClose }: { l: Landmark; onClose: () => void }) {
   const [msg, setMsg] = useState<string | null>(null);
+  const [all, setAll] = useState(false);
   const trip = useTrip();
   // places already in today's plan show as added, so a tap has a visible result
   const inDay = useMemo(() => new Set(trip.stops.map((s) => s.placeId)), [trip.stops]);
@@ -180,11 +265,12 @@ function LandmarkCard({ l, onClose }: { l: Landmark; onClose: () => void }) {
     () =>
       PLACES.filter((p) => !p.on && !p.collection && p.id !== l.id)
         .map((p) => ({ p, d: meters(p.lat, p.lon, l.lat, l.lon) }))
-        .filter((x) => x.d > 70 && x.d < 900)
+        .filter((x) => x.d > 40 && x.d < (all ? 2000 : 1200))
         .sort((a, b) => a.d - b.d)
-        .slice(0, 4),
-    [l],
+        .slice(0, all ? 40 : 12),
+    [l, all],
   );
+  const farther = useMemo(() => PLACES.filter((p) => !p.on && !p.collection && p.id !== l.id && meters(p.lat, p.lon, l.lat, l.lon) < 2000).length, [l]);
   const add = (p: Place) => {
     if (!getTrip().onboarded) {
       setTrip({ mode: "plan" });
@@ -194,12 +280,12 @@ function LandmarkCard({ l, onClose }: { l: Landmark; onClose: () => void }) {
     setTimeout(() => setMsg(null), 2200);
   };
   return (
-    <div className="rise relative max-h-[36vh] overflow-y-auto rounded-2xl bg-white/95 p-3.5 pr-10 shadow-[0_10px_30px_#4a2a1430] ring-1 ring-black/5 backdrop-blur">
-      <button type="button" onClick={onClose} aria-label="Close" className="absolute top-2.5 right-3 text-muted">
+    <div className="relative pr-8">
+      <button type="button" onClick={onClose} aria-label="Close" className="absolute top-0 right-0 grid h-7 w-7 place-items-center rounded-full bg-[#f4ece2] text-muted">
         ✕
       </button>
-      <div className="text-[11px] font-bold tracking-[0.14em] text-[#b8561b] uppercase">{BOROUGHS.find((b) => b.id === l.borough)?.label}</div>
-      <div className="text-[17px] leading-tight font-bold">{l.name}</div>
+      <div className="text-[11px] font-bold tracking-[0.14em] text-[#b8561b] uppercase">{boroughLabel(l.borough)}</div>
+      <div className="text-[20px] leading-tight font-bold">{l.name}</div>
       <p className="mt-1 text-[13px] text-muted">{l.blurb}</p>
       <ul className="mt-2.5 space-y-1.5">
         {l.tips.map((t) => (
@@ -221,31 +307,53 @@ function LandmarkCard({ l, onClose }: { l: Landmark; onClose: () => void }) {
       >
         Start my day here →
       </button>
-      {near.length > 0 && (
-        <div className="mt-3">
-          <div className="text-[11px] font-bold tracking-[0.14em] text-muted uppercase">A short walk away</div>
-          <div className="mt-1.5 space-y-1">
-            {near.map(({ p, d }) => (
-              <div key={p.id} className="flex items-center gap-2">
-                <div className="min-w-0 flex-1">
-                  <div className="truncate text-[13px] font-semibold">{p.name}</div>
-                  <div className="truncate text-[11px] text-muted">
-                    {p.hood} · {Math.max(1, Math.round(d / 80))} min walk
-                  </div>
-                </div>
-                {inDay.has(p.id) ? (
-                  <span className="rise shrink-0 rounded-full bg-go px-2.5 py-1 text-[11px] font-bold text-white">✓ Added</span>
-                ) : (
-                  <button type="button" onClick={() => add(p)} className="shrink-0 rounded-full bg-[#fcea8b] px-2.5 py-1 text-[11px] font-bold text-ink active:scale-95">
-                    + Add
-                  </button>
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
       {msg && <div className="mt-2 rounded-xl bg-ink px-3 py-1.5 text-[12px] font-semibold text-white">{msg}</div>}
+
+      <div className="mt-4">
+        <div className="flex items-baseline justify-between">
+          <div className="text-[11px] font-bold tracking-[0.14em] text-muted uppercase">Around here</div>
+          <div className="text-[11px] text-muted">{near.length ? `${near.length} within a ${all ? "25" : "15"}-minute walk` : ""}</div>
+        </div>
+        {near.length === 0 ? (
+          <p className="mt-1.5 text-[13px] text-muted">Nothing curated within a short walk yet; the tips above are the way in.</p>
+        ) : (
+          GROUPS.map((g) => {
+            const rows = near.filter((x) => groupOf(x.p) === g.id);
+            if (!rows.length) return null;
+            return (
+              <div key={g.id} className="mt-2.5">
+                <div className="mb-1 text-[12px] font-bold">{g.label}</div>
+                <div className="space-y-1">
+                  {rows.map(({ p, d }) => (
+                    <div key={p.id} className="flex items-center gap-2 rounded-xl bg-[#f4ece2] px-2.5 py-1.5">
+                      <span className="w-5 shrink-0 text-center text-[14px]">{moodEmoji(p.moods[0])}</span>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-baseline gap-2">
+                          <span className="min-w-0 truncate text-[13px] font-semibold">{p.name}</span>
+                          <span className="shrink-0 text-[11px] text-muted">{Math.max(1, Math.round(d / 80))} min</span>
+                        </div>
+                        <div className="truncate text-[11px] text-muted">{p.blurb || p.hood}</div>
+                      </div>
+                      {inDay.has(p.id) ? (
+                        <span className="rise shrink-0 rounded-full bg-go px-2.5 py-1 text-[11px] font-bold text-white">✓ Added</span>
+                      ) : (
+                        <button type="button" onClick={() => add(p)} className="shrink-0 rounded-full bg-[#fcea8b] px-2.5 py-1 text-[11px] font-bold text-ink active:scale-95">
+                          + Add
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            );
+          })
+        )}
+        {!all && farther > near.length && (
+          <button type="button" onClick={() => setAll(true)} className="mt-2.5 text-[12px] font-semibold text-[#b8561b]">
+            Show all {farther} within a 25-minute walk ↓
+          </button>
+        )}
+      </div>
     </div>
   );
 }
@@ -253,12 +361,12 @@ function LandmarkCard({ l, onClose }: { l: Landmark; onClose: () => void }) {
 /** A stop of your planned day. */
 function StopCard({ s, n, onClose }: { s: PlanStop; n: number; onClose: () => void }) {
   return (
-    <div className="rise relative rounded-2xl bg-white/95 p-3.5 pr-10 shadow-[0_10px_30px_#4a2a1430] ring-1 ring-black/5 backdrop-blur">
-      <button type="button" onClick={onClose} aria-label="Close" className="absolute top-2.5 right-3 text-muted">
+    <div className="relative pr-8">
+      <button type="button" onClick={onClose} aria-label="Close" className="absolute top-0 right-0 grid h-7 w-7 place-items-center rounded-full bg-[#f4ece2] text-muted">
         ✕
       </button>
       <div className="text-[11px] font-bold tracking-[0.14em] text-[#b8561b] uppercase">{n ? `Stop ${n}` : "Stop"} · {fmtMin(s.start)}</div>
-      <div className="text-[17px] leading-tight font-bold">{s.name}</div>
+      <div className="text-[20px] leading-tight font-bold">{s.name}</div>
       <div className="text-[12px] text-muted">{s.hood}</div>
       {s.blurb && <p className="mt-1 text-[13px] text-muted">{s.blurb}</p>}
       <button type="button" onClick={() => setTrip({ mode: "plan" })} className="mt-2.5 rounded-full bg-ink px-3.5 py-1.5 text-[12px] font-bold text-white">

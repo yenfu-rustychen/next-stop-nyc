@@ -12,6 +12,7 @@ export function BottomSheet({
   onSnap,
   onHeight,
   resetKey,
+  tone = "dark",
   children,
 }: {
   /** when this changes (new card), scroll the panel back to its top */
@@ -20,6 +21,8 @@ export function BottomSheet({
   onSnap: (s: Snap) => void;
   /** visible sheet height in px, so the map can keep things above it */
   onHeight?: (px: number) => void;
+  /** dark for LIVE's night map, light (paper) for the 3D tab */
+  tone?: "dark" | "light";
   children: ReactNode;
 }) {
   const box = useRef<HTMLDivElement>(null);
@@ -77,7 +80,7 @@ export function BottomSheet({
   return (
     <div
       ref={box}
-      className={`absolute inset-x-0 bottom-0 z-[1000] mx-auto flex max-w-xl flex-col rounded-t-[28px] bg-night text-white shadow-[0_-10px_40px_rgba(0,0,0,0.5)] ring-1 ring-night-line ${drag ? "" : "transition-[height] duration-300 ease-out"}`}
+      className={`absolute inset-x-0 bottom-0 z-[1000] mx-auto flex max-w-xl flex-col rounded-t-[28px] ${tone === "light" ? "bg-white/95 text-ink shadow-[0_-10px_40px_rgba(74,42,20,0.2)] ring-1 ring-black/5 backdrop-blur" : "bg-night text-white shadow-[0_-10px_40px_rgba(0,0,0,0.5)] ring-1 ring-night-line"} ${drag ? "" : "transition-[height] duration-300 ease-out"}`}
       style={{ height }}
     >
       <div
@@ -95,7 +98,7 @@ export function BottomSheet({
         onPointerCancel={() => setDrag(null)}
         className="flex shrink-0 cursor-grab touch-none justify-center pt-2.5 pb-2 active:cursor-grabbing"
       >
-        <span className="h-1.5 w-11 rounded-full bg-white/30" />
+        <span className={`h-1.5 w-11 rounded-full ${tone === "light" ? "bg-black/15" : "bg-white/30"}`} />
       </div>
       <div ref={body} className={`min-h-0 flex-1 px-4 pb-[max(16px,env(safe-area-inset-bottom))] ${snap === "peek" && !drag ? "overflow-hidden" : "overflow-y-auto overscroll-contain"}`}>
         {children}
