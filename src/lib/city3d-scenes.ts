@@ -1638,7 +1638,6 @@ export function buildScenes(kit: Kit, scene: THREE.Scene): Built {
     for (const [x, z] of [[-0.52, 0.3], [-0.55, 1.0]]) f.put("capsule", [x, 0.012, z], [0.03, 0.02, 0.02], PAL.yellow, 0, 0, Math.PI / 2);
     tower(f, 0.33, -0.45, 0.16, 0.95, 0.16, 0xb9d4dd, true); // 35 Hudson Yards
     f.put("rbox", [-0.3, 0.3, -0.5], [0.12, 0.6, 0.12], 0xd9cbbb); // 15 Hudson Yards
-    for (let i = 0; i < 12; i++) f.put("box", [0.05 + Math.cos((i / 12) * Math.PI * 2) * 0.13, 0.17, -0.62 + Math.sin((i / 12) * Math.PI * 2) * 0.13], [0.012, 0.22, 0.012], 0xd58f55);
     for (let i = 0; i < 5; i++) f.put("box", [0.2 + i * 0.03, 0.03, 0.25], [0.02, 0.06, 0.08], [PAL.coral, PAL.sea, PAL.yellow, 0x2ec27e, PAL.pink][i]);
     for (const z of [-0.2, 0.1, 0.5]) bench(f, -0.03, z);
     // the Hudson along the west edge, and Little Island standing in it on its tulip columns
@@ -1664,8 +1663,26 @@ export function buildScenes(kit: Kit, scene: THREE.Scene): Built {
     f.put("rbox", [0.17, 0.26, 0.74], [0.2, 0.12, 0.2], 0xd4d4d0);
     f.put("box", [0.22, 0.2, 0.92], [0.2, 0.01, 0.1], 0xd4d4d0); // its terrace
     // Hudson Yards at the north end: the Vessel's copper honeycomb, the Edge's triangle hanging off its tower, the glass towers
-    f.put("taper", [0.05, 0.16, -0.62], [0.34, 0.26, 0.34], 0xb87333, 0, Math.PI, 0); // wider at the top, like a bowl
-    for (let i = 0; i < 3; i++) f.put("ring", [0.05, 0.08 + i * 0.09, -0.62], [0.22 + i * 0.06, 0.03, 0.22 + i * 0.06], 0xd58f55, 0, Math.PI / 2, 0);
+    // the Vessel: no walls at all, just a copper lattice that flares as it climbs — a ring of landings at each level,
+    // with stairs zigzagging between the levels, so you see through it from any side
+    {
+      const vx = 0.05, vz = -0.62, COPPER = 0xb87333, BRIGHT = 0xd58f55;
+      f.put("oct", [vx, 0.012, vz], [0.2, 0.024, 0.2], 0x8a8580); // the plinth
+      for (let k = 0; k < 7; k++) {
+        const y = 0.03 + k * 0.05, r = 0.07 + k * 0.02;
+        f.put("ring", [vx, y, vz], [r * 2, 0.5, r * 2], BRIGHT, 0, Math.PI / 2, 0); // a thin landing ring
+        for (let i = 0; i < 16; i++) {
+          const a = (i / 16) * Math.PI * 2 + (k % 2) * (Math.PI / 16);
+          if (i % 2 === 0) f.put("box", [vx + Math.cos(a) * r, y, vz + Math.sin(a) * r], [0.03, 0.012, 0.03], BRIGHT, -a); // a landing
+          if (k < 6) {
+            // the flights: each leans along the ring, its neighbour the other way, so they cross into the honeycomb
+            const rm = r + 0.01;
+            f.put("box", [vx + Math.cos(a) * rm, y + 0.025, vz + Math.sin(a) * rm], [0.014, 0.068, 0.014], COPPER, a + Math.PI / 2, 0, (i % 2 ? 1 : -1) * 0.6);
+          }
+        }
+      }
+      f.put("ring", [vx, 0.34, vz], [0.4, 0.6, 0.4], BRIGHT, 0, Math.PI / 2, 0); // the rim
+    }
     tower(f, 0.33, -0.7, 0.2, 1.3, 0.2, 0x9fc6d8, true); // 30 Hudson Yards
     f.put("tri", [0.2, 0.9, -0.62], [0.12, 0.012, 0.14], 0x5f6a74, Math.PI / 2); // the Edge deck, jutting out
     f.put("glow", [0.19, 0.91, -0.6], [0.06, 0.004, 0.06], 0xeaf6ff);
