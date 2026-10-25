@@ -48,13 +48,13 @@ export const LANDMARKS: Landmark[] = [
   L("manhattan", "wtc", "One World Trade", -0.15, 3.3, 3.1, 1.0, 40.7127, -74.0134,
     "The tallest building in the Western Hemisphere, rising over the 9/11 Memorial pools.",
     ["The memorial pools are free and open daily; go early or at dusk when the names are lit.", "The Oculus next door is the white winged hall — walk through it even if you're not catching a train.", "One World Observatory on 102: book sunset, and look south to the Statue."]),
-  L("manhattan", "westside", "High Line, Little Island & the Vessel", -1.6, 0.5, 1.3, 1.0, 40.748, -74.0048,
+  L("manhattan", "westside", "High Line, Little Island & the Vessel", -1.55, 1.85, 1.3, 1.0, 40.748, -74.0048,
     "The far west side: a park on old rail tracks, an island on tulip stilts, and a copper honeycomb at Hudson Yards.",
     ["Walk the High Line north from Gansevoort St: 1.5 miles above the streets, with Chelsea Market's food hall at 16th St on the way.", "Little Island is free and open until dusk; the hill has the best Hudson view and the amphitheater has summer shows.", "The Vessel climbs again with a timed ticket; Edge next door is the highest outdoor deck in the city."]),
   L("manhattan", "empire", "Empire State Building", -0.15, 0.55, 3.4, 0.9, 40.7484, -73.9857,
     "The Art Deco classic on 34th Street, lit a different colour most nights.",
     ["The 86th-floor deck is open-air; the 102nd is glassed in. Go for the 86th, late evening, when the lines fade.", "Its lights change for holidays and causes — check tonight's colours on the way.", "The best photo of it isn't from it: try the Top of the Rock, or 5th Ave around 20th St."]),
-  L("manhattan", "msg", "Madison Square Garden", -1.05, 2.05, 0.6, 0.7, 40.7505, -73.9934,
+  L("manhattan", "msg", "Madison Square Garden", -1.65, 0.35, 0.6, 0.6, 40.7505, -73.9934,
     "The world's most famous arena: a round drum over Penn Station, home of the Knicks and Rangers since 1968.",
     ["Knicks home games run October to April, with the Rangers in between; a 200-level seat is the view for the money.", "Penn Station is directly underneath: the 1/2/3 and A/C/E, LIRR, NJ Transit and Amtrak.", "Moynihan Train Hall across 8th Avenue is the pretty way in, under its skylit atrium."]),
   L("manhattan", "grandcentral", "Grand Central", 0.95, -0.7, 3.0, 1.0, 40.7527, -73.9772,
@@ -69,7 +69,7 @@ export const LANDMARKS: Landmark[] = [
   L("manhattan", "central", "Central Park", 0.15, -3.1, 1.5, 1.5, 40.7745, -73.9718,
     "843 acres in the middle of it all: the lake, Bow Bridge and Bethesda Terrace.",
     ["Bethesda Terrace to Bow Bridge is the classic 20-minute loop; rent a rowboat from the Loeb Boathouse.", "The Mall's elm canopy is the one straight path in the park — the film shot you recognise.", "Belvedere Castle has the best free view; the Conservatory Garden up at 105th is the quietest corner."]),
-  L("manhattan", "roosevelt", "Roosevelt Island Tram", 0, 0.1, 1.2, 0.5, 40.7614, -73.9499,
+  L("manhattan", "roosevelt", "Roosevelt Island Tram", 0, 0.25, 1.2, 0.5, 40.7614, -73.9499,
     "The red cable cars over the East River, and the skinny island they land on.",
     ["It's a subway fare — swipe or tap and ride it over the river in 4 minutes.", "Walk south to Four Freedoms Park, the white granite point looking straight at the UN.", "The lighthouse at the north tip, and the ruin of the smallpox hospital on the way."], "roosevelt"),
   L("manhattan", "harlem", "Harlem & the Apollo", 0.2, -4.75, 0.7, 0.55, 40.8101, -73.9501,
@@ -496,9 +496,9 @@ export function buildScenes(kit: Kit, scene: THREE.Scene, mobile = false): Built
   const spinners: Built["spinners"] = [];
   const movers: Mover[] = [];
   const lights: Lights = { esb: [], screens: [], beacon: -1 };
-  const at = (id: string, rot = 0) => {
+  const at = (id: string, rot = 0, s = 1) => {
     const l = landmarkById.get(id)!;
-    return kit.frame(l.x, TOP, l.z, rot);
+    return kit.frame(l.x, TOP, l.z, rot, s);
   };
   const loop = (f: Frame, rx: number, rz: number, weight = 1, x = 0, z = 0, y = 0.015) => {
     const n = 24;
@@ -711,7 +711,7 @@ export function buildScenes(kit: Kit, scene: THREE.Scene, mobile = false): Built
 
   // ═════════ Madison Square Garden ═════════
   {
-    const f = at("msg", 0.15);
+    const f = at("msg", 0.15, 0.84); // built a little smaller: the strip between the Empire State and the river is narrow
     pad(f, 0.95, 0.92, PLAZA);
     const KB = 0x006bb6, KO = 0xf58426, DRUM = 0xe8dcc6, RIB = 0xcfc0ab;
     const ring = (i: number, n: number) => (i / n) * Math.PI * 2;
