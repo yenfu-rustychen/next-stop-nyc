@@ -5,7 +5,9 @@
  */
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { Kit, PAL, TOP, type Frame, type V3 } from "@/lib/city3d-kit";
+import { Kit, PAL, TOP, tree, type Frame, type V3 } from "@/lib/city3d-kit";
+import { buildInfill, type PadRect } from "@/lib/city3d-infill";
+export { tree };
 import { ISLANDS, ISLETS, islandAt, outlineAt, type Island } from "@/lib/city3d-world";
 
 export type Landmark = {
@@ -160,24 +162,6 @@ export const landmarkById = new Map(LANDMARKS.map((l) => [l.id, l]));
 
 // ───────────────────────────── props ─────────────────────────────
 type Rnd = () => number;
-/** A lumpy clay tree, Heart-Island style: trunk + five leaf clumps. `size` ≈ height / 1.4. */
-export function tree(f: Frame, x: number, z: number, size = 0.3, tint = 0, kind: "round" | "pine" | "blossom" = "round") {
-  f.put("cyl", [x, size * 0.38, z], [0.09 * size, size * 0.76, 0.09 * size], 0x89705c);
-  if (kind === "pine") {
-    f.put("cone", [x, size * 0.95, z], [size * 0.7, size * 0.9, size * 0.7], 0x6f8a62);
-    f.put("cone", [x, size * 1.3, z], [size * 0.5, size * 0.7, size * 0.5], 0x728f5f);
-    return;
-  }
-  const pink = kind === "blossom";
-  const L: [number, number, number, number, number][] = [
-    [0, 1.02, 0, 0.7, pink ? 0xf2b5c6 : PAL.leaf[(0 + tint) % 5]],
-    [-0.25, 0.84, 0.08, 0.52, pink ? 0xe9a3b8 : PAL.leaf[(1 + tint) % 5]],
-    [0.24, 0.88, -0.1, 0.55, pink ? 0xf6cbd6 : PAL.leaf[(2 + tint) % 5]],
-    [0.05, 0.86, 0.26, 0.5, pink ? 0xf2b5c6 : PAL.leaf[(3 + tint) % 5]],
-    [0.06, 1.2, 0.04, 0.4, pink ? 0xf9d9e2 : PAL.leaf[(4 + tint) % 5]],
-  ];
-  for (const [dx, dy, dz, ss, c] of L) f.put("leaf", [x + dx * size, size * dy, z + dz * size], [ss * size, ss * size * 0.88, ss * size], c, dx * 5, dz * 7, dy);
-}
 function lamp(f: Frame, x: number, z: number, h = 0.22) {
   f.put("cyl", [x, h / 2, z], [0.014, h, 0.014], PAL.ink);
   f.put("glowsphere", [x, h + 0.02, z], [0.04, 0.04, 0.04], 0xffe2a8);
@@ -217,9 +201,13 @@ function waterTower(f: Frame, x: number, y: number, z: number, s = 1) {
   f.put("cyl", [x, y + 0.085 * s, z], [0.06 * s, 0.07 * s, 0.06 * s], 0x8a6a4e);
   f.put("cone", [x, y + 0.14 * s, z], [0.066 * s, 0.04 * s, 0.066 * s], 0x6b5a4a);
 }
+/** every scene pad, so the city between them keeps off them */
+export const PADS: PadRect[] = [];
 /** A flat pad the scene sits on: paving or lawn, slightly proud of the island. */
 function pad(f: Frame, w: number, d: number, color: number, x = 0, z = 0) {
   f.put("rbox", [x, 0.006, z], [w, 0.03, d], color);
+  const c = f.at([x, 0, z]);
+  PADS.push({ x: c[0], z: c[2], rot: f.rot, w: w * f.s, d: d * f.s });
 }
 /** Window bands on a tower's four faces. */
 function bands(f: Frame, x: number, y0: number, z: number, w: number, h: number, d: number, step = 0.11, inset = 0.78, vertical = false) {
@@ -434,7 +422,8 @@ export type Lights = { esb: number[]; screens: number[] };
 export type Built = { walkPaths: WalkPath[]; spinners: { obj: THREE.Object3D; axis: "x" | "y" | "z"; speed: number }[]; movers: Mover[]; lights: Lights };
 
 /** Build every landmark and the island furniture into the kit. */
-export function buildScenes(kit: Kit, scene: THREE.Scene): Built {
+export function buildScenes(kit: Kit, scene: THREE.Scene, mobile = false): Built {
+  PADS.length = 0;
   const walkPaths: WalkPath[] = [];
   const spinners: Built["spinners"] = [];
   const movers: Mover[] = [];
@@ -2093,9 +2082,9 @@ export function buildScenes(kit: Kit, scene: THREE.Scene): Built {
       }
     }
     walkPaths.push({ closed: true, weight: 1.6, pts: ring });
-    // trees in the quiet parts
+    // trees along the shore band; the streets and blocks fill the middle (city3d-infill)
     for (let k = 0; k < 90; k++) {
-      const a = rnd() * Math.PI * 2, r = 0.35 + rnd() * 0.5;
+      const a = rnd() * Math.PI * 2, r = 0.25 + rnd() * 0.04;
       const [x, z] = outlineAt(island, a, -r);
       if (nearLandmark(x, z, 0.95) || rnd() < 0.45) continue;
       tree(kit.frame(x, TOP, z), 0, 0, 0.13 + rnd() * 0.1, k % 5, rnd() < 0.08 ? "blossom" : "round");
@@ -2111,6 +2100,7 @@ export function buildScenes(kit: Kit, scene: THREE.Scene): Built {
     }
     for (let k = 0; k < 7; k++) tree(f, (rnd() - 0.5) * islet.rx * 1.3, (rnd() - 0.5) * islet.rz * 1.3, 0.12 + rnd() * 0.08, k % 5);
   }
+  buildInfill(kit, PADS, LANDMARKS.map((l) => ({ x: l.x, z: l.z, radius: l.radius, padded: PADS.some((p) => Math.hypot(p.x - l.x, p.z - l.z) < 0.6) })), mobile);
   return { walkPaths, spinners, movers, lights };
 }
 

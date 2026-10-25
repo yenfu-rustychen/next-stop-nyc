@@ -199,7 +199,7 @@ export class City3D {
 
     const kit = new Kit();
     this.kit = kit;
-    const built = buildScenes(kit, scene);
+    const built = buildScenes(kit, scene, this.opts.mobile);
     this.lights = built.lights;
     const solid = new THREE.MeshStandardMaterial({ roughness: 0.78, metalness: 0 });
     const glow = new THREE.MeshBasicMaterial({ toneMapped: false });

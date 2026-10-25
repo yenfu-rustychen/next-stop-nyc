@@ -174,3 +174,22 @@ export const PAL = {
   wall: 0xf4ebdd, roofEdge: 0xa34e34, window: 0xa8c4c2, taxi: 0xf7c948, brick: 0xc9775a, sand: 0xead7ab, steel: 0xb8b4ad,
   limestone: 0xe8dcc6, granite: 0xd9cbb4, water: 0x8fc6cc, lawn: 0x9cc27a, path: 0xefe3d0, copper: 0x6fae96, dark: 0x3b3a42,
 };
+
+/** A lumpy clay tree, Heart-Island style: trunk + five leaf clumps. `size` ≈ height / 1.4. */
+export function tree(f: Frame, x: number, z: number, size = 0.3, tint = 0, kind: "round" | "pine" | "blossom" = "round") {
+  f.put("cyl", [x, size * 0.38, z], [0.09 * size, size * 0.76, 0.09 * size], 0x89705c);
+  if (kind === "pine") {
+    f.put("cone", [x, size * 0.95, z], [size * 0.7, size * 0.9, size * 0.7], 0x6f8a62);
+    f.put("cone", [x, size * 1.3, z], [size * 0.5, size * 0.7, size * 0.5], 0x728f5f);
+    return;
+  }
+  const pink = kind === "blossom";
+  const L: [number, number, number, number, number][] = [
+    [0, 1.02, 0, 0.7, pink ? 0xf2b5c6 : PAL.leaf[(0 + tint) % 5]],
+    [-0.25, 0.84, 0.08, 0.52, pink ? 0xe9a3b8 : PAL.leaf[(1 + tint) % 5]],
+    [0.24, 0.88, -0.1, 0.55, pink ? 0xf6cbd6 : PAL.leaf[(2 + tint) % 5]],
+    [0.05, 0.86, 0.26, 0.5, pink ? 0xf2b5c6 : PAL.leaf[(3 + tint) % 5]],
+    [0.06, 1.2, 0.04, 0.4, pink ? 0xf9d9e2 : PAL.leaf[(4 + tint) % 5]],
+  ];
+  for (const [dx, dy, dz, ss, c] of L) f.put("leaf", [x + dx * size, size * dy, z + dz * size], [ss * size, ss * size * 0.88, ss * size], c, dx * 5, dz * 7, dy);
+}
