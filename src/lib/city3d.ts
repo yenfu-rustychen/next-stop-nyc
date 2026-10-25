@@ -11,7 +11,7 @@ import { CSS2DObject, CSS2DRenderer } from "three/examples/jsm/renderers/CSS2DRe
 import { Kit, TOP } from "@/lib/city3d-kit";
 import { Env } from "@/lib/city3d-env";
 import { ISLANDS, ISLETS, buildIslands, outlineAt } from "@/lib/city3d-world";
-import { LANDMARKS, buildScenes, byBorough, ferryRoutes, landmarkById, type Landmark } from "@/lib/city3d-scenes";
+import { LANDMARKS, buildScenes, byBorough, elRoutes, ferryRoutes, landmarkById, type Landmark } from "@/lib/city3d-scenes";
 import { Life } from "@/lib/city3d-life";
 import { cityDebug } from "@/lib/city3d-debug";
 import { hoodOf, stopToWorld, type PlanStop } from "@/lib/city3d-plan";
@@ -206,7 +206,7 @@ export class City3D {
     kit.build(scene, { solid, glow, win: this.winMat });
     this.spinners = built.spinners;
     this.movers = built.movers;
-    this.life = new Life(built.walkPaths, ferryRoutes(), SAIL_SPOTS, { mobile: this.opts.mobile });
+    this.life = new Life(built.walkPaths, ferryRoutes(), SAIL_SPOTS, { mobile: this.opts.mobile }, elRoutes());
     scene.add(this.life.group);
 
     // tap targets and pills

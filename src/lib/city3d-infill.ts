@@ -185,7 +185,7 @@ function park(f: Frame, cx: number, cz: number, cw: number, cd: number, rnd: Rnd
   }
 }
 
-export function buildInfill(kit: Kit, pads: PadRect[], marks: Mark[], mobile = false) {
+export function buildInfill(kit: Kit, pads: PadRect[], marks: Mark[], mobile = false, rails: PadRect[] = []) {
   // phones get about half the parts: fewer lots, street faces only, no sidewalk bands or crosswalks, fewer trees
   const density = mobile ? 0.55 : 1;
   for (const isl of ISLANDS) {
@@ -196,6 +196,11 @@ export function buildInfill(kit: Kit, pads: PadRect[], marks: Mark[], mobile = f
     const free = (lx: number, lz: number, edge: number, padM: number) => {
       const [X, Z] = islandAt(isl, lx, lz);
       return insideIsland(isl, X, Z, edge) && !inPad(pads, X, Z, padM) && !nearMark(marks, X, Z, padM);
+    };
+    // a lot also keeps off the el's corridor (the streets and lamps run under the track as they would)
+    const freeLot = (lx: number, lz: number, edge: number, padM: number) => {
+      const [X, Z] = islandAt(isl, lx, lz);
+      return free(lx, lz, edge, padM) && !inPad(rails, X, Z, padM);
     };
     const nx = Math.ceil((isl.rx * 1.15) / st.sx), nz = Math.ceil((isl.rz * 1.15) / st.sz);
 
@@ -232,7 +237,7 @@ export function buildInfill(kit: Kit, pads: PadRect[], marks: Mark[], mobile = f
       const x0 = i * st.sx + gutter, x1 = (i + 1) * st.sx - gutter, z0 = j * st.sz + gutter, z1 = (j + 1) * st.sz - gutter;
       const cw = x1 - x0, cd = z1 - z0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
       if (!free(cx, cz, EDGE - 0.02, 0.03)) continue;
-      const whole = ([[x0, z0], [x1, z0], [x1, z1], [x0, z1]] as [number, number][]).every(([a, b]) => free(a, b, EDGE, PADM));
+      const whole = ([[x0, z0], [x1, z0], [x1, z1], [x0, z1]] as [number, number][]).every(([a, b]) => freeLot(a, b, EDGE, PADM));
       const roll = rnd();
       if (whole && roll < st.park) {
         park(f, cx, cz, cw, cd, rnd, mobile);
@@ -246,7 +251,7 @@ export function buildInfill(kit: Kit, pads: PadRect[], marks: Mark[], mobile = f
           if (rnd() > density * 0.85) continue;
           const hx = x0 + lw * (k + 0.5), hz = cz + row * cd * 0.27;
           const w = lw * (0.46 + rnd() * 0.14), d = cd * 0.3, h = st.low[0] + rnd() * (st.low[1] - st.low[0]);
-          const ok = ([[hx - w / 2, hz - d / 2], [hx + w / 2, hz - d / 2], [hx + w / 2, hz + d / 2], [hx - w / 2, hz + d / 2]] as [number, number][]).every(([a, b]) => free(a, b, EDGE, PADM));
+          const ok = ([[hx - w / 2, hz - d / 2], [hx + w / 2, hz - d / 2], [hx + w / 2, hz + d / 2], [hx - w / 2, hz + d / 2]] as [number, number][]).every(([a, b]) => freeLot(a, b, EDGE, PADM));
           if (!ok) continue;
           house(f, hx, hz, w, h, d, pick(rnd, st.walls), rnd, row * (cd / 2 - row * (hz - cz) - d / 2 + 0.02));
           if (rnd() < (mobile ? 0.3 : 0.6)) tree(f, hx + (rnd() < 0.5 ? -1 : 1) * lw * 0.38, hz - row * d * 0.3, 0.06 + rnd() * 0.04, Math.floor(rnd() * 5));
@@ -270,7 +275,7 @@ export function buildInfill(kit: Kit, pads: PadRect[], marks: Mark[], mobile = f
         const off = (rnd() - 0.5) * (across - depth) * (tall ? 1 : 0.5);
         const bx = alongX ? u : cx + off, bz = alongX ? cz + off : u;
         const bw = alongX ? w : depth, bd = alongX ? depth : w;
-        const ok = ([[bx - bw / 2, bz - bd / 2], [bx + bw / 2, bz - bd / 2], [bx + bw / 2, bz + bd / 2], [bx - bw / 2, bz + bd / 2]] as [number, number][]).every(([a, b]) => free(a, b, EDGE, PADM));
+        const ok = ([[bx - bw / 2, bz - bd / 2], [bx + bw / 2, bz - bd / 2], [bx + bw / 2, bz + bd / 2], [bx - bw / 2, bz + bd / 2]] as [number, number][]).every(([a, b]) => freeLot(a, b, EDGE, PADM));
         if (!ok) continue;
         if (tall) towerBlock(f, bx, bz, bw, h, bd, alongX, rnd, mobile);
         else walkup(f, bx, bz, bw, h, bd, pick(rnd, st.walls), alongX, st, rnd, mobile);
@@ -280,7 +285,7 @@ export function buildInfill(kit: Kit, pads: PadRect[], marks: Mark[], mobile = f
         if (rnd() > (mobile ? 0.25 : 0.55)) continue;
         const side = rnd() < 0.5 ? -1 : 1;
         const tx = alongX ? x0 + t : cx + side * (cw / 2 + 0.035), tz = alongX ? cz + side * (cd / 2 + 0.035) : z0 + t;
-        if (free(tx, tz, 0.28, 0.04)) tree(f, tx, tz, 0.06 + rnd() * 0.03, Math.floor(rnd() * 5));
+        if (freeLot(tx, tz, 0.28, 0.06)) tree(f, tx, tz, 0.06 + rnd() * 0.03, Math.floor(rnd() * 5));
       }
     }
   }

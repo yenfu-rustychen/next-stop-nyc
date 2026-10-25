@@ -421,6 +421,48 @@ export type Mover = { obj: THREE.Object3D; a: THREE.Vector3; b: THREE.Vector3; s
 export type Lights = { esb: number[]; screens: number[] };
 export type Built = { walkPaths: WalkPath[]; spinners: { obj: THREE.Object3D; axis: "x" | "y" | "z"; speed: number }[]; movers: Mover[]; lights: Lights };
 
+// ═════════ the 7: an elevated line across Queens ═════════
+/**
+ * Island-local waypoints, found by a grid search between the scene pads (.tmp9/route-7.mts): from the river at
+ * Long Island City east along the north edge of Gantry Plaza, past Jackson Heights' corner, north between Astoria
+ * and Citi Field, a short run along the north shore, then down the gap between Citi Field and Flushing to the terminal.
+ */
+const SEVEN_WAY: [number, number, number?][] = [[-2.95, -0.58, -0.14], [-2.55, -0.58, -0.14], [-2.0, -0.58], [-0.9, -0.58], [-0.95, -0.78], [-0.85, -1.05], [-0.32, -2.24], [-0.05, -2.28], [1.62, -1.56], [1.62, -1.3], [1.55, -1.0], [1.5, -0.7]];
+/** the first waypoints run under Long Island City (y below the island's top): the line comes up a ramp out of the Steinway Tunnel's portal */
+/** the four stops: island-local anchor the platform snaps to, which side of the track it sits (±1), which way along it the stair tower stands */
+const SEVEN_STOPS: [number, number, number, number][] = [[-1.72, -0.58, -1, 1], [-1.05, -0.58, -1, -1], [1.62, -1.42, 1, 1], [1.5, -0.9, 1, -1]];
+export const EL_Y = 0.3; // the deck's height above the island
+
+/** The 7's track as a smooth world-space polyline at deck height: two rounds of corner-cutting on the waypoints. */
+export function sevenLine(): THREE.Vector3[] {
+  const q = isl("queens");
+  let pts: [number, number, number][] = SEVEN_WAY.map(([x, z, y]) => [x, z, y ?? EL_Y]);
+  const mix = (a: [number, number, number], b: [number, number, number], k: number): [number, number, number] => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+  for (let r = 0; r < 2; r++) {
+    const out: [number, number, number][] = [pts[0]];
+    for (let i = 0; i < pts.length - 1; i++) {
+      if (i) out.push(mix(pts[i], pts[i + 1], 0.25));
+      if (i < pts.length - 2) out.push(mix(pts[i], pts[i + 1], 0.75));
+    }
+    out.push(pts[pts.length - 1]);
+    pts = out;
+  }
+  return pts.map(([lx, lz, y]) => {
+    const [x, z] = islandAt(q, lx, lz);
+    return new THREE.Vector3(x, TOP + y, z);
+  });
+}
+/** distance from (x, z) to the segment ab, in the ground plane */
+function segDist(x: number, z: number, a: THREE.Vector3, b: THREE.Vector3) {
+  const dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz || 1;
+  const t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / l2));
+  return Math.hypot(x - (a.x + dx * t), z - (a.z + dz * t));
+}
+/** The lines Life runs trains on: the 7, purple, two four-car trains. */
+export function elRoutes(): { pts: THREE.Vector3[]; color: number; cars: number; speed: number; trains: number }[] {
+  return [{ pts: sevenLine().map((p) => p.clone().setY(p.y + 0.045)), color: 0xb933ad, cars: 4, speed: 0.42, trains: 2 }];
+}
+
 /** Build every landmark and the island furniture into the kit. */
 export function buildScenes(kit: Kit, scene: THREE.Scene, mobile = false): Built {
   PADS.length = 0;
@@ -2159,6 +2201,75 @@ export function buildScenes(kit: Kit, scene: THREE.Scene, mobile = false): Built
     loop(f, 0.55, 0.35, 1.2, 0, 0.05);
   }
 
+  // ═════════ the 7's el: out of the Steinway Tunnel's portal at Long Island City, up a ramp onto a steel deck on bents
+  // across Queens, four stations, a bumper block at the Flushing terminal; trains run it (city3d-life) ═════════
+  const rail = sevenLine();
+  const railNear = (x: number, z: number, r: number) => rail.some((p, i) => i > 0 && segDist(x, z, rail[i - 1], p) < r);
+  const railRects: PadRect[] = []; // the corridor under it, kept clear of the infill's lots (streets still run beneath)
+  {
+    const DECK = 0x7a8290, STEEL = 0x5f6a74, STONE = 0xc5b5a7;
+    const cum = [0];
+    for (let i = 1; i < rail.length; i++) cum.push(cum[i - 1] + rail[i].distanceTo(rail[i - 1]));
+    const len = cum[cum.length - 1];
+    const along = (d: number) => {
+      let i = 1;
+      while (i < cum.length - 1 && cum[i] < d) i++;
+      const a = rail[i - 1], b = rail[i], t = (d - cum[i - 1]) / (cum[i] - cum[i - 1] || 1);
+      return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, z: a.z + (b.z - a.z) * t, th: Math.atan2(b.z - a.z, b.x - a.x) };
+    };
+    const SEG = 0.1, n = Math.ceil(len / SEG);
+    let portal = -1;
+    for (let i = 0; i < n; i++) {
+      const a = along((i * len) / n), b = along(((i + 1) * len) / n);
+      const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, mz = (a.z + b.z) / 2, th = Math.atan2(b.z - a.z, b.x - a.x);
+      const run = Math.hypot(b.x - a.x, b.z - a.z), l = Math.hypot(run, b.y - a.y), pitch = Math.atan2(b.y - a.y, run);
+      const nx = -Math.sin(th), nz = Math.cos(th), ry = -th;
+      if (portal < 0 && b.y >= TOP - 0.015) portal = (i * len) / n + ((TOP - 0.015 - a.y) / ((b.y - a.y) || 1)) * (len / n); // where the deck surfaces
+      kit.add("box", [mx, my, mz], [l * 1.06, 0.03, 0.16], DECK, ry, 0, pitch); // the deck
+      for (const o of [-0.045, 0.045]) kit.add("box", [mx + nx * o, my + 0.019, mz + nz * o], [l * 1.06, 0.008, 0.014], STEEL, ry, 0, pitch); // the rails
+      kit.add("box", [mx + nx * 0.085, my + 0.035, mz + nz * 0.085], [l * 1.06, 0.04, 0.006], STEEL, ry, 0, pitch); // the walkway railing
+      const h = a.y - 0.015 - TOP; // how far the deck's underside is above the ground here
+      if (i % 3 === 0 && h > 0.05) {
+        // a bent: two columns and the cross beam the deck sits on
+        for (const o of [-0.065, 0.065]) kit.add("cyl", [a.x + nx * o, TOP + h / 2, a.z + nz * o], [0.022, h, 0.022], STEEL);
+        kit.add("box", [a.x, a.y - 0.028, a.z], [0.03, 0.026, 0.2], STEEL, ry);
+      }
+      if (my > TOP) railRects.push({ x: mx, z: mz, rot: -th, w: l * 1.1, d: 0.26 });
+    }
+    // the tunnel portal: a stone arch where the ramp comes out of the ground, wing walls either side, dark inside
+    if (portal > 0) {
+      const p = along(portal), tx = Math.cos(p.th), tz = Math.sin(p.th), nx = -Math.sin(p.th), nz = Math.cos(p.th), ry = -p.th;
+      const at = (u: number, v: number, y: number): V3 => [p.x + tx * u + nx * v, y, p.z + tz * u + nz * v];
+      kit.add("box", at(-0.03, 0, TOP + 0.1), [0.012, 0.2, 0.2], 0x2a2524, ry); // the dark of the tunnel
+      for (const v of [-0.13, 0.13]) kit.add("box", at(0, v, TOP + 0.12), [0.06, 0.24, 0.06], STONE, ry); // the piers
+      kit.add("box", at(0, 0, TOP + 0.25), [0.07, 0.05, 0.32], STONE, ry); // the lintel
+      kit.add("box", at(0, 0, TOP + 0.285), [0.09, 0.02, 0.36], 0xd9cbb4, ry); // its coping
+      for (const v of [-0.115, 0.115]) kit.add("box", at(0.2, v, TOP + 0.06), [0.4, 0.12, 0.022], STONE, ry); // wing walls along the cut
+    }
+    // the terminal: a bumper block on the deck at the end of the line
+    {
+      const e = rail[rail.length - 1], pr = rail[rail.length - 2], th = Math.atan2(e.z - pr.z, e.x - pr.x), tx = Math.cos(th), tz = Math.sin(th);
+      kit.add("box", [e.x - tx * 0.03, e.y + 0.035, e.z - tz * 0.03], [0.04, 0.04, 0.11], 0x3b3a42, -th);
+      kit.add("box", [e.x - tx * 0.03, e.y + 0.06, e.z - tz * 0.03], [0.05, 0.012, 0.12], PAL.coral, -th); // its red top
+    }
+    // the stations: a platform under a canopy on one side of the track, a lit sign, a stair tower down to the street
+    const q = isl("queens");
+    for (const [lx, lz, side, dir] of SEVEN_STOPS) {
+      const [sx, sz] = islandAt(q, lx, lz);
+      let best = 0, bd = 1e9;
+      for (let d = 0; d <= len; d += 0.02) { const p = along(d); const dd = Math.hypot(p.x - sx, p.z - sz); if (dd < bd) { bd = dd; best = d; } }
+      const p = along(best), Y = p.y, th = p.th, tx = Math.cos(th), tz = Math.sin(th), nx = -Math.sin(th) * side, nz = Math.cos(th) * side, ry = -th;
+      const at = (u: number, v: number, y: number): V3 => [p.x + tx * u + nx * v, y, p.z + tz * u + nz * v];
+      kit.add("box", at(0, 0.1, Y + 0.012), [0.34, 0.014, 0.07], 0xd9cbb4, ry); // the platform
+      kit.add("box", at(0, 0.1, Y + 0.115), [0.32, 0.008, 0.09], 0x3b3a42, ry); // the canopy
+      for (const u of [-0.14, 0, 0.14]) kit.add("cyl", at(u, 0.125, Y + 0.065), [0.008, 0.1, 0.008], STEEL);
+      kit.add("glow", at(0, 0.146, Y + 0.095), [0.12, 0.028, 0.006], 0xb933ad, ry); // the 7's purple sign
+      kit.add("box", at(dir * 0.205, 0.1, TOP + (Y - TOP + 0.01) / 2), [0.07, Y - TOP + 0.01, 0.07], 0xfbf4e8, ry); // the stair tower
+      kit.add("box", at(dir * 0.205, 0.1, Y + 0.018), [0.08, 0.008, 0.08], 0x3b3a42, ry);
+      kit.add("glow", at(dir * 0.205, 0.136, TOP + 0.03), [0.03, 0.05, 0.004], 0xffe2a8, ry); // the lit doorway
+    }
+  }
+
   // ═════════ island furniture: a paved walk around every borough, lamps and trees between the scenes ═════════
   const rnd = mulberry(77);
   for (const island of ISLANDS) {
@@ -2182,7 +2293,7 @@ export function buildScenes(kit: Kit, scene: THREE.Scene, mobile = false): Built
     for (let k = 0; k < 90; k++) {
       const a = rnd() * Math.PI * 2, r = 0.25 + rnd() * 0.04;
       const [x, z] = outlineAt(island, a, -r);
-      if (nearLandmark(x, z, 0.95) || rnd() < 0.45) continue;
+      if (nearLandmark(x, z, 0.95) || railNear(x, z, 0.24) || rnd() < 0.45) continue;
       tree(kit.frame(x, TOP, z), 0, 0, 0.13 + rnd() * 0.1, k % 5, rnd() < 0.08 ? "blossom" : "round");
     }
   }
@@ -2196,7 +2307,7 @@ export function buildScenes(kit: Kit, scene: THREE.Scene, mobile = false): Built
     }
     for (let k = 0; k < 7; k++) tree(f, (rnd() - 0.5) * islet.rx * 1.3, (rnd() - 0.5) * islet.rz * 1.3, 0.12 + rnd() * 0.08, k % 5);
   }
-  buildInfill(kit, PADS, LANDMARKS.map((l) => ({ x: l.x, z: l.z, radius: l.radius, padded: PADS.some((p) => Math.hypot(p.x - l.x, p.z - l.z) < 0.6) })), mobile);
+  buildInfill(kit, PADS, LANDMARKS.map((l) => ({ x: l.x, z: l.z, radius: l.radius, padded: PADS.some((p) => Math.hypot(p.x - l.x, p.z - l.z) < 0.6) })), mobile, railRects);
   return { walkPaths, spinners, movers, lights };
 }
 

@@ -1,5 +1,5 @@
 /**
- * Everything that moves in clay NYC: chibi people walking the scenes, ferries crossing the harbor, sailboats.
+ * Everything that moves in clay NYC: chibi people walking the scenes, ferries crossing the harbor, sailboats, trains on the el.
  * Each kind is a handful of InstancedMeshes updated every frame.
  */
 import * as THREE from "three";
@@ -85,6 +85,10 @@ export class Life {
   private meshes = new Map<string, THREE.InstancedMesh>();
   private shadow!: THREE.InstancedMesh;
   private boats: { path: Path; off: number; speed: number; size: number }[] = [];
+  private trains: { path: Path; off: number; speed: number; cars: number; first: number }[] = [];
+  private carBody!: THREE.InstancedMesh;
+  private carBand!: THREE.InstancedMesh;
+  private carRoof!: THREE.InstancedMesh;
   private boatHull!: THREE.InstancedMesh;
   private boatCabin!: THREE.InstancedMesh;
   private boatTop!: THREE.InstancedMesh;
@@ -100,7 +104,7 @@ export class Life {
   private e = new THREE.Euler();
   private sc = new THREE.Vector3();
 
-  constructor(walkPaths: WalkPath[], ferries: { pts: THREE.Vector3[]; color: number; size: number; speed: number }[], sailSpots: [number, number][], opts: { mobile: boolean }) {
+  constructor(walkPaths: WalkPath[], ferries: { pts: THREE.Vector3[]; color: number; size: number; speed: number }[], sailSpots: [number, number][], opts: { mobile: boolean }, rails: { pts: THREE.Vector3[]; color: number; cars: number; speed: number; trains: number }[] = []) {
     const rnd = mulberry32(11);
     const mat = new THREE.MeshStandardMaterial({ roughness: 0.7 });
     const G: Record<string, THREE.BufferGeometry> = {
@@ -169,6 +173,15 @@ export class Life {
       this.boatCabin.setColorAt(i, c.set(0xfbf4e8));
       this.boatTop.setColorAt(i, c.set(f.color));
     });
+
+    // ── trains: a few cars each, sliding there and back along their line as one ──
+    let nCars = 0;
+    for (const r of rails) for (let k = 0; k < r.trains; k++) { this.trains.push({ path: new Path(r.pts), off: (k * 1.7 + 0.4) * (r.cars * 0.15), speed: r.speed, cars: r.cars, first: nCars }); nCars += r.cars; }
+    this.carBody = mk(new RoundedBoxGeometry(0.14, 0.052, 0.074, 2, 0.012), Math.max(1, nCars));
+    this.carBand = mk(new THREE.BoxGeometry(0.12, 0.02, 0.078), Math.max(1, nCars), new THREE.MeshStandardMaterial({ color: 0xdfeff0, roughness: 0.35 }));
+    this.carRoof = mk(new THREE.BoxGeometry(0.13, 0.008, 0.064), Math.max(1, nCars));
+    { let i = 0; for (const r of rails) for (let k = 0; k < r.trains * r.cars; k++, i++) { this.carBody.setColorAt(i, c.set(r.color)); this.carRoof.setColorAt(i, c.set(0xc9c6c0)); } }
+    if (!nCars) this.carBody.visible = this.carBand.visible = this.carRoof.visible = false;
 
     // ── sailboats ──
     for (const [x, z] of sailSpots) for (let k = 0; k < 2; k++) this.sails.push({ x, z, r: 0.3 + rnd() * 0.4, speed: 0.12 + rnd() * 0.08, phase: rnd() * 6 });
@@ -258,6 +271,31 @@ export class Life {
       this.boatTop.setMatrixAt(i, o.matrix);
     });
     this.boatHull.instanceMatrix.needsUpdate = this.boatCabin.instanceMatrix.needsUpdate = this.boatTop.instanceMatrix.needsUpdate = true;
+
+    // trains: the whole train ping-pongs within the line, each car on the track at its own distance
+    this.trains.forEach((tr) => {
+      const span = (tr.cars - 1) * 0.15;
+      const { d } = pingPong(tr.off + t * tr.speed, tr.path.len - span);
+      for (let k = 0; k < tr.cars; k++) {
+        const ang = tr.path.at(d + k * 0.15, v);
+        const y0 = v.y, x0 = v.x, z0 = v.z;
+        tr.path.at(d + k * 0.15 + 0.03, v);
+        const pitch = Math.atan2(v.y - y0, Math.hypot(v.x - x0, v.z - z0) || 1); // nose up the ramp, down into the tunnel
+        v.set(x0, y0, z0);
+        o.position.copy(v);
+        o.rotation.set(0, -ang, pitch);
+        o.scale.setScalar(1);
+        o.updateMatrix();
+        this.carBody.setMatrixAt(tr.first + k, o.matrix);
+        o.position.y += 0.008;
+        o.updateMatrix();
+        this.carBand.setMatrixAt(tr.first + k, o.matrix);
+        o.position.y += 0.022;
+        o.updateMatrix();
+        this.carRoof.setMatrixAt(tr.first + k, o.matrix);
+      }
+    });
+    this.carBody.instanceMatrix.needsUpdate = this.carBand.instanceMatrix.needsUpdate = this.carRoof.instanceMatrix.needsUpdate = true;
 
     // sailboats circle their spot, heeling a little
     this.sails.forEach((s, i) => {
