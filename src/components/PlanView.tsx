@@ -6,7 +6,7 @@ import { alternatives, hoursLabel, isNew, isTrending, placeById, reflow, travel,
 import { addSeasonal, addToDay, currentStop, editStops, extendDay, generatePlan, isToday, markDone, regenerate, wrapUpReady } from "@/lib/actions";
 import { PlaceSearch } from "@/components/PlaceSearch";
 import type { Place } from "@/data/places";
-import { setTrip, useTrip } from "@/lib/store";
+import { resetTrip, setTrip, useTrip } from "@/lib/store";
 import { dowOf, fmtDate, fmtDur, fmtMin, nycNow } from "@/lib/time";
 import { Chip, HotBadge, NewBadge, PlaceArt, ScreenCredits, TripLine, priceLabel } from "@/components/ui";
 import { legStations, routeLabel, stationById } from "@/lib/subway";
@@ -17,9 +17,39 @@ import type { Tweak } from "@/app/api/ai/tweak/route";
 
 const MapView = dynamic(() => import("@/components/MapView"), { ssr: false });
 
+/** "Start over" — a quiet link; one tap asks, the second clears the whole day (there's no undo, so it never fires on one tap). */
+function StartOver({ confirming, setConfirming, go }: { confirming: boolean; setConfirming: (b: boolean) => void; go: () => void }) {
+  if (!confirming)
+    return (
+      <button type="button" onClick={() => setConfirming(true)} className="text-xs font-semibold text-muted underline decoration-line underline-offset-4">
+        Start over
+      </button>
+    );
+  return (
+    <div className="flex items-center gap-2 text-xs">
+      <span className="text-muted">Clear this day?</span>
+      <button type="button" onClick={go} className="rounded-full bg-[#b8561b] px-3 py-1.5 font-bold text-white">
+        Yes, start over
+      </button>
+      <button type="button" onClick={() => setConfirming(false)} className="rounded-full bg-white px-3 py-1.5 font-semibold ring-1 ring-line">
+        Keep it
+      </button>
+    </div>
+  );
+}
+
 export function PlanView({ onGoLive }: { onGoLive: () => void }) {
   const trip = useTrip();
   const [editing, setEditing] = useState(false);
+  // Start over: a two-tap confirm, then the day is forgotten and the setup form remounts blank
+  const [confirmReset, setConfirmReset] = useState(false);
+  const [formKey, setFormKey] = useState(0);
+  const startOver = () => {
+    resetTrip();
+    setEditing(false);
+    setConfirmReset(false);
+    setFormKey((k) => k + 1);
+  };
   const [view, setView] = useState<"timeline" | "map">("timeline");
   const [focusUid, setFocusUid] = useState<string | null>(null);
 
@@ -39,6 +69,7 @@ export function PlanView({ onGoLive }: { onGoLive: () => void }) {
             <span className="text-[11px] font-bold tracking-[0.14em] text-muted uppercase">Edit trip</span>
           </div>
         )}
+        {editing && <StartOver confirming={confirmReset} setConfirming={setConfirmReset} go={startOver} />}
         {!editing && (
           <div className="mb-7">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -58,6 +89,7 @@ export function PlanView({ onGoLive }: { onGoLive: () => void }) {
           </div>
         )}
         <TripSetup
+          key={formKey}
           initial={{
             prefs: trip.prefs,
             origin: trip.origin,
@@ -93,7 +125,7 @@ export function PlanView({ onGoLive }: { onGoLive: () => void }) {
 
   return (
     <div className="mx-auto flex w-full max-w-xl flex-1 flex-col">
-      <PlanHeader onEdit={() => setEditing(true)} view={view} setView={setView} />
+      <PlanHeader onEdit={() => setEditing(true)} view={view} setView={setView} reset={{ confirming: confirmReset, setConfirming: setConfirmReset, go: startOver }} />
       {view === "timeline" ? (
         <Timeline focusUid={focusUid} />
       ) : (
@@ -113,7 +145,7 @@ export function PlanView({ onGoLive }: { onGoLive: () => void }) {
   );
 }
 
-function PlanHeader({ onEdit, view, setView }: { onEdit: () => void; view: string; setView: (v: "timeline" | "map") => void }) {
+function PlanHeader({ onEdit, view, setView, reset }: { onEdit: () => void; view: string; setView: (v: "timeline" | "map") => void; reset: { confirming: boolean; setConfirming: (b: boolean) => void; go: () => void } }) {
   const trip = useTrip();
   // "My day" is the end of the journey: all stops done, the last 30 min of the plan, or a past day
   const dayOver = trip.done.length > 0 && (wrapUpReady(trip, nycNow().min) || trip.date < nycNow().date);
@@ -133,6 +165,7 @@ function PlanHeader({ onEdit, view, setView }: { onEdit: () => void; view: strin
           <button type="button" onClick={onEdit} className="rounded-full bg-white px-3.5 py-2 text-sm font-semibold ring-1 ring-line">
             Edit trip
           </button>
+          <StartOver confirming={reset.confirming} setConfirming={reset.setConfirming} go={reset.go} />
           {dayOver && (
             <button type="button" onClick={() => setTrip({ recapOpen: true })} className="rounded-full bg-ink px-3.5 py-2 text-sm font-semibold text-white">
               📸 My day

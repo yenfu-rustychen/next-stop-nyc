@@ -87,6 +87,16 @@ export function setTrip(patch: Partial<TripState> | ((s: TripState) => Partial<T
 
 export const getTrip = () => (load(), state);
 
+/** Start over: forget the day, its stops, prefs and start point, and open PLAN on a blank setup. */
+export function resetTrip() {
+  load();
+  state = { ...initial, mode: "plan" };
+  try {
+    localStorage.setItem(KEY, JSON.stringify(state));
+  } catch {}
+  listeners.forEach((l) => l());
+}
+
 function subscribe(l: () => void) {
   listeners.add(l);
   return () => listeners.delete(l);
