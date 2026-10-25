@@ -86,7 +86,7 @@ export const LANDMARKS: Landmark[] = [
   L("brooklyn", "redhook", "Red Hook", -1.6, 1.2, 0.5, 0.9, 40.6764, -74.0129,
     "Cobblestones, brick warehouses on the water, lobster rolls, and the closest you get to Lady Liberty without a boat.",
     ["Louis Valentino Jr. Pier looks straight at the Statue of Liberty; sit on the rocks at golden hour.", "Red Hook Lobster Pound on Van Brunt, then a glass at the Red Hook Winery's pier.", "No subway: NYC Ferry's South Brooklyn line to Red Hook/Atlantic Basin, or the B61 bus."]),
-  L("brooklyn", "bushwick", "Bushwick Collective", 2.4, -1.1, 0.5, 0.8, 40.7051, -73.9222,
+  L("brooklyn", "bushwick", "Bushwick Collective", 1.9, -0.9, 0.5, 0.8, 40.7051, -73.9222,
     "An outdoor museum of street art: whole blocks painted by artists from everywhere, repainted every year.",
     ["Start at Troutman and St Nicholas and wander; the murals cover about ten blocks.", "Roberta's pizza is around the corner on Moore St; the line moves.", "The L to Jefferson St puts you in the middle of it."]),
   L("brooklyn", "bkmuseum", "Brooklyn Museum & Botanic Garden", 1.9, 0.4, 0.6, 1.0, 40.6712, -73.9636,
@@ -1790,7 +1790,7 @@ export function buildScenes(kit: Kit, scene: THREE.Scene): Built {
 
   // ═════════ Bushwick Collective ═════════
   {
-    const f = at("bushwick", 0.1);
+    const f = at("bushwick", 0.3); // turned with the shoreline so the block row stays on the island
     pad(f, 1.2, 1.0, STREET);
     const MURAL = [0xe8443a, 0x3aa3e8, 0xf7c948, 0x9b5de5, 0x2ec27e, 0xff7eb6, 0xff6b00, 0x00c2cb];
     // the details: murals on the end walls too, a taco truck, roll-down gates tagged shut, a fire escape,
