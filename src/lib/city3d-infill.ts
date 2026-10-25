@@ -88,8 +88,8 @@ function walkup(f: Frame, x: number, z: number, w: number, h: number, d: number,
   const fw = along ? w : d; // width of the front face
   // a unit vector along the front face, and one pointing out of it
   const ax = along ? 1 : 0, az = along ? 0 : 1, ox = along ? 0 : side, oz = along ? side : 0;
-  panes(f, x, z, w, h, d, along, shop ? 0.075 : 0.04, lean ? 0.16 : 0.115);
-  if (!lean || h > 0.2) panes(f, x, z, w, h, d, !along, shop ? 0.075 : 0.04, lean ? 0.16 : 0.115);
+  panes(f, x, z, w, h, d, along, shop ? 0.075 : 0.04, lean ? 0.2 : 0.115);
+  if (!lean) panes(f, x, z, w, h, d, !along, shop ? 0.075 : 0.04, 0.115);
   if (shop) {
     // a dark storefront band with a coloured awning over it
     f.put("box", [fx + ox * 0.003, 0.03, fz + oz * 0.003], [along ? fw * 0.88 : 0.006, 0.05, along ? 0.006 : fw * 0.88], 0x4a4340);
@@ -128,8 +128,8 @@ function towerBlock(f: Frame, x: number, z: number, w: number, h: number, d: num
   cuts.forEach((c, i) => {
     const th = h * c;
     f.put("rbox", [x, y + th / 2, z], [ww, th, dd], color);
-    panes(f, x, z, ww, y + th, dd, along, y + (i === 0 ? 0.05 : 0.01), lean ? 0.16 : 0.12, glass);
-    panes(f, x, z, ww, y + th, dd, !along, y + (i === 0 ? 0.05 : 0.01), lean ? 0.16 : 0.12, glass);
+    panes(f, x, z, ww, y + th, dd, along, y + (i === 0 ? 0.05 : 0.01), lean ? 0.2 : 0.12, glass);
+    if (!lean) panes(f, x, z, ww, y + th, dd, !along, y + (i === 0 ? 0.05 : 0.01), 0.12, glass);
     if (!glass) f.put("box", [x, y + th + 0.003, z], [ww * 1.04, 0.006, dd * 1.04], 0xf1e7da); // a setback cornice
     y += th;
     ww *= 0.78;
@@ -163,11 +163,11 @@ function house(f: Frame, x: number, z: number, w: number, h: number, d: number, 
 }
 
 /** A pocket park: lawn, a cross of paths, trees, benches, and a fountain or a playground in the middle. */
-function park(f: Frame, cx: number, cz: number, cw: number, cd: number, rnd: Rnd) {
+function park(f: Frame, cx: number, cz: number, cw: number, cd: number, rnd: Rnd, lean: boolean) {
   f.put("rbox", [cx, 0.008, cz], [cw * 0.96, 0.016, cd * 0.96], 0xa9c48a);
   f.put("box", [cx, 0.017, cz], [cw * 0.9, 0.006, 0.03], PAL.path);
   f.put("box", [cx, 0.017, cz], [0.03, 0.006, cd * 0.9], PAL.path);
-  const n = 3 + Math.floor(rnd() * 3);
+  const n = (lean ? 2 : 3) + Math.floor(rnd() * (lean ? 2 : 3));
   for (let k = 0; k < n; k++) {
     const qx = (rnd() < 0.5 ? -1 : 1) * (0.1 + rnd() * 0.3) * cw, qz = (rnd() < 0.5 ? -1 : 1) * (0.1 + rnd() * 0.3) * cd;
     tree(f, cx + qx, cz + qz, 0.08 + rnd() * 0.06, Math.floor(rnd() * 5), rnd() < 0.12 ? "blossom" : "round");
@@ -186,7 +186,8 @@ function park(f: Frame, cx: number, cz: number, cw: number, cd: number, rnd: Rnd
 }
 
 export function buildInfill(kit: Kit, pads: PadRect[], marks: Mark[], mobile = false) {
-  const density = mobile ? 0.8 : 1;
+  // phones get about half the parts: fewer lots, street faces only, no sidewalk bands or crosswalks, fewer trees
+  const density = mobile ? 0.55 : 1;
   for (const isl of ISLANDS) {
     const st = STYLE[isl.id];
     if (!st) continue;
@@ -203,21 +204,21 @@ export function buildInfill(kit: Kit, pads: PadRect[], marks: Mark[], mobile = f
     for (let i = -nx; i <= nx; i++) {
       const lx = i * st.sx;
       for (let lz = -isl.rz * 1.2; lz < isl.rz * 1.2; lz += SEG) if (free(lx, lz + SEG / 2, 0.2, 0.02)) {
-        f.put("box", [lx, 0.003, lz + SEG / 2], [0.13, 0.006, SEG * 1.06], SIDEWALK);
+        if (!mobile) f.put("box", [lx, 0.003, lz + SEG / 2], [0.13, 0.006, SEG * 1.06], SIDEWALK);
         f.put("box", [lx, 0.0045, lz + SEG / 2], [0.075, 0.008, SEG * 1.06], st.street);
       }
     }
     for (let j = -nz; j <= nz; j++) {
       const lz = j * st.sz;
       for (let lx = -isl.rx * 1.2; lx < isl.rx * 1.2; lx += SEG) if (free(lx + SEG / 2, lz, 0.2, 0.02)) {
-        f.put("box", [lx + SEG / 2, 0.003, lz], [SEG * 1.06, 0.006, 0.13], SIDEWALK);
+        if (!mobile) f.put("box", [lx + SEG / 2, 0.003, lz], [SEG * 1.06, 0.006, 0.13], SIDEWALK);
         f.put("box", [lx + SEG / 2, 0.0045, lz], [SEG * 1.06, 0.008, 0.075], st.street);
       }
     }
     for (let i = -nx; i <= nx; i++) for (let j = -nz; j <= nz; j++) {
       const lx = i * st.sx, lz = j * st.sz;
       if (!free(lx, lz, 0.3, 0.06)) continue;
-      if (rnd() < 0.5) for (const o of [-0.065, 0.065]) f.put("box", [lx + o, 0.0095, lz], [0.022, 0.004, 0.07], 0xf7f0e4); // crosswalks
+      if (!mobile && rnd() < 0.5) for (const o of [-0.065, 0.065]) f.put("box", [lx + o, 0.0095, lz], [0.022, 0.004, 0.07], 0xf7f0e4); // crosswalks
       if (rnd() < 0.3) {
         f.put("cyl", [lx + 0.06, 0.09, lz + 0.06], [0.012, 0.18, 0.012], PAL.ink);
         f.put("glowsphere", [lx + 0.06, 0.2, lz + 0.06], [0.035, 0.035, 0.035], 0xffe2a8);
@@ -226,7 +227,7 @@ export function buildInfill(kit: Kit, pads: PadRect[], marks: Mark[], mobile = f
 
     // ── blocks: each cell between four streets becomes a park, or lots of buildings placed one by one ──
     const gutter = 0.06; // half a street plus a sidewalk
-    const EDGE = 0.27, PADM = 0.05; // lots stop just inside the shore road, and a sidewalk short of every pad
+    const EDGE = 0.27, PADM = 0.09; // lots stop just inside the shore road, and a sidewalk short of every pad
     for (let i = -nx; i < nx; i++) for (let j = -nz; j < nz; j++) {
       const x0 = i * st.sx + gutter, x1 = (i + 1) * st.sx - gutter, z0 = j * st.sz + gutter, z1 = (j + 1) * st.sz - gutter;
       const cw = x1 - x0, cd = z1 - z0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
@@ -234,7 +235,7 @@ export function buildInfill(kit: Kit, pads: PadRect[], marks: Mark[], mobile = f
       const whole = ([[x0, z0], [x1, z0], [x1, z1], [x0, z1]] as [number, number][]).every(([a, b]) => free(a, b, EDGE, PADM));
       const roll = rnd();
       if (whole && roll < st.park) {
-        park(f, cx, cz, cw, cd, rnd);
+        park(f, cx, cz, cw, cd, rnd, mobile);
         continue;
       }
       if (whole && roll < st.park + 0.05) continue; // an empty lot now and then keeps it from gridding up
@@ -248,7 +249,7 @@ export function buildInfill(kit: Kit, pads: PadRect[], marks: Mark[], mobile = f
           const ok = ([[hx - w / 2, hz - d / 2], [hx + w / 2, hz - d / 2], [hx + w / 2, hz + d / 2], [hx - w / 2, hz + d / 2]] as [number, number][]).every(([a, b]) => free(a, b, EDGE, PADM));
           if (!ok) continue;
           house(f, hx, hz, w, h, d, pick(rnd, st.walls), rnd, row * (cd / 2 - row * (hz - cz) - d / 2 + 0.02));
-          if (rnd() < 0.6) tree(f, hx + (rnd() < 0.5 ? -1 : 1) * lw * 0.38, hz - row * d * 0.3, 0.06 + rnd() * 0.04, Math.floor(rnd() * 5));
+          if (rnd() < (mobile ? 0.3 : 0.6)) tree(f, hx + (rnd() < 0.5 ? -1 : 1) * lw * 0.38, hz - row * d * 0.3, 0.06 + rnd() * 0.04, Math.floor(rnd() * 5));
         }
         continue;
       }
@@ -260,8 +261,11 @@ export function buildInfill(kit: Kit, pads: PadRect[], marks: Mark[], mobile = f
       for (let k = 0; k < n; k++) {
         if (rnd() > density) continue;
         const u = (alongX ? x0 : z0) + lot * (k + 0.5);
-        const tall = rnd() < st.tallP;
-        const h = tall ? st.tall[0] + rnd() * (st.tall[1] - st.tall[0]) : st.low[0] + rnd() * (st.low[1] - st.low[0]);
+        const off0 = 0;
+        // the blocks step down toward the dioramas: nothing within 0.3 of a pad rises above a low walk-up
+        const byPad = !free(alongX ? u : cx + off0, alongX ? cz + off0 : u, 0, 0.3);
+        const tall = !byPad && rnd() < st.tallP;
+        const h = tall ? st.tall[0] + rnd() * (st.tall[1] - st.tall[0]) : Math.min(st.low[0] + rnd() * (st.low[1] - st.low[0]), byPad ? st.low[0] + 0.12 : 9);
         const w = lot * (0.84 + rnd() * 0.1), depth = across * (tall ? 0.5 + rnd() * 0.2 : 0.6 + rnd() * 0.32);
         const off = (rnd() - 0.5) * (across - depth) * (tall ? 1 : 0.5);
         const bx = alongX ? u : cx + off, bz = alongX ? cz + off : u;
@@ -273,7 +277,7 @@ export function buildInfill(kit: Kit, pads: PadRect[], marks: Mark[], mobile = f
       }
       // street trees along both sidewalks of the long side
       for (let t = 0.08; t < span; t += 0.14) {
-        if (rnd() > 0.55) continue;
+        if (rnd() > (mobile ? 0.25 : 0.55)) continue;
         const side = rnd() < 0.5 ? -1 : 1;
         const tx = alongX ? x0 + t : cx + side * (cw / 2 + 0.035), tz = alongX ? cz + side * (cd / 2 + 0.035) : z0 + t;
         if (free(tx, tz, 0.28, 0.04)) tree(f, tx, tz, 0.06 + rnd() * 0.03, Math.floor(rnd() * 5));

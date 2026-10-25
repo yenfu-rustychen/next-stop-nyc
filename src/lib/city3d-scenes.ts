@@ -1626,7 +1626,7 @@ export function buildScenes(kit: Kit, scene: THREE.Scene, mobile = false): Built
     f.put("win", [-0.14, 0.11, -0.12], [0.1, 0.03, 0.006], 0xffffff);
     for (const [x, z] of [[-0.52, 0.3], [-0.55, 1.0]]) f.put("capsule", [x, 0.012, z], [0.03, 0.02, 0.02], PAL.yellow, 0, 0, Math.PI / 2);
     tower(f, 0.42, -0.5, 0.16, 0.95, 0.16, 0xb9d4dd, true); // 35 Hudson Yards
-    f.put("rbox", [-0.3, 0.3, -0.5], [0.12, 0.6, 0.12], 0xd9cbbb); // 15 Hudson Yards
+    f.put("rbox", [-0.42, 0.3, -0.45], [0.12, 0.6, 0.12], 0xd9cbbb); // 15 Hudson Yards
     for (let i = 0; i < 5; i++) f.put("box", [0.2 + i * 0.03, 0.03, 0.25], [0.02, 0.06, 0.08], [PAL.coral, PAL.sea, PAL.yellow, 0x2ec27e, PAL.pink][i]);
     for (const z of [-0.2, 0.1, 0.5]) bench(f, -0.03, z);
     // the Hudson along the west edge, and Little Island standing in it on its tulip columns
@@ -1672,12 +1672,14 @@ export function buildScenes(kit: Kit, scene: THREE.Scene, mobile = false): Built
       }
       f.put("ring", [vx, 0.34, vz], [0.35, 0.6, 0.35], BRIGHT, 0, Math.PI / 2, 0); // the rim
     }
-    tower(f, 0.42, -0.75, 0.2, 1.3, 0.2, 0x9fc6d8, true); // 30 Hudson Yards, east of the Vessel with air between them
-    f.put("tri", [0.29, 0.9, -0.68], [0.12, 0.012, 0.14], 0x5f6a74, Math.PI / 2); // the Edge deck, jutting out
-    f.put("glow", [0.28, 0.91, -0.66], [0.06, 0.004, 0.06], 0xeaf6ff);
-    tower(f, -0.3, -0.75, 0.18, 0.9, 0.18, 0xc6dfe8, true);
-    tower(f, -0.1, -0.88, 0.14, 0.7, 0.14, 0xd9cbbb);
-    f.put("rbox", [0.38, 0.08, -0.25], [0.24, 0.16, 0.14], 0xe8dcc6); // the Shed, with its shell
+    // Hudson Yards' towers stand around a plaza, each at least 0.2 of ground away from the Vessel's rim (radius 0.175 at
+    // (0.05, -0.62)), so the lattice reads on its own from any angle
+    tower(f, 0.5, -0.42, 0.2, 1.3, 0.2, 0x9fc6d8, true); // 30 Hudson Yards, south-east
+    f.put("tri", [0.37, 0.9, -0.35], [0.12, 0.012, 0.14], 0x5f6a74, Math.PI / 2); // the Edge deck, jutting out of it
+    f.put("glow", [0.36, 0.91, -0.33], [0.06, 0.004, 0.06], 0xeaf6ff);
+    tower(f, -0.4, -0.82, 0.18, 0.9, 0.18, 0xc6dfe8, true); // north-west
+    tower(f, 0.45, -0.85, 0.14, 0.7, 0.14, 0xd9cbbb); // north-east
+    f.put("rbox", [0.3, 0.08, -0.18], [0.24, 0.16, 0.14], 0xe8dcc6); // the Shed, with its shell
     f.put("box", [0.38, 0.2, -0.25], [0.26, 0.1, 0.16], 0xe8e8e3);
     for (const [x, z] of [[0.45, 0.05], [0.45, 0.55], [-0.02, 0.4]]) lamp(f, x, z, 0.14);
     for (const [x, z] of [[0.38, 0.48], [0.4, -0.15]]) tree(f, x, z, 0.1, 3);
