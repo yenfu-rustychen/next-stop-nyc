@@ -20,11 +20,12 @@ const modeOf = (path: string) => MODES.find((m) => path === `/${m}` || path.star
 
 export function App() {
   const trip = useTrip();
-  const mode = trip.onboarded ? trip.mode : "plan";
+  // Before a day is built, PLAN holds the setup — but the 3D city is open to look around from the first launch
+  const mode = trip.onboarded || trip.mode === "3d" ? trip.mode : "plan";
   const go = (m: Mode) => setTrip({ mode: m, onboarded: true });
 
-  // The tabs live at /plan, /live and /3d. Opening one of those paths picks that tab (once the trip is set up —
-  // before that, PLAN holds the setup); switching tabs pushes the path, and the back button walks back through them.
+  // The tabs live at /plan, /live and /3d. Opening one of those paths picks that tab (/3d always; /live once the trip
+  // is set up — before that, PLAN holds the setup); switching tabs pushes the path, and the back button walks back through them.
   useEffect(() => {
     const onPop = () => {
       const m = modeOf(location.pathname);
@@ -38,7 +39,7 @@ export function App() {
     const fromPath = modeOf(location.pathname);
     if (!urlSynced.current) {
       urlSynced.current = true;
-      if (fromPath && trip.onboarded && fromPath !== mode) return setTrip({ mode: fromPath }); // the path wins on arrival
+      if (fromPath && (trip.onboarded || fromPath === "3d") && fromPath !== mode) return setTrip({ mode: fromPath }); // the path wins on arrival
     }
     if (fromPath === mode) return;
     const url = `/${mode}${location.search}${location.hash}`;

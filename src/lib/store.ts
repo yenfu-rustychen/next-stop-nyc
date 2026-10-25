@@ -42,7 +42,7 @@ export const TIMES_SQ: Where = { lat: 40.75529, lon: -73.98749, label: "Times Sq
 
 const initial: TripState = {
   onboarded: false,
-  mode: "plan",
+  mode: "3d", // the app opens on the city; PLAN holds the setup until a day is built
   prefs: DEFAULT_PREFS,
   origin: TIMES_SQ,
   date: "",
