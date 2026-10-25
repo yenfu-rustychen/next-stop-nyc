@@ -421,22 +421,43 @@ export type Mover = { obj: THREE.Object3D; a: THREE.Vector3; b: THREE.Vector3; s
 export type Lights = { esb: number[]; screens: number[] };
 export type Built = { walkPaths: WalkPath[]; spinners: { obj: THREE.Object3D; axis: "x" | "y" | "z"; speed: number }[]; movers: Mover[]; lights: Lights };
 
-// ═════════ the 7: an elevated line across Queens ═════════
-/**
- * Island-local waypoints, found by a grid search between the scene pads (.tmp9/route-7.mts): from the river at
- * Long Island City east along the north edge of Gantry Plaza, past Jackson Heights' corner, north between Astoria
- * and Citi Field, a short run along the north shore, then down the gap between Citi Field and Flushing to the terminal.
- */
-const SEVEN_WAY: [number, number, number?][] = [[-2.95, -0.58, -0.14], [-2.55, -0.58, -0.14], [-2.0, -0.58], [-0.9, -0.58], [-0.95, -0.78], [-0.85, -1.05], [-0.32, -2.24], [-0.05, -2.28], [1.62, -1.56], [1.62, -1.3], [1.55, -1.0], [1.5, -0.7]];
-/** the first waypoints run under Long Island City (y below the island's top): the line comes up a ramp out of the Steinway Tunnel's portal */
-/** the four stops: island-local anchor the platform snaps to, which side of the track it sits (±1), which way along it the stair tower stands */
-const SEVEN_STOPS: [number, number, number, number][] = [[-1.72, -0.58, -1, 1], [-1.05, -0.58, -1, -1], [1.62, -1.42, 1, 1], [1.5, -0.9, 1, -1]];
+// ═════════ the els: elevated lines across the boroughs, found by a grid search between the scene pads ═════════
+/** an elevated line: island-local waypoints (y below the island's top = in a tunnel), its stops, its trains */
+type ElLine = {
+  id: string;
+  island: string;
+  /** [x, z, y?]: y defaults to the deck height; a lower y puts that stretch underground */
+  way: [number, number, number?][];
+  /** [x, z, side, dir]: the island-local anchor the platform snaps to, which side of the track it sits (±1), which way along it the stair tower stands */
+  stops: [number, number, number, number][];
+  color: number;
+  trains: number;
+  cars: number;
+  speed: number;
+};
 export const EL_Y = 0.3; // the deck's height above the island
+const EL_LINES: ElLine[] = [
+  {
+    // the 7 (.tmp9/route-7.mts): up out of the Steinway Tunnel beside Gantry Plaza, east past Jackson Heights' corner, north
+    // between Astoria and Citi Field, a short run along the north shore, then down the gap between Citi Field and Flushing
+    id: "7", island: "queens", color: 0xb933ad, trains: 2, cars: 4, speed: 0.42,
+    way: [[-2.95, -0.58, -0.14], [-2.55, -0.58, -0.14], [-2.0, -0.58], [-0.9, -0.58], [-0.95, -0.78], [-0.85, -1.05], [-0.32, -2.24], [-0.05, -2.28], [1.62, -1.56], [1.62, -1.3], [1.55, -1.0], [1.5, -0.7]],
+    stops: [[-1.72, -0.58, -1, 1], [-1.05, -0.58, -1, -1], [1.62, -1.42, 1, 1], [1.5, -0.9, 1, -1]],
+  },
+  {
+    // the 2/5 (.tmp9/map-el.mts): up from a tunnel at the island's south-west, east along the south band past the zoo's
+    // south edge (West Farms Square), to a terminal short of City Island — the zoo's other sides are closed by Yankee
+    // Stadium's, the Botanical Garden's and City Island's pads
+    id: "2", island: "bronx", color: 0xee352e, trains: 2, cars: 4, speed: 0.38,
+    way: [[-1.95, 1.6, -0.14], [-1.6, 1.58, -0.14], [-1.1, 1.52], [-0.4, 1.47], [0.6, 1.44], [1.25, 1.38], [1.6, 1.26]],
+    stops: [[0.85, 1.43, -1, 1], [1.42, 1.32, -1, -1]],
+  },
+];
 
-/** The 7's track as a smooth world-space polyline at deck height: two rounds of corner-cutting on the waypoints. */
-export function sevenLine(): THREE.Vector3[] {
-  const q = isl("queens");
-  let pts: [number, number, number][] = SEVEN_WAY.map(([x, z, y]) => [x, z, y ?? EL_Y]);
+/** A line's track as a smooth world-space polyline at deck height: two rounds of corner-cutting on the waypoints. */
+export function elLine(def: ElLine): THREE.Vector3[] {
+  const q = isl(def.island);
+  let pts: [number, number, number][] = def.way.map(([x, z, y]) => [x, z, y ?? EL_Y]);
   const mix = (a: [number, number, number], b: [number, number, number], k: number): [number, number, number] => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
   for (let r = 0; r < 2; r++) {
     const out: [number, number, number][] = [pts[0]];
@@ -452,15 +473,17 @@ export function sevenLine(): THREE.Vector3[] {
     return new THREE.Vector3(x, TOP + y, z);
   });
 }
+/** every line, for the check scripts */
+export const elLines = () => EL_LINES.map((def) => ({ def, pts: elLine(def) }));
 /** distance from (x, z) to the segment ab, in the ground plane */
 function segDist(x: number, z: number, a: THREE.Vector3, b: THREE.Vector3) {
   const dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz || 1;
   const t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / l2));
   return Math.hypot(x - (a.x + dx * t), z - (a.z + dz * t));
 }
-/** The lines Life runs trains on: the 7, purple, two four-car trains. */
+/** The lines Life runs trains on. */
 export function elRoutes(): { pts: THREE.Vector3[]; color: number; cars: number; speed: number; trains: number }[] {
-  return [{ pts: sevenLine().map((p) => p.clone().setY(p.y + 0.045)), color: 0xb933ad, cars: 4, speed: 0.42, trains: 2 }];
+  return EL_LINES.map((def) => ({ pts: elLine(def).map((p) => p.clone().setY(p.y + 0.045)), color: def.color, cars: def.cars, speed: def.speed, trains: def.trains }));
 }
 
 /** Build every landmark and the island furniture into the kit. */
@@ -2201,12 +2224,13 @@ export function buildScenes(kit: Kit, scene: THREE.Scene, mobile = false): Built
     loop(f, 0.55, 0.35, 1.2, 0, 0.05);
   }
 
-  // ═════════ the 7's el: out of the Steinway Tunnel's portal at Long Island City, up a ramp onto a steel deck on bents
-  // across Queens, four stations, a bumper block at the Flushing terminal; trains run it (city3d-life) ═════════
-  const rail = sevenLine();
-  const railNear = (x: number, z: number, r: number) => rail.some((p, i) => i > 0 && segDist(x, z, rail[i - 1], p) < r);
-  const railRects: PadRect[] = []; // the corridor under it, kept clear of the infill's lots (streets still run beneath)
-  {
+  // ═════════ the els: each comes up a ramp out of a tunnel portal onto a steel deck on bents, with stations along it and a
+  // bumper block at the terminal; trains run them (city3d-life) ═════════
+  const rails = EL_LINES.map(elLine);
+  const railNear = (x: number, z: number, r: number) => rails.some((rail) => rail.some((p, i) => i > 0 && segDist(x, z, rail[i - 1], p) < r));
+  const railRects: PadRect[] = []; // the corridors under them, kept clear of the infill's lots (streets still run beneath)
+  for (const [li, def] of EL_LINES.entries()) {
+    const rail = rails[li];
     const DECK = 0x7a8290, STEEL = 0x5f6a74, STONE = 0xc5b5a7;
     const cum = [0];
     for (let i = 1; i < rail.length; i++) cum.push(cum[i - 1] + rail[i].distanceTo(rail[i - 1]));
@@ -2253,8 +2277,8 @@ export function buildScenes(kit: Kit, scene: THREE.Scene, mobile = false): Built
       kit.add("box", [e.x - tx * 0.03, e.y + 0.06, e.z - tz * 0.03], [0.05, 0.012, 0.12], PAL.coral, -th); // its red top
     }
     // the stations: a platform under a canopy on one side of the track, a lit sign, a stair tower down to the street
-    const q = isl("queens");
-    for (const [lx, lz, side, dir] of SEVEN_STOPS) {
+    const q = isl(def.island);
+    for (const [lx, lz, side, dir] of def.stops) {
       const [sx, sz] = islandAt(q, lx, lz);
       let best = 0, bd = 1e9;
       for (let d = 0; d <= len; d += 0.02) { const p = along(d); const dd = Math.hypot(p.x - sx, p.z - sz); if (dd < bd) { bd = dd; best = d; } }
@@ -2263,7 +2287,7 @@ export function buildScenes(kit: Kit, scene: THREE.Scene, mobile = false): Built
       kit.add("box", at(0, 0.1, Y + 0.012), [0.34, 0.014, 0.07], 0xd9cbb4, ry); // the platform
       kit.add("box", at(0, 0.1, Y + 0.115), [0.32, 0.008, 0.09], 0x3b3a42, ry); // the canopy
       for (const u of [-0.14, 0, 0.14]) kit.add("cyl", at(u, 0.125, Y + 0.065), [0.008, 0.1, 0.008], STEEL);
-      kit.add("glow", at(0, 0.146, Y + 0.095), [0.12, 0.028, 0.006], 0xb933ad, ry); // the 7's purple sign
+      kit.add("glow", at(0, 0.146, Y + 0.095), [0.12, 0.028, 0.006], def.color, ry); // the line's sign, in its colour
       kit.add("box", at(dir * 0.205, 0.1, TOP + (Y - TOP + 0.01) / 2), [0.07, Y - TOP + 0.01, 0.07], 0xfbf4e8, ry); // the stair tower
       kit.add("box", at(dir * 0.205, 0.1, Y + 0.018), [0.08, 0.008, 0.08], 0x3b3a42, ry);
       kit.add("glow", at(dir * 0.205, 0.136, TOP + 0.03), [0.03, 0.05, 0.004], 0xffe2a8, ry); // the lit doorway
