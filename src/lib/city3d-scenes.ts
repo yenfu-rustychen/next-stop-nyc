@@ -1174,14 +1174,26 @@ export function buildScenes(kit: Kit, scene: THREE.Scene, mobile = false): Built
     for (const x of [-0.18, 0.18]) f.put("rbox", [x, 0.14, 0.6], [0.08, 0.28, 0.08], 0xd9cbb4);
     f.put("box", [0, 0.3, 0.6], [0.5, 0.06, 0.08], 0x2f5a46);
     f.put("glow", [0, 0.3, 0.645], [0.3, 0.035, 0.008], 0xf7c948);
-    f.put("ring", [0, 0.012, 0.0], [1.2, 0.012, 1.0], PAL.path, 0, Math.PI / 2, 0);
-    // an elephant
-    const E = 0x9a9aa0, ex = -0.4, ez = -0.1;
-    f.put("rbox", [ex, 0.14, ez], [0.26, 0.17, 0.16], E);
-    f.put("sphere", [ex + 0.16, 0.2, ez], [0.14, 0.13, 0.13], E);
-    f.put("cyl", [ex + 0.24, 0.1, ez], [0.035, 0.2, 0.035], E, 0, 0, -0.5);
-    for (const s of [-1, 1]) f.put("box", [ex + 0.14, 0.22, ez + s * 0.08], [0.08, 0.09, 0.012], 0xb0a8ae, 0, 0, 0.2);
-    for (const [dx, dz] of [[-0.08, -0.05], [0.08, -0.05], [-0.08, 0.05], [0.08, 0.05]]) f.put("cyl", [ex + dx, 0.04, ez + dz], [0.045, 0.08, 0.045], E);
+    // an elephant: a round-backed body on four stout legs, a big domed head with ears that hang like flags,
+    // a trunk that comes down in three bends and curls in at the tip, small tusks, a tail
+    const E = 0x9a9aa0, EAR = 0xb0a8ae, ex = -0.4, ez = -0.1;
+    f.put("rbox", [ex - 0.02, 0.15, ez], [0.3, 0.19, 0.18], E);
+    f.put("sphere", [ex - 0.02, 0.21, ez], [0.27, 0.13, 0.17], E); // the rounded back
+    for (const [dx, dz] of [[-0.1, -0.055], [0.08, -0.055], [-0.1, 0.055], [0.08, 0.055]]) f.put("cyl", [ex + dx, 0.05, ez + dz], [0.055, 0.1, 0.055], E);
+    f.put("sphere", [ex + 0.17, 0.21, ez], [0.17, 0.16, 0.15], E); // the head
+    for (const s of [-1, 1]) {
+      f.put("cyl", [ex + 0.15, 0.19, ez + s * 0.085], [0.13, 0.012, 0.11], EAR, 0, Math.PI / 2, s * 0.2); // an ear
+      f.put("sphere", [ex + 0.24, 0.24, ez + s * 0.05], [0.016, 0.016, 0.016], 0x2a2524); // an eye
+      f.put("cone", [ex + 0.26, 0.15, ez + s * 0.035], [0.022, 0.08, 0.022], 0xfbf4e8, 0, 0, -1.3); // a tusk
+    }
+    // the trunk: three cylinders between four points, with a ball at each bend
+    const TR: [number, number][] = [[ex + 0.25, 0.18], [ex + 0.31, 0.11], [ex + 0.32, 0.045], [ex + 0.28, 0.012]];
+    for (let i = 0; i < 3; i++) {
+      const [x0, y0] = TR[i], [x1, y1] = TR[i + 1], len = Math.hypot(x1 - x0, y1 - y0), r = 0.046 - i * 0.009;
+      f.put("cyl", [(x0 + x1) / 2, (y0 + y1) / 2, ez], [r, len, r], E, 0, 0, Math.atan2(-(x1 - x0), y1 - y0));
+      if (i) f.put("sphere", [x0, y0, ez], [r + 0.004, r + 0.004, r + 0.004], E);
+    }
+    f.put("cyl", [ex - 0.18, 0.13, ez], [0.012, 0.1, 0.012], E, 0, 0, 0.35); // the tail
     // a giraffe
     const G = 0xe3b85c, gx = 0.35, gz = -0.35;
     f.put("rbox", [gx, 0.2, gz], [0.16, 0.1, 0.1], G);
@@ -1212,8 +1224,12 @@ export function buildScenes(kit: Kit, scene: THREE.Scene, mobile = false): Built
     f.put("capsule", [-0.65, 0.09, -0.35], [0.14, 0.1, 0.12], 0x3b3a42); // the gorilla, sitting
     f.put("sphere", [-0.65, 0.2, -0.35], [0.1, 0.09, 0.09], 0x3b3a42);
     f.put("sphere", [-0.65, 0.19, -0.3], [0.06, 0.05, 0.04], 0x6b6b70);
-    animal(0.1, 0.1, 0.1, 0.22, 0.11, 0xd9b36b, 1.2);
-    f.put("sphere", [0.1, 0.19, 0.1], [0.07, 0.06, 0.07], 0xd9b36b); // the camel's hump
+    // the camel stands side-on to the gate (end-on it read as a person), with a hump and a long neck leaning forward
+    const C = 0xd9b36b, cr = 0.4, cx = 0.1, cz = 0.1, cc = Math.cos(cr), cs = Math.sin(cr);
+    animal(cx, cz, 0.1, 0.22, 0.11, C, cr, false);
+    f.put("sphere", [cx - 0.02 * cc, 0.19, cz + 0.02 * cs], [0.08, 0.07, 0.08], C); // the hump
+    f.put("cyl", [cx + 0.125 * cc, 0.22, cz - 0.125 * cs], [0.035, 0.16, 0.035], C, cr, 0, -0.45); // the neck
+    f.put("rbox", [cx + 0.17 * cc, 0.3, cz - 0.17 * cs], [0.075, 0.04, 0.04], C, cr); // the head
     for (let i = 0; i < 5; i++) { const x = -0.2 + i * 0.06, z = 0.45; f.put("capsule", [x, 0.04, z], [0.035, 0.05, 0.03], 0x2a2524); f.put("box", [x, 0.04, z + 0.014], [0.02, 0.04, 0.006], 0xffffff); }
     // low fences round the habitats
     for (const [cx, cz, r] of [[-0.1, -0.6, 0.2], [0.55, -0.1, 0.2], [-0.65, -0.35, 0.16], [0.1, 0.1, 0.2]])
@@ -1224,9 +1240,25 @@ export function buildScenes(kit: Kit, scene: THREE.Scene, mobile = false): Built
       g.add(mesh(new THREE.ConeGeometry(0.11, 0.05, 16), 0x8db86f, [0, 0.13, 0]));
       for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; g.add(mesh(new THREE.SphereGeometry(0.018, 8, 6), [0xf7c948, 0xdb6a41, 0x2f3437][i % 3], [Math.cos(a) * 0.07, 0.05, Math.sin(a) * 0.07])); }
     });
-    f.put("ring", [0.0, 0.22, -0.25], [0.9, 0.22, 0.6], 0x8fb3ad, 0, Math.PI / 2, 0);
-    for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; f.put("cyl", [Math.cos(a) * 0.45, 0.11, -0.25 + Math.sin(a) * 0.3], [0.012, 0.22, 0.012], 0x8fb3ad); }
-    f.put("rbox", [0.45, 0.25, -0.25], [0.12, 0.05, 0.05], 0x3e7c8c); // the monorail car
+    // the Wild Asia Monorail: a concrete beam looping over the habitats on stilts, high enough to clear the
+    // elephant, with a three-car train riding the back stretch (a bare hoop read as a mystery ring)
+    const MR = 0xb9b2a6, mx = 0.0, mz = -0.25, ma = 0.45, mb = 0.3, MY = 0.34, N = 28;
+    const onTrack = (a: number): [number, number] => [mx + Math.cos(a) * ma, mz + Math.sin(a) * mb];
+    for (let i = 0; i < N; i++) {
+      const [x0, z0] = onTrack((i / N) * Math.PI * 2), [x1, z1] = onTrack(((i + 1) / N) * Math.PI * 2);
+      f.put("box", [(x0 + x1) / 2, MY, (z0 + z1) / 2], [Math.hypot(x1 - x0, z1 - z0) * 1.08, 0.03, 0.04], MR, Math.atan2(-(z1 - z0), x1 - x0));
+    }
+    for (let i = 0; i < 8; i++) {
+      const [x, z] = onTrack((i / 8) * Math.PI * 2 + 0.2);
+      f.put("cyl", [x, MY / 2, z], [0.02, MY, 0.02], MR);
+      f.put("box", [x, MY - 0.025, z], [0.06, 0.012, 0.06], MR); // the cap the beam sits on
+    }
+    for (let k = -1; k <= 1; k++) {
+      const a = -Math.PI / 2 + k * 0.19, [x, z] = onTrack(a), ry = Math.atan2(Math.cos(a) * mb, -Math.sin(a) * ma);
+      f.put("rbox", [x, MY + 0.045, z], [0.11, 0.055, 0.06], 0xfbf4e8, ry); // a car
+      f.put("box", [x, MY + 0.052, z], [0.09, 0.022, 0.064], 0x3e7c8c, ry); // its band of windows
+      f.put("box", [x, MY + 0.075, z], [0.1, 0.008, 0.05], 0x3e7c8c, ry); // the roof stripe
+    }
     for (const [x, z] of [[-0.7, -0.6], [0.7, -0.6], [-0.7, 0.6], [0.7, 0.6], [0.0, -0.65], [-0.7, 0.0], [0.3, -0.45], [-0.35, 0.25]]) tree(f, x, z, 0.16, Math.abs(Math.round(x * 3 + 7)));
     bench(f, 0.0, 0.42);
     lamp(f, -0.35, 0.62);
@@ -1350,11 +1382,19 @@ export function buildScenes(kit: Kit, scene: THREE.Scene, mobile = false): Built
     f.put("cyl", [-0.2, 0.3, 0.1], [0.06, 0.28, 0.06], 0xfbf4e8); // the lighthouse
     f.put("glowsphere", [-0.2, 0.46, 0.1], [0.05, 0.05, 0.05], 0xfff0c2);
     f.put("cone", [-0.2, 0.52, 0.1], [0.08, 0.06, 0.08], PAL.coral);
-    f.put("box", [0.1, 0.004, 0.55], [0.9, 0.012, 0.16], PAL.sand); // South Beach
-    f.put("box", [0.1, 0.012, 0.44], [0.9, 0.014, 0.08], 0xc9a27c);
-    for (let i = 0; i < 4; i++) { const x = -0.25 + i * 0.22; f.put("cyl", [x, 0.05, 0.58], [0.008, 0.1, 0.008], 0xffffff); f.put("cone", [x, 0.11, 0.58], [0.11, 0.035, 0.11], [PAL.coral, PAL.sea, PAL.yellow, PAL.pink][i]); }
-    for (const [x, z] of [[-0.55, 0.35], [-0.5, -0.3], [0.1, -0.3], [0.45, 0.1]]) tree(f, x, z, 0.14, 2);
-    line(f, [[-0.3, 0.03, 0.44], [0.5, 0.03, 0.44]], 0.6);
+    // South Beach and its boardwalk run along the shore east of the fort, turned to follow it: the shore cuts
+    // diagonally through this corner of the island, and a straight strip ran out over the water
+    const BR = 0.43, dx = Math.cos(BR), dz = -Math.sin(BR); // along the shore
+    const bx = 0.115, bz = 0.43, wx = 0.065, wz = 0.32; // beach and boardwalk centres
+    f.put("box", [bx, 0.004, bz], [0.9, 0.012, 0.16], PAL.sand, BR); // South Beach
+    f.put("box", [wx, 0.012, wz], [0.9, 0.014, 0.08], 0xc9a27c, BR); // the boardwalk
+    for (let i = 0; i < 4; i++) {
+      const t = -0.33 + i * 0.22, x = bx + 0.013 + dx * t, z = bz + 0.027 + dz * t;
+      f.put("cyl", [x, 0.05, z], [0.008, 0.1, 0.008], 0xffffff);
+      f.put("cone", [x, 0.11, z], [0.11, 0.035, 0.11], [PAL.coral, PAL.sea, PAL.yellow, PAL.pink][i]);
+    }
+    for (const [x, z] of [[-0.55, 0.35], [-0.5, -0.3], [0.1, -0.3], [0.55, -0.15]]) tree(f, x, z, 0.14, 2);
+    line(f, [[wx - dx * 0.4, 0.03, wz - dz * 0.4], [wx + dx * 0.4, 0.03, wz + dz * 0.4]], 0.6);
   }
 
   // ═════════ Chinatown ═════════
