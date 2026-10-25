@@ -13,6 +13,7 @@ import { Env } from "@/lib/city3d-env";
 import { ISLANDS, ISLETS, buildIslands, outlineAt } from "@/lib/city3d-world";
 import { LANDMARKS, buildScenes, byBorough, elRoutes, ferryRoutes, landmarkById, type Landmark } from "@/lib/city3d-scenes";
 import { Life } from "@/lib/city3d-life";
+import { Seasonal, THEME_LIGHTS, buildSeasonal, type Theme, type Weather } from "@/lib/city3d-season";
 import { cityDebug } from "@/lib/city3d-debug";
 import { hoodOf, stopToWorld, type PlanStop } from "@/lib/city3d-plan";
 import { PLACES } from "@/data/places";
@@ -23,6 +24,8 @@ export type { Landmark };
 export type CityOptions = {
   mobile: boolean;
   reducedMotion: boolean;
+  /** the holiday theme to build the city with (pumpkins, trees, the ball); the actors can change later */
+  theme?: Theme;
   /** a landmark was tapped (or the card was dismissed by tapping water) */
   onPick: (l: Landmark | null) => void;
   /** the selected borough changed */
@@ -90,6 +93,8 @@ export class City3D {
   private startTag: { obj: CSS2DObject; el: HTMLElement } | null = null;
   private lights: { esb: number[]; screens: number[]; beacon: number } = { esb: [], screens: [], beacon: -1 };
   private beaconOn = true;
+  private seasonal!: Seasonal;
+  private theme: Theme = null;
   private lastScreenSwap = 0;
   private esbDay = "";
   private pickTargets: THREE.Mesh[] = [];
@@ -231,6 +236,8 @@ export class City3D {
     this.kit = kit;
     const built = buildScenes(kit, scene, this.opts.mobile);
     this.lights = built.lights;
+    this.theme = this.opts.theme ?? null;
+    buildSeasonal(kit, this.theme);
     const solid = new THREE.MeshStandardMaterial({ roughness: 0.78, metalness: 0 });
     const glow = new THREE.MeshBasicMaterial({ toneMapped: false });
     kit.build(scene, { solid, glow, win: this.winMat });
@@ -238,6 +245,8 @@ export class City3D {
     this.movers = built.movers;
     this.life = new Life(built.walkPaths, ferryRoutes(), SAIL_SPOTS, { mobile: this.opts.mobile }, elRoutes());
     scene.add(this.life.group);
+    this.seasonal = new Seasonal(this.theme, this.opts.mobile);
+    scene.add(this.seasonal.group);
 
     // tap targets and pills
     for (const l of LANDMARKS) {
@@ -617,6 +626,18 @@ export class City3D {
   }
 
   /** null = follow the real NYC clock */
+  /** swap the holiday actors (the static touches stay as built) */
+  setTheme(theme: Theme) {
+    this.theme = theme;
+    this.seasonal.setTheme(theme);
+    this.esbDay = "";
+  }
+  /** the live look: rain or snow falling, an overcast light */
+  setWeather(w: Weather) {
+    this.seasonal.setWeather(w);
+    this.env.overcast = w === "clear" ? 0 : w === "cloudy" ? 0.55 : 1;
+    this.env.snowy = w === "snow";
+  }
   setTime(min: number | null) {
     this.timeOverride = min;
   }
@@ -735,6 +756,7 @@ export class City3D {
     }
     const dist = this.camera.position.distanceTo(tg);
     this.life.update(this.opts.reducedMotion ? 0 : t, dist);
+    if (!this.opts.reducedMotion) this.seasonal.update(t, dt, tg, k.night);
     if (!this.opts.reducedMotion) this.updateYou(dt, t);
     this.renderer.render(this.scene, this.camera);
     this.labels.render(this.scene, this.camera);
@@ -751,7 +773,7 @@ export class City3D {
     const t = now / 1000;
     if (night > 0.5) {
       // a special night keeps its colours; an ordinary one works through the cycle, crossfading over a few seconds
-      let cols: [number, number, number] | THREE.Color[] = ESB_LIGHTS[day];
+      let cols: [number, number, number] | THREE.Color[] = ESB_LIGHTS[day] ?? (this.theme ? THEME_LIGHTS[this.theme] : undefined);
       if (!cols) {
         const PERIOD = 30, FADE = 3, i = Math.floor(t / PERIOD), u = Math.min(1, (t - i * PERIOD) / FADE), k = u * u * (3 - 2 * u);
         const a = ESB_CYCLE[(i + ESB_CYCLE.length - 1) % ESB_CYCLE.length], b = ESB_CYCLE[i % ESB_CYCLE.length];

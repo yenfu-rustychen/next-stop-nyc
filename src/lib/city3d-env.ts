@@ -330,13 +330,27 @@ export class Env {
   }
 
   /** Light the scene for a minute of the NYC day; the sun swings east→west on the camera's side. */
+  /** 0 clear … 1 overcast: dims the sun, greys the sky and pulls the fog in; set from the live forecast */
+  overcast = 0;
+  snowy = false;
   setTime(minutes: number, scene: THREE.Scene, center: THREE.Vector3) {
     const k = dayAt(minutes);
+    if (this.overcast > 0) {
+      const o = this.overcast, grey = new THREE.Color(this.snowy ? 0xd9dde0 : 0xb7bfc5), low = new THREE.Color(this.snowy ? 0xe8ebec : 0xcfd5d8);
+      const day = 1 - k.night;
+      k.top = k.top.clone().lerp(grey, 0.7 * o * day);
+      k.horizon = k.horizon.clone().lerp(low, 0.7 * o * day);
+      k.sunI *= 1 - 0.55 * o;
+      k.hemiI *= 1 - 0.12 * o;
+      k.sun = k.sun.clone().lerp(new THREE.Color(0xe8ecee), 0.6 * o);
+    }
     this.sky.uniforms.uTop.value.copy(k.top);
     this.sky.uniforms.uHorizon.value.copy(k.horizon);
     this.sky.uniforms.uSun.value.copy(k.sun);
     this.sky.uniforms.uNight.value = k.night;
     (scene.fog as THREE.Fog).color.copy(k.horizon);
+    (scene.fog as THREE.Fog).near = 40 - 18 * this.overcast;
+    (scene.fog as THREE.Fog).far = 140 - 60 * this.overcast;
     this.hemi.color.copy(k.hemiSky);
     this.hemi.groundColor.copy(k.hemiGround);
     this.hemi.intensity = k.hemiI;

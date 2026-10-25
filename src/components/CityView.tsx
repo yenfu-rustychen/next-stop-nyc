@@ -7,7 +7,8 @@ import { meters, walkMin } from "@/lib/subway";
 import { getTrip, setTrip, useTrip } from "@/lib/store";
 import { addToDay, startDayFrom } from "@/lib/actions";
 import { fmtMin, nycNow } from "@/lib/time";
-import { useClock, useLocation } from "@/lib/hooks";
+import { useClock, useLocation, useWeather } from "@/lib/hooks";
+import { THEMES, themeFor, weatherFor, type Theme, type Weather } from "@/lib/city3d-season";
 import { BottomSheet, type Snap } from "@/components/BottomSheet";
 import { HotBadge, NewBadge, PlaceArt, ScreenCredits, priceLabel } from "@/components/ui";
 import { NearbyCam } from "@/components/LiveCam";
@@ -68,9 +69,20 @@ export default function CityView() {
     else city.current?.setMe(null);
   }, [loc, state]);
 
+  // the city's calendar and weather: the holiday theme comes from the NYC date, the look from the live forecast;
+  // ?holiday=christmas or ?weather=snow previews either
+  const weather = useWeather();
+  useEffect(() => {
+    if (state !== "ready") return;
+    const q = new URLSearchParams(location.search).get("weather") as Weather | null;
+    city.current?.setWeather(q && ["clear", "cloudy", "rain", "snow"].includes(q) ? q : weatherFor(weather?.now?.short));
+  }, [weather, state]);
+
   useEffect(() => {
     let cancelled = false;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const q = new URLSearchParams(location.search).get("holiday") as Theme | null;
+    const theme: Theme = q && THEMES.includes(q) ? q : themeFor(nycNow().date);
     Promise.all([import("@/lib/city3d"), import("@/lib/city3d-scenes")])
       .then(([{ City3D }, { LANDMARKS }]) => {
         if (cancelled || !box.current) return;
@@ -78,6 +90,7 @@ export default function CityView() {
         city.current = new City3D(box.current, {
           mobile: innerWidth <= 800,
           reducedMotion: reduced,
+          theme,
           onPick: (l) => {
             setPick(l);
             setPlaceOpen(null);
