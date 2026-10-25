@@ -1198,20 +1198,21 @@ export function buildScenes(kit: Kit, scene: THREE.Scene, mobile = false): Built
     /** a point `a` ahead and `b` to the side of (x, z) for an animal turned by `rot` */
     const fwd = (x: number, z: number, rot: number, a: number, b: number): [number, number] => [x + a * Math.cos(rot) + b * Math.sin(rot), z - a * Math.sin(rot) + b * Math.cos(rot)];
     // a giraffe: tall legs, a long neck leaning forward, ossicones, ears, a tail, spots down both sides and up the neck
-    const G = 0xe3b85c, SPOT = 0x9a6a32, gx = 0.35, gz = -0.35;
+    // it stands outside the monorail loop in the back corner, looking in at the rest of the zoo (inside, its neck ran through the beam)
+    const G = 0xe3b85c, SPOT = 0x9a6a32, gx = 0.66, gz = -0.5, gd = -1; // gd: which way along x it faces
     f.put("rbox", [gx, 0.2, gz], [0.18, 0.1, 0.1], G);
-    for (const [dx, dz] of [[-0.06, -0.03], [0.06, -0.03], [-0.06, 0.03], [0.06, 0.03]]) f.put("cyl", [gx + dx, 0.08, gz + dz], [0.022, 0.16, 0.022], G);
-    f.put("cyl", [gx + 0.1, 0.36, gz], [0.045, 0.3, 0.045], G, 0, 0, -0.35);
-    f.put("rbox", [gx + 0.18, 0.5, gz], [0.09, 0.05, 0.05], G);
-    f.put("box", [gx + 0.225, 0.49, gz], [0.02, 0.03, 0.04], 0x6b4a2a); // the muzzle
+    for (const [dx, dz] of [[-0.06, -0.03], [0.06, -0.03], [-0.06, 0.03], [0.06, 0.03]]) f.put("cyl", [gx + gd * dx, 0.08, gz + dz], [0.022, 0.16, 0.022], G);
+    f.put("cyl", [gx + gd * 0.1, 0.36, gz], [0.045, 0.3, 0.045], G, 0, 0, -0.35 * gd);
+    f.put("rbox", [gx + gd * 0.18, 0.5, gz], [0.09, 0.05, 0.05], G);
+    f.put("box", [gx + gd * 0.225, 0.49, gz], [0.02, 0.03, 0.04], 0x6b4a2a); // the muzzle
     for (const s of [-1, 1]) {
-      f.put("cyl", [gx + 0.16, 0.55, gz + s * 0.02], [0.008, 0.04, 0.008], 0x8a5a2b); // an ossicone
-      f.put("sphere", [gx + 0.15, 0.52, gz + s * 0.035], [0.025, 0.015, 0.012], G); // an ear
-      for (const [dx, dy] of [[-0.06, 0.22], [-0.01, 0.18], [0.04, 0.23], [0.06, 0.18]]) f.put("box", [gx + dx, dy, gz + s * 0.051], [0.03, 0.03, 0.006], SPOT, 0, 0, 0.3 * s);
+      f.put("cyl", [gx + gd * 0.16, 0.55, gz + s * 0.02], [0.008, 0.04, 0.008], 0x8a5a2b); // an ossicone
+      f.put("sphere", [gx + gd * 0.15, 0.52, gz + s * 0.035], [0.025, 0.015, 0.012], G); // an ear
+      for (const [dx, dy] of [[-0.06, 0.22], [-0.01, 0.18], [0.04, 0.23], [0.06, 0.18]]) f.put("box", [gx + gd * dx, dy, gz + s * 0.051], [0.03, 0.03, 0.006], SPOT, 0, 0, 0.3 * s);
     }
-    for (const [dx, dy] of [[0.05, 0.27], [0.09, 0.34], [0.12, 0.42]]) for (const s of [-1, 1]) f.put("box", [gx + dx, dy, gz + s * 0.023], [0.022, 0.025, 0.006], SPOT); // up the neck
-    f.put("cyl", [gx - 0.1, 0.17, gz], [0.008, 0.09, 0.008], G, 0, 0, 0.35); // the tail
-    f.put("sphere", [gx - 0.115, 0.125, gz], [0.018, 0.025, 0.018], 0x5a3a1e); // its tuft
+    for (const [dx, dy] of [[0.05, 0.27], [0.09, 0.34], [0.12, 0.42]]) for (const s of [-1, 1]) f.put("box", [gx + gd * dx, dy, gz + s * 0.023], [0.022, 0.025, 0.006], SPOT); // up the neck
+    f.put("cyl", [gx - gd * 0.1, 0.17, gz], [0.008, 0.09, 0.008], G, 0, 0, 0.35 * gd); // the tail
+    f.put("sphere", [gx - gd * 0.115, 0.125, gz], [0.018, 0.025, 0.018], 0x5a3a1e); // its tuft
     // flamingos: each on one leg, the neck in an S, a black-tipped beak turned down
     for (const [x, z, r] of [[0.45, 0.25, 0.2], [0.55, 0.32, -0.6], [0.38, 0.36, 1.1]]) {
       const c = Math.cos(r), sn = Math.sin(r);
@@ -1311,7 +1312,7 @@ export function buildScenes(kit: Kit, scene: THREE.Scene, mobile = false): Built
       f.put("box", [x, MY + 0.052, z], [0.09, 0.022, 0.064], 0x3e7c8c, ry); // its band of windows
       f.put("box", [x, MY + 0.075, z], [0.1, 0.008, 0.05], 0x3e7c8c, ry); // the roof stripe
     }
-    for (const [x, z] of [[-0.7, -0.6], [0.7, -0.6], [-0.7, 0.6], [0.7, 0.6], [0.0, -0.65], [-0.7, 0.0], [0.3, -0.45], [-0.35, 0.25]]) tree(f, x, z, 0.16, Math.abs(Math.round(x * 3 + 7)));
+    for (const [x, z] of [[-0.7, -0.6], [0.45, -0.68], [-0.7, 0.6], [0.7, 0.6], [0.0, -0.65], [-0.7, 0.0], [0.3, -0.45], [-0.35, 0.25]]) tree(f, x, z, 0.16, Math.abs(Math.round(x * 3 + 7)));
     bench(f, 0.0, 0.42);
     lamp(f, -0.35, 0.62);
     lamp(f, 0.35, 0.62);
