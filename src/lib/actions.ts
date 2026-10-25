@@ -1,5 +1,5 @@
 "use client";
-import { styleLine, buildPlan, isOpen, placeById, reflow, uid, type Prefs, type Stop, type Suggestion } from "@/lib/engine";
+import { styleLine, buildPlan, isOpen, placeById, reflow, travel, uid, type Prefs, type Stop, type Suggestion, type Where } from "@/lib/engine";
 import { getTrip, setTrip, type TripState } from "@/lib/store";
 import type { Place } from "@/data/places";
 import { meters } from "@/lib/subway";
@@ -81,6 +81,36 @@ export function regenerate(prefs: Prefs, opts: { exclude?: string[]; message?: s
   });
   setTrip({ prefs, stops: [...past, ...rest], narration: null, changed: opts.message ?? null });
   narrate();
+}
+
+/**
+ * "Start my day here" (3D): the day begins from this place. A built plan is rebuilt from it — and a Must-Do the
+ * new start can't reach in time slides later (it keeps its place in the day, not a time that's now impossible);
+ * only a show or a parade, which happens when it happens, stays put. With no plan yet, setup opens from here.
+ */
+export function startDayFrom(origin: Where) {
+  const s = getTrip();
+  setTrip({ origin, mode: "plan" });
+  if (!(s.onboarded && s.stops.length)) return;
+  const { past, future, now } = splitByNow(s);
+  if (!past.length) {
+    const dow = dowOf(s.date);
+    let here: { lat: number; lon: number } = origin, t = Math.max(s.start, isToday(s) ? now : 0);
+    const stops = future.map((x) => {
+      if (!x.locked) return x;
+      const p = placeById.get(x.placeId)!;
+      const h = p.week?.[dow];
+      const fixed = !!p.timed || (p.kind === "event" && !!h && (h[1] - h[0]) * 60 <= p.mins + 30);
+      const arrive = t + travel(here, p).min;
+      const next = !fixed && arrive > x.start + 5 ? { ...x, start: Math.ceil(arrive / 5) * 5 } : x;
+      here = p;
+      t = next.start + next.mins;
+      return next;
+    });
+    const end = Math.max(s.end, ...stops.filter((x) => x.locked).map((x) => x.start + x.mins + 30));
+    setTrip({ stops: [...past, ...stops].sort((a, b) => a.start - b.start), end });
+  }
+  regenerate(s.prefs, { message: `Starting from ${origin.label}` });
 }
 
 /** Apply a manual edit (reorder / delete / add / duration) and re-time the flexible stops. */

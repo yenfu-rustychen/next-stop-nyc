@@ -5,7 +5,7 @@ import { hoursLabel, isNew, isTrending, placeById } from "@/lib/engine";
 import { MOODS, PLACES, type Mood, type Place } from "@/data/places";
 import { meters, walkMin } from "@/lib/subway";
 import { getTrip, setTrip, useTrip } from "@/lib/store";
-import { addToDay, regenerate } from "@/lib/actions";
+import { addToDay, startDayFrom } from "@/lib/actions";
 import { fmtMin, nycNow } from "@/lib/time";
 import { useClock, useLocation } from "@/lib/hooks";
 import { BottomSheet, type Snap } from "@/components/BottomSheet";
@@ -313,9 +313,7 @@ function LandmarkDetail({ l, onClose, onOpen }: { l: Landmark; onClose: () => vo
         type="button"
         onClick={() => {
           // a planned day is rebuilt from here; otherwise setup opens with this as the start
-          const t = getTrip();
-          setTrip({ origin: { lat: l.lat, lon: l.lon, label: l.name }, mode: "plan" });
-          if (t.onboarded && t.stops.length) regenerate(t.prefs, { message: `Starting from ${l.name}` });
+          startDayFrom({ lat: l.lat, lon: l.lon, label: l.name });
         }}
         className="mt-3 rounded-full bg-ink px-3.5 py-1.5 text-[12px] font-bold text-white"
       >
@@ -428,9 +426,7 @@ function PlaceDetail({ p, from, onBack }: { p: Place; from: Landmark; onBack: ()
         <button
           type="button"
           onClick={() => {
-            const t = getTrip();
-            setTrip({ origin: { lat: p.lat, lon: p.lon, label: p.name }, mode: "plan" });
-            if (t.onboarded && t.stops.length) regenerate(t.prefs, { message: `Starting from ${p.name}` });
+            startDayFrom({ lat: p.lat, lon: p.lon, label: p.name });
           }}
           className="rounded-full bg-[#f4ece2] px-3.5 py-1.5 text-[12px] font-bold text-ink ring-1 ring-black/5"
         >
