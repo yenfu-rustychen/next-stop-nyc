@@ -62,13 +62,18 @@ export function useTransitNearby(lat: number, lon: number, enabled = true, every
   return data;
 }
 
+/** The live forecast, refreshed every ten minutes while the app stays open (the server caches it as long). */
 export function useWeather() {
   const [w, setW] = useState<WeatherPayload | null>(null);
   useEffect(() => {
-    fetch("/api/weather")
-      .then((r) => r.json())
-      .then(setW)
-      .catch(() => {});
+    const load = () =>
+      fetch("/api/weather")
+        .then((r) => r.json())
+        .then(setW)
+        .catch(() => {});
+    load();
+    const id = setInterval(load, 10 * 60_000);
+    return () => clearInterval(id);
   }, []);
   return w;
 }

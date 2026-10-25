@@ -14,19 +14,22 @@ export type Theme = "halloween" | "thanksgiving" | "christmas" | "newyear" | "ju
 export type Weather = "clear" | "cloudy" | "rain" | "snow";
 export const THEMES: Theme[] = ["halloween", "thanksgiving", "christmas", "newyear", "july4"];
 
-/** which theme a NYC date (YYYY-MM-DD) falls in */
+/**
+ * Which theme a NYC date (YYYY-MM-DD) falls in. Each holiday builds up for a week and lingers a few days after;
+ * the seasons that already run for weeks (December) stay whole, and no two overlap:
+ * Halloween Oct 24 – Nov 2 · Thanksgiving the week before the fourth Thursday through the Sunday after ·
+ * Christmas Dec 1 – 26 · New Year Dec 27 – Jan 7 · the Fourth Jun 27 – Jul 7.
+ */
 export function themeFor(date: string): Theme {
   const [y, m, d] = date.split("-").map(Number);
-  if (m === 10 && d >= 24) return "halloween";
-  if (m === 7 && d <= 4) return "july4";
-  if (m === 12 && d >= 27) return "newyear";
-  if (m === 1 && d === 1) return "newyear";
+  if ((m === 10 && d >= 24) || (m === 11 && d <= 2)) return "halloween";
+  if ((m === 6 && d >= 27) || (m === 7 && d <= 7)) return "july4";
+  if ((m === 12 && d >= 27) || (m === 1 && d <= 7)) return "newyear";
   if (m === 12) return "christmas";
   if (m === 11) {
-    // Thanksgiving is the fourth Thursday; the theme runs from the Wednesday before through the weekend
     const first = new Date(Date.UTC(y, 10, 1)).getUTCDay(); // 0 = Sunday
-    const thu = 1 + ((4 - first + 7) % 7) + 21;
-    if (d >= thu - 1 && d <= thu + 3) return "thanksgiving";
+    const thu = 1 + ((4 - first + 7) % 7) + 21; // the fourth Thursday
+    if (d >= thu - 7 && d <= thu + 3) return "thanksgiving";
   }
   return null;
 }
