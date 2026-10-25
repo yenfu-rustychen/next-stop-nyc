@@ -38,9 +38,22 @@ function StartOver({ confirming, setConfirming, go }: { confirming: boolean; set
   );
 }
 
+/** the setup page's posters, one at random per visit */
+const HEROES = [
+  { src: "/art/hero-platform.webp", alt: "Poster illustration of a traveler on a subway platform as a train arrives" },
+  { src: "/art/hero-train.webp", alt: "Poster illustration of a green subway train crossing a bridge toward the skyline at sunset" },
+  { src: "/art/hero-night-map.webp", alt: "Poster illustration of the city at night from above, subway lines glowing through the streets" },
+];
+
 export function PlanView({ onGoLive }: { onGoLive: () => void }) {
   const trip = useTrip();
   const [editing, setEditing] = useState(false);
+  // the posters crossfade in a random order, starting from a random one (the app renders on the client, so that's safe)
+  const [hero, setHero] = useState(() => Math.floor(Math.random() * HEROES.length));
+  useEffect(() => {
+    const id = setInterval(() => setHero((h) => (h + 1 + Math.floor(Math.random() * (HEROES.length - 1))) % HEROES.length), 6000);
+    return () => clearInterval(id);
+  }, []);
   // Start over: a two-tap confirm, then the day is forgotten and the setup form remounts blank
   const [confirmReset, setConfirmReset] = useState(false);
   const [formKey, setFormKey] = useState(0);
@@ -71,12 +84,18 @@ export function PlanView({ onGoLive }: { onGoLive: () => void }) {
         )}
         {!editing && (
           <div className="mb-7">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/art/hero-platform.webp"
-              alt="Poster illustration of a traveler on a subway platform as a train arrives"
-              className="rise mb-5 aspect-[16/10] w-full rounded-3xl object-cover shadow-[0_10px_30px_rgba(0,0,0,0.15)]"
-            />
+            <div className="rise relative mb-5 aspect-[16/10] w-full overflow-hidden rounded-3xl bg-ink shadow-[0_10px_30px_rgba(0,0,0,0.15)]">
+              {HEROES.map((h, i) => (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  key={h.src}
+                  src={h.src}
+                  alt={i === hero ? h.alt : ""}
+                  aria-hidden={i !== hero}
+                  className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-[1600ms] ease-in-out ${i === hero ? "opacity-100" : "opacity-0"}`}
+                />
+              ))}
+            </div>
             <h1 className="text-[34px] leading-[1.05] font-bold tracking-tight">
               NYC,
               <br />
