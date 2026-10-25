@@ -54,6 +54,9 @@ export const LANDMARKS: Landmark[] = [
   L("manhattan", "empire", "Empire State Building", -0.15, 0.55, 3.4, 0.9, 40.7484, -73.9857,
     "The Art Deco classic on 34th Street, lit a different colour most nights.",
     ["The 86th-floor deck is open-air; the 102nd is glassed in. Go for the 86th, late evening, when the lines fade.", "Its lights change for holidays and causes — check tonight's colours on the way.", "The best photo of it isn't from it: try the Top of the Rock, or 5th Ave around 20th St."]),
+  L("manhattan", "msg", "Madison Square Garden", -1.05, 2.05, 0.6, 0.7, 40.7505, -73.9934,
+    "The world's most famous arena: a round drum over Penn Station, home of the Knicks and Rangers since 1968.",
+    ["Knicks home games run October to April, with the Rangers in between; a 200-level seat is the view for the money.", "Penn Station is directly underneath: the 1/2/3 and A/C/E, LIRR, NJ Transit and Amtrak.", "Moynihan Train Hall across 8th Avenue is the pretty way in, under its skylit atrium."]),
   L("manhattan", "grandcentral", "Grand Central", 0.95, -0.7, 3.0, 1.0, 40.7527, -73.9772,
     "The most beautiful room in New York, with the Chrysler Building's crown right behind it.",
     ["Look up: the ceiling is a backwards zodiac, 2,500 stars, with one dark patch left uncleaned on purpose.", "The Whispering Gallery is outside the Oyster Bar — talk into a corner and a friend hears you across the arch.", "The Chrysler lobby on Lexington is open weekdays: marble, murals, and those elevator doors."]),
@@ -418,7 +421,7 @@ function pepsiSign() {
 export type WalkPath = { pts: THREE.Vector3[]; closed: boolean; weight: number };
 export type Mover = { obj: THREE.Object3D; a: THREE.Vector3; b: THREE.Vector3; speed: number; phase: number };
 /** parts the city recolours later: the Empire State's lights, Times Square's screens */
-export type Lights = { esb: number[]; screens: number[] };
+export type Lights = { esb: number[]; screens: number[]; beacon: number };
 export type Built = { walkPaths: WalkPath[]; spinners: { obj: THREE.Object3D; axis: "x" | "y" | "z"; speed: number }[]; movers: Mover[]; lights: Lights };
 
 // ═════════ the els: elevated lines across the boroughs, found by a grid search between the scene pads ═════════
@@ -454,12 +457,12 @@ const EL_LINES: ElLine[] = [
   },
 ];
 
-/** A line's track as a smooth world-space polyline at deck height: two rounds of corner-cutting on the waypoints. */
+/** A line's track as a smooth world-space polyline at deck height: three rounds of corner-cutting on the waypoints. */
 export function elLine(def: ElLine): THREE.Vector3[] {
   const q = isl(def.island);
   let pts: [number, number, number][] = def.way.map(([x, z, y]) => [x, z, y ?? EL_Y]);
   const mix = (a: [number, number, number], b: [number, number, number], k: number): [number, number, number] => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
-  for (let r = 0; r < 2; r++) {
+  for (let r = 0; r < 3; r++) {
     const out: [number, number, number][] = [pts[0]];
     for (let i = 0; i < pts.length - 1; i++) {
       if (i) out.push(mix(pts[i], pts[i + 1], 0.25));
@@ -492,7 +495,7 @@ export function buildScenes(kit: Kit, scene: THREE.Scene, mobile = false): Built
   const walkPaths: WalkPath[] = [];
   const spinners: Built["spinners"] = [];
   const movers: Mover[] = [];
-  const lights: Lights = { esb: [], screens: [] };
+  const lights: Lights = { esb: [], screens: [], beacon: -1 };
   const at = (id: string, rot = 0) => {
     const l = landmarkById.get(id)!;
     return kit.frame(l.x, TOP, l.z, rot);
@@ -693,7 +696,7 @@ export function buildScenes(kit: Kit, scene: THREE.Scene, mobile = false): Built
     lights.esb.push(f.put("glow", [0, 2.66, 0], [0.2, 0.03, 0.2], 0xfff0c2)); // and the tier between
     f.put("cyl", [0, 3.0, 0], [0.05, 0.24, 0.05], PAL.steel);
     f.put("cyl", [0, 3.24, 0], [0.014, 0.26, 0.014], PAL.steel);
-    f.put("glowsphere", [0, 3.38, 0], [0.025, 0.025, 0.025], 0xff8a7a);
+    lights.beacon = f.put("glowsphere", [0, 3.38, 0], [0.025, 0.025, 0.025], 0xff8a7a); // the aircraft beacon, which blinks at night
     // 34th Street: neighbours, street trees, lamps, benches
     block(f, -0.65, -0.45, 0.25, 0.5, 0.4, 0xd9cbbb, 0xa34e34);
     block(f, 0.62, -0.5, 0.28, 0.42, 0.34, 0xe7c8b4, 0xa34e34);
@@ -706,32 +709,90 @@ export function buildScenes(kit: Kit, scene: THREE.Scene, mobile = false): Built
     loop(f, 0.62, 0.55, 1.2);
   }
 
+  // ═════════ Madison Square Garden ═════════
+  {
+    const f = at("msg", 0.15);
+    pad(f, 0.95, 0.92, PLAZA);
+    const KB = 0x006bb6, KO = 0xf58426, DRUM = 0xe8dcc6, RIB = 0xcfc0ab;
+    const ring = (i: number, n: number) => (i / n) * Math.PI * 2;
+    // the drum: a round arena on a wide plinth, ribbed round its sides, under a shallow cable-hung roof
+    f.put("cyl", [0, 0.03, 0.02], [0.74, 0.06, 0.74], 0xd9cbb4);
+    f.put("cyl", [0, 0.19, 0.02], [0.62, 0.26, 0.62], DRUM);
+    for (let i = 0; i < 28; i++) { const a = ring(i, 28); f.put("box", [Math.cos(a) * 0.312, 0.17, 0.02 + Math.sin(a) * 0.312], [0.022, 0.2, 0.012], RIB, -a - Math.PI / 2); } // the ribs
+    f.put("cyl", [0, 0.33, 0.02], [0.65, 0.02, 0.65], RIB); // the roof lip
+    f.put("dome", [0, 0.33, 0.02], [0.6, 0.07, 0.6], 0xd9d4cc); // the cable roof
+    // the Knicks band: a lit orange ring round the upper level with a blue stripe above it
+    for (let i = 0; i < 28; i++) {
+      const a = ring(i, 28) + 0.06, ry = -a - Math.PI / 2;
+      f.put("glow", [Math.cos(a) * 0.317, 0.275, 0.02 + Math.sin(a) * 0.317], [0.056, 0.026, 0.006], KO, ry);
+      f.put("box", [Math.cos(a) * 0.316, 0.3, 0.02 + Math.sin(a) * 0.316], [0.062, 0.012, 0.006], KB, ry);
+    }
+    // the 7th Avenue entrance: a glass front under a dark canopy, the big orange marquee in a blue frame above it,
+    // and a basketball on the roof over the door
+    f.put("win", [0, 0.1, 0.336], [0.36, 0.17, 0.006], 0xffffff);
+    f.put("box", [0, 0.205, 0.39], [0.44, 0.02, 0.12], 0x3b3a42);
+    for (const x of [-0.19, 0.19]) f.put("cyl", [x, 0.1, 0.44], [0.014, 0.2, 0.014], 0x3b3a42);
+    f.put("box", [0, 0.25, 0.338], [0.48, 0.09, 0.012], KB);
+    f.put("glow", [0, 0.25, 0.346], [0.44, 0.07, 0.008], KO);
+    f.put("sphere", [0, 0.46, 0.17], [0.12, 0.12, 0.12], 0xe8702a);
+    f.put("ring", [0, 0.46, 0.17], [0.122, 0.122, 0.122], 0x3b3a42, 0, 0, 0); // the seams
+    f.put("ring", [0, 0.46, 0.17], [0.122, 0.122, 0.122], 0x3b3a42, Math.PI / 2, 0, 0);
+    f.put("ring", [0, 0.46, 0.17], [0.122, 0.122, 0.122], 0x3b3a42, 0, Math.PI / 2, 0);
+    // Two Penn Plaza, the dark slab behind the arena
+    tower(f, -0.02, -0.4, 0.42, 1.05, 0.13, 0x7f8a94, true);
+    // the plaza: Knicks banners on poles, the Penn Station stair, lamps, people round the drum
+    for (const [x, col] of [[-0.4, KB], [0.4, KO]] as [number, number][]) {
+      f.put("cyl", [x, 0.17, 0.3], [0.01, 0.34, 0.01], 0x3b3a42);
+      f.put("glow", [x, 0.26, 0.3], [0.012, 0.14, 0.05], col);
+    }
+    f.put("box", [-0.33, 0.012, 0.4], [0.14, 0.024, 0.08], 0x8a8580); // the subway stair
+    f.put("box", [-0.33, 0.06, 0.36], [0.14, 0.01, 0.02], 0x2f8f6a); // its green rail
+    for (const [x, z] of [[-0.44, -0.2], [0.44, -0.2]]) lamp(f, x, z);
+    loop(f, 0.38, 0.38, 1.3, 0, 0.02);
+  }
+
   // ═════════ Grand Central & the Chrysler Building ═════════
   {
     const f = at("grandcentral", 0.15);
     pad(f, 1.9, 1.6, STREET);
-    const S = 0xe8dcc6;
-    // the terminal: a wide Beaux-Arts hall with three arched windows and the clock
-    f.put("rbox", [0, 0.23, 0.25], [1.1, 0.46, 0.62], S);
-    f.put("box", [0, 0.48, 0.25], [1.16, 0.04, 0.68], 0xd9cbb4);
-    f.put("rbox", [0, 0.55, 0.25], [0.9, 0.1, 0.5], S);
+    const S = 0xe8dcc6, S2 = 0xd9cbb4, GOLD = 0xd9a441;
+    // the terminal: a wide Beaux-Arts hall, a storey taller than before, with a granite base, three great arched
+    // windows that glow at night, paired columns between them, a dentil cornice and a copper-green roof ridge
+    f.put("box", [0, 0.03, 0.25], [1.14, 0.06, 0.66], 0xcbbba4); // the granite base
+    f.put("rbox", [0, 0.3, 0.25], [1.1, 0.54, 0.62], S);
+    for (let i = 0; i < 14; i++) f.put("box", [-0.52 + i * 0.08, 0.575, 0.57], [0.04, 0.025, 0.02], S2); // dentils
+    f.put("box", [0, 0.59, 0.25], [1.18, 0.04, 0.7], S2); // the cornice
+    f.put("rbox", [0, 0.655, 0.25], [0.92, 0.09, 0.52], S); // the attic
+    f.put("box", [0, 0.71, 0.15], [0.86, 0.025, 0.3], PAL.copper); // the copper roof ridge
     for (const x of [-0.3, 0, 0.3]) {
-      f.put("win", [x, 0.22, 0.562], [0.17, 0.3, 0.006], 0xffffff);
-      f.put("dome", [x, 0.37, 0.56], [0.17, 0.085, 0.012], 0xffffff, 0, Math.PI / 2, 0);
-      for (const u of [-0.055, 0, 0.055]) f.put("box", [x + u, 0.22, 0.566], [0.008, 0.3, 0.004], 0xb9ad9c); // mullions
-      f.put("box", [x, 0.2, 0.566], [0.17, 0.008, 0.004], 0xb9ad9c);
+      f.put("win", [x, 0.27, 0.562], [0.19, 0.4, 0.006], 0xffffff);
+      f.put("dome", [x, 0.47, 0.56], [0.19, 0.095, 0.012], 0xffffff, 0, Math.PI / 2, 0);
+      for (const u of [-0.06, 0, 0.06]) f.put("box", [x + u, 0.27, 0.566], [0.008, 0.4, 0.004], 0xb9ad9c); // mullions
+      for (const y of [0.2, 0.34]) f.put("box", [x, y, 0.566], [0.19, 0.008, 0.004], 0xb9ad9c);
+      f.put("box", [x, 0.52, 0.563], [0.26, 0.02, 0.012], S2); // the arch's keystone course
     }
-    for (const x of [-0.45, -0.15, 0.15, 0.45]) f.put("cyl", [x, 0.22, 0.57], [0.055, 0.44, 0.055], 0xf1e7d6);
-    // the clock, with Mercury flanked by Minerva and Hercules above it
-    f.put("cyl", [0, 0.64, 0.5], [0.13, 0.02, 0.13], 0xfff8f4, 0, Math.PI / 2, 0);
-    f.put("ring", [0, 0.64, 0.51], [0.14, 0.14, 0.14], 0xd9a441, 0, 0, 0);
-    f.put("box", [0, 0.655, 0.512], [0.008, 0.045, 0.006], PAL.ink);
-    f.put("box", [0.02, 0.64, 0.512], [0.04, 0.008, 0.006], PAL.ink);
-    f.put("capsule", [0, 0.78, 0.44], [0.07, 0.08, 0.06], PAL.copper);
-    f.put("sphere", [0, 0.86, 0.44], [0.05, 0.05, 0.05], PAL.copper);
-    for (const dx of [-0.2, 0.2]) {
-      f.put("capsule", [dx, 0.69, 0.44], [0.06, 0.06, 0.055], PAL.copper);
-      f.put("sphere", [dx, 0.76, 0.44], [0.042, 0.042, 0.042], PAL.copper);
+    for (const x of [-0.47, -0.41, -0.17, -0.11, 0.11, 0.17, 0.41, 0.47]) f.put("cyl", [x, 0.3, 0.575], [0.045, 0.54, 0.045], 0xf1e7d6); // paired columns
+    for (const x of [-0.44, -0.14, 0.14, 0.44]) f.put("box", [x, 0.575, 0.575], [0.13, 0.03, 0.07], 0xf1e7d6); // their capitals
+    // the facade lights: warm floods along the cornice that read at night
+    for (const x of [-0.3, 0, 0.3]) f.put("glow", [x, 0.6, 0.6], [0.2, 0.012, 0.012], 0xffd9a0);
+    // the clock, gold-rimmed, with Mercury (winged) flanked by Minerva and Hercules above it, on their own plinth
+    f.put("box", [0, 0.74, 0.44], [0.5, 0.05, 0.14], S2);
+    f.put("cyl", [0, 0.73, 0.5], [0.15, 0.02, 0.15], 0xfff8f4, 0, Math.PI / 2, 0);
+    f.put("ring", [0, 0.73, 0.51], [0.16, 0.16, 0.16], GOLD, 0, 0, 0);
+    f.put("box", [0, 0.745, 0.512], [0.008, 0.05, 0.006], PAL.ink);
+    f.put("box", [0.022, 0.73, 0.512], [0.045, 0.008, 0.006], PAL.ink);
+    f.put("capsule", [0, 0.9, 0.44], [0.08, 0.09, 0.065], PAL.copper);
+    f.put("sphere", [0, 0.99, 0.44], [0.055, 0.055, 0.055], PAL.copper);
+    for (const sx of [-1, 1]) f.put("box", [sx * 0.07, 0.95, 0.42], [0.06, 0.1, 0.012], PAL.copper, 0, 0, sx * 0.5); // Mercury's wings
+    f.put("cyl", [0.06, 0.98, 0.46], [0.006, 0.16, 0.006], GOLD, 0, 0, -0.6); // his staff
+    for (const dx of [-0.22, 0.22]) {
+      f.put("capsule", [dx, 0.8, 0.44], [0.065, 0.065, 0.06], PAL.copper);
+      f.put("sphere", [dx, 0.875, 0.44], [0.045, 0.045, 0.045], PAL.copper);
+    }
+    // flags on the roof
+    for (const x of [-0.42, 0.42]) {
+      f.put("cyl", [x, 0.82, 0.3], [0.008, 0.24, 0.008], 0xfbf4e8);
+      f.put("box", [x + 0.04, 0.9, 0.3], [0.08, 0.05, 0.006], x < 0 ? 0xc0392b : 0x2f5a9e);
     }
     // the Park Avenue viaduct wrapping the terminal
     for (const side of [-1, 1]) {
@@ -2241,7 +2302,8 @@ export function buildScenes(kit: Kit, scene: THREE.Scene, mobile = false): Built
       const a = rail[i - 1], b = rail[i], t = (d - cum[i - 1]) / (cum[i] - cum[i - 1] || 1);
       return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, z: a.z + (b.z - a.z) * t, th: Math.atan2(b.z - a.z, b.x - a.x) };
     };
-    const SEG = 0.1, n = Math.ceil(len / SEG);
+    // shorter deck segments round the curves off; phones keep them longer and skip the walkway railing
+    const SEG = mobile ? 0.1 : 0.07, n = Math.ceil(len / SEG), BENT = Math.round(0.3 / SEG);
     let portal = -1;
     for (let i = 0; i < n; i++) {
       const a = along((i * len) / n), b = along(((i + 1) * len) / n);
@@ -2251,9 +2313,9 @@ export function buildScenes(kit: Kit, scene: THREE.Scene, mobile = false): Built
       if (portal < 0 && b.y >= TOP - 0.015) portal = (i * len) / n + ((TOP - 0.015 - a.y) / ((b.y - a.y) || 1)) * (len / n); // where the deck surfaces
       kit.add("box", [mx, my, mz], [l * 1.06, 0.03, 0.16], DECK, ry, 0, pitch); // the deck
       for (const o of [-0.045, 0.045]) kit.add("box", [mx + nx * o, my + 0.019, mz + nz * o], [l * 1.06, 0.008, 0.014], STEEL, ry, 0, pitch); // the rails
-      kit.add("box", [mx + nx * 0.085, my + 0.035, mz + nz * 0.085], [l * 1.06, 0.04, 0.006], STEEL, ry, 0, pitch); // the walkway railing
+      if (!mobile) kit.add("box", [mx + nx * 0.085, my + 0.035, mz + nz * 0.085], [l * 1.06, 0.04, 0.006], STEEL, ry, 0, pitch); // the walkway railing
       const h = a.y - 0.015 - TOP; // how far the deck's underside is above the ground here
-      if (i % 3 === 0 && h > 0.05) {
+      if (i % BENT === 0 && h > 0.05) {
         // a bent: two columns and the cross beam the deck sits on
         for (const o of [-0.065, 0.065]) kit.add("cyl", [a.x + nx * o, TOP + h / 2, a.z + nz * o], [0.022, h, 0.022], STEEL);
         kit.add("box", [a.x, a.y - 0.028, a.z], [0.03, 0.026, 0.2], STEEL, ry);
@@ -2366,11 +2428,25 @@ export function ferryRoutes(): { pts: THREE.Vector3[]; color: number; size: numb
   // the East River boat runs from the Brooklyn Bridge up to Roosevelt Island's east shore: the channel past it to LIC is too tight for a ferry
   const eastA = edgeToward(man, [bb.x, bb.z], -0.4), eastB = edgeToward(isl("roosevelt"), [3.9, -0.3], -0.3);
   const mid = (a: [number, number], b: [number, number], k: number, push: [number, number]): [number, number] => [a[0] + (b[0] - a[0]) * k + push[0], a[1] + (b[1] - a[1]) * k + push[1]];
+  // the routes sweep rather than run straight: a few bends, then two rounds of corner-cutting
+  const smooth = (pts: THREE.Vector3[]) => {
+    for (let r = 0; r < 2; r++) {
+      const out = [pts[0]];
+      for (let i = 0; i < pts.length - 1; i++) {
+        if (i) out.push(pts[i].clone().lerp(pts[i + 1], 0.25));
+        if (i < pts.length - 2) out.push(pts[i].clone().lerp(pts[i + 1], 0.75));
+      }
+      out.push(pts[pts.length - 1]);
+      pts = out;
+    }
+    return pts;
+  };
+  const libA = edgeToward(man, libDock, -0.35);
   return [
-    { pts: [V(slipM), V(mid(slipM, slipS, 0.5, [0.5, 0])), V(slipS)], color: 0xf28a2e, size: 1.2, speed: 0.35 },
-    { pts: [V(slipS), V(mid(slipS, slipM, 0.5, [-0.3, 0.3])), V(slipM)], color: 0xf28a2e, size: 1.2, speed: 0.35 },
-    // the Liberty boat: a short straight hop across the channel, the shortest water between the two edges
-    { pts: [V(edgeToward(man, libDock, -0.35)), V(libDock)], color: 0xfbf4e8, size: 1.1, speed: 0.28 },
-    { pts: [V(eastA), V([3.3, 1.9]), V(eastB)], color: 0x2a6fb5, size: 1.0, speed: 0.4 },
+    { pts: smooth([V(slipM), V(mid(slipM, slipS, 0.3, [0.6, -0.1])), V(mid(slipM, slipS, 0.7, [0.3, 0.2])), V(slipS)]), color: 0xf28a2e, size: 1.2, speed: 0.35 },
+    { pts: smooth([V(slipS), V(mid(slipS, slipM, 0.3, [-0.4, 0.3])), V(mid(slipS, slipM, 0.7, [-0.2, 0.1])), V(slipM)]), color: 0xf28a2e, size: 1.2, speed: 0.35 },
+    // the Liberty boat: a short hop across the channel with a bow out toward the harbor
+    { pts: smooth([V(libA), V(mid(libA, libDock, 0.5, [0.25, 0.25])), V(libDock)]), color: 0xfbf4e8, size: 1.1, speed: 0.28 },
+    { pts: smooth([V(eastA), V([2.9, 2.6]), V([3.3, 1.9]), V([3.55, 1.0]), V(eastB)]), color: 0x2a6fb5, size: 1.0, speed: 0.4 },
   ];
 }

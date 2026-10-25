@@ -89,9 +89,8 @@ export class Life {
   private carBody!: THREE.InstancedMesh;
   private carBand!: THREE.InstancedMesh;
   private carRoof!: THREE.InstancedMesh;
-  private boatHull!: THREE.InstancedMesh;
-  private boatCabin!: THREE.InstancedMesh;
-  private boatTop!: THREE.InstancedMesh;
+  private boatParts: Record<string, THREE.InstancedMesh> = {};
+  private wakeMesh: THREE.InstancedMesh | null = null;
   private sails: { x: number; z: number; r: number; speed: number; phase: number }[] = [];
   private sailHull!: THREE.InstancedMesh;
   private sailCloth!: THREE.InstancedMesh;
@@ -118,7 +117,7 @@ export class Life {
     };
 
     // ── people: spread over the paths by length and weight ──
-    const total = opts.mobile ? 220 : 380;
+    const total = opts.mobile ? 180 : 380;
     const paths = walkPaths.map((p) => new Path(p.pts, p.closed));
     const weight = walkPaths.map((p, i) => Math.max(0.2, paths[i].len) * p.weight);
     const sum = weight.reduce((a, b) => a + b, 0);
@@ -165,14 +164,29 @@ export class Life {
       return im;
     };
     ferries.forEach((f, i) => this.boats.push({ path: new Path(f.pts), off: i * 0.37 * 3, speed: f.speed, size: f.size }));
-    this.boatHull = mk(new RoundedBoxGeometry(0.3, 0.06, 0.11, 2, 0.02), this.boats.length);
-    this.boatCabin = mk(new RoundedBoxGeometry(0.25, 0.05, 0.09, 2, 0.015), this.boats.length);
-    this.boatTop = mk(new RoundedBoxGeometry(0.17, 0.035, 0.065, 2, 0.012), this.boats.length);
+    // a double-ended ferry: a hull with a bow at each end, two decks with a band of windows, a wheelhouse, a stack and a mast
+    const nB = this.boats.length;
+    const bp = (name: string, geo: THREE.BufferGeometry, m?: THREE.Material) => (this.boatParts[name] = mk(geo, Math.max(1, nB), m));
+    bp("hull", new RoundedBoxGeometry(0.3, 0.06, 0.11, 2, 0.02));
+    bp("bowF", new THREE.ConeGeometry(0.055, 0.09, 8).rotateZ(-Math.PI / 2));
+    bp("bowB", new THREE.ConeGeometry(0.055, 0.09, 8).rotateZ(Math.PI / 2));
+    bp("deck", new RoundedBoxGeometry(0.27, 0.05, 0.096, 2, 0.015));
+    bp("band", new THREE.BoxGeometry(0.25, 0.018, 0.1), new THREE.MeshStandardMaterial({ color: 0x3b3a42, roughness: 0.5 }));
+    bp("top", new RoundedBoxGeometry(0.19, 0.036, 0.072, 2, 0.012));
+    bp("house", new RoundedBoxGeometry(0.07, 0.032, 0.054, 1, 0.008));
+    bp("stack", new THREE.CylinderGeometry(0.012, 0.012, 0.05, 10));
+    bp("mast", new THREE.CylinderGeometry(0.004, 0.004, 0.09, 6));
     ferries.forEach((f, i) => {
-      this.boatHull.setColorAt(i, c.set(f.color));
-      this.boatCabin.setColorAt(i, c.set(0xfbf4e8));
-      this.boatTop.setColorAt(i, c.set(f.color));
+      for (const k of ["hull", "bowF", "bowB", "top"]) this.boatParts[k].setColorAt(i, c.set(f.color));
+      for (const k of ["deck", "house", "mast"]) this.boatParts[k].setColorAt(i, c.set(0xfbf4e8));
+      this.boatParts.stack.setColorAt(i, c.set(0x3b3a42));
     });
+    // the wake: a soft white wedge on the water behind each boat, longer the faster it goes (phones skip it)
+    if (!opts.mobile && nB) {
+      this.wakeMesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.5, 0.16).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.35, depthWrite: false }), nB);
+      this.wakeMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      this.group.add(this.wakeMesh);
+    }
 
     // ── trains: a few cars each, sliding there and back along their line as one ──
     let nCars = 0;
@@ -253,24 +267,37 @@ export class Life {
       this.shadow.instanceMatrix.needsUpdate = true;
     }
 
-    // ferries: there and back on their route
+    // ferries: there and back on their route, slowing into each dock and holding there a moment before turning round
+    const B = this.boatParts, bm = new THREE.Matrix4(), bq = new THREE.Quaternion(), be = new THREE.Euler(), bs = new THREE.Vector3(), bl = new THREE.Matrix4();
     this.boats.forEach((b, i) => {
-      const { d, back } = pingPong(b.off + t * b.speed, b.path.len);
-      let ang = b.path.at(d, v);
+      const dwell = b.speed * 3; // three seconds at the slip, in path units
+      const cyc = b.path.len + 2 * dwell;
+      const { d: raw, back } = pingPong(b.off + t * b.speed, cyc);
+      const f = Math.min(1, Math.max(0, (raw - dwell) / b.path.len));
+      const eased = f - 0.1 * Math.sin(2 * Math.PI * f); // gentle out of the slip, full speed mid-river, gentle in
+      const rate = raw < dwell || raw > cyc - dwell ? 0 : 1 - 0.2 * Math.PI * Math.cos(2 * Math.PI * f); // the speed, 0..1.6
+      let ang = b.path.at(eased * b.path.len, v);
       if (back) ang += Math.PI;
-      o.position.set(v.x, WATER_Y + 0.2 + Math.sin(t * 2 + i) * 0.004, v.z);
-      o.rotation.set(Math.sin(t * 1.3 + i) * 0.03, -ang, 0);
-      o.scale.setScalar(b.size);
-      o.updateMatrix();
-      this.boatHull.setMatrixAt(i, o.matrix);
-      o.position.y += 0.05 * b.size;
-      o.updateMatrix();
-      this.boatCabin.setMatrixAt(i, o.matrix);
-      o.position.y += 0.042 * b.size;
-      o.updateMatrix();
-      this.boatTop.setMatrixAt(i, o.matrix);
+      // a little heel into the turn and a bob on the swell
+      bm.compose(v.set(v.x, WATER_Y + 0.2 + Math.sin(t * 2 + i) * 0.004, v.z), bq.setFromEuler(be.set(Math.sin(t * 1.3 + i) * 0.03, -ang, 0.02 * rate)), bs.setScalar(b.size));
+      const put = (k: string, x: number, y: number, z: number) => B[k].setMatrixAt(i, bl.copy(bm).multiply(new THREE.Matrix4().makeTranslation(x, y, z)));
+      put("hull", 0, 0, 0);
+      put("bowF", 0.17, 0, 0);
+      put("bowB", -0.17, 0, 0);
+      put("deck", 0, 0.052, 0);
+      put("band", 0, 0.055, 0);
+      put("top", 0, 0.094, 0);
+      put("house", 0, 0.128, 0);
+      put("stack", -0.045, 0.135, 0);
+      put("mast", 0.06, 0.16, 0);
+      if (this.wakeMesh) {
+        // the wedge trails the boat, stretched by its speed, and folds away while it sits at the slip
+        const len = Math.max(0.05, rate) * 0.9, dir = back ? 1 : -1;
+        this.wakeMesh.setMatrixAt(i, bl.copy(bm).multiply(new THREE.Matrix4().makeTranslation(dir * (0.2 + 0.2 * len), -0.19, 0)).multiply(new THREE.Matrix4().makeScale(len, 1, 0.8 + 0.4 * len)));
+      }
     });
-    this.boatHull.instanceMatrix.needsUpdate = this.boatCabin.instanceMatrix.needsUpdate = this.boatTop.instanceMatrix.needsUpdate = true;
+    for (const m of Object.values(B)) m.instanceMatrix.needsUpdate = true;
+    if (this.wakeMesh) this.wakeMesh.instanceMatrix.needsUpdate = true;
 
     // trains: the whole train ping-pongs within the line, each car on the track at its own distance
     this.trains.forEach((tr) => {

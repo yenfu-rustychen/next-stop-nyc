@@ -35,6 +35,15 @@ export const BOROUGHS = ISLANDS.map((i) => ({ id: i.id, name: i.name }));
 
 // The Empire State's tower lights, by date (month-day), as the building has lit them year after year:
 // deck ring / middle tier / crown. Everything else is the plain white.
+/** ordinary nights: the tower works through its classic schemes, one every half minute, crossfading between them */
+const ESB_CYCLE: [number, number, number][] = [
+  [0xfff4dc, 0xfff4dc, 0xfff4dc], // the warm white
+  [0x3a6fe8, 0xffffff, 0x3a6fe8], // blue and white
+  [0xf58426, 0x006bb6, 0xf58426], // Knicks orange and blue
+  [0xff3b5c, 0xff3b5c, 0xff3b5c], // red
+  [0x2ec27e, 0xffffff, 0x2ec27e], // green and white
+  [0x8b5cf6, 0xff8a2e, 0x8b5cf6], // purple and orange
+];
 const ESB_LIGHTS: Record<string, [number, number, number]> = {
   "01-01": [0xffffff, 0xffffff, 0xffffff],
   "02-14": [0xff3b5c, 0xff8fa8, 0xff3b5c], // Valentine's
@@ -76,7 +85,8 @@ export class City3D {
   private routeTags: { obj: CSS2DObject; el: HTMLElement }[] = [];
   /** the day's start point (home, hotel), where Route 1 begins */
   private startTag: { obj: CSS2DObject; el: HTMLElement } | null = null;
-  private lights: { esb: number[]; screens: number[] } = { esb: [], screens: [] };
+  private lights: { esb: number[]; screens: number[]; beacon: number } = { esb: [], screens: [], beacon: -1 };
+  private beaconOn = true;
   private lastScreenSwap = 0;
   private esbDay = "";
   private pickTargets: THREE.Mesh[] = [];
@@ -676,7 +686,14 @@ export class City3D {
       else if (++this.perf.frames && now - this.perf.t0 > 5000) {
         this.perf.decided = true;
         const fps = (this.perf.frames * 1000) / (now - this.perf.t0);
-        if (fps < (this.opts.mobile ? 22 : 30)) this.env.sun.castShadow = false;
+        if (fps < (this.opts.mobile ? 22 : 30)) {
+          this.env.sun.castShadow = false;
+          // a slow phone also drops to 1× pixels: fewer fragments is the other big lever
+          if (this.opts.mobile && this.renderer.getPixelRatio() > 1) {
+            this.renderer.setPixelRatio(1);
+            this.resize();
+          }
+        }
       }
     }
     // a rolling fps and the frame's cost, for the diagnostics panel
@@ -711,15 +728,35 @@ export class City3D {
   private nightLights(now: number, night: number) {
     const parts = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
     const day = `${parts.find((x) => x.type === "month")?.value}-${parts.find((x) => x.type === "day")?.value}`;
-    const key = `${day}:${night > 0.5 ? "n" : "d"}`;
-    if (key !== this.esbDay) {
-      this.esbDay = key;
-      const cols = night > 0.5 ? ESB_LIGHTS[day] ?? [0xfff4dc, 0xfff4dc, 0xfff4dc] : [0xfff0c2, 0xfff0c2, 0xfff0c2];
+    const t = now / 1000;
+    if (night > 0.5) {
+      // a special night keeps its colours; an ordinary one works through the cycle, crossfading over a few seconds
+      let cols: [number, number, number] | THREE.Color[] = ESB_LIGHTS[day];
+      if (!cols) {
+        const PERIOD = 30, FADE = 3, i = Math.floor(t / PERIOD), u = Math.min(1, (t - i * PERIOD) / FADE), k = u * u * (3 - 2 * u);
+        const a = ESB_CYCLE[(i + ESB_CYCLE.length - 1) % ESB_CYCLE.length], b = ESB_CYCLE[i % ESB_CYCLE.length];
+        cols = [0, 1, 2].map((j) => new THREE.Color(a[j]).lerp(new THREE.Color(b[j]), k));
+      }
+      const pulse = 0.78 + 0.22 * Math.sin(t * 1.7); // the crown breathes
       this.lights.esb.forEach((part, i) => {
-        // the first four parts are the face panels: stone by day, the deck's colour by night
-        const c = i < 4 ? (night > 0.5 ? cols[0] : 0xe8dcc6) : cols[Math.min(i - 4, 2)];
-        this.kit.recolor(part, new THREE.Color(c));
+        // the first five parts are the face panels and the 86th floor, then the crown and the tier between
+        const c = new THREE.Color(cols[i < 5 ? 0 : i === 5 ? 1 : 2]);
+        if (i >= 5) c.multiplyScalar(pulse);
+        this.kit.recolor(part, c);
       });
+      // the aircraft beacon at the spire's tip blinks
+      const on = Math.floor(t * 1.4) % 2 === 0;
+      if (on !== this.beaconOn && this.lights.beacon >= 0) {
+        this.beaconOn = on;
+        this.kit.recolor(this.lights.beacon, new THREE.Color(on ? 0xff6a5a : 0x5a2622));
+      }
+      this.esbDay = ""; // so the daytime stone comes back once the sun is up
+    } else if (`${day}:d` !== this.esbDay) {
+      this.esbDay = `${day}:d`;
+      // by day the face panels are stone and the lit tiers a soft warm white; the beacon holds steady
+      this.lights.esb.forEach((part, i) => this.kit.recolor(part, new THREE.Color(i < 4 ? 0xe8dcc6 : 0xfff0c2)));
+      if (this.lights.beacon >= 0) this.kit.recolor(this.lights.beacon, new THREE.Color(0xff8a7a));
+      this.beaconOn = true;
     }
     if (!this.opts.reducedMotion && this.lights.screens.length && now - this.lastScreenSwap > 1800) {
       this.lastScreenSwap = now;
