@@ -44,6 +44,9 @@ const ESB_CYCLE: [number, number, number][] = [
   [0x2ec27e, 0xffffff, 0x2ec27e], // green and white
   [0x8b5cf6, 0xff8a2e, 0x8b5cf6], // purple and orange
 ];
+/** Where the 3D tab was left — the camera and what was open — so coming back from another tab lands you where you were. */
+let lastView: { pos: [number, number, number]; target: [number, number, number]; borough: string | null; landmark: string | null } | null = null;
+
 const ESB_LIGHTS: Record<string, [number, number, number]> = {
   "01-01": [0xffffff, 0xffffff, 0xffffff],
   "02-14": [0xff3b5c, 0xff8fa8, 0xff3b5c], // Valentine's
@@ -188,7 +191,24 @@ export class City3D {
     cityDebug.buildMs = Math.round(performance.now() - tb);
     cityDebug.tier = opts.mobile ? "phone" : "desktop";
     this.home(false);
-    this.intro();
+    if (lastView) {
+      // back from another tab: pick up where you left off, without the intro flight
+      this.camera.position.set(...lastView.pos);
+      this.controls.target.set(...lastView.target);
+      this.controls.update();
+      const l = lastView.landmark ? landmarkById.get(lastView.landmark) : null;
+      if (l) {
+        this.borough = l.borough;
+        this.landmark = l.id;
+        this.syncPills();
+        this.opts.onBorough(l.borough);
+        this.opts.onPick(l);
+      } else if (lastView.borough) {
+        this.borough = lastView.borough;
+        this.syncPills();
+        this.opts.onBorough(lastView.borough);
+      }
+    } else this.intro();
     this.ro = new ResizeObserver(() => this.resize());
     this.ro.observe(el);
     this.renderer.domElement.addEventListener("pointerdown", this.onDown);
@@ -789,6 +809,9 @@ export class City3D {
   }
 
   dispose() {
+    // remember the view for the next visit (the flight's destination if one is under way)
+    const pos = this.fly ? this.fly.toP : this.camera.position, target = this.fly ? this.fly.toT : this.controls.target;
+    lastView = { pos: [pos.x, pos.y, pos.z], target: [target.x, target.y, target.z], borough: this.borough, landmark: this.landmark };
     this.disposed = true;
     cancelAnimationFrame(this.raf);
     this.ro.disconnect();

@@ -349,7 +349,7 @@ export function suggest(opts: {
     ranked.push({ place: p, trip, arrive, leave, backBy: opts.anchor ? opts.anchor.start - back : undefined, s });
   }
   ranked.sort((a, b) => b.s - a.s);
-  return ranked.slice(0, 3).map((r) => ({ place: r.place, trip: r.trip, arrive: r.arrive, leave: r.leave, backBy: r.backBy }));
+  return ranked.slice(0, 6).map((r) => ({ place: r.place, trip: r.trip, arrive: r.arrive, leave: r.leave, backBy: r.backBy })); // six picks to step through with "Another"
 }
 
 /**
