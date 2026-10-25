@@ -38,20 +38,43 @@ function StartOver({ confirming, setConfirming, go }: { confirming: boolean; set
   );
 }
 
-/** the setup page's posters, one at random per visit */
-const HEROES = [
-  { src: "/art/hero-platform.webp", alt: "Poster illustration of a traveler on a subway platform as a train arrives" },
-  { src: "/art/hero-train.webp", alt: "Poster illustration of a green subway train crossing a bridge toward the skyline at sunset" },
-  { src: "/art/hero-night-map.webp", alt: "Poster illustration of the city at night from above, subway lines glowing through the streets" },
+/**
+ * The setup page's posters. Each knows the times of day it suits and, for the seasonal ones, its season; the
+ * slideshow leans toward posters that fit the moment in NYC (a snowy stoop in July, or a sunrise at midnight, stays rare).
+ */
+type Slot = "morning" | "day" | "evening" | "night";
+type Season = "spring" | "summer" | "autumn" | "winter";
+type Hero = { src: string; alt: string; when: Slot[]; season?: Season };
+const HEROES: Hero[] = [
+  { src: "/art/hero-platform.webp", alt: "Poster illustration of a traveler on a subway platform as a train arrives", when: ["morning", "day", "evening"] },
+  { src: "/art/hero-train.webp", alt: "Poster illustration of a green subway train crossing a bridge toward the skyline at sunset", when: ["day", "evening"] },
+  { src: "/art/hero-night-map.webp", alt: "Poster illustration of the city at night from above, subway lines glowing through the streets", when: ["evening", "night"] },
+  { src: "/art/hero-bridge-dawn.webp", alt: "Poster illustration of the Brooklyn Bridge walkway at dawn, a runner under the cables as the sun rises", when: ["morning"] },
+  { src: "/art/hero-bodega-night.webp", alt: "Poster illustration of a corner bodega glowing onto a wet sidewalk at night, a cat in the window", when: ["evening", "night"] },
+  { src: "/art/hero-ferry.webp", alt: "Poster illustration of the orange Staten Island Ferry crossing the harbor past the Statue of Liberty", when: ["morning", "day"] },
+  { src: "/art/hero-coney.webp", alt: "Poster illustration of Coney Island's boardwalk, the Wonder Wheel and striped umbrellas on a summer afternoon", when: ["day"], season: "summer" },
+  { src: "/art/hero-brownstone-snow.webp", alt: "Poster illustration of a snowy brownstone street at twilight with a lit corner deli", when: ["day", "evening", "night"], season: "winter" },
+  { src: "/art/hero-park-autumn.webp", alt: "Poster illustration of Central Park's Mall in autumn, elms in orange and gold over the path", when: ["morning", "day"], season: "autumn" },
 ];
+/** a poster for right now in NYC, weighted by time of day and season, never the one showing */
+function pickHero(current: number) {
+  const now = nycNow();
+  const h = now.min / 60, m = Number(now.date.slice(5, 7));
+  const slot: Slot = h >= 5 && h < 10 ? "morning" : h < 17 ? "day" : h < 21 ? "evening" : "night";
+  const season: Season = m <= 2 || m === 12 ? "winter" : m <= 5 ? "spring" : m <= 8 ? "summer" : "autumn";
+  const weights = HEROES.map((x, i) => (i === current ? 0 : 1) * (x.when.includes(slot) ? 3 : 1) * (!x.season ? 1 : x.season === season ? 3 : 0.2));
+  let r = Math.random() * weights.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < weights.length; i++) if ((r -= weights[i]) < 0) return i;
+  return (current + 1) % HEROES.length;
+}
 
 export function PlanView({ onGoLive }: { onGoLive: () => void }) {
   const trip = useTrip();
   const [editing, setEditing] = useState(false);
   // the posters crossfade in a random order, starting from a random one (the app renders on the client, so that's safe)
-  const [hero, setHero] = useState(() => Math.floor(Math.random() * HEROES.length));
+  const [hero, setHero] = useState(() => pickHero(-1));
   useEffect(() => {
-    const id = setInterval(() => setHero((h) => (h + 1 + Math.floor(Math.random() * (HEROES.length - 1))) % HEROES.length), 6000);
+    const id = setInterval(() => setHero((h) => pickHero(h)), 6000);
     return () => clearInterval(id);
   }, []);
   // Start over: a two-tap confirm, then the day is forgotten and the setup form remounts blank
