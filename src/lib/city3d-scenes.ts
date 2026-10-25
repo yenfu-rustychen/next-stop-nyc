@@ -1194,43 +1194,95 @@ export function buildScenes(kit: Kit, scene: THREE.Scene, mobile = false): Built
       if (i) f.put("sphere", [x0, y0, ez], [r + 0.004, r + 0.004, r + 0.004], E);
     }
     f.put("cyl", [ex - 0.18, 0.13, ez], [0.012, 0.1, 0.012], E, 0, 0, 0.35); // the tail
-    // a giraffe
-    const G = 0xe3b85c, gx = 0.35, gz = -0.35;
-    f.put("rbox", [gx, 0.2, gz], [0.16, 0.1, 0.1], G);
-    for (const [dx, dz] of [[-0.05, -0.03], [0.05, -0.03], [-0.05, 0.03], [0.05, 0.03]]) f.put("cyl", [gx + dx, 0.08, gz + dz], [0.02, 0.16, 0.02], G);
-    f.put("cyl", [gx + 0.1, 0.36, gz], [0.04, 0.3, 0.04], G, 0, 0, -0.35);
-    f.put("rbox", [gx + 0.17, 0.5, gz], [0.08, 0.05, 0.05], G);
-    for (const s of [-1, 1]) f.put("cyl", [gx + 0.16, 0.55, gz + s * 0.02], [0.008, 0.04, 0.008], 0x8a5a2b);
-    for (const [dx, dy, dz] of [[-0.04, 0.22, 0.051], [0.03, 0.19, 0.051], [0.0, 0.3, 0.02], [0.1, 0.4, 0.02]]) f.put("box", [gx + dx, dy, gz + dz], [0.03, 0.03, 0.006], 0x9a6a32);
-    // flamingos and the sea lion pool
-    for (const [x, z] of [[0.45, 0.25], [0.55, 0.32], [0.38, 0.36]]) {
-      f.put("cyl", [x, 0.08, z], [0.006, 0.16, 0.006], 0xf2a1a1);
-      f.put("sphere", [x, 0.17, z], [0.05, 0.04, 0.06], 0xf59ab0);
-      f.put("cyl", [x + 0.02, 0.23, z], [0.012, 0.1, 0.012], 0xf59ab0, 0, 0, -0.2);
+    // the rest of the residents, each built to read at a glance from the gate side (+z) and from above
+    /** a point `a` ahead and `b` to the side of (x, z) for an animal turned by `rot` */
+    const fwd = (x: number, z: number, rot: number, a: number, b: number): [number, number] => [x + a * Math.cos(rot) + b * Math.sin(rot), z - a * Math.sin(rot) + b * Math.cos(rot)];
+    // a giraffe: tall legs, a long neck leaning forward, ossicones, ears, a tail, spots down both sides and up the neck
+    const G = 0xe3b85c, SPOT = 0x9a6a32, gx = 0.35, gz = -0.35;
+    f.put("rbox", [gx, 0.2, gz], [0.18, 0.1, 0.1], G);
+    for (const [dx, dz] of [[-0.06, -0.03], [0.06, -0.03], [-0.06, 0.03], [0.06, 0.03]]) f.put("cyl", [gx + dx, 0.08, gz + dz], [0.022, 0.16, 0.022], G);
+    f.put("cyl", [gx + 0.1, 0.36, gz], [0.045, 0.3, 0.045], G, 0, 0, -0.35);
+    f.put("rbox", [gx + 0.18, 0.5, gz], [0.09, 0.05, 0.05], G);
+    f.put("box", [gx + 0.225, 0.49, gz], [0.02, 0.03, 0.04], 0x6b4a2a); // the muzzle
+    for (const s of [-1, 1]) {
+      f.put("cyl", [gx + 0.16, 0.55, gz + s * 0.02], [0.008, 0.04, 0.008], 0x8a5a2b); // an ossicone
+      f.put("sphere", [gx + 0.15, 0.52, gz + s * 0.035], [0.025, 0.015, 0.012], G); // an ear
+      for (const [dx, dy] of [[-0.06, 0.22], [-0.01, 0.18], [0.04, 0.23], [0.06, 0.18]]) f.put("box", [gx + dx, dy, gz + s * 0.051], [0.03, 0.03, 0.006], SPOT, 0, 0, 0.3 * s);
     }
+    for (const [dx, dy] of [[0.05, 0.27], [0.09, 0.34], [0.12, 0.42]]) for (const s of [-1, 1]) f.put("box", [gx + dx, dy, gz + s * 0.023], [0.022, 0.025, 0.006], SPOT); // up the neck
+    f.put("cyl", [gx - 0.1, 0.17, gz], [0.008, 0.09, 0.008], G, 0, 0, 0.35); // the tail
+    f.put("sphere", [gx - 0.115, 0.125, gz], [0.018, 0.025, 0.018], 0x5a3a1e); // its tuft
+    // flamingos: each on one leg, the neck in an S, a black-tipped beak turned down
+    for (const [x, z, r] of [[0.45, 0.25, 0.2], [0.55, 0.32, -0.6], [0.38, 0.36, 1.1]]) {
+      const c = Math.cos(r), sn = Math.sin(r);
+      f.put("cyl", [x, 0.08, z], [0.006, 0.16, 0.006], 0xf2a1a1);
+      f.put("sphere", [x, 0.17, z], [0.065, 0.04, 0.05], 0xf59ab0, r);
+      f.put("cyl", [x + 0.03 * c, 0.21, z - 0.03 * sn], [0.012, 0.07, 0.012], 0xf59ab0, r, 0, -0.55); // neck, up and forward
+      f.put("cyl", [x + 0.045 * c, 0.265, z - 0.045 * sn], [0.012, 0.06, 0.012], 0xf59ab0, r, 0, 0.25); // then back a little
+      f.put("sphere", [x + 0.04 * c, 0.295, z - 0.04 * sn], [0.024, 0.02, 0.02], 0xf59ab0);
+      f.put("cone", [x + 0.055 * c, 0.28, z - 0.055 * sn], [0.012, 0.03, 0.012], 0x2a2524, r, 0, 2.5); // the beak, hooked down
+    }
+    // the sea lion pool: a sea lion up on its rock balancing a ball, another in the water
     f.put("cyl", [-0.35, 0.012, 0.35], [0.4, 0.024, 0.32], PAL.water);
-    f.put("capsule", [-0.3, 0.03, 0.35], [0.05, 0.06, 0.05], 0x4a4a52, 0, 0, Math.PI / 2);
-    f.put("cyl", [-0.45, 0.03, 0.42], [0.06, 0.04, 0.06], 0x8f8172);
-    // more of the residents: a zebra, a tiger, a gorilla, a camel, penguins by their pool
+    f.put("cyl", [-0.45, 0.035, 0.42], [0.09, 0.05, 0.08], 0x8f8172); // the rock
+    f.put("capsule", [-0.44, 0.08, 0.41], [0.045, 0.06, 0.045], 0x4a4a52, 0, -0.5, 0); // sitting up
+    f.put("sphere", [-0.43, 0.135, 0.4], [0.035, 0.03, 0.035], 0x4a4a52);
+    f.put("sphere", [-0.42, 0.165, 0.39], [0.03, 0.03, 0.03], PAL.coral); // the ball on its nose
+    for (const s of [-1, 1]) f.put("box", [-0.44 + s * 0.03, 0.05, 0.43], [0.02, 0.006, 0.03], 0x4a4a52); // flippers
+    f.put("capsule", [-0.28, 0.03, 0.33], [0.045, 0.05, 0.045], 0x4a4a52, 0.4, 0, Math.PI / 2); // one swimming
+    f.put("sphere", [-0.22, 0.045, 0.31], [0.03, 0.03, 0.03], 0x4a4a52);
+    /** a four-legged body with a head, two ears and a tail, turned by `rot` */
     const animal = (x: number, z: number, body: number, len: number, h: number, c: number, rot = 0, head = true) => {
       f.put("rbox", [x, h, z], [len, body, body * 0.8], c, rot);
-      for (const [dx, dz] of [[-len * 0.35, -body * 0.25], [len * 0.35, -body * 0.25], [-len * 0.35, body * 0.25], [len * 0.35, body * 0.25]]) f.put("cyl", [x + dx * Math.cos(rot) + dz * Math.sin(rot), h / 2, z - dx * Math.sin(rot) + dz * Math.cos(rot)], [body * 0.18, h, body * 0.18], c);
-      if (head) f.put("sphere", [x + len * 0.55 * Math.cos(rot), h + body * 0.35, z - len * 0.55 * Math.sin(rot)], [body * 0.7, body * 0.65, body * 0.6], c);
+      for (const [a, b] of [[-len * 0.35, -body * 0.25], [len * 0.35, -body * 0.25], [-len * 0.35, body * 0.25], [len * 0.35, body * 0.25]]) {
+        const [lx, lz] = fwd(x, z, rot, a, b);
+        f.put("cyl", [lx, h / 2, lz], [body * 0.18, h, body * 0.18], c);
+      }
+      if (head) {
+        const [hx, hz] = fwd(x, z, rot, len * 0.55, 0);
+        f.put("sphere", [hx, h + body * 0.35, hz], [body * 0.7, body * 0.65, body * 0.6], c);
+        for (const s of [-1, 1]) {
+          const [ex, ez] = fwd(x, z, rot, len * 0.5, s * body * 0.3);
+          f.put("sphere", [ex, h + body * 0.68, ez], [body * 0.2, body * 0.24, body * 0.1], c, rot);
+        }
+      }
+      const [tx, tz] = fwd(x, z, rot, -len * 0.55, 0);
+      f.put("cyl", [tx, h - body * 0.15, tz], [body * 0.08, body * 0.6, body * 0.08], c, rot, 0, 0.6);
     };
-    animal(-0.1, -0.6, 0.1, 0.2, 0.1, 0xf4f1ec, 0.3);
-    for (let i = 0; i < 4; i++) f.put("box", [-0.17 + i * 0.045, 0.11, -0.6], [0.012, 0.09, 0.09], 0x2a2524, 0.3); // the zebra's stripes
-    animal(0.55, -0.1, 0.11, 0.22, 0.1, 0xe08a3c, -0.4);
-    for (let i = 0; i < 4; i++) f.put("box", [0.47 + i * 0.05, 0.12, -0.1 - (i - 1.5) * 0.02], [0.012, 0.1, 0.1], 0x2a2524, -0.4); // the tiger's stripes
-    f.put("capsule", [-0.65, 0.09, -0.35], [0.14, 0.1, 0.12], 0x3b3a42); // the gorilla, sitting
-    f.put("sphere", [-0.65, 0.2, -0.35], [0.1, 0.09, 0.09], 0x3b3a42);
-    f.put("sphere", [-0.65, 0.19, -0.3], [0.06, 0.05, 0.04], 0x6b6b70);
+    // the zebra: stripes that wrap the body, a stiff mane
+    const Z = 0xf4f1ec, zr = 0.3, zx = -0.1, zz = -0.6;
+    animal(zx, zz, 0.1, 0.2, 0.1, Z, zr);
+    for (let i = 0; i < 4; i++) { const [sx, sz] = fwd(zx, zz, zr, -0.065 + i * 0.045, 0); f.put("box", [sx, 0.105, sz], [0.013, 0.095, 0.086], 0x2a2524, zr); }
+    { const [mx, mz] = fwd(zx, zz, zr, 0.07, 0); f.put("box", [mx, 0.165, mz], [0.09, 0.025, 0.012], 0x2a2524, zr); }
+    // the tiger: wrapping stripes, a white muzzle, a long tail
+    const T = 0xe08a3c, tr = -0.4, tx = 0.55, tz = -0.1;
+    animal(tx, tz, 0.11, 0.22, 0.1, T, tr);
+    for (let i = 0; i < 5; i++) { const [sx, sz] = fwd(tx, tz, tr, -0.08 + i * 0.038, 0); f.put("box", [sx, 0.105, sz], [0.012, 0.1, 0.094], 0x2a2524, tr); }
+    { const [mx, mz] = fwd(tx, tz, tr, 0.155, 0); f.put("sphere", [mx, 0.125, mz], [0.045, 0.035, 0.04], 0xfbf4e8); } // the muzzle
+    // the gorilla, sitting back on its haunches, knuckles on the ground, a heavy brow over a lighter face
+    const GO = 0x3b3a42;
+    f.put("capsule", [-0.65, 0.09, -0.35], [0.14, 0.1, 0.12], GO);
+    f.put("sphere", [-0.65, 0.2, -0.35], [0.1, 0.09, 0.09], GO);
+    f.put("sphere", [-0.65, 0.19, -0.3], [0.06, 0.05, 0.04], 0x6b6b70); // the face
+    f.put("box", [-0.65, 0.215, -0.295], [0.07, 0.014, 0.02], GO); // the brow
+    for (const s of [-1, 1]) {
+      f.put("cyl", [-0.65 + s * 0.075, 0.085, -0.3], [0.04, 0.17, 0.04], GO, 0, 0.35, 0); // an arm, planted ahead
+      f.put("sphere", [-0.65 + s * 0.075, 0.015, -0.265], [0.045, 0.03, 0.04], GO); // its knuckles
+    }
     // the camel stands side-on to the gate (end-on it read as a person), with a hump and a long neck leaning forward
     const C = 0xd9b36b, cr = 0.4, cx = 0.1, cz = 0.1, cc = Math.cos(cr), cs = Math.sin(cr);
     animal(cx, cz, 0.1, 0.22, 0.11, C, cr, false);
     f.put("sphere", [cx - 0.02 * cc, 0.19, cz + 0.02 * cs], [0.08, 0.07, 0.08], C); // the hump
     f.put("cyl", [cx + 0.125 * cc, 0.22, cz - 0.125 * cs], [0.035, 0.16, 0.035], C, cr, 0, -0.45); // the neck
     f.put("rbox", [cx + 0.17 * cc, 0.3, cz - 0.17 * cs], [0.075, 0.04, 0.04], C, cr); // the head
-    for (let i = 0; i < 5; i++) { const x = -0.2 + i * 0.06, z = 0.45; f.put("capsule", [x, 0.04, z], [0.035, 0.05, 0.03], 0x2a2524); f.put("box", [x, 0.04, z + 0.014], [0.02, 0.04, 0.006], 0xffffff); }
+    // penguins by their pool: black backs, white fronts, orange beaks and feet
+    for (let i = 0; i < 5; i++) {
+      const x = -0.2 + i * 0.06, z = 0.45;
+      f.put("capsule", [x, 0.04, z], [0.035, 0.05, 0.03], 0x2a2524);
+      f.put("box", [x, 0.04, z + 0.014], [0.02, 0.04, 0.006], 0xffffff);
+      f.put("cone", [x, 0.062, z + 0.02], [0.01, 0.016, 0.01], 0xf7a540, 0, Math.PI / 2, 0); // the beak
+      for (const s of [-1, 1]) f.put("box", [x + s * 0.01, 0.003, z + 0.012], [0.01, 0.005, 0.02], 0xf7a540); // feet
+    }
     // low fences round the habitats
     for (const [cx, cz, r] of [[-0.1, -0.6, 0.2], [0.55, -0.1, 0.2], [-0.65, -0.35, 0.16], [0.1, 0.1, 0.2]])
       for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2; f.put("box", [cx + Math.cos(a) * r, 0.03, cz + Math.sin(a) * r], [0.008, 0.06, 0.008], 0xfbf4e8); }
