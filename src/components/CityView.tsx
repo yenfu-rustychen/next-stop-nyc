@@ -118,7 +118,7 @@ export default function CityView() {
   };
   const openPlace = (p: Place) => {
     setPlaceOpen(p);
-    setSnap((s) => (s === "peek" ? "half" : s));
+    setSnap("full"); // the card is a full read: art, tip, hours, camera — give it the whole screen
   };
 
   return (
