@@ -17,7 +17,7 @@ import type { Tweak } from "@/app/api/ai/tweak/route";
 
 const MapView = dynamic(() => import("@/components/MapView"), { ssr: false });
 
-/** "Start over" — a pill like Edit trip; one tap asks, the second clears the whole day (there's no undo, so it never fires on one tap). */
+/** "Start over", at the foot of the Edit trip form: one tap asks, the second clears the whole day (there's no undo, so it never fires on one tap). */
 function StartOver({ confirming, setConfirming, go }: { confirming: boolean; setConfirming: (b: boolean) => void; go: () => void }) {
   if (!confirming)
     return (
@@ -69,7 +69,6 @@ export function PlanView({ onGoLive }: { onGoLive: () => void }) {
             <span className="text-[11px] font-bold tracking-[0.14em] text-muted uppercase">Edit trip</span>
           </div>
         )}
-        {editing && <StartOver confirming={confirmReset} setConfirming={setConfirmReset} go={startOver} />}
         {!editing && (
           <div className="mb-7">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -119,13 +118,19 @@ export function PlanView({ onGoLive }: { onGoLive: () => void }) {
                 }
           }
         />
+        {editing && (
+          <div className="mt-8 mb-32 flex flex-wrap items-center justify-center gap-3 text-sm text-muted">
+            <span>None of this today?</span>
+            <StartOver confirming={confirmReset} setConfirming={setConfirmReset} go={startOver} />
+          </div>
+        )}
       </div>
     );
   }
 
   return (
     <div className="mx-auto flex w-full max-w-xl flex-1 flex-col">
-      <PlanHeader onEdit={() => setEditing(true)} view={view} setView={setView} reset={{ confirming: confirmReset, setConfirming: setConfirmReset, go: startOver }} />
+      <PlanHeader onEdit={() => setEditing(true)} view={view} setView={setView} />
       {view === "timeline" ? (
         <Timeline focusUid={focusUid} />
       ) : (
@@ -145,7 +150,7 @@ export function PlanView({ onGoLive }: { onGoLive: () => void }) {
   );
 }
 
-function PlanHeader({ onEdit, view, setView, reset }: { onEdit: () => void; view: string; setView: (v: "timeline" | "map") => void; reset: { confirming: boolean; setConfirming: (b: boolean) => void; go: () => void } }) {
+function PlanHeader({ onEdit, view, setView }: { onEdit: () => void; view: string; setView: (v: "timeline" | "map") => void }) {
   const trip = useTrip();
   // "My day" is the end of the journey: all stops done, the last 30 min of the plan, or a past day
   const dayOver = trip.done.length > 0 && (wrapUpReady(trip, nycNow().min) || trip.date < nycNow().date);
@@ -165,7 +170,6 @@ function PlanHeader({ onEdit, view, setView, reset }: { onEdit: () => void; view
           <button type="button" onClick={onEdit} className="rounded-full bg-white px-3.5 py-2 text-sm font-semibold ring-1 ring-line">
             Edit trip
           </button>
-          <StartOver confirming={reset.confirming} setConfirming={reset.setConfirming} go={reset.go} />
           {dayOver && (
             <button type="button" onClick={() => setTrip({ recapOpen: true })} className="rounded-full bg-ink px-3.5 py-2 text-sm font-semibold text-white">
               📸 My day
