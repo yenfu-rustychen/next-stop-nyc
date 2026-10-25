@@ -1,14 +1,16 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { City3D, Landmark, PlanStop } from "@/lib/city3d";
-import { placeById } from "@/lib/engine";
+import { hoursLabel, isNew, isTrending, placeById } from "@/lib/engine";
 import { MOODS, PLACES, type Mood, type Place } from "@/data/places";
-import { meters } from "@/lib/subway";
+import { meters, walkMin } from "@/lib/subway";
 import { getTrip, setTrip, useTrip } from "@/lib/store";
 import { addToDay, regenerate } from "@/lib/actions";
 import { fmtMin, nycNow } from "@/lib/time";
 import { useClock, useLocation } from "@/lib/hooks";
 import { BottomSheet, type Snap } from "@/components/BottomSheet";
+import { HotBadge, NewBadge, PlaceArt, ScreenCredits, priceLabel } from "@/components/ui";
+import { NearbyCam } from "@/components/LiveCam";
 
 /**
  * The 3D tab: clay NYC. Pick a borough, see its places, tap one for why it matters, the tips, and what's around it
@@ -40,6 +42,7 @@ export default function CityView() {
   const [pick, setPick] = useState<Landmark | null>(null);
   const [landmarks, setLandmarks] = useState<Landmark[]>([]);
   const [stop, setStop] = useState<PlanStop | null>(null);
+  const [placeOpen, setPlaceOpen] = useState<Place | null>(null); // a place from "Around here", opened under its landmark
   const [snap, setSnap] = useState<Snap>("peek");
   const now = useClock(15_000);
   const trip = useTrip();
@@ -77,6 +80,7 @@ export default function CityView() {
           reducedMotion: reduced,
           onPick: (l) => {
             setPick(l);
+            setPlaceOpen(null);
             if (l) {
               setStop(null);
               setSnap("half");
@@ -109,7 +113,12 @@ export default function CityView() {
   const mine = useMemo(() => landmarks.filter((l) => l.borough === borough), [landmarks, borough]);
   const closePick = () => {
     setPick(null);
+    setPlaceOpen(null);
     city.current?.unpick();
+  };
+  const openPlace = (p: Place) => {
+    setPlaceOpen(p);
+    setSnap((s) => (s === "peek" ? "half" : s));
   };
 
   return (
@@ -142,7 +151,7 @@ export default function CityView() {
 
       {/* the sheet: the city, a borough's places, or one place and what's around it */}
       {state === "ready" && (
-        <BottomSheet tone="light" snap={snap} onSnap={setSnap} resetKey={pick ? `l:${pick.id}` : stop ? `s:${stop.uid}` : `b:${borough ?? "all"}`}>
+        <BottomSheet tone="light" snap={snap} onSnap={setSnap} resetKey={placeOpen ? `p:${placeOpen.id}` : pick ? `l:${pick.id}` : stop ? `s:${stop.uid}` : `b:${borough ?? "all"}`}>
           <div className="pb-2">
             <div className="mb-3 flex items-center gap-1 rounded-2xl bg-[#f4ece2] p-1">
               <div className="no-scrollbar flex min-w-0 flex-1 gap-0.5 overflow-x-auto">
@@ -166,8 +175,10 @@ export default function CityView() {
                 <div className="text-[10px] text-muted">in NYC</div>
               </div>
             </div>
-            {pick ? (
-              <LandmarkDetail l={pick} onClose={closePick} />
+            {pick && placeOpen ? (
+              <PlaceDetail p={placeOpen} from={pick} onBack={() => setPlaceOpen(null)} />
+            ) : pick ? (
+              <LandmarkDetail l={pick} onClose={closePick} onOpen={openPlace} />
             ) : stop ? (
               <StopCard s={stop} n={planStops.findIndex((x) => x.uid === stop.uid) + 1} onClose={() => setStop(null)} />
             ) : borough ? (
@@ -255,7 +266,7 @@ const groupOf = (p: Place): Group => (p.moods.includes("shopping") ? "shop" : p.
 const moodEmoji = (m: Mood) => MOODS.find((x) => x.id === m)?.emoji ?? "📍";
 
 /** The place: why it matters, the tips, and what's around it to eat, see and buy — each a tap from today's plan. */
-function LandmarkDetail({ l, onClose }: { l: Landmark; onClose: () => void }) {
+function LandmarkDetail({ l, onClose, onOpen }: { l: Landmark; onClose: () => void; onOpen: (p: Place) => void }) {
   const [msg, setMsg] = useState<string | null>(null);
   const [all, setAll] = useState(false);
   const trip = useTrip();
@@ -329,14 +340,16 @@ function LandmarkDetail({ l, onClose }: { l: Landmark; onClose: () => void }) {
                 <div className="space-y-1">
                   {rows.map(({ p, d }) => (
                     <div key={p.id} className="flex items-center gap-2 rounded-xl bg-[#f4ece2] px-2.5 py-1.5">
-                      <span className="w-5 shrink-0 text-center text-[14px]">{moodEmoji(p.moods[0])}</span>
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-baseline gap-2">
-                          <span className="min-w-0 truncate text-[13px] font-semibold">{p.name}</span>
-                          <span className="shrink-0 text-[11px] text-muted">{Math.max(1, Math.round(d / 80))} min</span>
+                      <button type="button" onClick={() => onOpen(p)} className="flex min-w-0 flex-1 items-center gap-2 text-left">
+                        <PlaceArt id={p.id} name={p.name} art={p.art} className="h-9 w-12 shrink-0 rounded-lg" />
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-baseline gap-2">
+                            <span className="min-w-0 truncate text-[13px] font-semibold">{p.name}</span>
+                            <span className="shrink-0 text-[11px] text-muted">{Math.max(1, Math.round(d / 80))} min</span>
+                          </div>
+                          <div className="truncate text-[11px] text-muted">{p.blurb || p.hood}</div>
                         </div>
-                        <div className="truncate text-[11px] text-muted">{p.blurb || p.hood}</div>
-                      </div>
+                      </button>
                       {inDay.has(p.id) ? (
                         <span className="rise shrink-0 rounded-full bg-go px-2.5 py-1 text-[11px] font-bold text-white">✓ Added</span>
                       ) : (
@@ -356,6 +369,77 @@ function LandmarkDetail({ l, onClose }: { l: Landmark; onClose: () => void }) {
             Show all {farther} within a 25-minute walk ↓
           </button>
         )}
+      </div>
+    </div>
+  );
+}
+
+/** One place from "Around here", the way PLAN shows it: the art, what it is, the tip, hours, a live camera, and a tap into your day. */
+function PlaceDetail({ p, from, onBack }: { p: Place; from: Landmark; onBack: () => void }) {
+  const [msg, setMsg] = useState<string | null>(null);
+  const trip = useTrip();
+  const added = trip.stops.some((s) => s.placeId === p.id);
+  const now = nycNow(new Date());
+  const walk = walkMin(meters(p.lat, p.lon, from.lat, from.lon));
+  const add = () => {
+    if (!getTrip().onboarded) {
+      setTrip({ mode: "plan" });
+      return;
+    }
+    setMsg(addToDay(p) ? `Added ${p.name} to your day` : `${p.name} doesn't fit today's hours`);
+    setTimeout(() => setMsg(null), 2200);
+  };
+  return (
+    <div>
+      <button type="button" onClick={onBack} className="text-[12px] font-semibold text-muted">
+        ← {from.name}
+      </button>
+      <PlaceArt id={p.id} name={p.name} art={p.art} className="mt-2 block aspect-[16/7] w-full rounded-2xl" />
+      <div className="mt-3 text-[11px] font-bold tracking-[0.14em] text-[#b8561b] uppercase">{p.hood}</div>
+      <div className="text-[20px] leading-tight font-bold">
+        {p.name}
+        {isNew(p) && <NewBadge />}
+        {isTrending(p) && <HotBadge />}
+      </div>
+      <div className="mt-1 text-[13px] text-muted">
+        {walk} min walk from {from.name} · {priceLabel(p.price)} · {p.moods.slice(0, 3).map(moodEmoji).join(" ")}
+        <span className="block">🕐 {hoursLabel(p, now.dow, now.date)}</span>
+      </div>
+      <p className="mt-2 text-[14px] leading-snug">{p.blurb}</p>
+      {p.tip && (
+        <div className="mt-2 rounded-xl bg-[#fcea8b]/50 px-3 py-2 text-[13px] leading-snug">
+          <span className="font-bold">Local tip · </span>
+          {p.tip}
+        </div>
+      )}
+      {p.screen && (
+        <div className="mt-2">
+          <ScreenCredits screen={p.screen} />
+        </div>
+      )}
+      <div className="mt-3 flex flex-wrap gap-2">
+        {added ? (
+          <span className="rise rounded-full bg-go px-3.5 py-1.5 text-[12px] font-bold text-white">✓ In your day</span>
+        ) : (
+          <button type="button" onClick={add} className="rounded-full bg-ink px-3.5 py-1.5 text-[12px] font-bold text-white active:scale-95">
+            + Add to my day
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={() => {
+            const t = getTrip();
+            setTrip({ origin: { lat: p.lat, lon: p.lon, label: p.name }, mode: "plan" });
+            if (t.onboarded && t.stops.length) regenerate(t.prefs, { message: `Starting from ${p.name}` });
+          }}
+          className="rounded-full bg-[#f4ece2] px-3.5 py-1.5 text-[12px] font-bold text-ink ring-1 ring-black/5"
+        >
+          Start my day here →
+        </button>
+      </div>
+      {msg && <div className="mt-2 rounded-xl bg-ink px-3 py-1.5 text-[12px] font-semibold text-white">{msg}</div>}
+      <div className="mt-3">
+        <NearbyCam lat={p.lat} lon={p.lon} maxM={300} />
       </div>
     </div>
   );

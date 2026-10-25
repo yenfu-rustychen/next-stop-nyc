@@ -142,11 +142,12 @@ export function App() {
 }
 
 function ModeSwitch({ mode, onChange }: { mode: Mode; onChange: (m: Mode) => void }) {
-  const at = { plan: "left-1 bg-white", live: "left-[calc(33.333%+1px)] bg-go", "3d": "left-[calc(66.666%-1px)] bg-[#db6a41]" }[mode];
+  // 3D first: it's the tab people open to look around, LIVE for the day itself, PLAN to set it up
+  const at = { "3d": "left-1 bg-[#db6a41]", live: "left-[calc(33.333%+1px)] bg-go", plan: "left-[calc(66.666%-1px)] bg-white" }[mode];
   return (
     <div className="relative flex rounded-full bg-white/10 p-1 text-xs font-bold tracking-[0.12em]" role="tablist" aria-label="Mode">
       <span className={`absolute top-1 bottom-1 w-[calc(33.333%-2px)] rounded-full transition-all duration-300 ${at}`} aria-hidden />
-      {(["plan", "live", "3d"] as const).map((m) => (
+      {(["3d", "live", "plan"] as const).map((m) => (
         <button
           key={m}
           type="button"
