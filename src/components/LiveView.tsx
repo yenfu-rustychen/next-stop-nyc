@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { BottomSheet, type Snap } from "@/components/BottomSheet";
 import { legsRouteLines, stationPt, tripRouteLines } from "@/lib/routeLines";
 import type { BusStopPin, FerryMap, MapHandle, RouteLine, VehiclePin, Viewport } from "@/components/MapView";
+import type { BusRouteView } from "@/lib/transit";
 import ferryMapData from "@/data/ferry-map.json";
 import { MOODS, type Mood, type Place } from "@/data/places";
 import { styleLine, hoursLabel, isNew, isTrending, nearStation, oneMoreStop, placeById, stopsRidden, suggest, travel, type Mindset, type Suggestion, type Where } from "@/lib/engine";
@@ -36,6 +37,9 @@ type Sheet =
 
 const SUNSET_SPOTS = ["gantry", "pier1", "little-island", "sunset-park", "domino", "ferry"];
 const FERRY_MAP = ferryMapData as FerryMap;
+// the bus picker's first page, before you type: the routes visitors actually ride
+const POPULAR_BUSES = ["M15", "M103", "M101", "M4", "M7", "M34", "M42", "M60", "M86", "M79", "M23", "B61", "B62", "B41", "B63", "B38", "Q44", "Q58", "Q70", "Q33", "Bx12", "Bx19", "S79", "S40"];
+type BusRouteItem = { id: string; name: string; long: string; color: string };
 
 export function LiveView() {
   const trip = useTrip();
@@ -59,6 +63,60 @@ export function LiveView() {
   // the Ferry layer is a small static file; the Bus layer is the stops in view, fetched once the map is zoomed in
   const [showFerry, setShowFerry] = useState(false);
   const [showBus, setShowBus] = useState(false);
+  // follow one route: just its line, stops and vehicles, with everything else off the map
+  const [busOpen, setBusOpen] = useState(false);
+  const [ferryOpen, setFerryOpen] = useState(false);
+  const [busFocus, setBusFocus] = useState<string | null>(null);
+  const [ferryFocus, setFerryFocus] = useState<string | null>(null);
+  const [busQuery, setBusQuery] = useState("");
+  const [busRoutes, setBusRoutes] = useState<BusRouteItem[]>([]);
+  const [busView, setBusView] = useState<BusRouteView | null>(null);
+  const following = !!busFocus || !!ferryFocus;
+  useEffect(() => {
+    if (!busOpen || busRoutes.length) return;
+    fetch("/api/transit?routes=bus")
+      .then((r) => (r.ok ? (r.json() as Promise<BusRouteItem[]>) : []))
+      .then(setBusRoutes)
+      .catch(() => {});
+  }, [busOpen, busRoutes.length]);
+  useEffect(() => {
+    if (!busFocus) return;
+    let alive = true;
+    const tick = () =>
+      fetch(`/api/transit?route=${encodeURIComponent(busFocus)}`)
+        .then((r) => (r.ok ? (r.json() as Promise<BusRouteView>) : null))
+        .then((v) => alive && v && setBusView(v))
+        .catch(() => {});
+    tick();
+    const id = setInterval(tick, 15_000);
+    return () => {
+      alive = false;
+      clearInterval(id);
+    };
+  }, [busFocus]);
+  const busMatches = useMemo(() => {
+    const q = busQuery.trim().toLowerCase();
+    if (!q) return POPULAR_BUSES.map((n) => busRoutes.find((r) => r.name === n)).filter((r): r is BusRouteItem => !!r);
+    return busRoutes.filter((r) => r.name.toLowerCase().startsWith(q) || r.long.toLowerCase().includes(q)).slice(0, 30);
+  }, [busQuery, busRoutes]);
+  const ferryMap = useMemo<FerryMap>(() => (ferryFocus ? { routes: FERRY_MAP.routes.filter((r) => r.id === ferryFocus), landings: FERRY_MAP.landings.filter((l) => l.routes.includes(ferryFocus)) } : FERRY_MAP), [ferryFocus]);
+  // following a route frames the whole route once, so you see where it runs before it keeps your place
+  const framedFor = useRef<string | null>(null);
+  useEffect(() => {
+    if (!busFocus) {
+      framedFor.current = null;
+      return;
+    }
+    if (!busView || busView.id !== busFocus || framedFor.current === busFocus) return;
+    framedFor.current = busFocus;
+    const pts = busView.path.flat();
+    if (pts.length) mapRef.current?.frame(pts, 14);
+  }, [busFocus, busView]);
+  useEffect(() => {
+    if (!ferryFocus) return;
+    const pts = ferryMap.routes.flatMap((r) => r.shapes.flat());
+    if (pts.length) mapRef.current?.frame(pts, 13);
+  }, [ferryFocus, ferryMap]);
   const [view, setView] = useState<Viewport | null>(null);
   const [busStops, setBusStops] = useState<BusStopPin[]>([]);
   const busVisible = showBus && !!view && view.zoom >= 15;
@@ -94,8 +152,9 @@ export function LiveView() {
       clearInterval(id);
     };
   }, [busBox]);
+  const ferryLive = showFerry || !!ferryFocus;
   useEffect(() => {
-    if (!showFerry) return;
+    if (!ferryLive) return;
     let alive = true;
     const tick = () =>
       fetch("/api/transit?vehicles=ferry")
@@ -108,8 +167,12 @@ export function LiveView() {
       alive = false;
       clearInterval(id);
     };
-  }, [showFerry]);
-  const vehicles = useMemo<VehiclePin[]>(() => [...(showFerry ? ferryFleet : []), ...(busFleetVisible ? busFleet : [])], [showFerry, ferryFleet, busFleetVisible, busFleet]);
+  }, [ferryLive]);
+  const vehicles = useMemo<VehiclePin[]>(() => {
+    if (busFocus) return busView?.vehicles ?? [];
+    if (ferryFocus) return ferryFleet.filter((v) => v.route === ferryFocus);
+    return [...(showFerry ? ferryFleet : []), ...(busFleetVisible ? busFleet : [])];
+  }, [busFocus, busView, ferryFocus, showFerry, ferryFleet, busFleetVisible, busFleet]);
 
   // your location, followed as you move; when there's no fix, say why
   const { loc, refresh: refreshLoc } = useLocation();
@@ -268,11 +331,13 @@ export function LiveView() {
           followTrain={!!ride && follow}
           cams={showCams ? allCams : undefined}
           onCam={(id) => open({ kind: "cam", id })}
-          ferry={showFerry ? FERRY_MAP : undefined}
+          ferry={ferryFocus ? ferryMap : showFerry && !busFocus ? FERRY_MAP : undefined}
           onLanding={(id) => openTransit("ferry", id)}
-          busStops={busVisible ? busStops : undefined}
+          busStops={busVisible && !following ? busStops : undefined}
           onBusStop={(id) => openTransit("bus", id)}
           vehicles={vehicles}
+          busRoute={busFocus ? busView : null}
+          hideSubway={following}
           onViewport={setView}
           me={origin}
           meApprox={!geo}
@@ -357,20 +422,38 @@ export function LiveView() {
             )}
             <button
               type="button"
-              onClick={() => setShowBus(!showBus)}
-              className={`flex h-8 shrink-0 items-center gap-1 rounded-full px-3 text-[12px] font-bold ${showBus ? "bg-[#2d7ff9] text-white" : "bg-night/90 text-white ring-1 ring-night-line"}`}
-              aria-pressed={showBus}
+              onClick={() => {
+                setBusOpen(!busOpen);
+                setFerryOpen(false);
+                setLinesOpen(false);
+              }}
+              className={`flex h-8 shrink-0 items-center gap-1 rounded-full px-3 text-[12px] font-bold ${busOpen ? "bg-white text-black" : showBus || busFocus ? "bg-[#2d7ff9] text-white" : "bg-night/90 text-white ring-1 ring-night-line"}`}
+              aria-expanded={busOpen}
             >
-              🚌 Bus
+              🚌 {busFocus ? `${busFocus} only` : "Bus"}
             </button>
+            {busFocus && !busOpen && (
+              <button type="button" onClick={() => setBusFocus(null)} className="h-8 shrink-0 rounded-full bg-night/90 px-3 text-[12px] font-bold text-white ring-1 ring-night-line">
+                ✕ All buses
+              </button>
+            )}
             <button
               type="button"
-              onClick={() => setShowFerry(!showFerry)}
-              className={`flex h-8 shrink-0 items-center gap-1 rounded-full px-3 text-[12px] font-bold ${showFerry ? "bg-[#00839c] text-white" : "bg-night/90 text-white ring-1 ring-night-line"}`}
-              aria-pressed={showFerry}
+              onClick={() => {
+                setFerryOpen(!ferryOpen);
+                setBusOpen(false);
+                setLinesOpen(false);
+              }}
+              className={`flex h-8 shrink-0 items-center gap-1 rounded-full px-3 text-[12px] font-bold ${ferryOpen ? "bg-white text-black" : showFerry || ferryFocus ? "bg-[#00839c] text-white" : "bg-night/90 text-white ring-1 ring-night-line"}`}
+              aria-expanded={ferryOpen}
             >
-              ⛴ Ferry
+              ⛴ {ferryFocus ? `${ferryFocus} only` : "Ferry"}
             </button>
+            {ferryFocus && !ferryOpen && (
+              <button type="button" onClick={() => setFerryFocus(null)} className="h-8 shrink-0 rounded-full bg-night/90 px-3 text-[12px] font-bold text-white ring-1 ring-night-line">
+                ✕ All ferries
+              </button>
+            )}
             <button
               type="button"
               onClick={() => setShowCams(!showCams)}
@@ -380,7 +463,84 @@ export function LiveView() {
               📹 Cams
             </button>
           </div>
-          {showBus && (!view || view.zoom < 15) && <div className="mt-1.5 text-[11px] text-white/60">Zoom in to a neighbourhood to see bus stops</div>}
+          {showBus && !following && (!view || view.zoom < 15) && <div className="mt-1.5 text-[11px] text-white/60">Zoom in to a neighbourhood to see bus stops</div>}
+          {busOpen && (
+            <div className="rise mt-2 rounded-2xl bg-night/90 p-2 ring-1 ring-night-line">
+              <div className="flex items-center gap-1.5">
+                <input
+                  value={busQuery}
+                  onChange={(e) => setBusQuery(e.target.value)}
+                  placeholder="Search a bus: M103, B61, Q44…"
+                  className="h-8 min-w-0 flex-1 rounded-full bg-white/10 px-3 text-[12px] text-white outline-none ring-1 ring-night-line placeholder:text-white/40"
+                  autoCapitalize="characters"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    setBusFocus(null);
+                    setShowBus(!showBus);
+                    setBusOpen(false);
+                  }}
+                  className={`h-8 shrink-0 rounded-full px-3 text-[12px] font-bold ${showBus && !busFocus ? "bg-[#2d7ff9] text-white" : "bg-white/10 text-white ring-1 ring-night-line"}`}
+                >
+                  {showBus && !busFocus ? "Hide all buses" : "All buses nearby"}
+                </button>
+              </div>
+              <div className="no-scrollbar mt-2 flex gap-1.5 overflow-x-auto">
+                {busMatches.map((r) => (
+                  <button
+                    key={r.id}
+                    type="button"
+                    onClick={() => {
+                      setBusFocus(busFocus === r.id ? null : r.id);
+                      setFerryFocus(null);
+                      setBusOpen(false);
+                      setBusQuery("");
+                    }}
+                    className={`shrink-0 rounded-full px-2.5 py-1 text-[12px] font-black text-white ${busFocus === r.id ? "ring-2 ring-white" : ""}`}
+                    style={{ background: r.color }}
+                    title={r.long}
+                  >
+                    {r.name}
+                  </button>
+                ))}
+                {busRoutes.length > 0 && busMatches.length === 0 && <div className="px-2 py-1 text-[12px] text-white/50">No bus matches that.</div>}
+                {busRoutes.length === 0 && <div className="px-2 py-1 text-[12px] text-white/50">Loading the routes…</div>}
+              </div>
+            </div>
+          )}
+          {ferryOpen && (
+            <div className="rise mt-2 rounded-2xl bg-night/90 p-2 ring-1 ring-night-line">
+              <div className="no-scrollbar flex gap-1.5 overflow-x-auto">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFerryFocus(null);
+                    setShowFerry(!showFerry);
+                    setFerryOpen(false);
+                  }}
+                  className={`h-8 shrink-0 rounded-full px-3 text-[12px] font-bold ${showFerry && !ferryFocus ? "bg-[#00839c] text-white" : "bg-white/10 text-white ring-1 ring-night-line"}`}
+                >
+                  {showFerry && !ferryFocus ? "Hide all ferries" : "All ferries"}
+                </button>
+                {FERRY_MAP.routes.map((r) => (
+                  <button
+                    key={r.id}
+                    type="button"
+                    onClick={() => {
+                      setFerryFocus(ferryFocus === r.id ? null : r.id);
+                      setBusFocus(null);
+                      setFerryOpen(false);
+                    }}
+                    className={`h-8 shrink-0 rounded-full px-3 text-[12px] font-black text-white ${ferryFocus === r.id ? "ring-2 ring-white" : ""}`}
+                    style={{ background: r.color }}
+                  >
+                    {r.id === "SIF" ? "⛴ Staten Island" : `${r.id} · ${r.name}`}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           {linesOpen && (
             <div className="no-scrollbar rise mt-2 flex gap-1.5 overflow-x-auto rounded-2xl bg-night/90 p-2 ring-1 ring-night-line">
               {LINE_CHIPS.map((r) => (

@@ -70,11 +70,11 @@ const headsign = (h: string) => h.replace(/\s*\([^)]*\)\s*$/, "").replace(/St\./
 
 // ── the real-time feeds, cached for 30 s ──
 type Arrival = { trip: string; route: string; t: number; last: string; lastId: string };
-type Feed = { at: number; ok: boolean; byStop: Map<string, Arrival[]>; lastByTrip: Map<string, string> };
+type Feed = { at: number; ok: boolean; byStop: Map<string, Arrival[]>; lastByTrip: Map<string, string>; trips: Map<string, { route: string; dir: number; stops: string[] }> };
 const feeds: Record<"ferry" | "bus", { cache: Feed | null; inflight: Promise<Feed> | null }> = { ferry: { cache: null, inflight: null }, bus: { cache: null, inflight: null } };
 
 async function fetchFeed(kind: "ferry" | "bus"): Promise<Feed> {
-  const byStop = new Map<string, Arrival[]>(), lastByTrip = new Map<string, string>();
+  const byStop = new Map<string, Arrival[]>(), lastByTrip = new Map<string, string>(), trips = new Map<string, { route: string; dir: number; stops: string[] }>();
   try {
     const res = await fetch(kind === "ferry" ? FERRY_RT : BUS_RT, { cache: "no-store", signal: AbortSignal.timeout(12_000) });
     if (!res.ok) throw new Error(String(res.status));
@@ -92,6 +92,7 @@ async function fetchFeed(kind: "ferry" | "bus"): Promise<Feed> {
       const lastId = ft ? ft.t[ft.t.length - 1][0] : stus[stus.length - 1].stopId ?? "";
       const last = kind === "ferry" ? headsign(ft?.h ?? "") : busStopById.get(lastId)?.name ?? "";
       lastByTrip.set(tu.trip.tripId, last);
+      trips.set(tu.trip.tripId, { route, dir: tu.trip.directionId ?? 0, stops: stus.map((s) => s.stopId ?? "").filter(Boolean) });
       for (const s of stus) {
         const t = Number(s.departure?.time ?? s.arrival?.time ?? 0);
         if (!s.stopId || !t || s.stopId === lastId) continue; // a trip that ends here doesn't leave from here
@@ -100,10 +101,34 @@ async function fetchFeed(kind: "ferry" | "bus"): Promise<Feed> {
         l.push({ trip: tu.trip.tripId, route, t, last, lastId });
       }
     }
-    return { at: Date.now(), ok: true, byStop, lastByTrip };
+    return { at: Date.now(), ok: true, byStop, lastByTrip, trips };
   } catch {
-    return { at: Date.now(), ok: false, byStop, lastByTrip };
+    return { at: Date.now(), ok: false, byStop, lastByTrip, trips };
   }
+}
+
+/** Every bus route, for the picker. */
+export function busRouteList() {
+  return Object.entries(bus.routes)
+    .map(([id, r]) => ({ id, name: r.name, long: r.long, color: r.color }))
+    .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+}
+export type BusRouteView = { id: string; name: string; long: string; color: string; stops: BusStopPin[]; path: [number, number][][]; vehicles: Vehicle[] };
+/** One bus route to follow: its stops and line drawn from the trips running right now, and every bus on it. */
+export async function busRouteView(id: string): Promise<BusRouteView | null> {
+  const r = busRoute(id);
+  if (!r) return null;
+  const [tu, fleet] = await Promise.all([feed("bus"), vehiclesIn("bus")]);
+  const stopIds = new Set<string>();
+  const longest: Record<number, string[]> = {};
+  for (const t of tu.trips.values()) {
+    if (t.route !== id && busRoute(t.route)?.name !== r.name) continue;
+    for (const s of t.stops) stopIds.add(s);
+    if (!longest[t.dir] || t.stops.length > longest[t.dir].length) longest[t.dir] = t.stops;
+  }
+  const stops = [...stopIds].map((s) => busStopById.get(s)).filter((s): s is Landing => !!s).map((s) => ({ ...s, routes: [r.name] }));
+  const path = Object.values(longest).map((ids) => ids.map((s) => busStopById.get(s)).filter((s): s is Landing => !!s).map((s): [number, number] => [s.lat, s.lon])).filter((p) => p.length > 1);
+  return { id, name: r.name, long: r.long, color: r.color, stops, path, vehicles: fleet.filter((v) => v.route === r.name) };
 }
 async function feed(kind: "ferry" | "bus"): Promise<Feed> {
   const f = feeds[kind];

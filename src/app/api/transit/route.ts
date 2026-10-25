@@ -1,4 +1,4 @@
-import { busStopAt, busStopsIn, getTransit, landingAt, vehiclesIn } from "@/lib/transit";
+import { busRouteList, busRouteView, busStopAt, busStopsIn, getTransit, landingAt, vehiclesIn } from "@/lib/transit";
 
 /**
  * Ferries and buses — live where the agencies publish it, the timetable where they don't.
@@ -15,7 +15,12 @@ export async function GET(request: Request) {
   const lat = Number(q.get("lat")), lon = Number(q.get("lon"));
   const from = Number.isFinite(lat) && Number.isFinite(lon) ? { lat, lon } : undefined;
   try {
-    const stop = q.get("stop"), landing = q.get("landing"), bbox = q.get("bbox"), vehicles = q.get("vehicles");
+    const stop = q.get("stop"), landing = q.get("landing"), bbox = q.get("bbox"), vehicles = q.get("vehicles"), route = q.get("route");
+    if (q.get("routes") === "bus") return Response.json(busRouteList(), { headers: { "Cache-Control": "public, s-maxage=86400, stale-while-revalidate=86400" } });
+    if (route) {
+      const v = await busRouteView(route);
+      return v ? Response.json(v, live) : Response.json({ error: "no such route" }, { status: 404 });
+    }
     if (vehicles === "ferry") return Response.json(await vehiclesIn("ferry"), live);
     if (vehicles === "bus") {
       const [a, b, c, d] = (bbox ?? "").split(",").map(Number);

@@ -41,6 +41,10 @@ type Props = {
   onBusStop?: (id: string) => void;
   /** live buses and ferries */
   vehicles?: VehiclePin[];
+  /** one bus route being followed: its line and stops */
+  busRoute?: { color: string; stops: BusStopPin[]; path: [number, number][][] } | null;
+  /** following one bus or ferry route: the subway lines, stations and trains step aside */
+  hideSubway?: boolean;
   /** the map moved or zoomed: its zoom and bounds (minLat, minLon, maxLat, maxLon) */
   onViewport?: (v: Viewport) => void;
   /** the train you're riding — drawn larger */
@@ -102,6 +106,7 @@ export default function MapView(props: Props) {
   const ferryLayer = useRef<Leaflet.LayerGroup | null>(null);
   const busLayer = useRef<Leaflet.LayerGroup | null>(null);
   const vehicleLayer = useRef<Leaflet.LayerGroup | null>(null);
+  const routeLayer = useRef<Leaflet.LayerGroup | null>(null);
   const vehicleMarkers = useRef(new Map<string, { m: Leaflet.Marker; key: string }>());
   const latest = useRef(props);
   latest.current = props;
@@ -136,6 +141,7 @@ export default function MapView(props: Props) {
       trainLayer.current = Lf.layerGroup().addTo(m);
       ferryLayer.current = Lf.layerGroup().addTo(m);
       busLayer.current = Lf.layerGroup().addTo(m);
+      routeLayer.current = Lf.layerGroup().addTo(m);
       vehicleLayer.current = Lf.layerGroup().addTo(m);
       camLayer.current = Lf.layerGroup().addTo(m);
       overlay.current = Lf.layerGroup().addTo(m);
@@ -156,6 +162,7 @@ export default function MapView(props: Props) {
       drawFerry();
       drawBus();
       drawVehicles();
+      drawRoute();
       fitView();
     })();
     return () => {
@@ -186,6 +193,7 @@ export default function MapView(props: Props) {
     const Lf = L.current, g = lines.current;
     if (!Lf || !g) return;
     g.clearLayers();
+    if (latest.current.hideSubway) return;
     const { dark, focusRoute, routeLines } = latest.current;
     const dim = !!focusRoute || !!routeLines?.length;
     for (const r of ROUTES) {
@@ -206,6 +214,7 @@ export default function MapView(props: Props) {
     const Lf = L.current, g = stations.current, m = map.current;
     if (!Lf || !g || !m) return;
     g.clearLayers();
+    if (latest.current.hideSubway) return;
     const z = m.getZoom();
     if (z < 13) return;
     const { dark, focusRoute, onlyStations } = latest.current;
@@ -241,7 +250,8 @@ export default function MapView(props: Props) {
   function drawTrains() {
     const Lf = L.current, g = trainLayer.current;
     if (!Lf || !g) return;
-    const { trains = [], focusRoute, highlightTrain, onlyRoutes } = latest.current;
+    const { focusRoute, highlightTrain, onlyRoutes, hideSubway } = latest.current;
+    const trains = hideSubway ? [] : (latest.current.trains ?? []);
     const now = Date.now() / 1000;
     const seen = new Set<string>();
     for (const t of trains) {
@@ -323,6 +333,27 @@ export default function MapView(props: Props) {
       const live = s.routes.length > 0;
       const c = Lf.circleMarker([s.lat, s.lon], { radius: 5, color: "#fff", weight: 1.5, fillColor: live ? "#2d7ff9" : "#5b6577", fillOpacity: 1 }).addTo(g);
       c.bindTooltip(`🚌 ${s.name}${live ? " · " + s.routes.join(" ") : ""}`, { direction: "top", offset: [0, -4] });
+      c.on("click", (e) => {
+        Lf.DomEvent.stopPropagation(e);
+        latest.current.onBusStop?.(s.id);
+      });
+    }
+  }
+
+  /** The one bus route being followed: its line through its stops, in its colour, and the stops as dots. */
+  function drawRoute() {
+    const Lf = L.current, g = routeLayer.current;
+    if (!Lf || !g) return;
+    g.clearLayers();
+    const r = latest.current.busRoute;
+    if (!r) return;
+    for (const pts of r.path) {
+      Lf.polyline(pts, { color: "#000", weight: 9, opacity: 0.35, interactive: false }).addTo(g);
+      Lf.polyline(pts, { color: r.color, weight: 5, opacity: 0.95, lineCap: "round", lineJoin: "round", interactive: false }).addTo(g);
+    }
+    for (const s of r.stops) {
+      const c = Lf.circleMarker([s.lat, s.lon], { radius: 4.5, color: "#fff", weight: 1.5, fillColor: r.color, fillOpacity: 1 }).addTo(g);
+      c.bindTooltip(`🚌 ${s.name}`, { direction: "top", offset: [0, -4] });
       c.on("click", (e) => {
         Lf.DomEvent.stopPropagation(e);
         latest.current.onBusStop?.(s.id);
@@ -426,7 +457,11 @@ export default function MapView(props: Props) {
     drawStations();
     drawTrains();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [props.dark, props.focusRoute, props.routeLines, props.onlyStations?.join(), props.onlyRoutes?.join()]);
+  }, [props.dark, props.focusRoute, props.routeLines, props.onlyStations?.join(), props.onlyRoutes?.join(), props.hideSubway]);
+
+  useEffect(() => {
+    if (ready.current) drawRoute();
+  }, [props.busRoute]);
 
   useEffect(() => {
     if (!ready.current) return;
