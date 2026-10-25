@@ -17,11 +17,11 @@ import type { Tweak } from "@/app/api/ai/tweak/route";
 
 const MapView = dynamic(() => import("@/components/MapView"), { ssr: false });
 
-/** "Start over" — a quiet link; one tap asks, the second clears the whole day (there's no undo, so it never fires on one tap). */
+/** "Start over" — a pill like Edit trip; one tap asks, the second clears the whole day (there's no undo, so it never fires on one tap). */
 function StartOver({ confirming, setConfirming, go }: { confirming: boolean; setConfirming: (b: boolean) => void; go: () => void }) {
   if (!confirming)
     return (
-      <button type="button" onClick={() => setConfirming(true)} className="text-xs font-semibold text-muted underline decoration-line underline-offset-4">
+      <button type="button" onClick={() => setConfirming(true)} className="rounded-full bg-white px-3.5 py-2 text-sm font-semibold text-ink/70 ring-1 ring-line">
         Start over
       </button>
     );
