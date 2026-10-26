@@ -272,9 +272,9 @@ export function LiveView() {
     setSheet(next);
     setSnap("half");
   };
-  // following a bus or ferry keeps the map to that route — until you open a train, a station or a pick, when the
-  // subway comes back alongside it, so a bus and a train can share the map
-  const subwayWanted = sheet.kind === "train" || sheet.kind === "station" || sheet.kind === "results" || sheet.kind === "going";
+  // following a bus or ferry keeps the map to that route — until you ask for the subway too: choosing a line in the
+  // Lines filter, or opening a train, a station or a pick, brings it back alongside, so the M101 and the 6 share the map
+  const subwayWanted = !!focusRoute || sheet.kind === "train" || sheet.kind === "station" || sheet.kind === "results" || sheet.kind === "going";
   /** A ferry landing or bus stop, from the map or a row in the sheet: its board, and the map on it. */
   const openTransit = (mode: "bus" | "ferry", id: string, at?: { lat: number; lon: number }) => {
     open({ kind: "transit", mode, id });
