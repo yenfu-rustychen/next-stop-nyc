@@ -757,7 +757,7 @@ export function buildScenes(kit: Kit, scene: THREE.Scene, mobile = false): Built
   // ═════════ Bryant Park & the New York Public Library ═════════
   {
     const f = at("bryant", 0.15, 0.85); // a touch smaller: it sits between Times Square and Grand Central
-    pad(f, 1.15, 0.85, STREET);
+    pad(f, 1.5, 0.85, STREET, 0.17, 0); // the pad reaches further east: a 5th Avenue forecourt keeps the blocks back from the steps
     const MARBLE = 0xf1e7d6, M2 = 0xe3d6c2, BASE = 0xd9cbb4, BRONZE = 0x6b5a3e, GREEN = 0x3f7a4a;
     // ── the library, on the 5th Avenue (east) end: a marble Beaux-Arts palace on a balustraded terrace ──
     const LX = 0.22; // the block's centre
@@ -789,12 +789,20 @@ export function buildScenes(kit: Kit, scene: THREE.Scene, mobile = false): Built
     for (const z of [-0.2, -0.1, 0, 0.1, 0.2]) { f.put("win", [LX - 0.222, 0.3, z], [0.006, 0.14, 0.06], 0xfff4dc); f.put("dome", [LX - 0.222, 0.37, z], [0.06, 0.03, 0.012], 0xfff4dc, 0, 0, -Math.PI / 2); } // the Reading Room, lit
     // the steps, the lions, the bronze lampposts and the flagpoles
     for (let k = 0; k < 4; k++) f.put("box", [FX + 0.115 + k * 0.022, 0.03 - k * 0.008, 0], [0.024, 0.014, 0.5], M2);
-    for (const z of [-0.33, 0.33]) {
-      f.put("box", [FX + 0.14, 0.05, z], [0.1, 0.06, 0.07], BASE); // the plinth
-      f.put("capsule", [FX + 0.14, 0.105, z], [0.05, 0.05, 0.045], 0xd9cbb4, 0, 0, Math.PI / 2); // the lion, lying
-      f.put("sphere", [FX + 0.18, 0.125, z], [0.04, 0.04, 0.04], 0xd9cbb4); // its head
-      f.put("torus", [FX + 0.165, 0.125, z], [0.05, 0.05, 0.05], 0xcbbba4, Math.PI / 2, 0, 0); // the mane
+    // the forecourt on 5th Avenue, and Patience and Fortitude on their plinths, big enough to be the point of the view
+    f.put("box", [FX + 0.33, 0.006, 0], [0.34, 0.012, 0.72], 0xd4c6b2);
+    const PINK = 0xe3cfc0, PINK2 = 0xd4bfae; // Tennessee pink marble
+    for (const z of [-0.3, 0.3]) {
+      f.put("box", [FX + 0.22, 0.06, z], [0.16, 0.08, 0.11], BASE); // the plinth
+      f.put("box", [FX + 0.22, 0.105, z], [0.17, 0.012, 0.12], PINK2); // its cap
+      f.put("capsule", [FX + 0.21, 0.15, z], [0.08, 0.08, 0.07], PINK, 0, 0, Math.PI / 2); // the body, lying
+      for (const dz of [-0.025, 0.025]) f.put("box", [FX + 0.28, 0.125, z + dz], [0.07, 0.03, 0.022], PINK); // the forelegs, stretched ahead
+      f.put("sphere", [FX + 0.275, 0.205, z], [0.058, 0.055, 0.052], PINK); // the head, held up
+      f.put("torus", [FX + 0.255, 0.2, z], [0.078, 0.078, 0.078], PINK2, Math.PI / 2, 0, 0); // the mane
+      f.put("box", [FX + 0.3, 0.19, z], [0.02, 0.016, 0.03], PINK2); // the muzzle
+      f.put("cyl", [FX + 0.14, 0.14, z], [0.014, 0.1, 0.014], PINK, 0, 0, 1.2); // the tail
     }
+    for (const z of [-0.12, 0.12]) planter(f, FX + 0.4, z);
     for (const z of [-0.25, 0.25]) { f.put("cyl", [FX + 0.12, 0.1, z], [0.012, 0.2, 0.012], BRONZE); f.put("glowsphere", [FX + 0.12, 0.21, z], [0.035, 0.035, 0.035], 0xffe2a8); }
     for (const z of [-0.14, 0.14]) {
       f.put("cyl", [FX + 0.09, 0.03, z], [0.04, 0.06, 0.04], BRONZE); // the gilded base
