@@ -269,14 +269,12 @@ export function LiveView() {
   const fitKey = ride ? `ride:${ride.trainId}:${ride.to}` : activeSug ? `sug:${activeSug.place.id}:${sheet.kind}:${hideDest}` : `me:${origin.lat.toFixed(3)},${origin.lon.toFixed(3)}`;
 
   const open = (next: Sheet) => {
-    // following a bus or ferry hides the subway on the map; opening a train, a station or a pick ends the following
-    if (next.kind === "train" || next.kind === "station" || next.kind === "results" || next.kind === "going") {
-      setBusFocus(null);
-      setFerryFocus(null);
-    }
     setSheet(next);
     setSnap("half");
   };
+  // following a bus or ferry keeps the map to that route — until you open a train, a station or a pick, when the
+  // subway comes back alongside it, so a bus and a train can share the map
+  const subwayWanted = sheet.kind === "train" || sheet.kind === "station" || sheet.kind === "results" || sheet.kind === "going";
   /** A ferry landing or bus stop, from the map or a row in the sheet: its board, and the map on it. */
   const openTransit = (mode: "bus" | "ferry", id: string, at?: { lat: number; lon: number }) => {
     open({ kind: "transit", mode, id });
@@ -342,7 +340,7 @@ export function LiveView() {
           onBusStop={(id) => openTransit("bus", id)}
           vehicles={vehicles}
           busRoute={busFocus ? busView : null}
-          hideSubway={following}
+          hideSubway={following && !subwayWanted}
           onViewport={setView}
           me={origin}
           meApprox={!geo}
