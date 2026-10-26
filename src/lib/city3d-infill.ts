@@ -185,7 +185,12 @@ function park(f: Frame, cx: number, cz: number, cw: number, cd: number, rnd: Rnd
   }
 }
 
-export function buildInfill(kit: Kit, pads: PadRect[], marks: Mark[], mobile = false, rails: PadRect[] = []) {
+/**
+ * `clear` rects are open ground: no lot is built inside them, and the blocks beside them step down as they do beside a
+ * pad, but the streets still cross them (the avenue in front of the Public Library, so the forecourt and the lions
+ * stay in view)
+ */
+export function buildInfill(kit: Kit, pads: PadRect[], marks: Mark[], mobile = false, rails: PadRect[] = [], clear: PadRect[] = []) {
   // phones get about half the parts: fewer lots, street faces only, no sidewalk bands or crosswalks, fewer trees
   const density = mobile ? 0.55 : 1;
   for (const isl of ISLANDS) {
@@ -200,7 +205,7 @@ export function buildInfill(kit: Kit, pads: PadRect[], marks: Mark[], mobile = f
     // a lot also keeps off the el's corridor (the streets and lamps run under the track as they would)
     const freeLot = (lx: number, lz: number, edge: number, padM: number) => {
       const [X, Z] = islandAt(isl, lx, lz);
-      return free(lx, lz, edge, padM) && !inPad(rails, X, Z, padM);
+      return free(lx, lz, edge, padM) && !inPad(rails, X, Z, padM) && !inPad(clear, X, Z, padM);
     };
     const nx = Math.ceil((isl.rx * 1.15) / st.sx), nz = Math.ceil((isl.rz * 1.15) / st.sz);
 
@@ -267,8 +272,13 @@ export function buildInfill(kit: Kit, pads: PadRect[], marks: Mark[], mobile = f
         if (rnd() > density) continue;
         const u = (alongX ? x0 : z0) + lot * (k + 0.5);
         const off0 = 0;
-        // the blocks step down toward the dioramas: nothing within 0.3 of a pad rises above a low walk-up
-        const byPad = !free(alongX ? u : cx + off0, alongX ? cz + off0 : u, 0, 0.3);
+        // the blocks step down toward the dioramas: nothing within 0.3 of a pad rises above a low walk-up, measured
+        // from the lot's corners so a tower touching a pad can't slip through on its centre point
+        const hw = alongX ? lot / 2 : across / 2, hd = alongX ? across / 2 : lot / 2, ux = alongX ? u : cx + off0, uz = alongX ? cz + off0 : u;
+        const byPad = !free(ux, uz, 0, 0.3) || ([[-1, -1], [1, -1], [-1, 1], [1, 1]] as [number, number][]).some(([a, b]) => {
+          const [WX, WZ] = islandAt(isl, ux + a * hw, uz + b * hd);
+          return inPad(pads, WX, WZ, 0.3) || inPad(clear, WX, WZ, 0.45) || nearMark(marks, WX, WZ, 0.3);
+        });
         const tall = !byPad && rnd() < st.tallP;
         const h = tall ? st.tall[0] + rnd() * (st.tall[1] - st.tall[0]) : Math.min(st.low[0] + rnd() * (st.low[1] - st.low[0]), byPad ? st.low[0] + 0.12 : 9);
         const w = lot * (0.84 + rnd() * 0.1), depth = across * (tall ? 0.5 + rnd() * 0.2 : 0.6 + rnd() * 0.32);

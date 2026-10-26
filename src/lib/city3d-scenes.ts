@@ -57,13 +57,13 @@ export const LANDMARKS: Landmark[] = [
   L("manhattan", "msg", "Madison Square Garden", -2.05, 0.35, 0.6, 0.6, 40.7505, -73.9934,
     "The world's most famous arena: a round drum over Penn Station, home of the Knicks and Rangers since 1968.",
     ["Knicks home games run October to April, with the Rangers in between; a 200-level seat is the view for the money.", "Penn Station is directly underneath: the 1/2/3 and A/C/E, LIRR, NJ Transit and Amtrak.", "Moynihan Train Hall across 8th Avenue is the pretty way in, under its skylit atrium."]),
-  L("manhattan", "grandcentral", "Grand Central", 1.65, -0.7, 3.0, 1.0, 40.7527, -73.9772,
+  L("manhattan", "grandcentral", "Grand Central", 1.75, -0.9, 3.0, 1.0, 40.7527, -73.9772,
     "The most beautiful room in New York, with the Chrysler Building's crown right behind it.",
     ["Look up: the ceiling is a backwards zodiac, 2,500 stars, with one dark patch left uncleaned on purpose.", "The Whispering Gallery is outside the Oyster Bar — talk into a corner and a friend hears you across the arch.", "The Chrysler lobby on Lexington is open weekdays: marble, murals, and those elevator doors."]),
-  L("manhattan", "times", "Times Square", -1.45, -1.45, 1.5, 1.0, 40.758, -73.9855,
+  L("manhattan", "times", "Times Square", -1.4, -1.7, 1.5, 1.0, 40.758, -73.9855,
     "Billboards, the red steps, and more people than anywhere else in the city.",
     ["Climb the red TKTS steps for the view, then buy same-day Broadway tickets at the booth underneath.", "Come back at 1 AM: just as bright, half as crowded.", "Costumed characters work for tips — a photo isn't free."]),
-  L("manhattan", "bryant", "Bryant Park & the Public Library", 0.35, -1.55, 0.5, 0.75, 40.7536, -73.9832,
+  L("manhattan", "bryant", "Bryant Park & the Public Library", -0.2, -0.8, 0.5, 0.75, 40.7536, -73.9832,
     "A lawn behind the lions: the Public Library's marble palace on 5th Avenue, and the park that leans on its back wall.",
     ["Patience and Fortitude, the lions, flank the 5th Avenue steps; the Rose Main Reading Room is up on the third floor, free.", "The lawn is yours to sit on, with the library's back wall and the towers for a view; grab a green chair.", "From late October the lawn becomes the Winter Village: a free ice rink and the holiday market."]),
   L("manhattan", "chinatown", "Chinatown", 1.05, 1.85, 0.6, 0.6, 40.7158, -73.997,
@@ -209,6 +209,12 @@ function waterTower(f: Frame, x: number, y: number, z: number, s = 1) {
 }
 /** every scene pad, so the city between them keeps off them */
 export const PADS: PadRect[] = [];
+/** open ground the infill leaves unbuilt (streets still cross it) */
+export const CLEAR: PadRect[] = [];
+function clearing(f: Frame, w: number, d: number, x = 0, z = 0) {
+  const c = f.at([x, 0, z]);
+  CLEAR.push({ x: c[0], z: c[2], rot: f.rot, w: w * f.s, d: d * f.s });
+}
 /** A flat pad the scene sits on: paving or lawn, slightly proud of the island. */
 function pad(f: Frame, w: number, d: number, color: number, x = 0, z = 0) {
   f.put("rbox", [x, 0.006, z], [w, 0.03, d], color);
@@ -495,6 +501,7 @@ export function elRoutes(): { pts: THREE.Vector3[]; color: number; cars: number;
 /** Build every landmark and the island furniture into the kit. */
 export function buildScenes(kit: Kit, scene: THREE.Scene, mobile = false): Built {
   PADS.length = 0;
+  CLEAR.length = 0;
   const walkPaths: WalkPath[] = [];
   const spinners: Built["spinners"] = [];
   const movers: Mover[] = [];
@@ -758,6 +765,7 @@ export function buildScenes(kit: Kit, scene: THREE.Scene, mobile = false): Built
   {
     const f = at("bryant", 0.15, 0.85); // a touch smaller: it sits between Times Square and Grand Central
     pad(f, 1.5, 0.85, STREET, 0.17, 0); // the pad reaches further east: a 5th Avenue forecourt keeps the blocks back from the steps
+    clearing(f, 0.6, 1.6, 0.17 + 0.75 + 0.3, 0); // and 5th Avenue itself stays open in front of the lions, so the library's front is seen from the east
     const MARBLE = 0xf1e7d6, M2 = 0xe3d6c2, BASE = 0xd9cbb4, BRONZE = 0x6b5a3e, GREEN = 0x3f7a4a;
     // ── the library, on the 5th Avenue (east) end: a marble Beaux-Arts palace on a balustraded terrace ──
     const LX = 0.22; // the block's centre
@@ -924,7 +932,7 @@ export function buildScenes(kit: Kit, scene: THREE.Scene, mobile = false): Built
       f.put("box", [side * 0.66, 0.18, 0.2], [0.008, 0.04, 0.9], 0xb9ad9c);
     }
     // the Chrysler behind it: a two-tone brick shaft with dark verticals, then the stacked steel crown and spire
-    const cx = 0.3, cz = -0.42;
+    const cx = 0.74, cz = -0.45; // north-east of the terminal, at Lexington, as it stands
     f.put("rbox", [cx, 0.9, cz], [0.36, 1.8, 0.36], 0xe9dccb);
     for (const side of [1, -1])
       for (let i = 0; i < 4; i++) {
@@ -943,9 +951,10 @@ export function buildScenes(kit: Kit, scene: THREE.Scene, mobile = false): Built
       f.put("cone", [cx + dx * 1.1, 1.86, cz + dz * 1.1], [0.05, 0.1, 0.05], 0xd6dadd, 0, 0.9 * Math.sign(dz), -0.9 * Math.sign(dx)); // the eagles
       f.put("sphere", [cx + dx * 1.22, 1.9, cz + dz * 1.22], [0.03, 0.03, 0.03], 0xd6dadd);
     }
-    // MetLife, the slab behind the terminal
-    f.put("rbox", [-0.38, 0.7, -0.5], [0.46, 1.4, 0.22], 0xc9cfcf);
-    bands(f, -0.38, 0, -0.5, 0.46, 1.4, 0.22, 0, 0.8, true);
+    // MetLife, the slab at the terminal's east end, turned along it: the towers keep to the pad's east side so the
+    // west side, toward the Public Library two avenues over, stays low and the library's front is seen from here
+    f.put("rbox", [0.78, 0.7, 0.2], [0.22, 1.4, 0.46], 0xc9cfcf);
+    bands(f, 0.78, 0, 0.2, 0.22, 1.4, 0.46, 0, 0.8, true);
     // 42nd Street
     for (const [x, z] of [[-0.8, 0.68], [-0.4, 0.7], [0.45, 0.7], [0.82, 0.66]]) lamp(f, x, z);
     for (const [x, z] of [[-0.82, 0.4], [0.84, 0.35]]) tree(f, x, z, 0.14, 3);
@@ -1084,10 +1093,11 @@ export function buildScenes(kit: Kit, scene: THREE.Scene, mobile = false): Built
     for (const x of [-0.26, 0.06]) for (const z of [0.92, 1.02]) tree(f, x, z, 0.18, 2);
     for (const [x, z] of [[-0.45, 0.35], [0.5, 0.5], [-0.5, -0.45], [0.48, -0.55]]) bench(f, x, z, z > 0 ? 0 : Math.PI);
     for (const [x, z] of [[-0.42, 0.72], [0.22, 0.72], [-0.3, -0.75], [0.35, -0.3]]) lamp(f, x, z, 0.16);
-    // Billionaires' Row along 57th: a few very thin towers at the park's south edge
-    tower(f, -0.45, 1.02, 0.14, 1.05, 0.16, 0xd9cbbb, true);
-    tower(f, -0.05, 1.04, 0.1, 1.45, 0.1, 0xe9dccb, true);
-    tower(f, 0.42, 1.02, 0.2, 0.75, 0.2, 0xc9d6d4);
+    // Billionaires' Row along 57th: a few very thin towers at the park's south edge, kept to its western half so
+    // nothing stands north of the Public Library's forecourt and the lions stay in view from the east
+    tower(f, -0.78, 1.02, 0.2, 0.75, 0.2, 0xc9d6d4);
+    tower(f, -0.48, 1.02, 0.14, 1.05, 0.16, 0xd9cbbb, true);
+    tower(f, -0.18, 1.04, 0.1, 1.45, 0.1, 0xe9dccb, true);
     loop(f, 0.55, 0.9, 2.0, 0, -0.1);
     line(f, [[-0.1, 0.015, 1.08], [-0.1, 0.015, 0.84], [-0.1, 0.015, 0.74], [-0.12, 0.015, 0.4]], 1);
   }
@@ -2516,7 +2526,7 @@ export function buildScenes(kit: Kit, scene: THREE.Scene, mobile = false): Built
     }
     for (let k = 0; k < 7; k++) tree(f, (rnd() - 0.5) * islet.rx * 1.3, (rnd() - 0.5) * islet.rz * 1.3, 0.12 + rnd() * 0.08, k % 5);
   }
-  buildInfill(kit, PADS, LANDMARKS.map((l) => ({ x: l.x, z: l.z, radius: l.radius, padded: PADS.some((p) => Math.hypot(p.x - l.x, p.z - l.z) < 0.6) })), mobile, railRects);
+  buildInfill(kit, PADS, LANDMARKS.map((l) => ({ x: l.x, z: l.z, radius: l.radius, padded: PADS.some((p) => Math.hypot(p.x - l.x, p.z - l.z) < 0.6) })), mobile, railRects, CLEAR);
   return { walkPaths, spinners, movers, lights };
 }
 

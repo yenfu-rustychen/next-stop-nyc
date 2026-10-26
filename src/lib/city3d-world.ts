@@ -40,7 +40,7 @@ export const ISLETS: Island[] = [
   { id: "governors", name: "Governors Island", x: 0.0, z: 6.4, rx: 0.62, rz: 0.5, rot: -0.4, ground: "lawn", dist: 4, wob: [[3, 0.06, 2.2]] },
   // level with the top of Midtown: the tram lands at 59th Street
   // the island runs from 46th up to 85th Street, so its middle sits level with the park's south end, not with Grand Central
-  { id: "roosevelt", name: "Roosevelt Island", x: 3.2, z: -1.75, rx: 0.3, rz: 0.95, rot: -0.3, ground: "lawn", dist: 4, wob: [[2, 0.04, 0.5]] },
+  { id: "roosevelt", name: "Roosevelt Island", x: 3.2, z: -2.1, rx: 0.3, rz: 0.95, rot: -0.3, ground: "lawn", dist: 4, wob: [[2, 0.04, 0.5]] },
 ];
 
 /** Radius of an island's outline at polar angle a (island-local, before rotation). */
