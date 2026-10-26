@@ -269,6 +269,11 @@ export function LiveView() {
   const fitKey = ride ? `ride:${ride.trainId}:${ride.to}` : activeSug ? `sug:${activeSug.place.id}:${sheet.kind}:${hideDest}` : `me:${origin.lat.toFixed(3)},${origin.lon.toFixed(3)}`;
 
   const open = (next: Sheet) => {
+    // following a bus or ferry hides the subway on the map; opening a train, a station or a pick ends the following
+    if (next.kind === "train" || next.kind === "station" || next.kind === "results" || next.kind === "going") {
+      setBusFocus(null);
+      setFerryFocus(null);
+    }
     setSheet(next);
     setSnap("half");
   };

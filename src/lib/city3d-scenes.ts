@@ -48,21 +48,24 @@ export const LANDMARKS: Landmark[] = [
   L("manhattan", "wtc", "One World Trade", -0.15, 3.3, 3.1, 1.0, 40.7127, -74.0134,
     "The tallest building in the Western Hemisphere, rising over the 9/11 Memorial pools.",
     ["The memorial pools are free and open daily; go early or at dusk when the names are lit.", "The Oculus next door is the white winged hall — walk through it even if you're not catching a train.", "One World Observatory on 102: book sunset, and look south to the Statue."]),
-  L("manhattan", "westside", "High Line, Little Island & the Vessel", -1.55, 1.85, 1.3, 1.0, 40.748, -74.0048,
+  L("manhattan", "westside", "High Line, Little Island & the Vessel", -1.95, 1.85, 1.3, 1.0, 40.748, -74.0048,
     "The far west side: a park on old rail tracks, an island on tulip stilts, and a copper honeycomb at Hudson Yards.",
     ["Walk the High Line north from Gansevoort St: 1.5 miles above the streets, with Chelsea Market's food hall at 16th St on the way.", "Little Island is free and open until dusk; the hill has the best Hudson view and the amphitheater has summer shows.", "The Vessel climbs again with a timed ticket; Edge next door is the highest outdoor deck in the city."]),
   L("manhattan", "empire", "Empire State Building", -0.15, 0.55, 3.4, 0.9, 40.7484, -73.9857,
     "The Art Deco classic on 34th Street, lit a different colour most nights.",
     ["The 86th-floor deck is open-air; the 102nd is glassed in. Go for the 86th, late evening, when the lines fade.", "Its lights change for holidays and causes — check tonight's colours on the way.", "The best photo of it isn't from it: try the Top of the Rock, or 5th Ave around 20th St."]),
-  L("manhattan", "msg", "Madison Square Garden", -1.65, 0.35, 0.6, 0.6, 40.7505, -73.9934,
+  L("manhattan", "msg", "Madison Square Garden", -2.05, 0.35, 0.6, 0.6, 40.7505, -73.9934,
     "The world's most famous arena: a round drum over Penn Station, home of the Knicks and Rangers since 1968.",
     ["Knicks home games run October to April, with the Rangers in between; a 200-level seat is the view for the money.", "Penn Station is directly underneath: the 1/2/3 and A/C/E, LIRR, NJ Transit and Amtrak.", "Moynihan Train Hall across 8th Avenue is the pretty way in, under its skylit atrium."]),
-  L("manhattan", "grandcentral", "Grand Central", 0.95, -0.7, 3.0, 1.0, 40.7527, -73.9772,
+  L("manhattan", "grandcentral", "Grand Central", 1.65, -0.7, 3.0, 1.0, 40.7527, -73.9772,
     "The most beautiful room in New York, with the Chrysler Building's crown right behind it.",
     ["Look up: the ceiling is a backwards zodiac, 2,500 stars, with one dark patch left uncleaned on purpose.", "The Whispering Gallery is outside the Oyster Bar — talk into a corner and a friend hears you across the arch.", "The Chrysler lobby on Lexington is open weekdays: marble, murals, and those elevator doors."]),
-  L("manhattan", "times", "Times Square", -1.0, -1.45, 1.5, 1.0, 40.758, -73.9855,
+  L("manhattan", "times", "Times Square", -1.45, -1.45, 1.5, 1.0, 40.758, -73.9855,
     "Billboards, the red steps, and more people than anywhere else in the city.",
     ["Climb the red TKTS steps for the view, then buy same-day Broadway tickets at the booth underneath.", "Come back at 1 AM: just as bright, half as crowded.", "Costumed characters work for tips — a photo isn't free."]),
+  L("manhattan", "bryant", "Bryant Park & the Public Library", 0.35, -1.55, 0.5, 0.75, 40.7536, -73.9832,
+    "A lawn behind the lions: the Public Library's marble palace on 5th Avenue, and the park that leans on its back wall.",
+    ["Patience and Fortitude, the lions, flank the 5th Avenue steps; the Rose Main Reading Room is up on the third floor, free.", "The lawn is yours to sit on, with the library's back wall and the towers for a view; grab a green chair.", "From late October the lawn becomes the Winter Village: a free ice rink and the holiday market."]),
   L("manhattan", "chinatown", "Chinatown", 1.05, 1.85, 0.6, 0.6, 40.7158, -73.997,
     "Lanterns over Mott Street, dim sum carts, and the fruit stands on Canal.",
     ["Dim sum at Jing Fong or Golden Unicorn before noon, then an egg tart from Mei Lai Wah on Bayard.", "Columbus Park at 8 AM: tai chi, erhu players, and the best people-watching downtown.", "Doyers Street's crooked bend is the most photographed block; the Nom Wah Tea Parlor on it has been open since 1920."]),
@@ -749,6 +752,84 @@ export function buildScenes(kit: Kit, scene: THREE.Scene, mobile = false): Built
     f.put("box", [-0.33, 0.06, 0.36], [0.14, 0.01, 0.02], 0x2f8f6a); // its green rail
     for (const [x, z] of [[-0.44, -0.2], [0.44, -0.2]]) lamp(f, x, z);
     loop(f, 0.38, 0.38, 1.3, 0, 0.02);
+  }
+
+  // ═════════ Bryant Park & the New York Public Library ═════════
+  {
+    const f = at("bryant", 0.15, 0.85); // a touch smaller: it sits between Times Square and Grand Central
+    pad(f, 1.15, 0.85, STREET);
+    const MARBLE = 0xf1e7d6, M2 = 0xe3d6c2, BASE = 0xd9cbb4, BRONZE = 0x6b5a3e, GREEN = 0x3f7a4a;
+    // ── the library, on the 5th Avenue (east) end: a marble Beaux-Arts palace on a balustraded terrace ──
+    const LX = 0.22; // the block's centre
+    f.put("box", [LX, 0.02, 0], [0.56, 0.04, 0.7], BASE); // the terrace
+    for (let i = 0; i < 9; i++) for (const z of [-0.345, 0.345]) f.put("box", [LX - 0.26 + i * 0.065, 0.06, z], [0.012, 0.04, 0.012], MARBLE); // balusters along the sides
+    for (const z of [-0.345, 0.345]) f.put("box", [LX, 0.085, z], [0.56, 0.012, 0.02], MARBLE); // their rails
+    f.put("rbox", [LX, 0.09, 0], [0.44, 0.1, 0.58], BASE); // the rusticated base storey
+    f.put("rbox", [LX, 0.26, 0], [0.44, 0.26, 0.58], MARBLE); // the main storeys
+    for (let i = 0; i < 12; i++) f.put("box", [LX - 0.2 + i * 0.036, 0.395, 0.296], [0.018, 0.02, 0.02], M2); // dentils, front
+    f.put("box", [LX, 0.41, 0], [0.48, 0.03, 0.62], M2); // the cornice
+    f.put("rbox", [LX - 0.02, 0.455, 0], [0.36, 0.06, 0.48], MARBLE); // the attic
+    f.put("box", [LX - 0.02, 0.495, 0], [0.32, 0.02, 0.42], 0x8aa39b); // the copper roof
+    for (const side of [-1, 1]) for (let i = 0; i < 4; i++) for (const y of [0.17, 0.3]) f.put("win", [LX - 0.15 + i * 0.1, y, side * 0.292], [0.05, 0.08, 0.006], 0xffffff); // the side windows
+    // the front: three great arches with keystones between three pairs of Corinthian columns, an entablature,
+    // a pediment with its figures, and the Reading Room's row of arched windows along the back
+    const FX = LX + 0.22;
+    for (const z of [-0.18, 0, 0.18]) {
+      f.put("win", [FX + 0.002, 0.14, z], [0.006, 0.18, 0.09], 0xfff4dc);
+      f.put("dome", [FX, 0.23, z], [0.09, 0.045, 0.012], 0xfff4dc, 0, 0, Math.PI / 2);
+      f.put("box", [FX + 0.004, 0.27, z], [0.012, 0.03, 0.02], M2); // the keystone
+    }
+    for (const z of [-0.3, -0.24, -0.09, -0.03, 0.03, 0.09, 0.24, 0.3]) {
+      f.put("cyl", [FX + 0.05, 0.2, z], [0.03, 0.34, 0.03], MARBLE);
+      f.put("box", [FX + 0.05, 0.375, z], [0.045, 0.02, 0.045], M2); // the capital
+    }
+    f.put("box", [FX + 0.05, 0.4, 0], [0.09, 0.035, 0.66], MARBLE); // the entablature
+    f.put("tri", [FX + 0.05, 0.445, 0], [0.11, 0.05, 0.4], MARBLE, 0, 0, Math.PI / 2); // the pediment
+    for (const z of [-0.08, 0, 0.08]) { f.put("capsule", [FX + 0.05, 0.49, z], [0.025, 0.03, 0.025], M2); f.put("sphere", [FX + 0.05, 0.52, z], [0.02, 0.02, 0.02], M2); } // its figures
+    for (const z of [-0.2, -0.1, 0, 0.1, 0.2]) { f.put("win", [LX - 0.222, 0.3, z], [0.006, 0.14, 0.06], 0xfff4dc); f.put("dome", [LX - 0.222, 0.37, z], [0.06, 0.03, 0.012], 0xfff4dc, 0, 0, -Math.PI / 2); } // the Reading Room, lit
+    // the steps, the lions, the bronze lampposts and the flagpoles
+    for (let k = 0; k < 4; k++) f.put("box", [FX + 0.115 + k * 0.022, 0.03 - k * 0.008, 0], [0.024, 0.014, 0.5], M2);
+    for (const z of [-0.33, 0.33]) {
+      f.put("box", [FX + 0.14, 0.05, z], [0.1, 0.06, 0.07], BASE); // the plinth
+      f.put("capsule", [FX + 0.14, 0.105, z], [0.05, 0.05, 0.045], 0xd9cbb4, 0, 0, Math.PI / 2); // the lion, lying
+      f.put("sphere", [FX + 0.18, 0.125, z], [0.04, 0.04, 0.04], 0xd9cbb4); // its head
+      f.put("torus", [FX + 0.165, 0.125, z], [0.05, 0.05, 0.05], 0xcbbba4, Math.PI / 2, 0, 0); // the mane
+    }
+    for (const z of [-0.25, 0.25]) { f.put("cyl", [FX + 0.12, 0.1, z], [0.012, 0.2, 0.012], BRONZE); f.put("glowsphere", [FX + 0.12, 0.21, z], [0.035, 0.035, 0.035], 0xffe2a8); }
+    for (const z of [-0.14, 0.14]) {
+      f.put("cyl", [FX + 0.09, 0.03, z], [0.04, 0.06, 0.04], BRONZE); // the gilded base
+      f.put("cyl", [FX + 0.09, 0.35, z], [0.008, 0.64, 0.008], 0xfbf4e8);
+      f.put("box", [FX + 0.12, 0.62, z], [0.06, 0.035, 0.006], z < 0 ? 0xc0392b : 0x2f5a9e);
+      f.put("glowsphere", [FX + 0.09, 0.68, z], [0.016, 0.016, 0.016], 0xd9a441);
+    }
+    // ── the park: the lawn in its hedge, the gravel walks, the allée of London planes with the green chairs under them ──
+    f.put("box", [-0.17, 0.006, 0], [0.7, 0.012, 0.72], BASE); // the gravel
+    f.put("rbox", [-0.14, 0.014, 0], [0.5, 0.018, 0.32], LAWN);
+    for (const [x, z, w, d] of [[-0.14, -0.175, 0.52, 0.02], [-0.14, 0.175, 0.52, 0.02], [-0.4, 0, 0.02, 0.36], [0.12, 0, 0.02, 0.36]] as [number, number, number, number][]) f.put("box", [x, 0.03, z], [w, 0.035, d], 0x4f7f4a); // the hedge
+    for (let i = 0; i < 7; i++) for (const z of [-0.24, 0.3]) tree(f, -0.46 + i * 0.1, z, 0.105, (i + (z > 0 ? 3 : 0)) % 5);
+    for (let i = 0; i < 6; i++) for (const z of [-0.26, 0.27]) {
+      const x = -0.42 + i * 0.1 + 0.05;
+      f.put("cyl", [x, 0.028, z], [0.035, 0.005, 0.035], GREEN); // a table
+      for (const dx of [-0.03, 0.03]) f.put("box", [x + dx, 0.022, z], [0.016, 0.028, 0.016], GREEN); // its chairs
+    }
+    // the fountain at the 6th Avenue end: a granite basin, the bowl on its pedestal, jets
+    f.put("cyl", [-0.47, 0.03, 0], [0.16, 0.03, 0.16], 0xcfc0ab);
+    f.put("cyl", [-0.47, 0.05, 0], [0.13, 0.012, 0.13], PAL.water);
+    f.put("cyl", [-0.47, 0.08, 0], [0.03, 0.06, 0.03], 0xcfc0ab);
+    f.put("cyl", [-0.47, 0.115, 0], [0.09, 0.015, 0.09], 0xcfc0ab);
+    for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; f.put("cyl", [-0.47 + Math.cos(a) * 0.03, 0.15, Math.sin(a) * 0.03], [0.004, 0.05, 0.004], 0xffffff); } // the jets
+    // the carousel under its striped roof, the two kiosks, the ping-pong tables
+    spin(f, [-0.02, 0.0, 0.3], "y", 0.6, (g) => {
+      g.add(mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.01, 12), 0xefe3cf, [0, 0, 0]));
+      g.add(mesh(new THREE.ConeGeometry(0.072, 0.045, 12), 0xf2a1a1, [0, 0.085, 0]));
+      for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; g.add(mesh(new THREE.BoxGeometry(0.004, 0.06, 0.004), 0xd9a441, [Math.cos(a) * 0.045, 0.035, Math.sin(a) * 0.045])); g.add(mesh(new THREE.SphereGeometry(0.011, 6, 5), [0xf7c948, 0xdb6a41, 0x58a6a6, 0x6f7fb5, 0xf2b5c6, 0x8db86f][i], [Math.cos(a) * 0.045, 0.03, Math.sin(a) * 0.045])); }
+    });
+    for (const [x, z] of [[-0.3, -0.37], [0.05, -0.37]]) { f.put("box", [x, 0.035, z], [0.07, 0.07, 0.05], 0x2f6b3a); f.put("box", [x, 0.075, z], [0.085, 0.008, 0.065], 0x25552f); f.put("win", [x, 0.04, z + 0.026], [0.05, 0.03, 0.004], 0xffffff); } // the kiosks
+    for (const x of [-0.3, -0.18]) { f.put("box", [x, 0.03, 0.36], [0.08, 0.006, 0.045], GREEN); f.put("box", [x, 0.034, 0.36], [0.004, 0.006, 0.05], 0xffffff); } // ping-pong
+    for (const [x, z] of [[-0.55, -0.3], [-0.55, 0.3], [0.1, -0.4], [0.1, 0.4]]) lamp(f, x, z);
+    bench(f, -0.06, -0.12);
+    bench(f, -0.06, 0.12);
+    loop(f, 0.3, 0.2, 1.4, -0.14, 0);
   }
 
   // ═════════ Grand Central & the Chrysler Building ═════════

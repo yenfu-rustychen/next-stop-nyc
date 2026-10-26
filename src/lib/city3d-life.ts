@@ -207,7 +207,7 @@ export class Life {
     this.sails.forEach((_, i) => this.sailHull.setColorAt(i, c.set([0xffffff, PAL.coral, PAL.sea][i % 3])));
 
     // ── helicopters: tour choppers circling the harbor past the Statue, and a run up the Hudson ──
-    const TOURS: [number, number, number, number, number][] = [[-1.4, 5.4, 3.4, 2.4, 1.5], [-1.4, 5.4, 3.4, 2.4, 1.9], [-3.0, -0.5, 1.3, 5.2, 1.7], [5.2, 2.2, 2.6, 2.0, 2.1]];
+    const TOURS: [number, number, number, number, number][] = [[-1.4, 5.4, 3.4, 2.4, 1.5], [-1.4, 5.4, 3.4, 2.4, 1.9], [-4.1, -0.7, 1.3, 5.2, 1.7], [5.2, 2.2, 2.6, 2.0, 2.1]];
     TOURS.forEach(([cx, cz, rx, rz, alt], i) => this.helis.push({ cx, cz, rx, rz, alt, speed: 0.16 + i * 0.03, phase: i * 1.7, dir: i % 2 ? -1 : 1 }));
     const nH = this.helis.length;
     const hp = (name: string, geo: THREE.BufferGeometry, m?: THREE.Material) => (this.heliParts[name] = mk(geo, nH, m));

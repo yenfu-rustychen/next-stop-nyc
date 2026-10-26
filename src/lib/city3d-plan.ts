@@ -11,7 +11,7 @@ export type PlanStop = { uid: string; placeId: string; name: string; hood: strin
 // Real borough frames: centre, the heading of the island's long axis in the real world (degrees east of north),
 // and how many island units per km along and across that axis.
 const FRAMES: Record<string, { lat: number; lon: number; heading: number; along: number; across: number }> = {
-  manhattan: { lat: 40.782, lon: -73.966, heading: 29, along: 5.0 / 10.5, across: 2.1 / 1.9 },
+  manhattan: { lat: 40.782, lon: -73.966, heading: 29, along: 5.0 / 10.5, across: 2.6 / 1.9 }, // across grew with the island (rx 2.4 → 3.0)
   brooklyn: { lat: 40.645, lon: -73.95, heading: 0, along: 2.3 / 8, across: 3.2 / 8.5 },
   queens: { lat: 40.725, lon: -73.83, heading: 0, along: 2.2 / 9, across: 3.0 / 10 },
   bronx: { lat: 40.85, lon: -73.875, heading: 0, along: 1.9 / 5, across: 2.6 / 6 },
