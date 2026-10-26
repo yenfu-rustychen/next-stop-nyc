@@ -888,7 +888,7 @@ export function buildScenes(kit: Kit, scene: THREE.Scene, mobile = false): Built
   // ═════════ Grand Central & the Chrysler Building ═════════
   {
     const f = at("grandcentral", 0.15);
-    pad(f, 1.9, 1.6, STREET);
+    pad(f, 1.9, 1.3, STREET, 0, 0.15); // the terminal, 42nd Street and the two towers behind; the blocks fill in north of them
     const S = 0xe8dcc6, S2 = 0xd9cbb4, GOLD = 0xd9a441;
     // the terminal: a wide Beaux-Arts hall, a storey taller than before, with a granite base, three great arched
     // windows that glow at night, paired columns between them, a dentil cornice and a copper-green roof ridge
@@ -935,7 +935,7 @@ export function buildScenes(kit: Kit, scene: THREE.Scene, mobile = false): Built
       f.put("box", [side * 0.66, 0.18, 0.2], [0.008, 0.04, 0.9], 0xb9ad9c);
     }
     // the Chrysler behind it: a two-tone brick shaft with dark verticals, then the stacked steel crown and spire
-    const cx = 0.74, cz = -0.45; // north-east of the terminal, at Lexington, as it stands
+    const cx = 0.3, cz = -0.3; // close behind the terminal's east half, at Lexington, as it stands
     f.put("rbox", [cx, 0.9, cz], [0.36, 1.8, 0.36], 0xe9dccb);
     for (const side of [1, -1])
       for (let i = 0; i < 4; i++) {
@@ -954,10 +954,10 @@ export function buildScenes(kit: Kit, scene: THREE.Scene, mobile = false): Built
       f.put("cone", [cx + dx * 1.1, 1.86, cz + dz * 1.1], [0.05, 0.1, 0.05], 0xd6dadd, 0, 0.9 * Math.sign(dz), -0.9 * Math.sign(dx)); // the eagles
       f.put("sphere", [cx + dx * 1.22, 1.9, cz + dz * 1.22], [0.03, 0.03, 0.03], 0xd6dadd);
     }
-    // MetLife, the slab at the terminal's east end, turned along it: the towers keep to the pad's east side so the
-    // west side, toward the Public Library two avenues over, stays low and the library's front is seen from here
-    f.put("rbox", [0.78, 0.7, 0.2], [0.22, 1.4, 0.46], 0xc9cfcf);
-    bands(f, 0.78, 0, 0.2, 0.22, 1.4, 0.46, 0, 0.8, true);
+    // MetLife, the slab behind the terminal's east end beside the Chrysler: both towers keep to the pad's east half so
+    // the west side, toward the Public Library two avenues over, stays low and the library's front is seen from here
+    f.put("rbox", [0.74, 0.7, -0.28], [0.22, 1.4, 0.46], 0xc9cfcf);
+    bands(f, 0.74, 0, -0.28, 0.22, 1.4, 0.46, 0, 0.8, true);
     // 42nd Street
     for (const [x, z] of [[-0.8, 0.68], [-0.4, 0.7], [0.45, 0.7], [0.82, 0.66]]) lamp(f, x, z);
     for (const [x, z] of [[-0.82, 0.4], [0.84, 0.35]]) tree(f, x, z, 0.14, 3);
