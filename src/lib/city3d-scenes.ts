@@ -792,16 +792,50 @@ export function buildScenes(kit: Kit, scene: THREE.Scene, mobile = false): Built
     // the forecourt on 5th Avenue, and Patience and Fortitude on their plinths, big enough to be the point of the view
     f.put("box", [FX + 0.33, 0.006, 0], [0.34, 0.012, 0.72], 0xd4c6b2);
     const PINK = 0xe3cfc0, PINK2 = 0xd4bfae; // Tennessee pink marble
-    for (const z of [-0.3, 0.3]) {
-      f.put("box", [FX + 0.22, 0.06, z], [0.16, 0.08, 0.11], BASE); // the plinth
-      f.put("box", [FX + 0.22, 0.105, z], [0.17, 0.012, 0.12], PINK2); // its cap
-      f.put("capsule", [FX + 0.21, 0.15, z], [0.08, 0.08, 0.07], PINK, 0, 0, Math.PI / 2); // the body, lying
-      for (const dz of [-0.025, 0.025]) f.put("box", [FX + 0.28, 0.125, z + dz], [0.07, 0.03, 0.022], PINK); // the forelegs, stretched ahead
-      f.put("sphere", [FX + 0.275, 0.205, z], [0.058, 0.055, 0.052], PINK); // the head, held up
-      f.put("torus", [FX + 0.255, 0.2, z], [0.078, 0.078, 0.078], PINK2, Math.PI / 2, 0, 0); // the mane
-      f.put("box", [FX + 0.3, 0.19, z], [0.02, 0.016, 0.03], PINK2); // the muzzle
-      f.put("cyl", [FX + 0.14, 0.14, z], [0.014, 0.1, 0.014], PINK, 0, 0, 1.2); // the tail
-    }
+    // each lion reclines on its long plinth facing the avenue, built the way Karim Maaloul builds his lion: a cube
+    // face with the eyes set into its sides, a square mane of sixteen small blocks behind it with the corners pushed
+    // back, block ears, a block nose and mouth, lips under it and thin mustaches out to the sides; on a long low body
+    // with the haunches at the rear, the chest raised between the forelegs, the forelegs stretched out with the paws
+    // side by side at the plinth's edge, the hind paws tucked under the flanks, and the tail along the right flank
+    // (every size here is a full width: the kit's blocks and spheres are unit-sized)
+    const DARK = 0xc4ad9c, EYE = 0xf3e9df;
+    const lion = (x: number, z: number) => {
+      const y = 0.111; // the plinth's top
+      f.put("box", [x + 0.01, 0.06, z], [0.28, 0.08, 0.14], BASE);
+      f.put("box", [x + 0.01, 0.105, z], [0.29, 0.012, 0.15], PINK2);
+      // the body
+      f.put("rbox", [x - 0.03, y + 0.03, z], [0.16, 0.06, 0.078], PINK); // long and low
+      f.put("rbox", [x - 0.085, y + 0.034, z], [0.07, 0.068, 0.088], PINK); // the haunches
+      f.put("rbox", [x + 0.025, y + 0.038, z], [0.08, 0.076, 0.08], PINK); // the chest, raised
+      for (const s of [-1, 1]) {
+        f.put("box", [x + 0.085, y + 0.015, z + s * 0.026], [0.11, 0.03, 0.028], PINK); // a foreleg, stretched ahead
+        f.put("box", [x + 0.145, y + 0.012, z + s * 0.026], [0.036, 0.024, 0.032], PINK); // its paw
+        f.put("box", [x - 0.045, y + 0.01, z + s * 0.052], [0.045, 0.02, 0.026], PINK); // a hind paw, tucked under the flank
+      }
+      f.put("cyl", [x - 0.065, y + 0.007, z + 0.052], [0.009, 0.1, 0.009], PINK, 0, 0, Math.PI / 2); // the tail, along the flank
+      f.put("box", [x - 0.012, y + 0.008, z + 0.052], [0.014, 0.012, 0.012], PINK2); // its tuft
+      // the head, held up ahead of the chest and looking down the avenue
+      const hx = x + 0.045, hy = y + 0.096;
+      const FACE = 0.058, fx = hx + 0.045; // the face cube and its centre
+      f.put("rbox", [x + 0.06, y + 0.058, z], [0.09, 0.05, 0.05], PINK); // the neck, from the chest up under the face
+      f.put("rbox", [fx, hy, z], [FACE, FACE, FACE], PINK);
+      for (let j = 0; j < 4; j++) for (let k = 0; k < 4; k++) { // the mane: a square of blocks behind the face
+        const corner = (j === 0 || j === 3) && (k === 0 || k === 3), edge = j === 0 || j === 3 || k === 0 || k === 3;
+        const tilt = (((j * 3 + k) % 5) - 2) * 0.09;
+        f.put("box", [hx + 0.02 - (corner ? 0.006 : edge ? 0.002 : 0), hy - 0.0075 + k * 0.03 - 0.045, z + j * 0.03 - 0.045], [0.011, 0.031, 0.031], PINK2, tilt, 0, -tilt);
+      }
+      for (const s of [-1, 1]) {
+        f.put("box", [fx - 0.022, hy + 0.036, z + s * 0.036], [0.015, 0.015, 0.015], PINK); // an ear
+        f.put("box", [fx - 0.011, hy + 0.018, z + s * 0.029], [0.022, 0.022, 0.004], EYE); // an eye, set into the face's side
+        f.put("box", [fx - 0.011, hy + 0.018, z + s * 0.0305], [0.008, 0.008, 0.003], DARK); // its iris
+        for (const [dy, dz] of [[0, 0.003], [-0.007, 0.011], [-0.011, 0.001], [-0.015, 0.007]]) f.put("box", [fx + 0.011 + dz, hy + dy, z + s * 0.0285], [0.003, 0.003, 0.003], DARK); // the spots on the cheek
+        for (const [dy, dx] of [[-0.004, 0.034], [-0.009, 0.038], [-0.014, 0.034]]) f.put("box", [fx + 0.03, hy + dy, z + s * dx], [0.001, 0.0015, 0.022], DARK); // a mustache
+      }
+      f.put("box", [fx + 0.026, hy + 0.019, z], [0.015, 0.029, 0.029], DARK); // the nose
+      f.put("box", [fx + 0.027, hy - 0.022, z], [0.007, 0.007, 0.007], DARK); // the mouth
+      f.put("box", [fx + 0.022, hy - 0.033, z], [0.015, 0.011, 0.029], PINK); // the lips
+    };
+    for (const z of [-0.3, 0.3]) lion(FX + 0.22, z);
     for (const z of [-0.12, 0.12]) planter(f, FX + 0.4, z);
     for (const z of [-0.25, 0.25]) { f.put("cyl", [FX + 0.12, 0.1, z], [0.012, 0.2, 0.012], BRONZE); f.put("glowsphere", [FX + 0.12, 0.21, z], [0.035, 0.035, 0.035], 0xffe2a8); }
     for (const z of [-0.14, 0.14]) {
