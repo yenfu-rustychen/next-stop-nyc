@@ -159,6 +159,9 @@ LANDMARKS.find((l) => l.id === "central")!.view = [0.35, 1.05, -0.95];
 LANDMARKS.find((l) => l.id === "westside")!.view = [-0.75, 0.8, 0.7];
 // Times Square from the south, low: the classic look up Broadway at One Times Square, the screens facing you
 LANDMARKS.find((l) => l.id === "times")!.view = [0.25, 0.75, 0.95];
+// the Public Library from over 5th Avenue, where its steps and the lions face, so the Empire State (south of it since the
+// 42nd Street row) stands off to the side instead of in front of it
+LANDMARKS.find((l) => l.id === "bryant")!.view = [0.95, 0.95, -0.15];
 // Gantry Plaza from over the river, so the Pepsi sign faces you with the towers behind
 LANDMARKS.find((l) => l.id === "lic")!.view = [-0.97, 0.75, 0.2];
 // Liberty from the south-east, so she faces you with the torch arm nearest
