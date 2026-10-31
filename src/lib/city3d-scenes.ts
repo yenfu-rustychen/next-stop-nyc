@@ -304,6 +304,15 @@ function suspension(kit: Kit, A: THREE.Vector3, B: THREE.Vector3, o: Susp) {
       kit.add("box", [p.x + nx, p.y + lift(tm) + 0.04, p.z + nz], [(len / N) * 1.02, 0.008, 0.008], o.deckColor, yaw, 0, Math.atan2(lift((i + 1) / N) - lift(i / N), len / N));
     }
   }
+  // the approaches: a ramp at each end from the deck's height down to the ground, so the bridge meets the land
+  {
+    const ux = Math.cos(ang), uz = Math.sin(ang), R = 0.3, drop = A.y - TOP;
+    for (const [P, dir] of [[A, -1], [B, 1]] as [THREE.Vector3, number][]) {
+      const cx = P.x + ux * dir * R / 2, cz = P.z + uz * dir * R / 2;
+      kit.add("box", [cx, P.y - drop / 2, cz], [R * 1.04, 0.03, o.deckW], o.deckColor, yaw, 0, -dir * Math.atan2(drop, R));
+      if (o.promenade) kit.add("box", [cx, P.y - drop / 2 + 0.02, cz], [R * 1.04, 0.012, o.deckW * 0.3], PAL.wood, yaw, 0, -dir * Math.atan2(drop, R));
+    }
+  }
   const tops: THREE.Vector3[] = [];
   for (const t of [0.26, 0.74]) {
     const p = A.clone().lerp(B, t);
@@ -1105,13 +1114,13 @@ export function buildScenes(kit: Kit, scene: THREE.Scene, mobile = false): Built
     line(f, [[-0.1, 0.015, 1.08], [-0.1, 0.015, 0.84], [-0.1, 0.015, 0.74], [-0.12, 0.015, 0.4]], 1);
   }
 
-  // ═════════ Macombs Dam Bridge: Manhattan to the Bronx over the Harlem River, at Yankee Stadium ═════════
+  // ═════════ Macombs Dam Bridge: Manhattan to the Bronx over the Harlem River, just upriver of Yankee Stadium ═════════
   // the two are not one land (the Harlem River runs between them) but they are stitched together by a dozen bridges;
-  // this is the one at the stadium: a steel truss on stone piers with a swing span's drum mid-river, lamps and a walk
+  // this is the one by the stadium: a steel truss on stone piers with a swing span's drum mid-river, lamps and a walk.
+  // It lands on the Bronx's south-west shoulder, clear of the 2/5's tunnel portal further along the shore
   {
     const man = isl("manhattan"), bx = isl("bronx");
-    const yk = landmarkById.get("yankee")!;
-    const A = edgeToward(man, [yk.x, yk.z], 0.1), B = edgeToward(bx, A, 0.1);
+    const B = edgeToward(bx, [2.0, -5.9], 0.1), A = edgeToward(man, B, 0.1);
     const L = Math.hypot(B[0] - A[0], B[1] - A[1]), ang = -Math.atan2(B[1] - A[1], B[0] - A[0]);
     const Y = TOP + 0.06, STEEL = 0x5f6a72;
     const f = kit.frame((A[0] + B[0]) / 2, Y, (A[1] + B[1]) / 2, ang); // x runs along the bridge
@@ -1128,6 +1137,7 @@ export function buildScenes(kit: Kit, scene: THREE.Scene, mobile = false): Built
       }
       f.put("box", [0, 0.035, s * 0.125], [L + 0.1, 0.03, 0.006], 0xcfc3b2); // the railing
     }
+    for (const s of [-1, 1]) f.put("box", [s * ((L + 0.1) / 2 + 0.14), -0.03, 0], [0.3, 0.03, 0.2], 0xb8ad9c, 0, 0, s * Math.atan2(0.06, 0.3)); // the approaches, down to the ground at each end
     const ph = Y - WATER_Y + 0.1;
     for (const x of [-L / 4, L / 4]) f.put("cyl", [x, -ph / 2, 0], [0.08, ph, 0.18], 0xcbbba4); // stone piers
     f.put("cyl", [0, -ph / 2, 0], [0.16, ph, 0.22], 0xcbbba4); // the swing span's drum mid-river
@@ -2477,6 +2487,7 @@ export function buildScenes(kit: Kit, scene: THREE.Scene, mobile = false): Built
       const run = Math.hypot(b.x - a.x, b.z - a.z), l = Math.hypot(run, b.y - a.y), pitch = Math.atan2(b.y - a.y, run);
       const nx = -Math.sin(th), nz = Math.cos(th), ry = -th;
       if (portal < 0 && b.y >= TOP - 0.015) portal = (i * len) / n + ((TOP - 0.015 - a.y) / ((b.y - a.y) || 1)) * (len / n); // where the deck surfaces
+      if (my < TOP - 0.005 && !insideIsland(isl(def.island), mx, mz, 0.14)) continue; // the tunnel stays well inside the island: nothing of it pokes out of the cliff into the river
       kit.add("box", [mx, my, mz], [l * 1.06, 0.03, 0.16], DECK, ry, 0, pitch); // the deck
       for (const o of [-0.045, 0.045]) kit.add("box", [mx + nx * o, my + 0.019, mz + nz * o], [l * 1.06, 0.008, 0.014], STEEL, ry, 0, pitch); // the rails
       if (!mobile) kit.add("box", [mx + nx * 0.085, my + 0.035, mz + nz * 0.085], [l * 1.06, 0.04, 0.006], STEEL, ry, 0, pitch); // the walkway railing
@@ -2631,6 +2642,6 @@ export function ferryRoutes(): { pts: THREE.Vector3[]; color: number; size: numb
     { pts: smooth([V(slipS), V(mid(slipS, slipM, 0.3, [-0.4, 0.3])), V(mid(slipS, slipM, 0.7, [-0.2, 0.1])), V(slipM)]), color: 0xf28a2e, size: 1.2, speed: 0.35 },
     // the Liberty boat: a short hop across the channel with a bow out toward the harbor
     { pts: smooth([V(libA), V(mid(libA, libDock, 0.5, [0.25, 0.25])), V(libDock)]), color: 0xfbf4e8, size: 1.1, speed: 0.28 },
-    { pts: smooth([V(eastA), V([2.9, 2.6]), V([3.3, 1.9]), V([3.55, 1.0]), V(eastB)]), color: 0x2a6fb5, size: 1.0, speed: 0.4 },
+    { pts: smooth([V(eastA), V([2.05, 2.75]), V([2.6, 1.6]), V([3.2, 0.6]), V(eastB)]), color: 0x2a6fb5, size: 1.0, speed: 0.4 }, // up the East River between Manhattan and Brooklyn's tip, then Queens
   ];
 }

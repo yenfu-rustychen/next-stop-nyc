@@ -33,10 +33,11 @@ export type Island = {
 
 export const ISLANDS: Island[] = [
   // Manhattan is the roomiest island: seven scenes need breathing room between them
+  // Brooklyn and Queens sit close, as they do: the border piece between them (PIECES) is the short wide join
   // wider than it was, grown to the west (the east shore stays put for Roosevelt Island): Midtown has eight scenes in a row
   { id: "manhattan", name: "Manhattan", x: -0.57, z: -0.18, rx: 3.0, rz: 5.6, rot: -0.3, ground: "granite", dist: 12.5, wob: [[3, 0.06, 0.4], [5, 0.04, 2.1]] },
-  { id: "brooklyn", name: "Brooklyn", x: 4.2, z: 5.7, rx: 3.5, rz: 2.6, rot: -0.35, ground: "lawn", dist: 10.5, wob: [[3, 0.07, 1.3], [4, 0.05, 0.2], [7, 0.02, 2.8]] },
-  { id: "queens", name: "Queens", x: 6.9, z: -1.3, rx: 3.3, rz: 2.5, rot: 0.15, ground: "lawn", dist: 10.5, wob: [[3, 0.06, 2.3], [5, 0.04, 1.1]] },
+  { id: "brooklyn", name: "Brooklyn", x: 4.6, z: 5.2, rx: 3.5, rz: 2.6, rot: -0.35, ground: "lawn", dist: 10.5, wob: [[3, 0.07, 1.3], [4, 0.05, 0.2], [7, 0.02, 2.8]] },
+  { id: "queens", name: "Queens", x: 6.9, z: 0.6, rx: 3.3, rz: 2.5, rot: 0.15, ground: "lawn", dist: 10.5, wob: [[3, 0.06, 2.3], [5, 0.04, 1.1]] },
   // beside upper Manhattan's east, across a narrow Harlem River, with Queens below it across the East River — not far
   // to the north as before
   { id: "bronx", name: "The Bronx", x: 4.65, z: -7.0, rx: 2.9, rz: 2.0, rot: -0.1, ground: "lawn", dist: 9.5, wob: [[3, 0.07, 0.8], [4, 0.04, 2.5]] },
@@ -49,14 +50,14 @@ export const ISLANDS: Island[] = [
  * city read as clutter, not context.)
  */
 export const PIECES: Island[] = [
-  { id: "bqborder", name: "Brooklyn–Queens border", x: 6.3, z: 2.5, rx: 1.2, rz: 1.65, rot: 0.1, ground: "lawn", dist: 4, style: "brooklyn", wob: [[3, 0.05, 0.7]] },
+  { id: "bqborder", name: "Brooklyn–Queens border", x: 6.6, z: 2.8, rx: 2.3, rz: 0.8, rot: 0.1, ground: "lawn", dist: 4, style: "brooklyn", wob: [[3, 0.05, 0.7]] },
 ];
 const piece = (id: string) => PIECES.find((p) => p.id === id)!;
 const borough = (id: string) => ISLANDS.find((p) => p.id === id)!;
 /** The plinths actually drawn: a landmass per piece of land, boroughs merged with the pieces they share land with. */
 export const LANDMASSES: Island[] = [
   borough("manhattan"),
-  { id: "longisland", name: "Long Island", x: 6.3, z: 2.5, rx: 1, rz: 1, rot: 0, ground: "lawn", dist: 14, wob: [], members: [borough("brooklyn"), piece("bqborder"), borough("queens")] },
+  { id: "longisland", name: "Long Island", x: 6.6, z: 2.8, rx: 1, rz: 1, rot: 0, ground: "lawn", dist: 14, wob: [], members: [borough("brooklyn"), piece("bqborder"), borough("queens")] },
   borough("bronx"),
   borough("staten"),
 ];
