@@ -5,7 +5,7 @@
  */
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { Kit, PAL, TOP, tree, type Frame, type V3 } from "@/lib/city3d-kit";
+import { Kit, PAL, TOP, WATER_Y, tree, type Frame, type V3 } from "@/lib/city3d-kit";
 import { buildInfill, type PadRect } from "@/lib/city3d-infill";
 export { tree };
 import { ISLANDS, ISLETS, LANDMASSES, insideIsland, islandAt, outlineAt, type Island } from "@/lib/city3d-world";
@@ -1103,6 +1103,36 @@ export function buildScenes(kit: Kit, scene: THREE.Scene, mobile = false): Built
     tower(f, -0.18, 1.04, 0.1, 1.45, 0.1, 0xe9dccb, true);
     loop(f, 0.55, 0.9, 2.0, 0, -0.1);
     line(f, [[-0.1, 0.015, 1.08], [-0.1, 0.015, 0.84], [-0.1, 0.015, 0.74], [-0.12, 0.015, 0.4]], 1);
+  }
+
+  // ═════════ Macombs Dam Bridge: Manhattan to the Bronx over the Harlem River, at Yankee Stadium ═════════
+  // the two are not one land (the Harlem River runs between them) but they are stitched together by a dozen bridges;
+  // this is the one at the stadium: a steel truss on stone piers with a swing span's drum mid-river, lamps and a walk
+  {
+    const man = isl("manhattan"), bx = isl("bronx");
+    const yk = landmarkById.get("yankee")!;
+    const A = edgeToward(man, [yk.x, yk.z], 0.1), B = edgeToward(bx, A, 0.1);
+    const L = Math.hypot(B[0] - A[0], B[1] - A[1]), ang = -Math.atan2(B[1] - A[1], B[0] - A[0]);
+    const Y = TOP + 0.06, STEEL = 0x5f6a72;
+    const f = kit.frame((A[0] + B[0]) / 2, Y, (A[1] + B[1]) / 2, ang); // x runs along the bridge
+    f.put("box", [0, 0, 0], [L + 0.1, 0.03, 0.24], 0xb8ad9c); // the deck
+    f.put("box", [0, 0.017, 0], [L + 0.1, 0.006, 0.12], 0x8c8378); // its roadway
+    const span = L - 0.16, n = Math.max(4, Math.round(span / 0.11));
+    for (const s of [-1, 1]) {
+      f.put("box", [0, 0.12, s * 0.105], [span, 0.016, 0.016], STEEL); // the top chord
+      f.put("box", [0, 0.025, s * 0.105], [span, 0.012, 0.012], STEEL); // the bottom chord
+      for (let i = 0; i <= n; i++) {
+        const x = -span / 2 + (i / n) * span;
+        f.put("box", [x, 0.072, s * 0.105], [0.012, 0.1, 0.012], STEEL); // a post
+        if (i < n) f.put("box", [x + span / n / 2, 0.072, s * 0.105], [0.01, 0.13, 0.01], STEEL, 0, 0, (i % 2 ? 1 : -1) * 0.62); // and a diagonal
+      }
+      f.put("box", [0, 0.035, s * 0.125], [L + 0.1, 0.03, 0.006], 0xcfc3b2); // the railing
+    }
+    const ph = Y - WATER_Y + 0.1;
+    for (const x of [-L / 4, L / 4]) f.put("cyl", [x, -ph / 2, 0], [0.08, ph, 0.18], 0xcbbba4); // stone piers
+    f.put("cyl", [0, -ph / 2, 0], [0.16, ph, 0.22], 0xcbbba4); // the swing span's drum mid-river
+    for (let i = -2; i <= 2; i++) lamp(f, (i * L) / 5.5, 0.1, 0.16);
+    walkPaths.push({ closed: false, weight: 1.6, pts: [new THREE.Vector3(A[0], Y + 0.015, A[1]), new THREE.Vector3(B[0], Y + 0.015, B[1])] });
   }
 
   // ═════════ Brooklyn Bridge & DUMBO ═════════
