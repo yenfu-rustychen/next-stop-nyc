@@ -49,14 +49,14 @@ export const ISLANDS: Island[] = [
  * city read as clutter, not context.)
  */
 export const PIECES: Island[] = [
-  { id: "bqborder", name: "Brooklyn–Queens border", x: 6.4, z: 2.3, rx: 2.7, rz: 1.35, rot: 0.1, ground: "lawn", dist: 4, style: "brooklyn", wob: [[3, 0.05, 0.7]] },
+  { id: "bqborder", name: "Brooklyn–Queens border", x: 6.3, z: 2.5, rx: 1.2, rz: 1.65, rot: 0.1, ground: "lawn", dist: 4, style: "brooklyn", wob: [[3, 0.05, 0.7]] },
 ];
 const piece = (id: string) => PIECES.find((p) => p.id === id)!;
 const borough = (id: string) => ISLANDS.find((p) => p.id === id)!;
 /** The plinths actually drawn: a landmass per piece of land, boroughs merged with the pieces they share land with. */
 export const LANDMASSES: Island[] = [
   borough("manhattan"),
-  { id: "longisland", name: "Long Island", x: 6.4, z: 2.3, rx: 1, rz: 1, rot: 0, ground: "lawn", dist: 14, wob: [], members: [borough("brooklyn"), piece("bqborder"), borough("queens")] },
+  { id: "longisland", name: "Long Island", x: 6.3, z: 2.5, rx: 1, rz: 1, rot: 0, ground: "lawn", dist: 14, wob: [], members: [borough("brooklyn"), piece("bqborder"), borough("queens")] },
   borough("bronx"),
   borough("staten"),
 ];
