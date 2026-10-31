@@ -6,7 +6,7 @@
  * the grid just joins them up, so the islands read as one city rather than villages on a lawn.
  */
 import { Kit, PAL, TOP, mulberry32, tree, type Frame } from "@/lib/city3d-kit";
-import { ISLANDS, insideIsland, islandAt } from "@/lib/city3d-world";
+import { ISLANDS, LANDMASSES, PIECES, insideIsland, islandAt } from "@/lib/city3d-world";
 
 /** a scene pad in world space: centre, turn, size */
 export type PadRect = { x: number; z: number; rot: number; w: number; d: number };
@@ -193,14 +193,19 @@ function park(f: Frame, cx: number, cz: number, cw: number, cd: number, rnd: Rnd
 export function buildInfill(kit: Kit, pads: PadRect[], marks: Mark[], mobile = false, rails: PadRect[] = [], clear: PadRect[] = []) {
   // phones get about half the parts: fewer lots, street faces only, no sidewalk bands or crosswalks, fewer trees
   const density = mobile ? 0.55 : 1;
-  for (const isl of ISLANDS) {
-    const st = STYLE[isl.id];
+  // every borough, and the border pieces that share a landmass with one (the Brooklyn–Queens border builds in
+  // Brooklyn's style); a piece defers to the boroughs it overlaps, and every lot keeps the shore margin from the
+  // landmass's real shore, not from the borough's old outline, which is now an inland seam
+  for (const isl of [...ISLANDS, ...PIECES.filter((q) => q.style)]) {
+    const st = STYLE[isl.style ?? isl.id];
     if (!st) continue;
+    const land = LANDMASSES.find((l) => l.members?.includes(isl)) ?? isl;
+    const owners = isl.style ? (land.members ?? []).filter((m) => m !== isl && !m.nofill && !m.style) : [];
     const rnd = mulberry32(isl.id.length * 131 + 7);
     const f = kit.frame(isl.x, TOP, isl.z, isl.rot); // island-local: x along rx, z along rz
     const free = (lx: number, lz: number, edge: number, padM: number) => {
       const [X, Z] = islandAt(isl, lx, lz);
-      return insideIsland(isl, X, Z, edge) && !inPad(pads, X, Z, padM) && !nearMark(marks, X, Z, padM);
+      return insideIsland(isl, X, Z, 0) && insideIsland(land, X, Z, edge) && !owners.some((m) => insideIsland(m, X, Z)) && !inPad(pads, X, Z, padM) && !nearMark(marks, X, Z, padM);
     };
     // a lot also keeps off the el's corridor (the streets and lamps run under the track as they would)
     const freeLot = (lx: number, lz: number, edge: number, padM: number) => {

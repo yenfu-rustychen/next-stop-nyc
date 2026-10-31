@@ -8,7 +8,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { Kit, PAL, TOP, tree, type Frame, type V3 } from "@/lib/city3d-kit";
 import { buildInfill, type PadRect } from "@/lib/city3d-infill";
 export { tree };
-import { ISLANDS, ISLETS, islandAt, outlineAt, type Island } from "@/lib/city3d-world";
+import { ISLANDS, ISLETS, LANDMASSES, insideIsland, islandAt, outlineAt, type Island } from "@/lib/city3d-world";
 
 export type Landmark = {
   id: string;
@@ -2495,27 +2495,45 @@ export function buildScenes(kit: Kit, scene: THREE.Scene, mobile = false): Built
   // ═════════ island furniture: a paved walk around every borough, lamps and trees between the scenes ═════════
   const rnd = mulberry(77);
   for (const island of ISLANDS) {
+    // where a borough shares its landmass (Brooklyn with Queens, the Bronx with Westchester) part of its old outline
+    // is now an inland seam: the walk, the lamps and the shore trees keep to the stretches that are still shore
+    const land = LANDMASSES.find((l) => l.members?.includes(island));
+    const interior = (x: number, z: number) => !!land && land.members!.some((m) => m !== island && insideIsland(m, x, z, -0.06));
     const n = 40;
-    const ring: THREE.Vector3[] = [];
+    const ring: (THREE.Vector3 | null)[] = [];
     for (let k = 0; k < n; k++) {
       const a = (k / n) * Math.PI * 2;
       const [x, z] = outlineAt(island, a, -0.22);
-      ring.push(new THREE.Vector3(x, TOP + 0.015, z));
-      const [x1, z1] = outlineAt(island, ((k + 1) / n) * Math.PI * 2, -0.22);
-      const len = Math.hypot(x1 - x, z1 - z) * 1.05, ang = -Math.atan2(z1 - z, x1 - x);
-      kit.add("box", [(x + x1) / 2, TOP + 0.006, (z + z1) / 2], [len, 0.012, 0.11], 0xf1e7da, ang);
-      if (k % 4 === 0 && !nearLandmark(x, z, 0.75)) {
-        const [lx, lz] = outlineAt(island, a, -0.12);
+      ring.push(interior(x, z) ? null : new THREE.Vector3(x, TOP + 0.015, z));
+    }
+    for (let k = 0; k < n; k++) {
+      const p = ring[k], q = ring[(k + 1) % n];
+      if (!p || !q) continue;
+      const len = Math.hypot(q.x - p.x, q.z - p.z) * 1.05, ang = -Math.atan2(q.z - p.z, q.x - p.x);
+      kit.add("box", [(p.x + q.x) / 2, TOP + 0.006, (p.z + q.z) / 2], [len, 0.012, 0.11], 0xf1e7da, ang);
+      if (k % 4 === 0 && !nearLandmark(p.x, p.z, 0.75)) {
+        const [lx, lz] = outlineAt(island, (k / n) * Math.PI * 2, -0.12);
         kit.add("cyl", [lx, TOP + 0.1, lz], [0.014, 0.2, 0.014], PAL.ink);
         kit.add("glowsphere", [lx, TOP + 0.22, lz], [0.04, 0.04, 0.04], 0xffe2a8);
       }
     }
-    walkPaths.push({ closed: true, weight: 1.6, pts: ring });
+    if (ring.every(Boolean)) walkPaths.push({ closed: true, weight: 1.6, pts: ring as THREE.Vector3[] });
+    else {
+      // the shore in arcs, each begun after a gap so none wraps across the seam
+      const start = ring.findIndex((p) => !p);
+      let run: THREE.Vector3[] = [];
+      for (let i = 1; i <= n; i++) {
+        const p = ring[(start + i) % n];
+        if (p) run.push(p);
+        else { if (run.length > 2) walkPaths.push({ closed: false, weight: 1.2, pts: run }); run = []; }
+      }
+      if (run.length > 2) walkPaths.push({ closed: false, weight: 1.2, pts: run });
+    }
     // trees along the shore band; the streets and blocks fill the middle (city3d-infill)
     for (let k = 0; k < 90; k++) {
       const a = rnd() * Math.PI * 2, r = 0.25 + rnd() * 0.04;
       const [x, z] = outlineAt(island, a, -r);
-      if (nearLandmark(x, z, 0.95) || railNear(x, z, 0.24) || rnd() < 0.45) continue;
+      if (interior(x, z) || nearLandmark(x, z, 0.95) || railNear(x, z, 0.24) || rnd() < 0.45) continue;
       tree(kit.frame(x, TOP, z), 0, 0, 0.13 + rnd() * 0.1, k % 5, rnd() < 0.08 ? "blossom" : "round");
     }
   }

@@ -23,6 +23,12 @@ export type Island = {
   dist: number;
   /** [frequency, amplitude, phase] wobbles on the outline */
   wob: [number, number, number][];
+  /** a landmass: the union of these islands, drawn as one plinth (the members keep their own frames for the scenes) */
+  members?: Island[];
+  /** background land (a mainland): no streets or blocks, just trees */
+  nofill?: boolean;
+  /** which borough's streets and blocks fill this piece (a border zone between two boroughs) */
+  style?: string;
 };
 
 export const ISLANDS: Island[] = [
@@ -31,8 +37,28 @@ export const ISLANDS: Island[] = [
   { id: "manhattan", name: "Manhattan", x: -0.57, z: -0.18, rx: 3.0, rz: 5.6, rot: -0.3, ground: "granite", dist: 12.5, wob: [[3, 0.06, 0.4], [5, 0.04, 2.1]] },
   { id: "brooklyn", name: "Brooklyn", x: 4.2, z: 5.7, rx: 3.5, rz: 2.6, rot: -0.35, ground: "lawn", dist: 10.5, wob: [[3, 0.07, 1.3], [4, 0.05, 0.2], [7, 0.02, 2.8]] },
   { id: "queens", name: "Queens", x: 6.9, z: -1.3, rx: 3.3, rz: 2.5, rot: 0.15, ground: "lawn", dist: 10.5, wob: [[3, 0.06, 2.3], [5, 0.04, 1.1]] },
-  { id: "bronx", name: "The Bronx", x: 1.7, z: -8.2, rx: 2.8, rz: 2.1, rot: -0.1, ground: "lawn", dist: 9.5, wob: [[3, 0.07, 0.8], [4, 0.04, 2.5]] },
+  // beside upper Manhattan's east, across a narrow Harlem River, with Queens below it across the East River — not far
+  // to the north as before
+  { id: "bronx", name: "The Bronx", x: 4.65, z: -7.0, rx: 2.9, rz: 2.0, rot: -0.1, ground: "lawn", dist: 9.5, wob: [[3, 0.07, 0.8], [4, 0.04, 2.5]] },
   { id: "staten", name: "Staten Island", x: -3.3, z: 8.7, rx: 2.9, rz: 2.1, rot: 0.2, ground: "lawn", dist: 9.5, wob: [[3, 0.08, 1.9], [5, 0.03, 0.6]] },
+];
+/**
+ * Land that is not a borough: the border zone that makes Brooklyn and Queens one landmass (they share Long Island).
+ * It is not a borough (no pill, no scenes, no plan pins); it is there so the two read as the one land they are.
+ * (A New Jersey shore, Westchester and the rest of Long Island were tried and taken out: empty land around the
+ * city read as clutter, not context.)
+ */
+export const PIECES: Island[] = [
+  { id: "bqborder", name: "Brooklyn–Queens border", x: 6.4, z: 2.3, rx: 2.7, rz: 1.35, rot: 0.1, ground: "lawn", dist: 4, style: "brooklyn", wob: [[3, 0.05, 0.7]] },
+];
+const piece = (id: string) => PIECES.find((p) => p.id === id)!;
+const borough = (id: string) => ISLANDS.find((p) => p.id === id)!;
+/** The plinths actually drawn: a landmass per piece of land, boroughs merged with the pieces they share land with. */
+export const LANDMASSES: Island[] = [
+  borough("manhattan"),
+  { id: "longisland", name: "Long Island", x: 6.4, z: 2.3, rx: 1, rz: 1, rot: 0, ground: "lawn", dist: 14, wob: [], members: [borough("brooklyn"), piece("bqborder"), borough("queens")] },
+  borough("bronx"),
+  borough("staten"),
 ];
 export const ISLETS: Island[] = [
   { id: "liberty", name: "Liberty Island", x: -4.0, z: 5.3, rx: 0.98, rz: 0.84, rot: 0.2, ground: "lawn", dist: 4, wob: [[3, 0.05, 0.1]] },
@@ -44,7 +70,8 @@ export const ISLETS: Island[] = [
 ];
 
 /** Radius of an island's outline at polar angle a (island-local, before rotation). */
-export function outlineR(isl: Island, a: number) {
+export function outlineR(isl: Island, a: number): number {
+  if (isl.members) return unionR(isl, a);
   let w = 1;
   for (const [f, amp, ph] of isl.wob) w += amp * Math.sin(f * a + ph);
   const cx = Math.cos(a) / isl.rx, cz = Math.sin(a) / isl.rz;
@@ -62,7 +89,32 @@ export function islandAt(isl: Island, lx: number, lz: number): [number, number] 
   const c = Math.cos(isl.rot), s = Math.sin(isl.rot);
   return [isl.x + lx * c + lz * s, isl.z - lx * s + lz * c];
 }
-export function insideIsland(isl: Island, x: number, z: number, margin = 0) {
+/** A landmass's outline along a ray from its centre: the farthest point of any member (cached per angle step). */
+const unionCache = new WeakMap<Island, Map<number, number>>();
+function unionR(isl: Island, a: number) {
+  let cache = unionCache.get(isl);
+  if (!cache) unionCache.set(isl, (cache = new Map()));
+  const key = Math.round(a * 2000);
+  const hit = cache.get(key);
+  if (hit != null) return hit;
+  const c = Math.cos(isl.rot), s = Math.sin(isl.rot);
+  const dx = Math.cos(a) * c + Math.sin(a) * s, dz = -Math.cos(a) * s + Math.sin(a) * c;
+  let far = 0;
+  for (let t = 0; t < 24; t += 0.02) if (isl.members!.some((m) => insideIsland(m, isl.x + dx * t, isl.z + dz * t))) far = t;
+  cache.set(key, far);
+  return far;
+}
+export function insideIsland(isl: Island, x: number, z: number, margin = 0): boolean {
+  if (isl.members) {
+    if (margin <= 0) return isl.members.some((m) => insideIsland(m, x, z, margin));
+    // inside by a margin: inside some member, and no closer than the margin to the landmass's outline
+    if (!isl.members.some((m) => insideIsland(m, x, z))) return false;
+    for (let k = 0; k < 16; k++) {
+      const a = (k / 16) * Math.PI * 2;
+      if (!isl.members.some((m) => insideIsland(m, x + Math.cos(a) * margin, z + Math.sin(a) * margin))) return false;
+    }
+    return true;
+  }
   const dx = x - isl.x, dz = z - isl.z;
   const c = Math.cos(-isl.rot), s = Math.sin(-isl.rot);
   const lx = dx * c + dz * s, lz = -dx * s + dz * c;

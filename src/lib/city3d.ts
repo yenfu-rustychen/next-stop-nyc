@@ -10,7 +10,7 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { CSS2DObject, CSS2DRenderer } from "three/examples/jsm/renderers/CSS2DRenderer.js";
 import { Kit, TOP } from "@/lib/city3d-kit";
 import { Env } from "@/lib/city3d-env";
-import { ISLANDS, ISLETS, buildIslands, outlineAt } from "@/lib/city3d-world";
+import { ISLANDS, ISLETS, LANDMASSES, buildIslands, insideIsland, outlineAt } from "@/lib/city3d-world";
 import { LANDMARKS, buildScenes, byBorough, elRoutes, ferryRoutes, landmarkById, type Landmark } from "@/lib/city3d-scenes";
 import { Life } from "@/lib/city3d-life";
 import { Seasonal, THEME_LIGHTS, buildSeasonal, type Theme, type Weather } from "@/lib/city3d-season";
@@ -229,8 +229,8 @@ export class City3D {
   private build() {
     const { scene } = this;
     this.env = new Env(scene, CENTER.x, CENTER.z, this.opts.mobile);
-    const bodies = buildIslands(scene, [...ISLANDS, ...ISLETS]);
-    this.islandTops = bodies.filter((b) => ISLANDS.includes(b.island)).map((b) => b.top);
+    const bodies = buildIslands(scene, [...LANDMASSES, ...ISLETS]);
+    this.islandTops = bodies.filter((b) => LANDMASSES.includes(b.island)).map((b) => b.top);
 
     const kit = new Kit();
     this.kit = kit;
@@ -663,7 +663,11 @@ export class City3D {
     if (hit) return this.flyToLandmark(hit.object.userData.landmark as string);
     const top = ray.intersectObjects(this.islandTops)[0];
     if (top) {
-      const id = top.object.userData.island as string;
+      // a landmass may hold two boroughs (Long Island) or a borough and a mainland: the borough under the tap wins
+      const land = LANDMASSES.find((l) => l.id === (top.object.userData.island as string));
+      const under = land?.members ? land.members.find((m) => ISLANDS.includes(m) && insideIsland(m, top.point.x, top.point.z)) : land;
+      if (!under || !ISLANDS.includes(under)) return;
+      const id = under.id;
       if (id !== this.borough) return this.flyToBorough(id);
     }
     if (this.landmark) {
