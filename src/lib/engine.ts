@@ -319,8 +319,11 @@ export function suggest(opts: {
   freeOnly?: boolean;
 }): Suggestion[] {
   const surprise = opts.mindset === "surprise";
+  // a mood asked for this time (LIVE's Eat, Coffee, Shows… chips) wins over "surprise": surprise only adds variety, it
+  // must not wipe the mood, or Pick for me under Eat offers a museum
+  const asked = opts.moods?.length ? opts.moods : null;
   const c: Ctx = {
-    prefs: { ...opts.prefs, moods: surprise ? [] : opts.moods ?? opts.prefs.moods, budget: opts.freeOnly ? 0 : opts.prefs.budget },
+    prefs: { ...opts.prefs, moods: asked ?? (surprise ? [] : opts.prefs.moods), budget: opts.freeOnly ? 0 : opts.prefs.budget },
     dow: opts.dow,
     date: opts.date,
     raining: opts.raining || opts.mindset === "indoors",
@@ -332,6 +335,7 @@ export function suggest(opts: {
   const ranked: (Suggestion & { s: number })[] = [];
   for (const p of PLACES) {
     if (c.used.has(p.id) || p.price > c.prefs.budget) continue;
+    if (asked && !p.moods.some((m) => asked.includes(m))) continue; // a mood pick only offers places with that mood
     if (opts.mindset === "indoors" && !p.indoor) continue;
     const trip = travel(opts.origin, p);
     if (trip.min < 4) continue; // already here
