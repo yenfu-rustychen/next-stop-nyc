@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Next Stop NYC",
     short_name: "Next Stop",
-    description: "What should we do next? Plan your NYC day, then go live with the subway.",
+    description: "Plan a day in New York, then go live: Build my day, Pick for me, live subway, bus and ferry times, street cams, and the city in 3D.",
     start_url: "/3d", // the installed app opens on the 3D city
     display: "standalone",
     orientation: "portrait",

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { NAME, PAGES, SITE, jsonLd } from "@/lib/seo";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -13,20 +14,18 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://next-stop-nyc.vercel.app"),
-  title: "Next Stop NYC",
-  description: "Plan your NYC day, then go live. Real-time subway, weather and local tips decide what to do next.",
-  applicationName: "Next Stop NYC",
+  metadataBase: new URL(SITE),
+  title: { default: PAGES.home.title, template: "%s" },
+  description: PAGES.home.description,
+  applicationName: NAME,
+  keywords: ["NYC trip planner", "New York day planner", "live subway times", "NYC bus tracker", "NYC Ferry", "things to do in NYC", "NYC 3D map", "NYC street cams"],
   // plain black status bar (our header is black anyway): with "black-translucent", iOS home-screen apps
   // get a window ~59pt short of the screen bottom, leaving a gap under the buttons
   appleWebApp: { capable: true, title: "Next Stop", statusBarStyle: "black" },
   icons: { apple: "/icons/apple-180.png" },
-  openGraph: {
-    title: "Next Stop NYC",
-    description: "What should we do next? Plan your NYC day, then go live with the subway.",
-    images: [{ url: "/art/og.jpg", width: 1200, height: 630 }],
-  },
-  twitter: { card: "summary_large_image", images: ["/art/og.jpg"] },
+  openGraph: { siteName: NAME, type: "website", locale: "en_US" },
+  twitter: { card: "summary_large_image" },
+  robots: { index: true, follow: true },
 };
 
 export const viewport: Viewport = {
@@ -40,7 +39,11 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
-      <body className="h-full">{children}</body>
+      <body className="h-full">
+        {children}
+        {/* JSON-LD for search and AI answers: the web app, the site, the FAQ */}
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd()) }} />
+      </body>
     </html>
   );
 }
